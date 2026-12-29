@@ -7303,6 +7303,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "ai-search-reasoning/entailment"
+            },
+            {
+              "id": "37",
+              "ref": "ai-search-reasoning/proof-search"
             }
           ]
         },
@@ -7314,7 +7318,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7327,15 +7331,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25435,6 +25439,21 @@ const courseCatalog = {
             "ai-intro/performance-measure"
           ],
           "page": "ai-search-reasoning/multiattribute-dominance.html"
+        },
+        {
+          "id": "proof-search",
+          "title": "정리 증명법",
+          "titleEn": "Theorem proving",
+          "question": "진리표가 너무 커서 다 늘어놓을 수 없을 때, 추론 규칙을 한 줄씩 적용해 결론에 닿는 일을 탐색 문제로 볼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/entailment",
+            "ai-search-reasoning/measure-search",
+            "ai-search-reasoning/state-space",
+            "math/inference",
+            "math/direct-proof"
+          ],
+          "page": "ai-search-reasoning/proof-search.html"
         }
       ]
     },
@@ -26989,6 +27008,7 @@ const courseCatalog = {
     "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
     "ai-search-reasoning/propositional-encoding": "ai-search-reasoning",
     "ai-search-reasoning/entailment": "ai-search-reasoning",
+    "ai-search-reasoning/proof-search": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
