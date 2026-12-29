@@ -7015,6 +7015,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "devops/incidents"
+            },
+            {
+              "id": "47",
+              "ref": "devops/incident-roles"
             }
           ]
         },
@@ -7026,15 +7030,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/throughput"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/instability"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25840,6 +25844,18 @@ const courseCatalog = {
             "security/incident-response"
           ],
           "page": "devops/incidents.html"
+        },
+        {
+          "id": "incident-roles",
+          "title": "사고 지휘 체계",
+          "titleEn": "Incident command system",
+          "question": "사고가 나자 다섯 명이 저마다 서버를 고치고 저마다 손님 공지를 쓴다면, 무엇이 엉키고 일을 어떻게 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/incidents",
+            "devops/dev-and-ops"
+          ],
+          "page": "devops/incident-roles.html"
         }
       ]
     },
@@ -30406,6 +30422,7 @@ const courseCatalog = {
     "devops/on-call": "devops",
     "devops/alert-fatigue": "devops",
     "devops/incidents": "devops",
+    "devops/incident-roles": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
