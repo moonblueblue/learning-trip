@@ -7035,6 +7035,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "devops/mitigate-first"
+            },
+            {
+              "id": "50",
+              "ref": "devops/incident-drills"
             }
           ]
         },
@@ -7046,15 +7050,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/throughput"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/instability"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25953,6 +25957,19 @@ const courseCatalog = {
             "server-cloud/snapshots"
           ],
           "page": "devops/mitigate-first.html"
+        },
+        {
+          "id": "incident-drills",
+          "title": "재해 역할극",
+          "titleEn": "Wheel of Misfortune",
+          "question": "사고 대응 절차를 한 해에 한두 번 실제 사고 때만 써 본다면 몸에 붙지 않을 텐데, 평소에 어떻게 익힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/incident-roles",
+            "devops/mitigate-first",
+            "devops/on-call"
+          ],
+          "page": "devops/incident-drills.html"
         }
       ]
     },
@@ -30569,6 +30586,7 @@ const courseCatalog = {
     "devops/incident-roles": "devops",
     "devops/command-post": "devops",
     "devops/mitigate-first": "devops",
+    "devops/incident-drills": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
