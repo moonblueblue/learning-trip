@@ -7507,6 +7507,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "robotics/configuration-dof"
+            },
+            {
+              "id": "7",
+              "ref": "robotics/joints-dof-count"
             }
           ]
         }
@@ -25909,6 +25913,19 @@ const courseCatalog = {
             "ai-intro/continuous"
           ],
           "page": "robotics/configuration-dof.html"
+        },
+        {
+          "id": "joints-dof-count",
+          "title": "회전·직동 관절",
+          "titleEn": "Revolute and prismatic joints",
+          "question": "관절 두 개로 이은 평면 팔과, 막대 네 개를 고리로 이어 바닥에 붙인 기구는 각각 자유도가 몇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/configuration-dof",
+            "robotics/robot-bodies",
+            "math/sums"
+          ],
+          "page": "robotics/joints-dof-count.html"
         }
       ]
     },
@@ -27319,6 +27336,7 @@ const courseCatalog = {
     "robotics/sense-plan-act": "robotics",
     "robotics/where-robots-work": "robotics",
     "robotics/robot-bodies": "robotics",
-    "robotics/configuration-dof": "robotics"
+    "robotics/configuration-dof": "robotics",
+    "robotics/joints-dof-count": "robotics"
   }
 };
