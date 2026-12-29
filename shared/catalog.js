@@ -7654,6 +7654,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "computer-vision/lens-depth-of-field"
+            },
+            {
+              "id": "7",
+              "ref": "computer-vision/camera-matrix"
             }
           ]
         }
@@ -7699,6 +7703,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "nlp-language-models/text-normalization"
+            },
+            {
+              "id": "6",
+              "ref": "nlp-language-models/morphemes"
             }
           ]
         }
@@ -26618,6 +26626,19 @@ const courseCatalog = {
             "computer-vision/pinhole-focal-length"
           ],
           "page": "computer-vision/lens-depth-of-field.html"
+        },
+        {
+          "id": "camera-matrix",
+          "title": "카메라 행렬",
+          "titleEn": "Camera matrix",
+          "question": "2.1 에서는 사진 한가운데를 (0, 0)으로 두고 초점 거리를 칸 수로 받았는데, 사진 파일은 왼쪽 위 칸이 (0, 0)이고 렌즈에는 초점 거리가 4 mm 로 적혀 있다면, 카메라 앞 (0.5, 0.2, 4) m 의 점이 사진 파일의 몇 번째 칸에 찍히는지 알려면 무엇을 더 알아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/pinhole-focal-length",
+            "math/rotation-translation",
+            "math/matrices"
+          ],
+          "page": "computer-vision/camera-matrix.html"
         }
       ]
     },
@@ -26692,6 +26713,18 @@ const courseCatalog = {
             "nlp-language-models/corpus-vocabulary"
           ],
           "page": "nlp-language-models/text-normalization.html"
+        },
+        {
+          "id": "morphemes",
+          "title": "형태소",
+          "titleEn": "Morpheme",
+          "question": "'학교', '학교가', '학교를', '학교에서', '학교에서는'을 띄어쓰기로만 끊으면 서로 다른 낱말 다섯이 되는데, 컴퓨터가 이들이 같은 '학교'라는 것을 알게 하려면 어디서 더 끊어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/ambiguity"
+          ],
+          "page": "nlp-language-models/morphemes.html"
         }
       ]
     },
@@ -28311,11 +28344,13 @@ const courseCatalog = {
     "computer-vision/pinhole-focal-length": "computer-vision",
     "computer-vision/vanishing-points": "computer-vision",
     "computer-vision/lens-depth-of-field": "computer-vision",
+    "computer-vision/camera-matrix": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "nlp-language-models/text-normalization": "nlp-language-models",
+    "nlp-language-models/morphemes": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
