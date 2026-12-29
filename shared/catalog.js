@@ -7650,6 +7650,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "machine-learning/bias-variance"
+            },
+            {
+              "id": "26",
+              "ref": "machine-learning/future-leakage"
             }
           ]
         }
@@ -26848,6 +26852,21 @@ const courseCatalog = {
             "math/point-estimation"
           ],
           "page": "machine-learning/bias-variance.html"
+        },
+        {
+          "id": "future-leakage",
+          "title": "데이터 누수",
+          "titleEn": "Data leakage",
+          "question": "기록 730일을 무작위로 섞어 학습 세트와 시험 세트로 나눴더니, 날짜로 나눴을 때보다 시험 점수가 두 배 좋게 나왔다면, 무엇이 샌 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/holdout-test",
+            "machine-learning/prediction-row",
+            "machine-learning/examples-features-labels",
+            "machine-learning/feature-scaling",
+            "machine-learning/missing-readings"
+          ],
+          "page": "machine-learning/future-leakage.html"
         }
       ]
     },
@@ -28783,6 +28802,7 @@ const courseCatalog = {
     "machine-learning/validation-set": "machine-learning",
     "machine-learning/fit-diagnosis": "machine-learning",
     "machine-learning/bias-variance": "machine-learning",
+    "machine-learning/future-leakage": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
