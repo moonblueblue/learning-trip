@@ -7987,6 +7987,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "machine-learning/nearest-neighbors"
+            },
+            {
+              "id": "47",
+              "ref": "machine-learning/curse-of-dimensionality"
             }
           ]
         }
@@ -28399,6 +28403,20 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "machine-learning/nearest-neighbors.html"
+        },
+        {
+          "id": "curse-of-dimensionality",
+          "title": "차원의 저주",
+          "titleEn": "Curse of dimensionality",
+          "question": "특징이 2개일 때는 가장 가까운 이웃이 아주 가까웠는데, 특징을 100개로 늘리면 가장 가까운 이웃도 가장 먼 점만큼 멀어지는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/nearest-neighbors",
+            "machine-learning/l1-feature-selection",
+            "math/dot-product",
+            "math/basis-dimension"
+          ],
+          "page": "machine-learning/curse-of-dimensionality.html"
         }
       ]
     },
@@ -30758,6 +30776,7 @@ const courseCatalog = {
     "machine-learning/likelihood-losses": "machine-learning",
     "machine-learning/prior-regularization": "machine-learning",
     "machine-learning/nearest-neighbors": "machine-learning",
+    "machine-learning/curse-of-dimensionality": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
