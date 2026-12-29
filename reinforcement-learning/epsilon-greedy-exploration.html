@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="열 번에 한 번만 아무 레버나 당기고 나머지는 추정값이 가장 큰 레버를 당기면, 늘 가장 큰 것만 당길 때보다 결국 더 많이 받을까요?">
+<title>ε-탐욕 선택</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=dfe8c66ee3702e96"></script>
+<script defer blocking="render" src="./epsilon-greedy-exploration.en.js?v=6a65cad9c270fe90"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 여럿 가운데 고르기</p>
+    <h1>ε-탐욕 선택</h1>
+    <p>열 번에 한 번만 아무 레버나 당기고 나머지는 추정값이 가장 큰 레버를 당기면, 늘 가장 큰 것만 당길 때보다 결국 더 많이 받을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">열 개 중 하나</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">열 개 중 하나</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/epsilon-greedy-exploration.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 번에 하나를 고른다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "열 번에 한 번만 아무 레버나 당기고 나머지는 추정값이 가장 큰 레버를 당기면, 늘 가장 큰 것만 당길 때보다 결국 더 많이 받을까요?",
+ "terms": [
+  {
+   "term": "ε-탐욕 선택",
+   "meaning": "확률 ε로 아무거나 고르고 나머지는 추정이 가장 큰 것을 고르는 방법",
+   "step": 3
+  },
+  {
+   "term": "학습 곡선",
+   "meaning": "배우는 동안 걸음에 따라 성적을 그린 선",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "레버 10개",
+   "role": "문제",
+   "title": "가끔 아무거나 고르면 어떨까요?",
+   "body": "열 개 중 하나를 당기면 보상을 받습니다. 그림은 그중 하나입니다. 늘 추정값이 가장 큰 것만 당기는 방법과 매번 열 번에 한 번꼴로 아무거나 뽑는 방법을 견줍니다. 표의 ε는 아무거나 뽑을 확률입니다. 정확히 열 번째마다 뽑는다는 뜻은 아닙니다.",
+   "takeaway": "두 방법에서 아무거나 고르는 비율을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "레버 10개"
+    ],
+    [
+     "조건",
+     "2,000문제 평균"
+    ],
+    [
+     "확인",
+     "1,000걸음 뒤?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "레버 10개",
+      "icon": "table",
+      "rows": [
+       "ε → 아무거나",
+       "1 − ε → 추정 최대",
+       "늘 최대 ε = 0",
+       "가끔 ε = 0.1",
+       "실제 최고만 ≈ 1.54"
+      ],
+      "w": 164,
+      "rowMarked": []
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "첫 보상",
+       "x": {
+        "name": "걸음",
+        "min": -95,
+        "max": 1390,
+        "ticks": [
+         0,
+         500,
+         1000
+        ]
+       },
+       "y": {
+        "name": "평균 보상",
+        "min": -0.35,
+        "max": 1.76,
+        "zero": false,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           0.011
+          ]
+         ],
+         "tone": "teal",
+         "small": true,
+         "tag": "0.01"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 걸음만으로는 어느 쪽이 앞설지 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늘 최대 추정",
+   "role": "해 보기",
+   "title": "높을수록 좋은 선입니다",
+   "body": "200걸음부터 확대했습니다. 보라색 1.54는 실제 최고만 당길 때의 기준입니다. 가로는 당긴 횟수이고 세로는 걸음당 평균 보상입니다. 배우는 동안 성적을 그린 선을 학습 곡선이라고 합니다. 손실 곡선은 낮을수록 좋지만 여기서는 높을수록 좋습니다. 늘 최대 추정값만 고르면 다른 레버를 놓쳐 약 1에 머뭅니다.",
+   "takeaway": "가로축 끝의 보상을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "늘 최대 추정"
+    ],
+    [
+     "조건",
+     "손실 곡선 ↓"
+    ],
+    [
+     "확인",
+     "보상은 높게"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "레버 10개",
+      "icon": "table",
+      "rows": [
+       "ε → 아무거나",
+       "1 − ε → 추정 최대",
+       "늘 최대 ε = 0",
+       "가끔 ε = 0.1",
+       "실제 최고만 ≈ 1.54"
+      ],
+      "w": 164,
+      "rowMarked": []
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "평균 보상",
+        "min": 0.7,
+        "max": 1.76,
+        "zero": false,
+        "ticks": [
+         1,
+         1.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.029
+          ],
+          [
+           400,
+           1.031
+          ],
+          [
+           600,
+           1.029
+          ],
+          [
+           800,
+           1.022
+          ],
+          [
+           1000,
+           1.033
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.03"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.54
+          ],
+          [
+           1000,
+           1.54
+          ]
+         ],
+         "tone": "violet",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.54"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "늘 최대 추정만 고르면 약 1.03이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가끔 무작위",
+   "role": "해 보기",
+   "title": "열 번에 한 번꼴로 섞어 봅니다",
+   "body": "아무 행동이나 똑같은 확률로 뽑을 기회를 그리스 문자 ε(엡실론)로 씁니다. 나머지 확률 1 − ε로는 추정값이 가장 큰 것을 고릅니다. 이 방법이 ε-탐욕 선택입니다. ε가 0.1인 초록 선은 다른 레버도 확인해 나중에 더 높이 올라갑니다.",
+   "takeaway": "두 방법의 끝값 1.37과 1.03을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "가끔 무작위"
+    ],
+    [
+     "조건",
+     "ε = 0.1"
+    ],
+    [
+     "확인",
+     "1.37 > 1.03"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "레버 10개",
+      "icon": "table",
+      "rows": [
+       "ε → 아무거나",
+       "1 − ε → 추정 최대",
+       "늘 최대 ε = 0",
+       "가끔 ε = 0.1",
+       "실제 최고만 ≈ 1.54"
+      ],
+      "w": 164,
+      "rowMarked": []
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "평균 보상",
+        "min": 0.7,
+        "max": 1.76,
+        "zero": false,
+        "ticks": [
+         1,
+         1.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.029
+          ],
+          [
+           400,
+           1.031
+          ],
+          [
+           600,
+           1.029
+          ],
+          [
+           800,
+           1.022
+          ],
+          [
+           1000,
+           1.033
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.03"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.278
+          ],
+          [
+           400,
+           1.347
+          ],
+          [
+           600,
+           1.366
+          ],
+          [
+           800,
+           1.383
+          ],
+          [
+           1000,
+           1.37
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.37"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.54
+          ],
+          [
+           1000,
+           1.54
+          ]
+         ],
+         "tone": "violet",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.54"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "ε가 0.1일 때 걸음당 평균 보상이 더 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹치는 선택",
+   "role": "해 보기",
+   "title": "아무거나 뽑아도 최대가 나옵니다",
+   "body": "추정값이 가장 큰 레버가 하나라고 합시다. 90%는 그 레버를 바로 당깁니다. 나머지 10%에서도 열 개 중 그 레버가 뽑힐 수 있습니다. 두 경우를 더하면 0.9 + 0.1 × 1/10 = 0.91입니다.",
+   "takeaway": "표에서 두 번째 기회로 더한 값을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "겹치는 선택"
+    ],
+    [
+     "조건",
+     "ε = 0.1"
+    ],
+    [
+     "확인",
+     "최대 선택 91%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "최대 선택",
+      "icon": "table",
+      "rows": [
+       "1 − ε = 0.9",
+       "0.1 × 1/10",
+       "+ 0.01",
+       "= 0.91"
+      ],
+      "w": 164,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "평균 보상",
+        "min": 0.7,
+        "max": 1.76,
+        "zero": false,
+        "ticks": [
+         1,
+         1.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.029
+          ],
+          [
+           400,
+           1.031
+          ],
+          [
+           600,
+           1.029
+          ],
+          [
+           800,
+           1.022
+          ],
+          [
+           1000,
+           1.033
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.03"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.278
+          ],
+          [
+           400,
+           1.347
+          ],
+          [
+           600,
+           1.366
+          ],
+          [
+           800,
+           1.383
+          ],
+          [
+           1000,
+           1.37
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.37"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.54
+          ],
+          [
+           1000,
+           1.54
+          ]
+         ],
+         "tone": "violet",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.54"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "무작위 선택도 0.01을 보탠다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택 한도",
+   "role": "해 보기",
+   "title": "최고를 알아도 매번 고르지는 않습니다",
+   "body": "추정값이 가장 큰 레버가 실제 최고와 일치해도 무작위 선택이 남습니다. 열 개 중 최고 하나를 고를 확률은 ε가 0.1이면 91%가 한도입니다. ε를 0.2로 키우면 0.8 + 0.2 × 1/10 = 0.82입니다. 화면의 1.37은 확률이 아니라 보상입니다.",
+   "takeaway": "표에서 ε가 커질 때 한도가 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "선택 한도"
+    ],
+    [
+     "조건",
+     "최고를 알아도"
+    ],
+    [
+     "확인",
+     "0.2 → 82%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "ε와 한도",
+      "icon": "table",
+      "rows": [
+       "0.1 → 91%",
+       "0.2 → 82%",
+       "0.8 + 0.02",
+       "한도 ≠ 측정값"
+      ],
+      "w": 164,
+      "rowMarked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "평균 보상",
+        "min": 0.7,
+        "max": 1.76,
+        "zero": false,
+        "ticks": [
+         1,
+         1.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.029
+          ],
+          [
+           400,
+           1.031
+          ],
+          [
+           600,
+           1.029
+          ],
+          [
+           800,
+           1.022
+          ],
+          [
+           1000,
+           1.033
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.03"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.278
+          ],
+          [
+           400,
+           1.347
+          ],
+          [
+           600,
+           1.366
+          ],
+          [
+           800,
+           1.383
+          ],
+          [
+           1000,
+           1.37
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.37"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.54
+          ],
+          [
+           1000,
+           1.54
+          ]
+         ],
+         "tone": "violet",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.54"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "ε가 0.2면 최고 선택 한도는 82%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "최고 비율",
+   "role": "답",
+   "title": "세로축을 최고 레버를 고른 비율로 바꿉니다",
+   "body": "같은 시험에서 보상 대신 실제 최고 레버를 고른 비율을 그렸습니다. 이 학습 곡선도 높을수록 좋습니다. 초록은 ε가 0.1이고 청록은 늘 최대입니다. ε가 0.01인 주황 선은 새 레버를 드물게 시도해 더 느리게 배웁니다. 천 걸음 부근에는 초록 선이 여전히 앞섭니다.",
+   "takeaway": "천 걸음에서 초록 선과 주황 선의 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "최고 비율"
+    ],
+    [
+     "조건",
+     "0.1 → 80%"
+    ],
+    [
+     "확인",
+     "0.01 → 61%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "ε와 한도",
+      "icon": "table",
+      "rows": [
+       "0.1 → 91%",
+       "0.2 → 82%",
+       "0.8 + 0.02",
+       "한도 ≠ 측정값"
+      ],
+      "w": 164,
+      "rowMarked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "최고 비율(%)",
+        "min": -20,
+        "max": 121,
+        "zero": false,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           35.3
+          ],
+          [
+           400,
+           35.4
+          ],
+          [
+           600,
+           35.4
+          ],
+          [
+           800,
+           35.4
+          ],
+          [
+           1000,
+           35.4
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "35%"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           63.6
+          ],
+          [
+           400,
+           73.4
+          ],
+          [
+           600,
+           76.7
+          ],
+          [
+           800,
+           79.5
+          ],
+          [
+           1000,
+           80.3
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "80%"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           42.2
+          ],
+          [
+           400,
+           47.6
+          ],
+          [
+           600,
+           53.2
+          ],
+          [
+           800,
+           57.3
+          ],
+          [
+           1000,
+           61.3
+          ]
+         ],
+         "tone": "amber",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "61%"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "ε가 0.1이면 약 80%, 0.01이면 약 61%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오랜 뒤",
+   "role": "사례",
+   "title": "느린 쪽이 더 높이 갈 수 있습니다",
+   "body": "참값이 바뀌지 않고 충분히 오래 배워 최고를 알아낸 뒤를 생각하세요. ε가 0.01이면 0.99 + 0.01 × 1/10 = 0.991입니다. 주황 선 끝의 61%는 천 걸음 근처에서 잰 값이고 99.1%는 훨씬 나중에 다가갈 한도입니다.",
+   "takeaway": "표의 한도와 선 끝에서 잰 비율을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "오랜 뒤"
+    ],
+    [
+     "조건",
+     "ε = 0.01"
+    ],
+    [
+     "확인",
+     "61% < 99.1%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "최고를 안 뒤",
+      "icon": "table",
+      "rows": [
+       "0.99",
+       "+ 0.01 × 1/10",
+       "= 0.991",
+       "장기 → 99.1%"
+      ],
+      "w": 164,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "최고 비율(%)",
+        "min": -20,
+        "max": 121,
+        "zero": false,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           35.3
+          ],
+          [
+           400,
+           35.4
+          ],
+          [
+           600,
+           35.4
+          ],
+          [
+           800,
+           35.4
+          ],
+          [
+           1000,
+           35.4
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "35%"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           63.6
+          ],
+          [
+           400,
+           73.4
+          ],
+          [
+           600,
+           76.7
+          ],
+          [
+           800,
+           79.5
+          ],
+          [
+           1000,
+           80.3
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "80%"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           42.2
+          ],
+          [
+           400,
+           47.6
+          ],
+          [
+           600,
+           53.2
+          ],
+          [
+           800,
+           57.3
+          ],
+          [
+           1000,
+           61.3
+          ]
+         ],
+         "tone": "amber",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "61%"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0.01은 늦게 배우지만 한도는 99.1%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "ε 줄이기",
+   "role": "사례",
+   "title": "처음에는 찾고 나중에는 씁니다",
+   "body": "점심에 새 식당을 다녀 본 뒤 마음에 든 단골집에 더 자주 가는 것과 같습니다. 처음에는 여러 레버를 확인하고 나중에는 찾은 최고를 자주 쓰도록 배우면서 ε를 줄이기도 합니다. 화면은 각각 ε를 고정한 세 시험입니다. 줄이는 방법의 성적을 그린 선은 없습니다.",
+   "takeaway": "표에서 ε를 줄이려는 두 이유를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "ε 줄이기"
+    ],
+    [
+     "조건",
+     "초반 탐험"
+    ],
+    [
+     "확인",
+     "후반 활용"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "고정 ε 비교",
+      "icon": "table",
+      "rows": [
+       "0 → 35%",
+       "0.1 → 80%",
+       "0.01 → 61%",
+       "새 식당 탐험",
+       "단골집 활용"
+      ],
+      "w": 164,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "최고 비율(%)",
+        "min": -20,
+        "max": 121,
+        "zero": false,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           35.3
+          ],
+          [
+           400,
+           35.4
+          ],
+          [
+           600,
+           35.4
+          ],
+          [
+           800,
+           35.4
+          ],
+          [
+           1000,
+           35.4
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "35%"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           63.6
+          ],
+          [
+           400,
+           73.4
+          ],
+          [
+           600,
+           76.7
+          ],
+          [
+           800,
+           79.5
+          ],
+          [
+           1000,
+           80.3
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "80%"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           42.2
+          ],
+          [
+           400,
+           47.6
+          ],
+          [
+           600,
+           53.2
+          ],
+          [
+           800,
+           57.3
+          ],
+          [
+           1000,
+           61.3
+          ]
+         ],
+         "tone": "amber",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "61%"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "일찍 탐험하고 나중에 활용할 기회를 늘린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보상 비교",
+   "role": "정리",
+   "title": "천 걸음 뒤 초록 선이 더 높습니다",
+   "body": "서튼과 바토 2.3절 그림 2.2처럼 레버 열 개로 2,000문제를 각각 1,000걸음씩 다시 시험했습니다. 점마다 최근 최대 20걸음을 평균했습니다. 늘 최대 추정만 고르면 약 1, ε가 0.1이면 약 1.37입니다. 처음부터 진짜 최고만 당길 때의 기준은 약 1.54입니다.",
+   "takeaway": "표의 실제 최고와 화면의 두 방법을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "보상 비교"
+    ],
+    [
+     "조건",
+     "2,000문제 평균"
+    ],
+    [
+     "확인",
+     "1,000걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "S&B 그림 2.2",
+      "icon": "table",
+      "rows": [
+       "실제 최고만 ≈ 1.54",
+       "ε 0.1 → 1.37",
+       "ε 0 → 1.03",
+       "1.37 > 1.03"
+      ],
+      "w": 164,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 221,
+      "plot": {
+       "title": "학습 곡선 · ε-탐욕 선택",
+       "x": {
+        "name": "걸음",
+        "min": 125,
+        "max": 1390,
+        "ticks": [
+         200,
+         600,
+         1000
+        ]
+       },
+       "y": {
+        "name": "평균 보상",
+        "min": 0.7,
+        "max": 1.76,
+        "zero": false,
+        "ticks": [
+         1,
+         1.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.029
+          ],
+          [
+           400,
+           1.031
+          ],
+          [
+           600,
+           1.029
+          ],
+          [
+           800,
+           1.022
+          ],
+          [
+           1000,
+           1.033
+          ]
+         ],
+         "tone": "teal",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.03"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.278
+          ],
+          [
+           400,
+           1.347
+          ],
+          [
+           600,
+           1.366
+          ],
+          [
+           800,
+           1.383
+          ],
+          [
+           1000,
+           1.37
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.37"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           200,
+           1.54
+          ],
+          [
+           1000,
+           1.54
+          ]
+         ],
+         "tone": "violet",
+         "marks": [
+          1000
+         ],
+         "small": true,
+         "tag": "1.54"
+        }
+       ]
+      }
+     },
+     "v": {
+      "type": "lever",
+      "name": "레버"
+     }
+    },
+    "links": {
+     "compare": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "pull": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "열 번에 한 번꼴로 아무거나 고른 쪽이 늘 최대 추정만 고른 쪽보다 평균 보상이 높았다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["lever", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"v": [-16.6, 0], "a": [0, 0], "b": [0, 22.1]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

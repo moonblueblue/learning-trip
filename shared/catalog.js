@@ -7926,6 +7926,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "reinforcement-learning/explore-exploit"
+            },
+            {
+              "id": "6",
+              "ref": "reinforcement-learning/epsilon-greedy-exploration"
             }
           ]
         }
@@ -27636,6 +27640,21 @@ const courseCatalog = {
             "machine-learning/bias-variance"
           ],
           "page": "reinforcement-learning/explore-exploit.html"
+        },
+        {
+          "id": "epsilon-greedy-exploration",
+          "title": "ε-탐욕 선택",
+          "titleEn": "ε-greedy selection",
+          "question": "열 번에 한 번만 아무 레버나 당기고 나머지는 추정값이 가장 큰 레버를 당기면, 늘 가장 큰 것만 당길 때보다 결국 더 많이 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/explore-exploit",
+            "reinforcement-learning/bandit-sample-average",
+            "programming/random",
+            "math/sample-space",
+            "machine-learning/learning-rate"
+          ],
+          "page": "reinforcement-learning/epsilon-greedy-exploration.html"
         }
       ]
     },
@@ -29379,6 +29398,7 @@ const courseCatalog = {
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
     "reinforcement-learning/bandit-sample-average": "reinforcement-learning",
     "reinforcement-learning/explore-exploit": "reinforcement-learning",
+    "reinforcement-learning/epsilon-greedy-exploration": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
