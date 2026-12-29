@@ -6786,6 +6786,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "devops/change-approval"
+            },
+            {
+              "id": "25",
+              "ref": "devops/parallel-change"
             }
           ]
         },
@@ -6797,11 +6801,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "devops/iac-review"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "devops/gitops"
             }
           ]
@@ -6814,7 +6818,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "devops/throughput"
             }
           ]
@@ -24332,6 +24336,23 @@ const courseCatalog = {
             "security/auth"
           ],
           "page": "devops/gitops.html"
+        },
+        {
+          "id": "parallel-change",
+          "title": "병행 변경",
+          "titleEn": "Parallel change",
+          "question": "주문 표의 주소 칸 하나를 두 칸으로 나누는 판을, 옛 판과 새 판 서버가 함께 도는 동안 어떻게 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/deploy-automation",
+            "devops/everything-in-vcs",
+            "database/data-models",
+            "parallel-distributed/schema-evolution",
+            "software-engineering/compatibility-versioning",
+            "software-engineering/migration",
+            "kubernetes/rolling-update"
+          ],
+          "page": "devops/parallel-change.html"
         }
       ]
     },
@@ -27299,6 +27320,7 @@ const courseCatalog = {
     "devops/prod-like": "devops",
     "devops/deploy-automation": "devops",
     "devops/change-approval": "devops",
+    "devops/parallel-change": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",
