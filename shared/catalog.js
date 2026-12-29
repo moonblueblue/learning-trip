@@ -6839,10 +6839,14 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "30",
-              "ref": "devops/iac-review"
+              "ref": "devops/config-changes"
             },
             {
               "id": "31",
+              "ref": "devops/iac-review"
+            },
+            {
+              "id": "32",
               "ref": "devops/gitops"
             }
           ]
@@ -6855,7 +6859,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "devops/throughput"
             }
           ]
@@ -24595,6 +24599,21 @@ const courseCatalog = {
             "kubernetes/rollout-history"
           ],
           "page": "devops/roll-back-or-forward.html"
+        },
+        {
+          "id": "config-changes",
+          "title": "설정 변경",
+          "titleEn": "Configuration changes",
+          "question": "결제 서비스의 시간 초과 값을 3초에서 5초로 바꾸려면, 서버에서 손으로 고치는 대신 어떤 길로 내보내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/staged-rollout",
+            "devops/everything-in-vcs",
+            "network/ack-retransmit",
+            "linux/fhs",
+            "parallel-distributed/breaker"
+          ],
+          "page": "devops/config-changes.html"
         }
       ]
     },
@@ -27797,6 +27816,7 @@ const courseCatalog = {
     "devops/blue-green": "devops",
     "devops/dark-launch": "devops",
     "devops/roll-back-or-forward": "devops",
+    "devops/config-changes": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",
