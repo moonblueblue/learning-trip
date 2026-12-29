@@ -6583,6 +6583,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "24",
+              "ref": "kubernetes/pod-volumes"
+            },
+            {
+              "id": "25",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6595,7 +6599,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6608,11 +6612,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6625,11 +6629,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23792,6 +23796,23 @@ const courseCatalog = {
           "page": "kubernetes/node-affinity.html"
         },
         {
+          "id": "pod-volumes",
+          "title": "다시 떠도 남는 폴더와 사라지는 폴더",
+          "titleEn": "The folder that survives a restart and the one that does not",
+          "question": "주문 앱 컨테이너가 다시 시작되자 방금 올린 영수증 사진이 사라졌다면, 어디에 썼어야 했을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/restart-backoff",
+            "kubernetes/image-layers",
+            "os/overlay",
+            "os/mount",
+            "linux/fstab",
+            "os/restart-and-storage"
+          ],
+          "page": "kubernetes/pod-volumes.html"
+        },
+        {
           "id": "probes",
           "title": "프로브",
           "titleEn": "Probes",
@@ -27048,6 +27069,7 @@ const courseCatalog = {
     "kubernetes/graceful-shutdown": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
+    "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
