@@ -7417,6 +7417,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "robotics/why-robots-struggle"
+            },
+            {
+              "id": "3",
+              "ref": "robotics/sense-plan-act"
             }
           ]
         }
@@ -25554,6 +25558,20 @@ const courseCatalog = {
             "ai-intro/model-based"
           ],
           "page": "robotics/why-robots-struggle.html"
+        },
+        {
+          "id": "sense-plan-act",
+          "title": "감지-계획-행동 순환",
+          "titleEn": "Sense-plan-act cycle",
+          "question": "1초에 0.3 m 를 달리는 청소기가 한 번 판단하는 데 0.1초 걸릴 때와 1초 걸릴 때, 20 cm 앞의 벽 앞에서 멈출 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/what-robots-do",
+            "ai-intro/dynamic",
+            "os/realtime",
+            "ai-intro/agents"
+          ],
+          "page": "robotics/sense-plan-act.html"
         }
       ]
     },
@@ -26946,6 +26964,7 @@ const courseCatalog = {
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
-    "robotics/why-robots-struggle": "robotics"
+    "robotics/why-robots-struggle": "robotics",
+    "robotics/sense-plan-act": "robotics"
   }
 };
