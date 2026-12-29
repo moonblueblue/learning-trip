@@ -7445,6 +7445,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "ai-search-reasoning/warehouse-action-preconditions"
+            },
+            {
+              "id": "49",
+              "ref": "ai-search-reasoning/forward-backward-planning"
             }
           ]
         },
@@ -7456,7 +7460,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7469,15 +7473,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26324,6 +26328,20 @@ const courseCatalog = {
             "math/predicates"
           ],
           "page": "ai-search-reasoning/warehouse-action-preconditions.html"
+        },
+        {
+          "id": "forward-backward-planning",
+          "title": "전진·후진 계획",
+          "titleEn": "Planning search",
+          "question": "로봇 곁에 상자 10개가 있는데 그 가운데 상자 3 하나만 포장대에 올리면 될 때, 처음 상태에서 할 수 있는 행동을 모두 펼치면 왜 헛수고가 많을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/warehouse-action-preconditions",
+            "ai-search-reasoning/bidirectional",
+            "ai-search-reasoning/chaining",
+            "algorithms/heuristic-search"
+          ],
+          "page": "ai-search-reasoning/forward-backward-planning.html"
         }
       ]
     },
@@ -28523,6 +28541,7 @@ const courseCatalog = {
     "ai-search-reasoning/case-model-reasoning": "ai-search-reasoning",
     "ai-search-reasoning/frame-problem": "ai-search-reasoning",
     "ai-search-reasoning/warehouse-action-preconditions": "ai-search-reasoning",
+    "ai-search-reasoning/forward-backward-planning": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
