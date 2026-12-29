@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주문 파드가 그냥 'payment'라고만 불렀는데, 어떻게 다른 팀이 아니라 자기 쿠버네티스 네임스페이스의 결제 서비스에 닿을까요?">
+<title>짧은 이름이 우리 팀 서비스에 닿는 까닭</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4d32b6dcaf6af3bf"></script>
+<script defer blocking="render" src="./cluster-dns.en.js?v=fe5acaf8638dc527"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 서비스와 네트워크</p>
+    <h1>짧은 이름이 우리 팀 서비스에 닿는 까닭</h1>
+    <p>주문 파드가 그냥 'payment'라고만 불렀는데, 어떻게 다른 팀이 아니라 자기 쿠버네티스 네임스페이스의 결제 서비스에 닿을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이름을 묻고 주소로 부르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이름을 묻고 주소로 부르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/cluster-dns.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 클러스터 DNS를 맡는 대표 프로그램이 CoreDNS이다. 파드의 /etc/resolv.conf에는 search shop.svc.cluster.local svc.cluster.local cluster.local과 ndots:5가 적힌다. ndots:5는 점이 5개보다 적은 이름이면 검색 목록을 먼저 붙여 묻게 하는 설정이다. payment.prod도 처음에는 payment.prod.shop.svc.cluster.local로 묻고, 그런 이름이 없다는 답을 받은 뒤 다음 항목 svc.cluster.local을 붙여 묻는다. 헤드리스 서비스는 매니페스트에 clusterIP: None이라고 적어 만든다. main.db의 온전한 이름은 main.db.shop.svc.cluster.local이고, main은 파드의 매니페스트에 적은 이름이다. 서비스의 포트에 이름이 있으면 클러스터 DNS는 포트 번호를 알려 주는 SRV 자원 레코드도 만든다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "주문 파드가 그냥 'payment'라고만 불렀는데, 어떻게 다른 팀이 아니라 자기 쿠버네티스 네임스페이스의 결제 서비스에 닿을까요?",
+ "terms": [
+  {
+   "term": "클러스터 DNS",
+   "meaning": "클러스터 안에서 도는 이름 서버로, '이름.쿠버네티스 네임스페이스.svc.cluster.local' 꼴의 서비스 이름을 클러스터 IP로 알려 준다",
+   "step": 2
+  },
+  {
+   "term": "헤드리스 서비스",
+   "meaning": "클러스터 IP를 두지 않고, 이름을 물으면 레이블 셀렉터로 고른 파드들의 주소를 바로 돌려주는 서비스로, 파드 하나하나를 이름으로 부를 때 쓴다",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름이 같은 둘",
+   "role": "문제",
+   "title": "payment라는 서비스가 둘 있습니다",
+   "body": "주문 파드가 결제 서비스를 payment라고만 불렀습니다. 그런데 이 이름의 서비스는 쿠버네티스 네임스페이스 shop에도 있고, 다른 팀의 prod에도 있습니다. 어떻게 자기 쪽인 shop의 것에 닿을까요?",
+   "takeaway": "이름이 같은 두 서비스에서 다른 것을 찾아보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "payment"
+    ],
+    [
+     "찾는 곳",
+     "?"
+    ],
+    [
+     "받은 주소",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4,
+      "dy": 3.8,
+      "text": "주문 파드",
+      "sub": "?",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.20",
+      "nameSide": "left",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: prod",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "as": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s1"
+     },
+     "at": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s2",
+      "via": [
+       [
+        -9.2,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 주문 파드에 namespace: shop이라고 적혀 있습니다. 위쪽에 이름이 payment인 서비스가 둘 있고, 하나는 namespace: shop에 주소 10.96.0.10, 하나는 namespace: prod에 주소 10.96.0.20입니다. 두 서비스로 가는 선은 모두 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 묻기",
+   "role": "해 보기",
+   "title": "온전한 이름으로 이름 서버에 묻습니다",
+   "body": "주문 파드의 리졸버가 클러스터 안에서 도는 이름 서버인 클러스터 DNS에 묻습니다. 물은 이름은 payment가 아니라 payment.shop.svc.cluster.local입니다. 서비스마다 이렇게 이름.쿠버네티스 네임스페이스.svc.cluster.local 꼴의 이름이 있습니다.",
+   "takeaway": "클러스터 DNS로 가는 선에 적힌 이름에서 shop을 찾아보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "payment"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 4,
+      "dy": 3.8,
+      "text": "주문 파드",
+      "sub": "?",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.20",
+      "nameSide": "left",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: prod",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     }
+    },
+    "links": {
+     "as": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s1"
+     },
+     "at": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s2",
+      "via": [
+       [
+        -9.2,
+        0
+       ]
+      ]
+     },
+     "ad": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "이름 질문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "payment.shop.svc.cluster.local",
+      "from": "a",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 파드에서 왼쪽 아래 클러스터 DNS로 이름 질문이 갑니다. 선에는 payment.shop.svc.cluster.local이라고 적혀 있습니다. 두 서비스로 가는 선은 아직 점선입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "붙인 것 보기",
+   "role": "해 보기",
+   "title": "검색 목록이 자기 네임스페이스를 붙입니다",
+   "body": "파드의 리졸버 설정에는 짧은 이름 뒤에 붙일 것을 차례로 적은 검색 목록 search가 있습니다. 리졸버는 payment 뒤에 맨 앞의 shop.svc.cluster.local을 붙여 먼저 묻습니다. prod에서 도는 파드라면 맨 앞이 prod.svc.cluster.local입니다.",
+   "takeaway": "주문 파드의 search 1번과 선에 적힌 이름의 뒷부분을 견줘 보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "payment"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.20",
+      "nameSide": "left",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: prod",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     }
+    },
+    "links": {
+     "as": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s1"
+     },
+     "at": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s2",
+      "via": [
+       [
+        -9.2,
+        0
+       ]
+      ]
+     },
+     "ad": {
+      "reference": true,
+      "label": "payment.shop.svc.cluster.local",
+      "from": "a",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 파드 이름 아래에 search의 1번 shop.svc.cluster.local과 2번 svc.cluster.local이 적힙니다. 1번은 클러스터 DNS로 간 선에 적힌 payment.shop.svc.cluster.local의 뒷부분과 같습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소로 부르기",
+   "role": "답",
+   "title": "받은 주소는 shop에 있는 서비스의 것입니다",
+   "body": "클러스터 DNS가 물은 이름의 클러스터 IP 10.96.0.10을 알려 줍니다. 주문 파드는 이 주소로 요청을 보내 shop의 결제 서비스에 닿습니다. 이름에 shop이 붙었으니 prod의 payment는 답이 될 수 없습니다.",
+   "takeaway": "클러스터 DNS가 준 주소를 두 서비스의 주소에서 찾아보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "payment"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "10.96.0.10"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "tag": "요청 받음",
+      "tagTone": "green",
+      "role": "namespace: shop",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.20",
+      "nameSide": "left",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: prod",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     }
+    },
+    "links": {
+     "as": {
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "a",
+      "to": "s1"
+     },
+     "at": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "a",
+      "to": "s2",
+      "via": [
+       [
+        -9.2,
+        0
+       ]
+      ]
+     },
+     "ad": {
+      "label": "payment → 10.96.0.10",
+      "from": "d",
+      "to": "a",
+      "carry": {
+       "value": "10.96.0.10",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "클러스터 DNS에서 주문 파드로 payment의 주소 10.96.0.10이 돌아오고, 주문 파드에서 namespace: shop의 payment로 요청이 갑니다. 그 서비스가 초록이 되고 요청 받음이라고 적힙니다. namespace: prod의 payment로 가는 선은 점선 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 쪽 부르기",
+   "role": "사례",
+   "title": "다른 쪽 서비스는 네임스페이스를 붙여 부릅니다",
+   "body": "이번에는 prod의 결제 서비스가 필요해 payment.prod라고 부릅니다. 검색 목록의 1번을 붙인 이름은 없어서, 2번 svc.cluster.local을 붙여 다시 묻습니다. 그러면 prod에 있는 서비스의 주소가 돌아옵니다.",
+   "takeaway": "부른 이름에 붙은 prod와 초록이 된 서비스의 네임스페이스를 견줘 보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "payment.prod"
+    ],
+    [
+     "찾는 곳",
+     "prod"
+    ],
+    [
+     "받은 주소",
+     "10.96.0.20"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "role": "namespace: shop",
+      "tagGap": 33
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.20",
+      "nameSide": "left",
+      "tag": "요청 받음",
+      "tagTone": "green",
+      "role": "namespace: prod",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tagGap": 33
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s1",
+      "waiting": true
+     },
+     "at": {
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "a",
+      "to": "s2",
+      "via": [
+       [
+        -9.2,
+        0
+       ]
+      ]
+     },
+     "ad": {
+      "label": "payment.prod → 10.96.0.20",
+      "from": "d",
+      "to": "a",
+      "carry": {
+       "value": "10.96.0.20",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "클러스터 DNS에서 주문 파드로 payment.prod의 주소 10.96.0.20이 돌아오고, 주문 파드에서 namespace: prod의 payment로 요청이 갑니다. 그 서비스가 초록이 되고 요청 받음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "IP 없는 서비스",
+   "role": "사례",
+   "title": "클러스터 IP를 두지 않는 서비스도 있습니다",
+   "body": "데이터베이스 파드 둘은 main이 쓰기를 맡고 copy는 베껴 두기만 합니다. 아무 쪽에나 보내면 안 되고 하나를 골라 불러야 합니다. 그래서 이 파드들 앞의 서비스 db는 클러스터 IP를 두지 않은 헤드리스 서비스입니다.",
+   "takeaway": "db와 payment에 적힌 것을 견줘 보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "db"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "role": "namespace: shop",
+      "tagGap": 33
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     },
+     "h": {
+      "type": "device",
+      "size": "small",
+      "icon": "headless-service",
+      "name": "db",
+      "sub": "헤드리스 서비스",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "main 파드",
+      "sub": "10.244.1.21",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "q": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "copy 파드",
+      "sub": "10.244.2.22",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s1",
+      "waiting": true
+     },
+     "ad": {
+      "from": "d",
+      "to": "a",
+      "reference": true
+     },
+     "hp": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "p"
+     },
+     "hq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "q",
+      "via": [
+       [
+        -22,
+        11.6
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 헤드리스 서비스 db가 있고 주소가 없습니다. 거기서 main 파드와 copy 파드로 선이 이어지고, 두 파드의 주소는 10.244.1.21과 10.244.2.22입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파드 주소 받기",
+   "role": "사례",
+   "title": "파드 주소들이 바로 돌아옵니다",
+   "body": "주문 파드가 db라고만 부르면 클러스터 DNS는 그 뒤에 있는 파드들의 주소를 모두 알려 줍니다. 서비스가 대신 받아 나눠 주는 주소는 없습니다. 부르는 쪽이 파드의 주소를 바로 압니다.",
+   "takeaway": "돌아온 주소 둘을 파드의 주소와 짝지어 보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "db"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "파드 둘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "role": "namespace: shop",
+      "tagGap": 33
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     },
+     "h": {
+      "type": "device",
+      "size": "small",
+      "icon": "headless-service",
+      "name": "db",
+      "sub": "헤드리스 서비스",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "main 파드",
+      "sub": "10.244.1.21",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "q": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "copy 파드",
+      "sub": "10.244.2.22",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s1",
+      "waiting": true
+     },
+     "ad": {
+      "from": "d",
+      "to": "a",
+      "carry": {
+       "value": "파드 주소",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "db → 10.244.1.21, 10.244.2.22"
+     },
+     "hp": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "p"
+     },
+     "hq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "q",
+      "via": [
+       [
+        -22,
+        11.6
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "클러스터 DNS에서 주문 파드로 db의 답인 10.244.1.21과 10.244.2.22가 돌아옵니다. main 파드와 copy 파드의 주소입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파드 하나 부르기",
+   "role": "사례",
+   "title": "파드 하나를 이름으로 부를 수 있습니다",
+   "body": "쓰기를 맡은 파드가 필요하면 db 앞에 그 파드의 이름을 붙여 main.db라고 부릅니다. 이번에는 main 파드의 주소 하나만 돌아옵니다. 요청은 서비스를 거치지 않고 그 파드에 바로 닿습니다.",
+   "takeaway": "부른 이름에 main이 붙자 돌아온 주소가 몇 개인지 보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "main.db"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "10.244.1.21"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "role": "namespace: shop",
+      "tagGap": 33
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     },
+     "h": {
+      "type": "device",
+      "size": "small",
+      "icon": "headless-service",
+      "name": "db",
+      "sub": "헤드리스 서비스",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "main 파드",
+      "sub": "10.244.1.21",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "요청 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tagGap": 33
+     },
+     "q": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "copy 파드",
+      "sub": "10.244.2.22",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s1",
+      "waiting": true
+     },
+     "ad": {
+      "from": "d",
+      "to": "a",
+      "carry": {
+       "value": "10.244.1.21",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "main.db → 10.244.1.21"
+     },
+     "hp": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "p"
+     },
+     "hq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "q",
+      "via": [
+       [
+        -22,
+        11.6
+       ]
+      ]
+     },
+     "ap": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "from": "a",
+      "to": "p"
+     }
+    },
+    "memo": null
+   },
+   "description": "클러스터 DNS에서 주문 파드로 main.db의 주소 10.244.1.21이 돌아오고, 주문 파드에서 main 파드로 요청이 바로 갑니다. 그 파드가 초록이 되고 요청 받음이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 가지 답",
+   "role": "정리",
+   "title": "이름은 클러스터 IP나 파드 주소가 됩니다",
+   "body": "짧은 이름에는 자기 쿠버네티스 네임스페이스가 붙고, 다른 쪽은 이름에 붙여 부릅니다. 보통 서비스의 이름은 클러스터 IP 하나로 바뀝니다. 헤드리스 서비스의 이름으로는 파드의 주소를 바로 받습니다.",
+   "takeaway": "주문 파드에서 나간 두 화살표가 어디에 닿는지 견줘 보세요.",
+   "chips": [
+    [
+     "부른 이름",
+     "둘 다"
+    ],
+    [
+     "찾는 곳",
+     "shop"
+    ],
+    [
+     "받은 주소",
+     "저마다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": 8.7,
+      "dy": 7.7,
+      "text": "주문 파드",
+      "sub": "search 1. shop.svc.cluster.local 2. svc.cluster.local",
+      "align": "center"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "server-cog",
+      "name": "payment",
+      "sub": "10.96.0.10",
+      "nameSide": "right",
+      "role": "namespace: shop",
+      "tagGap": 33,
+      "tag": "요청 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "cluster-dns",
+      "name": false,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "dn": {
+      "type": "label",
+      "at": "d",
+      "dx": 3.75,
+      "dy": -3.75,
+      "text": "클러스터 DNS",
+      "align": "center"
+     },
+     "h": {
+      "type": "device",
+      "size": "small",
+      "icon": "headless-service",
+      "name": "db",
+      "sub": "헤드리스 서비스",
+      "nameSide": "right",
+      "tag": null,
+      "tagTone": null,
+      "role": "namespace: shop",
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "main 파드",
+      "sub": "10.244.1.21",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "요청 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tagGap": 33
+     },
+     "q": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "copy 파드",
+      "sub": "10.244.2.22",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": null,
+      "tagTone": null,
+      "role": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "as": {
+      "from": "a",
+      "to": "s1",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ad": {
+      "from": "d",
+      "to": "a",
+      "reference": true
+     },
+     "hp": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "p"
+     },
+     "hq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "from": "h",
+      "to": "q",
+      "via": [
+       [
+        -22,
+        11.6
+       ]
+      ]
+     },
+     "ap": {
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "a",
+      "to": "p"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 파드에서 화살표 둘이 나갑니다. 하나는 클러스터 IP 10.96.0.10이 있는 payment에, 하나는 헤드리스 서비스 db 뒤의 main 파드에 닿습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "d": [0, -24.6], "s1": [0, 19], "s2": [-9.2, 19], "h": [-13, 11.6], "p": [-13, 0], "q": [-22, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -6600,6 +6600,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "kubernetes/services"
+            },
+            {
+              "id": "28",
+              "ref": "kubernetes/cluster-dns"
             }
           ]
         },
@@ -6611,11 +6615,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6628,7 +6632,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6641,11 +6645,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6658,11 +6662,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24090,6 +24094,22 @@ const courseCatalog = {
           "page": "kubernetes/rollout-history.html"
         },
         {
+          "id": "cluster-dns",
+          "title": "짧은 이름이 우리 팀 서비스에 닿는 까닭",
+          "titleEn": "Why a short name reaches our own service",
+          "question": "주문 파드가 그냥 'payment'라고만 불렀는데, 어떻게 다른 팀이 아니라 자기 쿠버네티스 네임스페이스의 결제 서비스에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/services",
+            "kubernetes/namespaces",
+            "network/dns",
+            "network/dns-names",
+            "linux/name-lookup",
+            "parallel-distributed/service-discovery"
+          ],
+          "page": "kubernetes/cluster-dns.html"
+        },
+        {
           "id": "owners-finalizers",
           "title": "파이널라이저",
           "titleEn": "Finalizer",
@@ -27740,6 +27760,7 @@ const courseCatalog = {
     "kubernetes/owners-finalizers": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/services": "kubernetes",
+    "kubernetes/cluster-dns": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
