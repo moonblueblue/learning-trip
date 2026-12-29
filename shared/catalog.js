@@ -6739,6 +6739,10 @@ const courseCatalog = {
             {
               "id": "55",
               "ref": "kubernetes/vpa"
+            },
+            {
+              "id": "56",
+              "ref": "kubernetes/node-autoscaling"
             }
           ]
         },
@@ -6750,11 +6754,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -25174,6 +25178,22 @@ const courseCatalog = {
           "page": "kubernetes/hpa.html"
         },
         {
+          "id": "node-autoscaling",
+          "title": "워커 노드를 빌려 오고 돌려주는 확장기",
+          "titleEn": "An autoscaler that rents nodes and gives them back",
+          "question": "늘어난 파드가 놓일 자리가 없어 Pending 으로 쌓이면 워커 노드를 누가 더 빌려 오고, 밤에 워커 노드가 놀면 누가 돌려줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-scheduling",
+            "kubernetes/resource-requests",
+            "kubernetes/hpa",
+            "server-cloud/autoscaling",
+            "server-cloud/consolidation",
+            "server-cloud/capacity"
+          ],
+          "page": "kubernetes/node-autoscaling.html"
+        },
+        {
           "id": "vpa",
           "title": "파드 하나의 크기를 쓴 양에 맞추기",
           "titleEn": "Fitting the size of one pod to its use",
@@ -30497,6 +30517,7 @@ const courseCatalog = {
     "kubernetes/node-pressure-eviction": "kubernetes",
     "kubernetes/hpa": "kubernetes",
     "kubernetes/vpa": "kubernetes",
+    "kubernetes/node-autoscaling": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
