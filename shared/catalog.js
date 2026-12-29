@@ -6994,6 +6994,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "devops/slo-alerts"
+            },
+            {
+              "id": "44",
+              "ref": "devops/on-call"
             }
           ]
         },
@@ -7005,15 +7009,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/throughput"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/instability"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25776,6 +25780,19 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "devops/slo-alerts.html"
+        },
+        {
+          "id": "on-call",
+          "title": "당직",
+          "titleEn": "On-call duty",
+          "question": "하루 24시간 일주일 내내 누군가 경보를 받을 수 있게 하려면 몇 명이 돌아가며 맡아야 하고, 맡은 사람에게는 무엇이 보장되어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/alerts",
+            "devops/slo-alerts",
+            "linux/sysadmin"
+          ],
+          "page": "devops/on-call.html"
         }
       ]
     },
@@ -30324,6 +30341,7 @@ const courseCatalog = {
     "devops/budget-policy": "devops",
     "devops/alerts": "devops",
     "devops/slo-alerts": "devops",
+    "devops/on-call": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
