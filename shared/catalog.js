@@ -7751,6 +7751,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "machine-learning/decision-boundary"
+            },
+            {
+              "id": "35",
+              "ref": "machine-learning/multiclass-softmax"
             }
           ]
         }
@@ -27341,6 +27345,19 @@ const courseCatalog = {
             "machine-learning/feature-vector"
           ],
           "page": "machine-learning/decision-boundary.html"
+        },
+        {
+          "id": "multiclass-softmax",
+          "title": "소프트맥스",
+          "titleEn": "Softmax",
+          "question": "모터의 상태를 '정상'·'베어링 닳음'·'축 휨' 셋 가운데 하나로 맞혀야 한다면, 두 갈래용 로지스틱 회귀로 어떻게 해낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/logistic-regression",
+            "machine-learning/logistic-log-loss",
+            "ai-search-reasoning/restarts-annealing"
+          ],
+          "page": "machine-learning/multiclass-softmax.html"
         }
       ]
     },
@@ -29412,6 +29429,7 @@ const courseCatalog = {
     "machine-learning/logistic-regression": "machine-learning",
     "machine-learning/logistic-log-loss": "machine-learning",
     "machine-learning/decision-boundary": "machine-learning",
+    "machine-learning/multiclass-softmax": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
