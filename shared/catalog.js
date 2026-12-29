@@ -6615,10 +6615,14 @@ const courseCatalog = {
             },
             {
               "id": "31",
-              "ref": "kubernetes/network-policies"
+              "ref": "kubernetes/ingress"
             },
             {
               "id": "32",
+              "ref": "kubernetes/network-policies"
+            },
+            {
+              "id": "33",
               "ref": "kubernetes/topology-routing"
             }
           ]
@@ -6631,11 +6635,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6648,7 +6652,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6661,11 +6665,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6678,11 +6682,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24405,6 +24409,25 @@ const courseCatalog = {
             "computer-architecture/latency-numbers"
           ],
           "page": "kubernetes/topology-routing.html"
+        },
+        {
+          "id": "ingress",
+          "title": "규칙 한 장으로 여러 서비스에 나누기",
+          "titleEn": "One sheet of rules for many services",
+          "question": "shop.example.com/order는 주문 서비스로, /pay는 결제 서비스로 보내되 부하 분산기는 하나만 쓰려면, 어디에 무엇을 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/service-types",
+            "kubernetes/services",
+            "parallel-distributed/reverse-proxy",
+            "network/internet-layers",
+            "parallel-distributed/request-routing",
+            "network/uri",
+            "security/tls",
+            "security/certificates",
+            "network/sockets"
+          ],
+          "page": "kubernetes/ingress.html"
         }
       ]
     },
@@ -28528,6 +28551,7 @@ const courseCatalog = {
     "kubernetes/cluster-dns": "kubernetes",
     "kubernetes/service-types": "kubernetes",
     "kubernetes/pod-network": "kubernetes",
+    "kubernetes/ingress": "kubernetes",
     "kubernetes/network-policies": "kubernetes",
     "kubernetes/topology-routing": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
