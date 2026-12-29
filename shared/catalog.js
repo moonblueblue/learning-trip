@@ -7121,6 +7121,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "ai-search-reasoning/min-conflicts"
+            },
+            {
+              "id": "33",
+              "ref": "ai-search-reasoning/problem-structure"
             }
           ]
         }
@@ -24555,6 +24559,22 @@ const courseCatalog = {
             "ai-search-reasoning/restarts-annealing"
           ],
           "page": "ai-search-reasoning/min-conflicts.html"
+        },
+        {
+          "id": "problem-structure",
+          "title": "문제 구조",
+          "titleEn": "Problem structure",
+          "question": "시험 시간표의 제약 그래프에서 영어 한 과목만 지우면 사이클이 하나도 남지 않는다면, 그 모양을 써서 되돌아가지 않고 풀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/forward-checking",
+            "ai-search-reasoning/constraint-propagation-candidates",
+            "algorithms/backtracking",
+            "algorithms/topological-sort",
+            "math/trees-math",
+            "math/paths-cycles"
+          ],
+          "page": "ai-search-reasoning/problem-structure.html"
         }
       ]
     },
@@ -25903,6 +25923,7 @@ const courseCatalog = {
     "ai-search-reasoning/csp-ordering": "ai-search-reasoning",
     "ai-search-reasoning/constraint-propagation-candidates": "ai-search-reasoning",
     "ai-search-reasoning/forward-checking": "ai-search-reasoning",
-    "ai-search-reasoning/min-conflicts": "ai-search-reasoning"
+    "ai-search-reasoning/min-conflicts": "ai-search-reasoning",
+    "ai-search-reasoning/problem-structure": "ai-search-reasoning"
   }
 };
