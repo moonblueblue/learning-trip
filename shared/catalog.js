@@ -6719,6 +6719,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "kubernetes/taints-tolerations"
+            },
+            {
+              "id": "51",
+              "ref": "kubernetes/priority-preemption"
             }
           ]
         },
@@ -6730,11 +6734,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24921,6 +24925,21 @@ const courseCatalog = {
             "computer-architecture/benchmarks"
           ],
           "page": "kubernetes/metrics.html"
+        },
+        {
+          "id": "priority-preemption",
+          "title": "급한 파드에게 비켜 주는 자리",
+          "titleEn": "Making room for an urgent pod",
+          "question": "자리가 꽉 찬 클러스터에 급한 결제 파드가 오면, 누가 자리를 비켜 주고 그 파드는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-scheduling",
+            "kubernetes/graceful-shutdown",
+            "os/scheduler",
+            "os/mlfq",
+            "algorithms/heaps"
+          ],
+          "page": "kubernetes/priority-preemption.html"
         }
       ]
     },
@@ -29798,6 +29817,7 @@ const courseCatalog = {
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
     "kubernetes/taints-tolerations": "kubernetes",
+    "kubernetes/priority-preemption": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
