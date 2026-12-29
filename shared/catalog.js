@@ -8239,6 +8239,26 @@ const courseCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "ai-systems",
+      "title": "AI 시스템·서빙",
+      "titleEn": "AI systems & serving",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "모델 서빙과 데이터",
+          "titleEn": "Data & serving",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "ai-systems/model-to-service"
+            }
+          ]
+        }
+      ]
     }
   ],
   "topics": [
@@ -28668,6 +28688,31 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "ai-systems",
+      "title": "AI 시스템·서빙",
+      "titleEn": "AI systems & serving",
+      "lessons": [
+        {
+          "id": "model-to-service",
+          "title": "모델 서빙",
+          "titleEn": "Model serving",
+          "question": "연구실 노트북에서 사진 속 글자를 3초 만에 번역해 칭찬받은 모델을 하루 100만 명이 쓰는 휴대폰 앱에 넣으려면, 모델 파일 말고 무엇이 더 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/client-server",
+            "machine-learning/learn-from-examples",
+            "machine-learning/ml-workflow",
+            "software-engineering/reliability",
+            "software-engineering/quality-attributes",
+            "parallel-distributed/scaling-out",
+            "ai-intro/autonomy-adaptivity",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "ai-systems/model-to-service.html"
+        }
+      ]
+    },
+    {
       "id": "ai",
       "title": "인공지능",
       "titleEn": "Artificial intelligence",
@@ -30213,6 +30258,7 @@ const courseCatalog = {
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
     "robotics/friction": "robotics",
-    "llm-agents/inverted-index": "llm-agents"
+    "llm-agents/inverted-index": "llm-agents",
+    "ai-systems/model-to-service": "ai-systems"
   }
 };
