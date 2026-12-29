@@ -7450,6 +7450,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "machine-learning/least-loss"
+            },
+            {
+              "id": "13",
+              "ref": "machine-learning/gradient-descent"
             }
           ]
         }
@@ -25873,6 +25877,24 @@ const courseCatalog = {
             "math/inverse-matrix"
           ],
           "page": "machine-learning/least-loss.html"
+        },
+        {
+          "id": "gradient-descent",
+          "title": "경사 하강법",
+          "titleEn": "Gradient descent",
+          "question": "가중치 0 에서 출발해 손실 그래프의 바닥을 찾아가야 하는데 그래프 전체는 볼 수 없고 지금 자리의 기울기만 셈할 수 있다면, 어느 쪽으로 얼마나 옮겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/least-loss",
+            "machine-learning/squared-error",
+            "machine-learning/linear-regression",
+            "math/rate-of-change",
+            "math/extrema",
+            "math/partial-gradient",
+            "ai-search-reasoning/hill-climbing",
+            "ai-search-reasoning/local-optima"
+          ],
+          "page": "machine-learning/gradient-descent.html"
         }
       ]
     },
@@ -27429,6 +27451,7 @@ const courseCatalog = {
     "machine-learning/squared-error": "machine-learning",
     "machine-learning/feature-vector": "machine-learning",
     "machine-learning/least-loss": "machine-learning",
+    "machine-learning/gradient-descent": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
