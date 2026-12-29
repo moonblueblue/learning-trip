@@ -7811,6 +7811,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "reinforcement-learning",
+      "title": "강화학습",
+      "titleEn": "Reinf. learning",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "강화학습과 밴딧",
+          "titleEn": "RL & bandits",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "reinforcement-learning/what-rl-does"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "robotics",
       "title": "로봇공학",
       "titleEn": "Robotics",
@@ -27147,6 +27167,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "reinforcement-learning",
+      "title": "강화학습",
+      "titleEn": "Reinforcement Learning",
+      "lessons": [
+        {
+          "id": "what-rl-does",
+          "title": "보상으로 배우기",
+          "titleEn": "Rewards",
+          "question": "강아지에게 '앉아'를 가르칠 때 앉는 모습을 보여 주는 대신 앉았을 때만 간식을 주면 강아지는 무엇을 배우고, 컴퓨터도 정답 없이 이렇게 배울 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/learning-kinds",
+            "ai-intro/agents",
+            "ai-intro/learning-agent"
+          ],
+          "page": "reinforcement-learning/what-rl-does.html"
+        }
+      ]
+    },
+    {
       "id": "robotics",
       "title": "로봇공학",
       "titleEn": "Robotics",
@@ -28841,6 +28881,7 @@ const courseCatalog = {
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
+    "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
