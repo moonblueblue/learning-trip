@@ -6949,6 +6949,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "devops/golden-signals"
+            },
+            {
+              "id": "37",
+              "ref": "devops/latency-distributions"
             }
           ]
         },
@@ -6960,15 +6964,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "devops/throughput"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "devops/instability"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25556,6 +25560,20 @@ const courseCatalog = {
             "network/http"
           ],
           "page": "devops/golden-signals.html"
+        },
+        {
+          "id": "latency-distributions",
+          "title": "지연 분포",
+          "titleEn": "Latency distribution",
+          "question": "서버 열 대가 저마다 잰 p99 를 평균 내면, 서비스 전체의 p99 가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/golden-signals",
+            "parallel-distributed/tail-latency",
+            "math/histograms",
+            "math/center"
+          ],
+          "page": "devops/latency-distributions.html"
         }
       ]
     },
@@ -29960,6 +29978,7 @@ const courseCatalog = {
     "devops/monitoring": "devops",
     "devops/black-white-box": "devops",
     "devops/golden-signals": "devops",
+    "devops/latency-distributions": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
