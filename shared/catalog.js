@@ -6280,6 +6280,10 @@ const courseCatalog = {
             },
             {
               "id": "40",
+              "ref": "storage/storage-classes"
+            },
+            {
+              "id": "41",
               "ref": "storage/object-lock"
             }
           ]
@@ -6292,19 +6296,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6317,19 +6321,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/clones"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6342,35 +6346,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/backup-window"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/dedup"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6383,11 +6387,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/sanitization"
             }
           ]
@@ -22765,6 +22769,20 @@ const courseCatalog = {
             "os/data-protection"
           ],
           "page": "storage/object-lock.html"
+        },
+        {
+          "id": "storage-classes",
+          "title": "스토리지 등급",
+          "titleEn": "Storage class",
+          "question": "올린 지 1년 지난 사진은 거의 아무도 보지 않는데, 처음과 같은 값을 계속 내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/object-versions",
+            "storage/where-to-keep",
+            "server-cloud/bill",
+            "computer-architecture/hierarchy"
+          ],
+          "page": "storage/storage-classes.html"
         }
       ]
     },
@@ -25705,6 +25723,7 @@ const courseCatalog = {
     "storage/multipath": "storage",
     "storage/buckets": "storage",
     "storage/object-versions": "storage",
+    "storage/storage-classes": "storage",
     "storage/object-lock": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
