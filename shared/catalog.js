@@ -8003,6 +8003,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "machine-learning/curse-of-dimensionality"
+            },
+            {
+              "id": "48",
+              "ref": "machine-learning/svm-margin"
             }
           ]
         }
@@ -28480,6 +28484,20 @@ const courseCatalog = {
             "math/basis-dimension"
           ],
           "page": "machine-learning/curse-of-dimensionality.html"
+        },
+        {
+          "id": "svm-margin",
+          "title": "서포트 벡터 머신",
+          "titleEn": "Support vector machine",
+          "question": "두 무리를 오류 없이 가르는 직선이 여럿 있을 때, 어느 직선이 처음 보는 예시를 가장 덜 틀릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/decision-boundary",
+            "machine-learning/l2-regularization",
+            "machine-learning/hyperparameters",
+            "machine-learning/fit-diagnosis"
+          ],
+          "page": "machine-learning/svm-margin.html"
         }
       ]
     },
@@ -30875,6 +30893,7 @@ const courseCatalog = {
     "machine-learning/prior-regularization": "machine-learning",
     "machine-learning/nearest-neighbors": "machine-learning",
     "machine-learning/curse-of-dimensionality": "machine-learning",
+    "machine-learning/svm-margin": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
