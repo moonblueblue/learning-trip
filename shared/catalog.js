@@ -7930,6 +7930,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "machine-learning/likelihood-losses"
+            },
+            {
+              "id": "45",
+              "ref": "machine-learning/prior-regularization"
             }
           ]
         }
@@ -28150,6 +28154,21 @@ const courseCatalog = {
             "math/uniform-binomial"
           ],
           "page": "machine-learning/likelihood-losses.html"
+        },
+        {
+          "id": "prior-regularization",
+          "title": "사후 분포",
+          "titleEn": "Posterior distribution",
+          "question": "문을 연 지 사흘 된 새 가게의 가중치를 정할 때 '가중치는 0 근처일 것'이라는 믿음을 함께 넣으면, L2 정칙화와 무엇이 같을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/l2-regularization",
+            "machine-learning/likelihood-losses",
+            "math/map-estimation",
+            "math/frequentist-bayesian",
+            "math/continuous-normal"
+          ],
+          "page": "machine-learning/prior-regularization.html"
         }
       ]
     },
@@ -30436,6 +30455,7 @@ const courseCatalog = {
     "machine-learning/naive-bayes-counts": "machine-learning",
     "machine-learning/generative-discriminative": "machine-learning",
     "machine-learning/likelihood-losses": "machine-learning",
+    "machine-learning/prior-regularization": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
