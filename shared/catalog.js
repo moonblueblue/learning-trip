@@ -7775,6 +7775,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "machine-learning/confusion-matrix"
+            },
+            {
+              "id": "37",
+              "ref": "machine-learning/accuracy-precision-recall"
             }
           ]
         }
@@ -27455,6 +27459,18 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "machine-learning/confusion-matrix.html"
+        },
+        {
+          "id": "accuracy-precision-recall",
+          "title": "분류 정밀도·재현율",
+          "titleEn": "Precision and recall",
+          "question": "모든 모터를 '정상'이라고만 하는 모델도 1,000대 가운데 980대를 맞히는데, 고장 예측기로 쓸 만할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/confusion-matrix",
+            "math/bayes"
+          ],
+          "page": "machine-learning/accuracy-precision-recall.html"
         }
       ]
     },
@@ -29545,6 +29561,7 @@ const courseCatalog = {
     "machine-learning/decision-boundary": "machine-learning",
     "machine-learning/multiclass-softmax": "machine-learning",
     "machine-learning/confusion-matrix": "machine-learning",
+    "machine-learning/accuracy-precision-recall": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
