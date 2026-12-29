@@ -6656,6 +6656,10 @@ const courseCatalog = {
             },
             {
               "id": "39",
+              "ref": "kubernetes/statefulset"
+            },
+            {
+              "id": "40",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6668,7 +6672,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6681,11 +6685,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6698,11 +6702,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24621,6 +24625,22 @@ const courseCatalog = {
           "page": "kubernetes/storage-classes.html"
         },
         {
+          "id": "statefulset",
+          "title": "다시 만들어져도 제 디스크를 되찾는 파드",
+          "titleEn": "Pods that get their own disk back",
+          "question": "DB 파드 세 개가 다시 만들어져도 db-0은 늘 db-0이라는 이름과 자기 디스크를 되찾게 하려면, 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/replicas",
+            "kubernetes/cluster-dns",
+            "kubernetes/pv-pvc",
+            "kubernetes/storage-classes",
+            "parallel-distributed/leader-follower",
+            "database/replication"
+          ],
+          "page": "kubernetes/statefulset.html"
+        },
+        {
           "id": "csi-snapshots",
           "title": "CSI 와 스냅숏",
           "titleEn": "CSI, snapshots",
@@ -29108,6 +29128,7 @@ const courseCatalog = {
     "kubernetes/pv-pvc": "kubernetes",
     "kubernetes/storage-classes": "kubernetes",
     "kubernetes/csi-snapshots": "kubernetes",
+    "kubernetes/statefulset": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
