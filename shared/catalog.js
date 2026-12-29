@@ -6527,6 +6527,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "kubernetes/pods"
+            },
+            {
+              "id": "17",
+              "ref": "kubernetes/replicas"
             }
           ]
         }
@@ -23294,6 +23298,21 @@ const courseCatalog = {
             "parallel-distributed/sharding-tradeoffs"
           ],
           "page": "kubernetes/namespaces.html"
+        },
+        {
+          "id": "replicas",
+          "title": "파드 복제본",
+          "titleEn": "Pod replica",
+          "question": "'주문 앱 파드는 늘 세 개'라고 맡겨 두면 하나를 지웠을 때는 새 파드가 생기고, 같은 레이블을 단 파드를 손으로 하나 더 만들면 하나가 사라지는데, 무엇이 무엇을 세어 그렇게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/labels-selectors",
+            "kubernetes/controllers",
+            "kubernetes/api-objects",
+            "server-cloud/autoscaling"
+          ],
+          "page": "kubernetes/replicas.html"
         }
       ]
     },
@@ -26150,6 +26169,7 @@ const courseCatalog = {
     "kubernetes/labels-selectors": "kubernetes",
     "kubernetes/namespaces": "kubernetes",
     "kubernetes/pods": "kubernetes",
+    "kubernetes/replicas": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
