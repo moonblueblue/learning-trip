@@ -8260,6 +8260,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "reinforcement-learning/grid-value-iteration"
+            },
+            {
+              "id": "20",
+              "ref": "reinforcement-learning/generalized-policy-iteration"
             }
           ]
         }
@@ -29017,6 +29021,24 @@ const courseCatalog = {
             "reinforcement-learning/reward-discount-return"
           ],
           "page": "reinforcement-learning/grid-value-iteration.html"
+        },
+        {
+          "id": "generalized-policy-iteration",
+          "title": "일반화된 정책 반복",
+          "titleEn": "Generalized policy iteration",
+          "question": "정책 평가를 끝까지 하지 않고 한두 번만 한 뒤 바로 정책을 고치거나, 칸을 차례대로가 아니라 아무 차례로 고쳐도 최적 정책에 닿을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/iterative-policy-evaluation",
+            "reinforcement-learning/policy-evaluation-improvement",
+            "reinforcement-learning/grid-value-iteration",
+            "reinforcement-learning/optimal-policy-value",
+            "algorithms/dynamic",
+            "algorithms/tractable",
+            "machine-learning/curse-of-dimensionality",
+            "algorithms/greedy"
+          ],
+          "page": "reinforcement-learning/generalized-policy-iteration.html"
         }
       ]
     },
@@ -30870,6 +30892,7 @@ const courseCatalog = {
     "reinforcement-learning/iterative-policy-evaluation": "reinforcement-learning",
     "reinforcement-learning/policy-evaluation-improvement": "reinforcement-learning",
     "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
+    "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
