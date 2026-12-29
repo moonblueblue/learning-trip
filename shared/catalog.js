@@ -7504,6 +7504,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "machine-learning/learning-rate"
+            },
+            {
+              "id": "15",
+              "ref": "machine-learning/minibatch-epoch"
             }
           ]
         }
@@ -26101,6 +26105,21 @@ const courseCatalog = {
             "machine-learning/least-loss"
           ],
           "page": "machine-learning/learning-rate.html"
+        },
+        {
+          "id": "minibatch-epoch",
+          "title": "미니배치와 에폭",
+          "titleEn": "Minibatches and epochs",
+          "question": "기록이 730일이 아니라 1,000만 줄이라면, 한 걸음 옮길 때마다 1,000만 줄의 손실을 모두 셈해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/gradient-descent",
+            "machine-learning/learning-rate",
+            "machine-learning/examples-features-labels",
+            "math/sampling-bias",
+            "programming/random"
+          ],
+          "page": "machine-learning/minibatch-epoch.html"
         }
       ]
     },
@@ -27738,6 +27757,7 @@ const courseCatalog = {
     "machine-learning/least-loss": "machine-learning",
     "machine-learning/gradient-descent": "machine-learning",
     "machine-learning/learning-rate": "machine-learning",
+    "machine-learning/minibatch-epoch": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
