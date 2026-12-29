@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="프로세스는 살아 있는데 요청마다 30초씩 멈추는 주문 앱을, 쿠버네티스는 어떻게 알아채고 무엇을 할까요?">
+<title>프로브</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=599a788b7caf5113"></script>
+<script defer blocking="render" src="./probes.en.js?v=e901f34bf73bd850"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 파드의 한살이</p>
+    <h1>프로브</h1>
+    <p>프로세스는 살아 있는데 요청마다 30초씩 멈추는 주문 앱을, 쿠버네티스는 어떻게 알아채고 무엇을 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">kubelet이 앱에 묻는 세 가지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">kubelet이 앱에 묻는 세 가지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/probes.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 프로브는 kubelet이 하는 상태 확인이다. 기록의 livenessProbe, readinessProbe, startupProbe 칸에 적는다. 묻는 방법은 httpGet /healthz, tcpSocket, exec(컨테이너 안에서 명령 실행), grpc 가운데 골라 어느 프로브에나 쓸 수 있다. periodSeconds는 묻는 간격, failureThreshold는 몇 번 이어서 실패하면 실패로 볼지, timeoutSeconds는 답을 기다리는 시간이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "프로세스는 살아 있는데 요청마다 30초씩 멈추는 주문 앱을, 쿠버네티스는 어떻게 알아채고 무엇을 할까요?",
+ "terms": [
+  {
+   "term": "활성 프로브",
+   "meaning": "살아 있는지 주기적으로 묻고, 실패가 이어지면 컨테이너를 다시 띄우는 검사",
+   "step": 2
+  },
+  {
+   "term": "준비성 프로브",
+   "meaning": "요청을 받을 준비가 됐는지 묻고, 실패하면 요청 대상에서만 빼는 검사",
+   "step": 4
+  },
+  {
+   "term": "시작 프로브",
+   "meaning": "다 떴는지 묻고, 성공하기 전에는 다른 두 검사를 미루는 검사",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱이 멈춤",
+   "role": "문제",
+   "title": "프로세스가 살아 있어 아무도 손대지 않습니다",
+   "body": "주문 앱 1은 요청을 받을 때마다 30초씩 멈춥니다. 하지만 프로세스는 끝나지 않았습니다. kubelet은 끝난 컨테이너만 다시 띄우므로 그대로 둡니다. 멈춘 것을 어떻게 알아챌까요?",
+   "takeaway": "앱 1 위의 글과 kubelet 이름 아래의 글을 함께 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "없음"
+    ],
+    [
+     "앱 1",
+     "30초 멈춤"
+    ],
+    [
+     "하는 일",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "재시작 정책: Always",
+       "검사 없음"
+      ],
+      "w": 166,
+      "rowGap": -5
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": "프로세스 있음",
+      "tint": null,
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "30초 멈춤",
+      "tagTone": "amber",
+      "done": null,
+      "harmed": null,
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "sub": null,
+      "tint": "yellow"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "k"
+     },
+     "ka": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "b",
+      "to": "a"
+     },
+     "bc": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래 부하 분산기에서 주문이 화살표를 따라 가운데 주문 앱 1에 닿고, 앱이 노란색이 되며 30초 멈춤이라고 뜹니다. 왼쪽 아래 kubelet에는 프로세스 있음이라고 적혀 있고 앱과 회색 선으로만 이어져 있습니다. 주문 앱의 기록에는 재시작 정책: Always, 검사 없음이라고 적혀 있습니다. 부하 분산기 오른쪽 위에는 주문 앱 2가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱에 묻기",
+   "role": "해 보기",
+   "title": "직접 물어보니 답이 없습니다",
+   "body": "기록에 활성 프로브를 적었습니다. 그러면 kubelet이 10초마다 앱에 HTTP 요청을 보내 살아 있는지 묻습니다. 멈춘 앱은 1초 안에 답하지 못하고, 이런 실패가 세 번 이어졌습니다.",
+   "takeaway": "kubelet에서 앱으로 가는 새 화살표의 이름을 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "살아 있나"
+    ],
+    [
+     "앱 1",
+     "실패 3번"
+    ],
+    [
+     "하는 일",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "재시작 정책: Always",
+       "활성 프로브: HTTP"
+      ],
+      "w": 166,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "sub": "10초마다 물음",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "답 없음 3번",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "carry": {
+       "value": "활성 프로브 칸",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "r",
+      "to": "k"
+     },
+     "ka": {
+      "carry": {
+       "value": "살아 있나?",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "활성 프로브",
+      "labelTone": "teal",
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "reference": true,
+      "from": "b",
+      "to": "a"
+     },
+     "bc": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "기록의 둘째 줄이 활성 프로브: HTTP로 바뀌었고 kubelet에는 10초마다 물음이라고 적혀 있습니다. 활성 프로브라는 이름이 붙은 화살표가 kubelet에서 주문 앱 1에 닿고, 앱이 붉어지며 답 없음 3번이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실패한 뒤",
+   "role": "답",
+   "title": "컨테이너를 다시 띄웁니다",
+   "body": "활성 프로브의 실패가 정한 횟수만큼 이어지면 kubelet은 그 컨테이너를 끝내고 다시 띄웁니다. 새로 뜬 앱은 바로 답합니다. 프로세스가 살아 있어도, 답이 없으면 죽은 것으로 보고 손을 쓴 것입니다.",
+   "takeaway": "앱의 색이 무엇이 닿은 뒤에 바뀌는지 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "살아 있나"
+    ],
+    [
+     "앱 1",
+     "답함"
+    ],
+    [
+     "하는 일",
+     "다시 띄움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "재시작 정책: Always",
+       "활성 프로브: HTTP"
+      ],
+      "w": 166,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "sub": "10초마다 물음",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "재시작 1번",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": true
+     },
+     "ka": {
+      "carry": {
+       "value": "끝내고 새로 띄움",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "다시 띄움",
+      "labelTone": "amber",
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "reference": true,
+      "from": "b",
+      "to": "a"
+     },
+     "bc": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "화살표가 kubelet에서 주문 앱 1에 닿고, 앱이 붉은색에서 초록으로 바뀌며 재시작 1번이라고 뜹니다. 화살표에는 다시 띄움이라고 적혀 있습니다. 부하 분산기와 주문 앱 2는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "준비 묻기",
+   "role": "사례",
+   "title": "준비가 안 됐으면 요청만 끊습니다",
+   "body": "앱이 DB와 잠시 끊겨 주문을 못 받는 때도 있습니다. 다시 띄워도 나아지지 않는 일입니다. 준비성 프로브는 TCP 연결 등으로 받을 준비가 됐는지 묻고, 실패하면 다시 띄우지 않고 요청 대상에서만 뺍니다.",
+   "takeaway": "앱 1로 가던 선과 앱 2로 가는 화살표를 견줘 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "준비됐나"
+    ],
+    [
+     "앱 1",
+     "준비 안 됨"
+    ],
+    [
+     "하는 일",
+     "요청만 끊음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "활성 프로브: HTTP",
+       "준비성 프로브: TCP"
+      ],
+      "w": 166,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "sub": "10초마다 물음",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "준비 안 됨",
+      "tagTone": "amber",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "yellow"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "carry": {
+       "value": "준비성 프로브 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ka": {
+      "carry": {
+       "value": "준비됐나?",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "준비성 프로브",
+      "labelTone": "teal",
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "bc": {
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "b",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "기록에 준비성 프로브: TCP가 더해졌습니다. 준비성 프로브라는 이름의 화살표가 주문 앱 1에 닿고 준비 안 됨이라고 뜹니다. 앱은 끝내지지 않고 노란색으로 떠 있습니다. 부하 분산기에서 앱 1로 가던 선은 붉은 가위표로 끊겼고, 주문은 오른쪽 위 주문 앱 2로 갑니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "느린 앱",
+   "role": "사례",
+   "title": "느리게 뜨는 앱은 뜨다가 끝내집니다",
+   "body": "이번 앱은 뜨는 데 2분이 걸립니다. 그런데 활성 프로브가 10초마다 물어 세 번 실패하면, 30초 만에 다시 띄웁니다. 앱은 다 뜨지 못한 채 재시작만 되풀이합니다.",
+   "takeaway": "앱 위의 재시작 횟수와 그것을 만든 화살표를 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "살아 있나"
+    ],
+    [
+     "앱 1",
+     "뜨는 중"
+    ],
+    [
+     "하는 일",
+     "다시 띄움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "활성 프로브: HTTP",
+       "준비성 프로브: TCP"
+      ],
+      "w": 166,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal"
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "sub": "10초마다 물음",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "뜨다가 재시작 4번",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": true
+     },
+     "ka": {
+      "carry": {
+       "value": "살아 있나?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "활성 프로브",
+      "labelTone": "teal",
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "활성 프로브라는 이름의 화살표가 kubelet에서 주문 앱 1에 닿고, 앱이 붉어지며 뜨다가 재시작 4번이라고 뜹니다. 부하 분산기에서 앱 1로 가는 선은 끊긴 그대로이고 주문은 앱 2로만 이어집니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뜰 때까지",
+   "role": "사례",
+   "title": "다 뜰 때까지 두 검사를 미룹니다",
+   "body": "시작 프로브는 앱이 다 떴는지만 묻고, 성공할 때까지 활성과 준비성 프로브를 미룹니다. 30회까지 10초마다 물으면 30 × 10초 = 300초를 줍니다. 2분 걸리는 앱도 끝까지 뜰 수 있습니다.",
+   "takeaway": "kubelet 이름 아래의 글과 기록의 셋째 줄 옆을 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "다 떴나"
+    ],
+    [
+     "앱 1",
+     "뜨는 중"
+    ],
+    [
+     "하는 일",
+     "둘을 미룸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "활성 프로브: HTTP",
+       "준비성 프로브: TCP",
+       "시작 프로브: 명령"
+      ],
+      "w": 166,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "30회 × 10초 = 300초",
+       "tone": "amber",
+       "gap": 9
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "sub": "활성·준비성은 미룸",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "뜨는 중",
+      "tagTone": "amber",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "yellow"
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "carry": {
+       "value": "시작 프로브 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ka": {
+      "carry": {
+       "value": "다 떴나?",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "시작 프로브",
+      "labelTone": "teal",
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "from": "a",
+      "to": "b",
+      "cut": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기록에 시작 프로브: 명령이 더해졌고 그 줄 옆에 30회 × 10초 = 300초라고 적혀 있습니다. kubelet에는 활성·준비성은 미룸이라고 적혀 있습니다. 시작 프로브라는 이름의 화살표가 주문 앱 1에 닿고, 앱은 노란색으로 뜨는 중이라고 떠 있습니다. 부하 분산기에서 앱 1로 가는 선은 아직 끊겨 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 가지 함께",
+   "role": "정리",
+   "title": "셋은 묻는 것도, 실패했을 때 하는 일도 다릅니다",
+   "body": "앱이 다 뜨자 미뤄 둔 두 검사가 시작되고, 준비됐다는 답이 오면 요청이 다시 갑니다. 활성에 실패하면 다시 띄우고, 준비성에 실패하면 요청만 끊고, 시작이 성공하기 전에는 둘을 미룹니다.",
+   "takeaway": "앱 1에 닿는 두 화살표가 어디서 오는지 보세요.",
+   "chips": [
+    [
+     "묻는 것",
+     "둘 다 물음"
+    ],
+    [
+     "앱 1",
+     "준비됨"
+    ],
+    [
+     "하는 일",
+     "요청 보냄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "name": "주문 앱의 기록",
+      "rows": [
+       "활성 프로브: HTTP",
+       "준비성 프로브: TCP",
+       "시작 프로브: 명령"
+      ],
+      "w": 166,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "teal",
+       "1": "teal",
+       "2": "teal"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "30회 × 10초 = 300초",
+       "tone": "amber",
+       "gap": 9
+      }
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "nameSide": "below",
+      "sub": "10초마다 물음",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 1",
+      "nameSide": "below",
+      "tag": "준비됨",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "split",
+      "name": "부하 분산기",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "container",
+      "name": "주문 앱 2",
+      "nameSide": "below",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "sub": null,
+      "tint": null
+     }
+    },
+    "links": {
+     "rk": {
+      "from": "r",
+      "to": "k",
+      "reference": true
+     },
+     "ka": {
+      "carry": {
+       "value": "두 가지 물음",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "활성, 준비성",
+      "labelTone": "teal",
+      "from": "k",
+      "to": "a"
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "carry": {
+       "value": "주문",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "kubelet에는 다시 10초마다 물음이라고 적혀 있습니다. 활성, 준비성이라는 이름의 화살표가 주문 앱 1에 닿고 앱이 초록이 되며 준비됨이라고 뜹니다. 부하 분산기에서 앱 1로 가는 선도 이어져 주문이 다시 갑니다. 기록의 세 줄은 그대로입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [13.8, -20.8], "k": [0, -20.8], "a": [0, 0], "b": [13, 0], "c": [13, 13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

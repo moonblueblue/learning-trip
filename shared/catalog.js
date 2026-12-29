@@ -6558,10 +6558,14 @@ const courseCatalog = {
             },
             {
               "id": "20",
-              "ref": "kubernetes/replicas"
+              "ref": "kubernetes/probes"
             },
             {
               "id": "21",
+              "ref": "kubernetes/replicas"
+            },
+            {
+              "id": "22",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6574,7 +6578,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6587,7 +6591,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6600,11 +6604,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6617,11 +6621,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23717,6 +23721,21 @@ const courseCatalog = {
             "os/multicore"
           ],
           "page": "kubernetes/node-affinity.html"
+        },
+        {
+          "id": "probes",
+          "title": "프로브",
+          "titleEn": "Probes",
+          "question": "프로세스는 살아 있는데 요청마다 30초씩 멈추는 주문 앱을, 쿠버네티스는 어떻게 알아채고 무엇을 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/restart-backoff",
+            "parallel-distributed/loadbalancing",
+            "network/http",
+            "network/tcp-handshake",
+            "network/ack-retransmit"
+          ],
+          "page": "kubernetes/probes.html"
         }
       ]
     },
@@ -26740,6 +26759,7 @@ const courseCatalog = {
     "kubernetes/pod-phases": "kubernetes",
     "kubernetes/restart-backoff": "kubernetes",
     "kubernetes/init-sidecar": "kubernetes",
+    "kubernetes/probes": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
