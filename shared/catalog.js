@@ -6555,6 +6555,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "저장 공간과 앱의 종류",
+          "titleEn": "Storage & workloads",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "kubernetes/daemonset"
+            }
+          ]
+        },
+        {
           "id": "06",
           "title": "설정과 자원",
           "titleEn": "Config",
@@ -6562,7 +6575,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6575,7 +6588,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "kubernetes/pod-scheduling"
             }
           ]
@@ -6588,11 +6601,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23482,6 +23495,20 @@ const courseCatalog = {
           "page": "kubernetes/replicas.html"
         },
         {
+          "id": "daemonset",
+          "title": "데몬셋",
+          "titleEn": "DaemonSets",
+          "question": "로그 수집기를 모든 워커 노드에 꼭 하나씩 띄우고 워커 노드를 새로 들이면 그 워커 노드에도 저절로 뜨게 하려면, 무엇에 맡길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/replicas",
+            "kubernetes/cluster-parts",
+            "kubernetes/labels-selectors",
+            "os/signals"
+          ],
+          "page": "kubernetes/daemonset.html"
+        },
+        {
           "id": "resource-requests",
           "title": "자원 요청",
           "titleEn": "Resource request",
@@ -26463,6 +26490,7 @@ const courseCatalog = {
     "kubernetes/pod-phases": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
+    "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/api-access": "kubernetes",
