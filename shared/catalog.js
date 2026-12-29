@@ -6760,6 +6760,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "kubernetes/rbac"
+            },
+            {
+              "id": "59",
+              "ref": "kubernetes/service-accounts"
             }
           ]
         }
@@ -25234,6 +25238,22 @@ const courseCatalog = {
             "server-cloud/tags"
           ],
           "page": "kubernetes/vpa.html"
+        },
+        {
+          "id": "service-accounts",
+          "title": "프로그램이 쓰는 계정",
+          "titleEn": "An account for programs",
+          "question": "결제 파드 안의 프로그램이 API 서버에 '이 Secret 하나 읽기'를 부탁할 때, 자기가 누구라고 밝힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/rbac",
+            "kubernetes/api-access",
+            "kubernetes/configmaps",
+            "security/oauth",
+            "server-cloud/workload-credentials",
+            "linux/accounts"
+          ],
+          "page": "kubernetes/service-accounts.html"
         }
       ]
     },
@@ -30630,6 +30650,7 @@ const courseCatalog = {
     "kubernetes/node-autoscaling": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
+    "kubernetes/service-accounts": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
