@@ -7417,6 +7417,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "ai-search-reasoning/semantic-networks"
+            },
+            {
+              "id": "45",
+              "ref": "ai-search-reasoning/default-reasoning"
             }
           ]
         },
@@ -7428,7 +7432,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7441,15 +7445,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -7553,6 +7557,26 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "machine-learning/feature-scaling"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "title": "딥러닝",
+      "titleEn": "Deep learning",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "딥러닝이 하는 일",
+          "titleEn": "Why deep",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "deep-learning/learned-features"
             }
           ]
         }
@@ -26064,6 +26088,19 @@ const courseCatalog = {
             "math/degree-direction"
           ],
           "page": "ai-search-reasoning/semantic-networks.html"
+        },
+        {
+          "id": "default-reasoning",
+          "title": "디폴트 추론",
+          "titleEn": "Default reasoning",
+          "question": "'새는 난다'고 적어 둔 지식 베이스에 '펭귄은 날지 못한다'를 더하면, 이미 끌어낸 '펭귄 핑구는 난다'는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/semantic-networks",
+            "ai-search-reasoning/proof-search",
+            "ai-search-reasoning/entailment"
+          ],
+          "page": "ai-search-reasoning/default-reasoning.html"
         }
       ]
     },
@@ -26319,6 +26356,28 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "machine-learning/feature-scaling.html"
+        }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "title": "딥러닝",
+      "titleEn": "Deep learning",
+      "lessons": [
+        {
+          "id": "learned-features",
+          "title": "표현 학습",
+          "titleEn": "Representation learning",
+          "question": "휴대폰 사진첩이 '고양이' 사진을 찾아 주려면, 사람이 사진마다 '귀가 뾰족한가'·'수염이 보이는가' 같은 칸을 재어 머신러닝 모델에 넣는 방법과, 사진의 픽셀 값을 그대로 주고 무엇을 볼지까지 학습하게 하는 방법은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/ai-ml-dl",
+            "ai-intro/rules-and-examples",
+            "machine-learning/examples-features-labels",
+            "machine-learning/learn-from-examples",
+            "computing-basics/media"
+          ],
+          "page": "deep-learning/learned-features.html"
         }
       ]
     },
@@ -27995,6 +28054,7 @@ const courseCatalog = {
     "ai-search-reasoning/first-order-inference": "ai-search-reasoning",
     "ai-search-reasoning/ontology": "ai-search-reasoning",
     "ai-search-reasoning/semantic-networks": "ai-search-reasoning",
+    "ai-search-reasoning/default-reasoning": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
@@ -28016,6 +28076,7 @@ const courseCatalog = {
     "machine-learning/minibatch-epoch": "machine-learning",
     "machine-learning/hyperparameters": "machine-learning",
     "machine-learning/feature-scaling": "machine-learning",
+    "deep-learning/learned-features": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
