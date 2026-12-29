@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="무작위 정책의 가치표를 셈했다면, 칸마다 가치가 가장 큰 이웃 쪽으로만 가는 새 정책은 원래 정책보다 나을까요?">
+<title>정책 반복법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5e02f2c345273492"></script>
+<script defer blocking="render" src="./policy-evaluation-improvement.en.js?v=4d6e9f22cb4431b2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 규칙을 다 알 때: 동적 계획법</p>
+    <h1>정책 반복법</h1>
+    <p>무작위 정책의 가치표를 셈했다면, 칸마다 가치가 가장 큰 이웃 쪽으로만 가는 새 정책은 원래 정책보다 나을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가치에서 행동으로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가치에서 행동으로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/policy-evaluation-improvement.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 칸씩 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "무작위 정책의 가치표를 셈했다면, 칸마다 가치가 가장 큰 이웃 쪽으로만 가는 새 정책은 원래 정책보다 나을까요?",
+ "terms": [
+  {
+   "term": "정책 개선",
+   "meaning": "각 상태에서 현재 정책의 행동 가치가 가장 큰 행동을 고르는 일",
+   "step": 3
+  },
+  {
+   "term": "정책 반복법",
+   "meaning": "정책 평가와 정책 개선을 번갈아 하는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무작위 정책 π",
+   "role": "문제",
+   "title": "거리 대신 가치표에서 시작합니다",
+   "body": "초록 출구까지 한 걸음마다 −1이고 할인은 없습니다. 5.1에서 네 방향을 똑같이 고르는 정책의 가치를 구했습니다. 이 표를 보고 다음 칸의 가치가 가장 큰 방향을 고르면 어느 칸에서도 손해가 없을까요?",
+   "takeaway": "노란 −14와 같은 자리의 물음표를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "무작위 정책 π"
+    ],
+    [
+     "조건",
+     "걸음 −1 · γ 1"
+    ],
+    [
+     "확인",
+     "모든 칸에서 이득?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "무작위 π의 가치",
+      "sub": "노랑 s · 3행 4열 · 네 방향 각 1/4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−22",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−22",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "다음 선택",
+      "sub": "s 물음표 · 한 칸 한 방향",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": ""
+     }
+    },
+    "memo": null
+   },
+   "description": "무작위 정책의 가치로 다음 선택을 비교한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "4.2의 s",
+   "role": "해 보기",
+   "title": "첫걸음 뒤에는 원래 정책을 씁니다",
+   "body": "출구 바로 위에서 아래로 가면 −1입니다. 오른쪽은 벽이라 제자리에 남아 −1에 −14를 더합니다. 왼쪽과 위도 이웃의 값에 −1을 더합니다. 처음 한 번만 행동을 정해 계산한 네 값 중 아래가 가장 큽니다.",
+   "takeaway": "노란 D 아래에서 네 수를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "4.2의 s"
+    ],
+    [
+     "조건",
+     "qπ(s,D) = −1"
+    ],
+    [
+     "확인",
+     "−1 > −14"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "무작위 π의 가치",
+      "sub": "노랑 s · 3행 4열 · 네 방향 각 1/4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−22",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−22",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "다음 선택",
+      "sub": "D↓ −1 · R→ −15 · L← −19 · U↑ −21",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "?",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": ""
+     }
+    },
+    "memo": null
+   },
+   "description": "아래 −1은 원래 가치 −14보다 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책 개선",
+   "role": "해 보기",
+   "title": "모든 칸에서 가장 큰 값을 고릅니다",
+   "body": "각 칸에서 원래 정책 π로 계산한 행동 가치 qπ가 최대인 행동을 고릅니다. 이렇게 새 정책 π′를 만드는 일이 정책 개선입니다. 최댓값은 원래 행동들의 가중 평균보다 작을 수 없습니다. 여기서는 걸음 비용이 같아 이웃 가치만 비교해도 됩니다.",
+   "takeaway": "오른쪽의 글자마다 왼쪽에서 가장 큰 이웃 값을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "정책 개선"
+    ],
+    [
+     "조건",
+     "모든 칸 π′"
+    ],
+    [
+     "확인",
+     "max qπ ≥ vπ"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "무작위 π의 가치",
+      "sub": "노랑 s · 3행 4열 · 네 방향 각 1/4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−22",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−18",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−22",
+         "colour": "white"
+        },
+        {
+         "value": "−20",
+         "colour": "white"
+        },
+        {
+         "value": "−14",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "새 정책 π′",
+      "sub": "최대 qπ · D↓ L← U↑ R→",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "R",
+         "colour": "sky"
+        },
+        {
+         "value": "R",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": "정책 개선"
+     }
+    },
+    "memo": null
+   },
+   "description": "모든 칸에서 최대 행동 가치는 원래 가치 이상이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 개선",
+   "role": "답",
+   "title": "새 정책을 끝까지 따릅니다",
+   "body": "한 걸음 뒤에도 같은 부등식을 적용하면 이후의 선택까지 바꿔도 가치가 작아지지 않습니다. 이 격자에서는 고른 방향마다 출구까지 거리가 하나 줄어듭니다. 다시 평가하면 모든 칸에서 4.4의 최단 거리만큼만 걸립니다. 한 번 고친 정책이 이미 최적입니다.",
+   "takeaway": "노란 칸의 −14가 −1로 바뀌고 어디서나 세 걸음 안에 끝납니다.",
+   "chips": [
+    [
+     "대상",
+     "한 번 개선"
+    ],
+    [
+     "조건",
+     "모든 상태"
+    ],
+    [
+     "확인",
+     "vπ′ ≥ vπ · π′ 최적"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "평가한 π′의 가치",
+      "sub": "s · −최단 거리 · 최적",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "새 정책 π′",
+      "sub": "최대 qπ · D↓ L← U↑ R→",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "R",
+         "colour": "sky"
+        },
+        {
+         "value": "R",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": "정책 개선"
+     }
+    },
+    "memo": null
+   },
+   "description": "새 정책은 모든 상태에서 원래 정책 이상이며 이 격자에서는 이미 최적이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책 반복법",
+   "role": "사례",
+   "title": "다시 평가하고 바꿀 곳을 찾습니다",
+   "body": "정책 평가와 정책 개선을 번갈아 하는 방법을 정책 반복법이라고 합니다. 현재 행동도 최대라면 그대로 둡니다. 여기서는 다시 평가해도 더 좋은 행동이 한 칸도 없습니다. 바뀌는 칸이 없으면 끝납니다.",
+   "takeaway": "새 가치표에서 D보다 더 좋은 선택이 있는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "정책 반복법"
+    ],
+    [
+     "조건",
+     "동점은 유지"
+    ],
+    [
+     "확인",
+     "변경 0칸 · 끝"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "평가한 π′의 가치",
+      "sub": "s · −최단 거리 · 최적",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "새 정책 π′",
+      "sub": "정책 반복법 · 평가 → 개선 → 평가",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "L",
+         "colour": "white"
+        },
+        {
+         "value": "L",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "L",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "R",
+         "colour": "white"
+        },
+        {
+         "value": "R",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": "정책 개선"
+     }
+    },
+    "memo": null
+   },
+   "description": "평가와 개선을 반복해 바뀌는 행동이 없으면 멈춘다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "완전 탐색 생략",
+   "role": "사례",
+   "title": "가능한 정책을 전부 세어 봅니다",
+   "body": "출구 두 칸을 빼면 열네 칸입니다. 벽으로 향하는 행동도 선택에 넣어 칸마다 네 가지입니다. 결정적 정책은 4를 열네 번 곱한 수만큼 있습니다. 알고리즘의 완전 탐색과 달리 모두 평가할 필요는 없습니다.",
+   "takeaway": "파란 칸마다 네 선택 중 글자 하나만 들어갑니다.",
+   "chips": [
+    [
+     "대상",
+     "완전 탐색 생략"
+    ],
+    [
+     "조건",
+     "4의 14제곱"
+    ],
+    [
+     "확인",
+     "268,435,456개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "평가한 π′의 가치",
+      "sub": "s · −최단 거리 · 최적",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "새 정책 π′",
+      "sub": "정책 반복법 · 14칸 각 4가지 · 재방문 없음",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "L",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        },
+        {
+         "value": "D",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "sky"
+        },
+        {
+         "value": "R",
+         "colour": "sky"
+        },
+        {
+         "value": "R",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": "정책 개선"
+     }
+    },
+    "memo": null
+   },
+   "description": "결정적 정책은 268435456개지만 한 번 개선으로 최적에 이른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책 반복법",
+   "role": "정리",
+   "title": "전에 떠난 정책으로 돌아가지 않습니다",
+   "body": "동점에서는 행동을 유지하므로 정책이 바뀌면 적어도 한 칸은 엄격히 좋아지고 다른 칸도 나빠지지 않습니다. 이전 정책으로 돌아갈 수 없고 결정적 정책은 유한하므로 끝납니다. 이 예에서는 한 번 바꾼 뒤 다음 검사에서 멈춥니다.",
+   "takeaway": "같은 D가 남은 자리와 최단 거리의 음수를 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "정책 반복법"
+    ],
+    [
+     "조건",
+     "모든 칸 vπ′ ≥ vπ"
+    ],
+    [
+     "확인",
+     "1회 개선 · 최적"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "평가한 π′의 가치",
+      "sub": "s · −최단 거리 · 최적",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "−3",
+         "colour": "sky"
+        },
+        {
+         "value": "−2",
+         "colour": "sky"
+        },
+        {
+         "value": "−1",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "q": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "새 정책 π′",
+      "sub": "정책 반복법 · 평가 ↔ 개선 · 동점 유지",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "L",
+         "colour": "white"
+        },
+        {
+         "value": "L",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "L",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "white"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "U",
+         "colour": "white"
+        },
+        {
+         "value": "R",
+         "colour": "white"
+        },
+        {
+         "value": "R",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "q": {
+      "from": "m",
+      "to": "q",
+      "relation": true,
+      "label": "정책 개선"
+     }
+    },
+    "memo": null
+   },
+   "description": "평가와 개선을 번갈아 하면 모든 칸에서 가치가 낮아지지 않는다. 동점은 유지해 유한한 정책을 다시 방문하지 않는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "q": [28.25, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.76});
+</script>
+</body>
+</html>

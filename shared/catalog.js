@@ -8228,6 +8228,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "reinforcement-learning/iterative-policy-evaluation"
+            },
+            {
+              "id": "18",
+              "ref": "reinforcement-learning/policy-evaluation-improvement"
             }
           ]
         }
@@ -28872,6 +28876,21 @@ const courseCatalog = {
             "machine-learning/learning-rate"
           ],
           "page": "reinforcement-learning/iterative-policy-evaluation.html"
+        },
+        {
+          "id": "policy-evaluation-improvement",
+          "title": "정책 반복법",
+          "titleEn": "Policy iteration",
+          "question": "무작위 정책의 가치표를 셈했다면, 칸마다 가치가 가장 큰 이웃 쪽으로만 가는 새 정책은 원래 정책보다 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/iterative-policy-evaluation",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/optimal-policy-value",
+            "reinforcement-learning/policy-trajectory",
+            "algorithms/brute-force"
+          ],
+          "page": "reinforcement-learning/policy-evaluation-improvement.html"
         }
       ]
     },
@@ -30717,6 +30736,7 @@ const courseCatalog = {
     "reinforcement-learning/bellman-expectation": "reinforcement-learning",
     "reinforcement-learning/optimal-policy-value": "reinforcement-learning",
     "reinforcement-learning/iterative-policy-evaluation": "reinforcement-learning",
+    "reinforcement-learning/policy-evaluation-improvement": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
