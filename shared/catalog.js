@@ -7457,6 +7457,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "ai-search-reasoning/planning-graph"
+            },
+            {
+              "id": "51",
+              "ref": "ai-search-reasoning/hierarchical-planning"
             }
           ]
         },
@@ -7468,7 +7472,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7481,15 +7485,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26396,6 +26400,19 @@ const courseCatalog = {
             "ai-search-reasoning/csp"
           ],
           "page": "ai-search-reasoning/planning-graph.html"
+        },
+        {
+          "id": "hierarchical-planning",
+          "title": "계층적 계획",
+          "titleEn": "Hierarchical planning",
+          "question": "'제주도 여행 가기'를 '공항 가기 → 비행기 타기 → 숙소 가기'로, '공항 가기'를 다시 '버스 타기' 또는 '택시 타기'로 쪼개 내려가면, 처음부터 걸음 하나하나를 찾는 것보다 무엇이 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/warehouse-action-preconditions",
+            "ai-search-reasoning/formulation",
+            "computing-basics/os-layers"
+          ],
+          "page": "ai-search-reasoning/hierarchical-planning.html"
         }
       ]
     },
@@ -28654,6 +28671,7 @@ const courseCatalog = {
     "ai-search-reasoning/warehouse-action-preconditions": "ai-search-reasoning",
     "ai-search-reasoning/forward-backward-planning": "ai-search-reasoning",
     "ai-search-reasoning/planning-graph": "ai-search-reasoning",
+    "ai-search-reasoning/hierarchical-planning": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
