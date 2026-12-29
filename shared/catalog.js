@@ -6573,6 +6573,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "kubernetes/api-access"
+            },
+            {
+              "id": "22",
+              "ref": "kubernetes/rbac"
             }
           ]
         }
@@ -23472,6 +23476,23 @@ const courseCatalog = {
             "parallel-distributed/why-hard"
           ],
           "page": "kubernetes/node-heartbeat.html"
+        },
+        {
+          "id": "rbac",
+          "title": "역할 바인딩",
+          "titleEn": "Role binding",
+          "question": "개발자 민지에게 shop 쿠버네티스 네임스페이스의 파드는 보고 지우게 하되, 그 안의 Secret 은 못 보게 하려면 무엇을 만들어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-access",
+            "kubernetes/controllers",
+            "kubernetes/namespaces",
+            "security/rbac-abac",
+            "database/views-access",
+            "os/least-privilege",
+            "security/privilege-escalation"
+          ],
+          "page": "kubernetes/rbac.html"
         }
       ]
     },
@@ -26379,6 +26400,7 @@ const courseCatalog = {
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/api-access": "kubernetes",
+    "kubernetes/rbac": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",

@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="개발자 민지에게 shop 쿠버네티스 네임스페이스의 파드는 보고 지우게 하되, 그 안의 Secret 은 못 보게 하려면 무엇을 만들어야 할까요?">
+<title>역할 바인딩</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=25f6a5d6a2e2547a"></script>
+<script defer blocking="render" src="./rbac.en.js?v=a05322d9c4341ed7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 접근과 보안</p>
+    <h1>역할 바인딩</h1>
+    <p>개발자 민지에게 shop 쿠버네티스 네임스페이스의 파드는 보고 지우게 하되, 그 안의 Secret 은 못 보게 하려면 무엇을 만들어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">shop에서 민지가 할 수 있는 일</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">shop에서 민지가 할 수 있는 일</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/rbac.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// ✓는 허용, ×는 권한 없음이다. 아래 표에서 조건을 바꿔 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "개발자 민지에게 shop 쿠버네티스 네임스페이스의 파드는 보고 지우게 하되, 그 안의 Secret 은 못 보게 하려면 무엇을 만들어야 할까요?",
+ "terms": [
+  {
+   "term": "역할 바인딩",
+   "meaning": "자원과 동사를 짝지은 역할을 사람이나 그룹, 프로그램 계정에 특정 네임스페이스 안에서 또는 클러스터 전체에 이어 주는 기록",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목표",
+   "role": "문제",
+   "title": "어떤 일을 맡길까요?",
+   "body": "민지는 shop에서 파드를 보고 지워야 합니다. 같은 곳의 Secret에는 비밀번호가 들어 있습니다. 파드를 볼 수 있게 하면 비밀번호도 볼 수 있을까요? 민지에게 이미 주어진 다른 권한은 없다고 합시다.",
+   "takeaway": "아래 표에서 허용할 일과 뺄 일을 찾으세요.",
+   "chips": [
+    [
+     "자원",
+     "파드 후보"
+    ],
+    [
+     "대상",
+     "없음"
+    ],
+    [
+     "확인",
+     "목표"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "연결할 대상",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "사람 · 그룹",
+       "프로그램 계정",
+       "민지 연결 전"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": []
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "동사 후보",
+      "rows": [
+       "pods",
+       "get   list   delete",
+       "watch   create",
+       "update   patch"
+      ],
+      "rowMarked": [],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "민지의 목표",
+      "icon": "table",
+      "rows": [
+       "파드 보기 ✓",
+       "파드 삭제 ✓",
+       "Secret 보기 ×"
+      ],
+      "rowMarked": [],
+      "rowTone": {
+       "2": "red"
+      },
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "파드 보기와 삭제에는 ✓, Secret 보기에는 ×가 있다. 오른쪽에는 동사 후보 일곱 개가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙",
+   "role": "해 보기",
+   "title": "어떤 자원에 어떤 동사를 쓸까요?",
+   "body": "shop에 reader-d라는 Role을 만듭니다. 자원 종류 pods에 동사 목록인 verbs를 붙입니다. get은 하나 보기, list는 목록 보기, delete는 지우기입니다. 변경 지켜보기(watch), 만들기(create), 통째로 바꾸기(update), 일부만 고치기(patch)는 넣지 않습니다.",
+   "takeaway": "오른쪽의 동사 세 개와 위쪽의 연결 상태를 보세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "없음"
+    ],
+    [
+     "확인",
+     "규칙 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "연결할 대상",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "사람 · 그룹",
+       "프로그램 계정",
+       "민지 연결 전"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": []
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "민지의 목표",
+      "icon": "table",
+      "rows": [
+       "파드 보기 ✓",
+       "파드 삭제 ✓",
+       "Secret 보기 ×"
+      ],
+      "rowMarked": [],
+      "rowTone": {
+       "2": "red"
+      },
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "pods에 세 동사가 붙었지만 민지와 연결되지 않았다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연결",
+   "role": "답",
+   "title": "권한을 받을 사람은 어디에 적을까요?",
+   "body": "역할 바인딩은 역할을 사람이나 그룹, 프로그램 계정에 이어 주는 기록입니다. shop에 RoleBinding을 만들어 민지와 reader-d를 적습니다. 다른 네임스페이스에 이름이 같은 역할이 있다면 그 권한도 받을까요?",
+   "takeaway": "위 종이의 두 이름을 양쪽에서 찾으세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "연결됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "teal",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "민지의 목표",
+      "icon": "table",
+      "rows": [
+       "파드 보기 ✓",
+       "파드 삭제 ✓",
+       "Secret 보기 ×"
+      ],
+      "rowMarked": [],
+      "rowTone": {
+       "2": "red"
+      },
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "역할 바인딩에 민지와 reader-d가 함께 있고 범위는 shop이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "대조",
+   "role": "답",
+   "title": "지우기와 읽기는 어디서 갈릴까요?",
+   "body": "API 서버는 요청한 자원과 동사가 함께 맞는 규칙을 찾습니다. 파드 지우기는 둘 다 맞습니다. Secret 하나를 보는 요청은 get이 있어도 자원이 다릅니다. 거부 규칙을 따로 적어야 할까요?",
+   "takeaway": "같은 get을 두 자원에 대입해 보세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "요청"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "shop 판정",
+      "icon": "table",
+      "rows": [
+       "pods get ✓",
+       "pods delete ✓",
+       "Secret get ×",
+       "규칙 없음"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowTone": {},
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "pods의 get과 delete는 맞고 Secret의 get은 규칙이 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추가",
+   "role": "답",
+   "title": "다른 역할까지 받으면 어떻게 될까요?",
+   "body": "권한은 더해집니다. 막는 규칙은 없습니다. 다른 역할로 Secret 읽기를 받았다면 reader-d에 Secret이 빠져 있어도 볼 수 있습니다. 처음 목표를 지키려면 어떤 연결까지 확인해야 할까요?",
+   "takeaway": "다른 역할 하나를 더한 경우의 마지막 줄을 보세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "합집합"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "추가 가정",
+      "icon": "table",
+      "rows": [
+       "막는 규칙 0개",
+       "+ 다른 역할",
+       "+ Secret get",
+       "Secret get ✓"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowTone": {},
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 역할이 Secret 읽기를 더하면 허용된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위",
+   "role": "답",
+   "title": "같은 역할을 어디까지 쓸까요?",
+   "body": "ClusterRole은 클러스터에 한 번 정의하는 역할입니다. 이를 shop의 RoleBinding에 이으면 그 안에서만 파드를 봅니다. ClusterRoleBinding으로 이으면 모든 네임스페이스에서 봅니다. 어느 기록이 범위를 정했나요?",
+   "takeaway": "아래 표에서 같은 ClusterRole을 잇는 두 방법을 견주세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "범위"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "ClusterRole",
+      "icon": "table",
+      "rows": [
+       "RoleBinding",
+       "shop",
+       "ClusterRoleBinding",
+       "클러스터 전체"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowTone": {},
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "RoleBinding은 shop, ClusterRoleBinding은 전체에 이어 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기본 역할",
+   "role": "답",
+   "title": "기본 역할로 충분할까요?",
+   "body": "기본 ClusterRole 중 view는 Secret을 빼고 대부분을 읽습니다. edit은 대부분을 고치고 Secret도 읽습니다. admin은 역할 관리도 맡습니다. cluster-admin을 클러스터 전체에 이으면 모든 일을 할 수 있습니다. 민지에게 꼭 맞는 것이 있나요?",
+   "takeaway": "view에 삭제가 있는지, edit에 Secret이 있는지 보세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "기본 4개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "기본 역할",
+      "icon": "table",
+      "rows": [
+       "view 삭제·Secret ×",
+       "edit Secret ✓",
+       "admin 역할 관리",
+       "cluster-admin 전체"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowTone": {},
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "view에는 삭제가 없고 edit은 Secret까지 읽는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위임",
+   "role": "사례",
+   "title": "읽기만 되는 사람이 삭제도 줄 수 있나요?",
+   "body": "준호는 파드를 볼 권한만 있습니다. 보통은 자기 권한을 넘는 역할을 만들거나 남에게 이어 줄 수 없습니다. 예외로 더 큰 역할을 만들 때는 escalate, 이미 있는 역할을 이어 줄 때는 bind라는 특별한 권한이 필요합니다.",
+   "takeaway": "준호가 가진 동사와 주려는 동사를 맞춰 보세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "위임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "준호의 시도",
+      "icon": "table",
+      "rows": [
+       "보유 pods get",
+       "민지에게 delete",
+       "bind 없음",
+       "연결 거절 ×"
+      ],
+      "rowMarked": [],
+      "rowTone": {
+       "3": "red"
+      },
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "get만 가진 준호는 delete까지 민지에게 줄 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "민지에게 필요한 두 기록은 무엇인가요?",
+   "body": "파드에 허용할 동사를 고르고 그 역할을 민지에게 shop 안에서만 이어 주세요. Secret을 볼 수 없는 까닭과 다른 역할을 더 받았을 때 달라질 수 있는 점을 설명해 보세요.",
+   "takeaway": "위와 오른쪽의 기록을 따라 아래 결과를 확인하세요.",
+   "chips": [
+    [
+     "자원",
+     "파드"
+    ],
+    [
+     "대상",
+     "민지"
+    ],
+    [
+     "확인",
+     "결과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "개발자 민지",
+      "color": "indigo",
+      "labelLift": 9
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "역할 바인딩",
+      "tabTone": "paper",
+      "icon": "rolebinding",
+      "rows": [
+       "RoleBinding",
+       "민지 ↔ reader-d",
+       "shop 안에서만"
+      ],
+      "w": 151,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "역할",
+      "rows": [
+       "Role reader-d",
+       "pods",
+       "get   list   delete"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 150,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b",
+       "r"
+      ],
+      "name": "네임스페이스 shop",
+      "cut": true,
+      "clear": "all",
+      "nameSide": "above",
+      "room": 10
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "민지의 권한",
+      "icon": "table",
+      "rows": [
+       "shop",
+       "pods get list ✓",
+       "pods delete ✓",
+       "Secret get ×"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowTone": {},
+      "w": 161,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "who": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "role": {
+      "from": "b",
+      "to": "r",
+      "relation": true
+     },
+     "check": {
+      "from": "r",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "shop의 Role과 RoleBinding으로 민지에게 파드 보기와 삭제를 준다. Secret 읽기는 주지 않는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 0], "b": [0, 21], "r": [18, 21], "q": [18, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.672});
+</script>
+</body>
+</html>
