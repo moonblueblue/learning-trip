@@ -6612,6 +6612,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "kubernetes/network-policies"
+            },
+            {
+              "id": "31",
+              "ref": "kubernetes/topology-routing"
             }
           ]
         },
@@ -6623,11 +6627,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6640,7 +6644,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6653,11 +6657,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6670,11 +6674,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24339,6 +24343,20 @@ const courseCatalog = {
             "security/defense-in-depth"
           ],
           "page": "kubernetes/network-policies.html"
+        },
+        {
+          "id": "topology-routing",
+          "title": "토폴로지 라우팅",
+          "titleEn": "Topology",
+          "question": "결제 서비스 파드가 세 가용 영역에 흩어져 있을 때, 주문 파드의 요청이 굳이 다른 영역까지 건너가지 않게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/services",
+            "server-cloud/regions-zones",
+            "server-cloud/bill",
+            "computer-architecture/latency-numbers"
+          ],
+          "page": "kubernetes/topology-routing.html"
         }
       ]
     },
@@ -28365,6 +28383,7 @@ const courseCatalog = {
     "kubernetes/cluster-dns": "kubernetes",
     "kubernetes/pod-network": "kubernetes",
     "kubernetes/network-policies": "kubernetes",
+    "kubernetes/topology-routing": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
