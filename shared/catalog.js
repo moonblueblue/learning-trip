@@ -6686,6 +6686,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "kubernetes/resource-limits"
+            },
+            {
+              "id": "45",
+              "ref": "kubernetes/qos-classes"
             }
           ]
         },
@@ -6697,11 +6701,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6714,11 +6718,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24783,6 +24787,20 @@ const courseCatalog = {
             "server-cloud/vcpu"
           ],
           "page": "kubernetes/resource-limits.html"
+        },
+        {
+          "id": "qos-classes",
+          "title": "서비스 품질 등급",
+          "titleEn": "QoS class",
+          "question": "워커 노드 메모리가 바닥났을 때, 요청과 상한을 적은 방식이 다른 세 파드 가운데 누가 먼저 끝내질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/resource-requests",
+            "kubernetes/resource-limits",
+            "linux/memory-pressure",
+            "os/pagecache"
+          ],
+          "page": "kubernetes/qos-classes.html"
         }
       ]
     },
@@ -29458,6 +29476,7 @@ const courseCatalog = {
     "kubernetes/configmaps": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/resource-limits": "kubernetes",
+    "kubernetes/qos-classes": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
     "kubernetes/api-access": "kubernetes",
