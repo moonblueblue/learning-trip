@@ -7529,10 +7529,14 @@ const courseCatalog = {
             },
             {
               "id": "58",
-              "ref": "ai-search-reasoning/transition-probability-markov"
+              "ref": "ai-search-reasoning/bayes-network-conditional-independence"
             },
             {
               "id": "59",
+              "ref": "ai-search-reasoning/transition-probability-markov"
+            },
+            {
+              "id": "60",
               "ref": "ai-search-reasoning/state-estimation"
             }
           ]
@@ -7545,15 +7549,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26797,6 +26801,21 @@ const courseCatalog = {
             "math/map-estimation"
           ],
           "page": "ai-search-reasoning/naive-bayes.html"
+        },
+        {
+          "id": "bayes-network-conditional-independence",
+          "title": "베이즈 네트워크",
+          "titleEn": "Bayesian network",
+          "question": "도둑, 지진, 경보, 두 이웃의 전화라는 다섯 변수의 확률을 32칸짜리 표 대신 더 짧게 적을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/conditional-independence",
+            "math/dags",
+            "math/joint-distributions",
+            "math/conditional",
+            "algorithms/linked"
+          ],
+          "page": "ai-search-reasoning/bayes-network-conditional-independence.html"
         }
       ]
     },
@@ -29298,6 +29317,7 @@ const courseCatalog = {
     "ai-search-reasoning/joint-inference": "ai-search-reasoning",
     "ai-search-reasoning/conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/naive-bayes": "ai-search-reasoning",
+    "ai-search-reasoning/bayes-network-conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
