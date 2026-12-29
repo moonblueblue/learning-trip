@@ -7489,6 +7489,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "54",
+              "ref": "ai-search-reasoning/degrees-of-belief"
+            },
+            {
+              "id": "55",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7501,15 +7505,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26525,6 +26529,21 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "ai-search-reasoning/contingent-replanning.html"
+        },
+        {
+          "id": "degrees-of-belief",
+          "title": "믿음의 정도",
+          "titleEn": "Degree of belief",
+          "question": "'이가 아프면 충치다'라는 규칙을 지식 베이스에 넣으면, 잇몸병이나 사랑니 때문에 이가 아픈 사람에게는 어떤 답이 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/entailment",
+            "ai-search-reasoning/default-reasoning",
+            "math/frequentist-bayesian",
+            "math/conditional",
+            "ai-intro/rationality"
+          ],
+          "page": "ai-search-reasoning/degrees-of-belief.html"
         }
       ]
     },
@@ -28852,6 +28871,7 @@ const courseCatalog = {
     "ai-search-reasoning/partial-order-planning": "ai-search-reasoning",
     "ai-search-reasoning/hierarchical-planning": "ai-search-reasoning",
     "ai-search-reasoning/contingent-replanning": "ai-search-reasoning",
+    "ai-search-reasoning/degrees-of-belief": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
