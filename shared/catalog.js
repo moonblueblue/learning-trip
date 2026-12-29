@@ -6562,10 +6562,14 @@ const courseCatalog = {
             },
             {
               "id": "21",
-              "ref": "kubernetes/replicas"
+              "ref": "kubernetes/graceful-shutdown"
             },
             {
               "id": "22",
+              "ref": "kubernetes/replicas"
+            },
+            {
+              "id": "23",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6578,7 +6582,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6591,7 +6595,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6604,11 +6608,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6621,11 +6625,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23772,6 +23776,19 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "kubernetes/probes.html"
+        },
+        {
+          "id": "graceful-shutdown",
+          "title": "정상 종료",
+          "titleEn": "Graceful termination",
+          "question": "새 판으로 바꾸려고 파드를 지우는 순간, 처리 중이던 주문 열 건은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/probes",
+            "os/signals",
+            "os/lifecycle"
+          ],
+          "page": "kubernetes/graceful-shutdown.html"
         }
       ]
     },
@@ -26923,6 +26940,7 @@ const courseCatalog = {
     "kubernetes/restart-backoff": "kubernetes",
     "kubernetes/init-sidecar": "kubernetes",
     "kubernetes/probes": "kubernetes",
+    "kubernetes/graceful-shutdown": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
