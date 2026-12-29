@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="워커 노드의 남은 메모리가 100Mi 아래로 떨어지면, kubelet 은 커널이 나서기 전에 어느 파드부터 내보낼까요?">
+<title>커널보다 먼저 파드를 내보내는 선</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=353bb89e9266ad26"></script>
+<script defer blocking="render" src="./node-pressure-eviction.en.js?v=aa717ab6aab56c7e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 파드가 놓일 자리 정하기</p>
+    <h1>커널보다 먼저 파드를 내보내는 선</h1>
+    <p>워커 노드의 남은 메모리가 100Mi 아래로 떨어지면, kubelet 은 커널이 나서기 전에 어느 파드부터 내보낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">워커 노드에 남은 양과 내보낼 파드</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">워커 노드에 남은 양과 내보낼 파드</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/node-pressure-eviction.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// kubelet의 설정에는 선을 memory.available<100Mi, nodefs.available<10%, imagefs.available<15%처럼 적는다. 리눅스 워커 노드의 기본값이고, 남은 프로세스 번호를 재는 pid.available은 직접 정해야 선이 생긴다. 넘으면 워커 노드의 상태 조건 MemoryPressure, DiskPressure, PIDPressure가 켜진다. 축출된 파드는 kubectl get pods의 STATUS에 Evicted로 뜬다. 요청을 넘긴 파드가 하나도 없으면 우선순위가 낮은 파드부터 고른다. 유예 시간을 주는 느슨한 선을 따로 정할 수도 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "워커 노드의 남은 메모리가 100Mi 아래로 떨어지면, kubelet 은 커널이 나서기 전에 어느 파드부터 내보낼까요?",
+ "terms": [
+  {
+   "term": "축출 임곗값",
+   "meaning": "kubelet이 워커 노드의 남은 메모리와 디스크 등을 재다가, 넘으면 파드를 축출하기 시작하도록 정해 둔 선",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "떨어진 메모리",
+   "role": "문제",
+   "title": "남은 메모리가 100Mi 아래로 떨어졌습니다",
+   "body": "kubelet은 워커 노드에 남은 메모리를 10초마다 잽니다. 300Mi이던 것이 줄어 20초에는 20Mi만 남았습니다. 이대로 바닥나면 커널이 나서므로, kubelet은 그 전에 파드 하나를 내보내려 합니다.",
+   "takeaway": "점선 아래로 내려간 점을 찾고, 세 파드 가운데 누가 나갈지 짐작해 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "?"
+    ],
+    [
+     "고르는 기준",
+     "?"
+    ],
+    [
+     "내보낼 파드",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "남은 메모리 20Mi",
+      "tagTone": "amber",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "nameDrop": 5,
+      "sub": "kubelet 잼"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -5,
+        "max": 56,
+        "ticks": [
+         0,
+         10,
+         20,
+         30
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           10,
+           200
+          ],
+          [
+           20,
+           20
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           300
+          ],
+          [
+           10,
+           200
+          ]
+         ],
+         "marks": [
+          0,
+          10
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -5,
+           100
+          ],
+          [
+           55,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          55
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "amber",
+         "tag": "정해 둔 선"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "900Mi 씀, 요청 1000",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "nameDrop": 4,
+      "sub": "우선순위 0"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "400Mi 씀, 요청 100",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "sub": "우선순위 1000"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "300Mi 씀, 요청 200",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "sub": "우선순위 100"
+     }
+    },
+    "links": {
+     "nv": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "20Mi",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "v"
+     },
+     "nr": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "r"
+     },
+     "nw": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "w"
+     },
+     "nb": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 워커 노드에서 오른쪽 위 화면으로 20Mi가 갑니다. 화면의 꺾은선은 0초 300, 10초 200, 20초 20이고, 가로 점선은 100에 있습니다. 왼쪽 위 보고서 파드는 우선순위 0에 900Mi 씀, 요청 1000, 오른쪽 아래 웹 파드는 우선순위 1000에 400Mi 씀, 요청 100, 왼쪽 아래 배치 파드는 우선순위 100에 300Mi 씀, 요청 200입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선과 표시",
+   "role": "해 보기",
+   "title": "선을 넘으면 워커 노드에 압박 표시가 켜집니다",
+   "body": "넘으면 내보내기 시작하도록 정해 둔 이 선이 축출 임곗값입니다. kubelet은 먼저 워커 노드에 MemoryPressure, 곧 메모리가 모자란다는 표시를 켭니다. 디스크와 프로세스 번호도 같은 방법으로 잽니다.",
+   "takeaway": "점선의 이름과 워커 노드에 켜진 표시를 짝지어 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "MemoryPressure"
+    ],
+    [
+     "고르는 기준",
+     "?"
+    ],
+    [
+     "내보낼 파드",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "MemoryPressure",
+      "tagTone": "amber",
+      "tint": "orange",
+      "nameDrop": 5,
+      "sub": "kubelet 잼"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -5,
+        "max": 56,
+        "ticks": [
+         0,
+         10,
+         20,
+         30
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           10,
+           200
+          ],
+          [
+           20,
+           20
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           300
+          ],
+          [
+           10,
+           200
+          ]
+         ],
+         "marks": [
+          0,
+          10
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -5,
+           100
+          ],
+          [
+           55,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          55
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "900Mi 씀, 요청 1000",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "nameDrop": 4,
+      "sub": "우선순위 0"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "400Mi 씀, 요청 100",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "sub": "우선순위 1000"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "300Mi 씀, 요청 200",
+      "tagTone": "paper",
+      "done": null,
+      "harmed": null,
+      "reveal": null,
+      "tint": null,
+      "sub": "우선순위 100"
+     }
+    },
+    "links": {
+     "nv": {
+      "carry": {
+       "value": "< 100Mi",
+       "tone": "red"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "v"
+     },
+     "nr": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "r"
+     },
+     "nw": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "w"
+     },
+     "nb": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "n",
+      "to": "b"
+     }
+    },
+    "memo": {
+     "title": "선을 정해 두는 것",
+     "lines": [
+      "메모리 100Mi, 디스크 10%",
+      "이미지 디스크 15%",
+      "프로세스 번호도 잼"
+     ]
+    }
+   },
+   "description": "화면의 점선에 축출 임곗값이라는 이름이 붙습니다. 워커 노드가 주황으로 바뀌고 그 위에 MemoryPressure라고 뜹니다. 오른쪽 아래 카드에 메모리 100Mi, 디스크 10%, 이미지 디스크 15%, 프로세스 번호도 잼이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요청과 견줌",
+   "role": "해 보기",
+   "title": "먼저 요청보다 많이 쓰는 파드를 가립니다",
+   "body": "kubelet은 파드마다 쓰는 메모리를 요청과 견줍니다. 보고서 파드는 900Mi로 가장 많이 쓰지만 요청 1000Mi 안쪽이라 뒤로 밀립니다. 웹 파드와 배치 파드는 요청을 넘겨 먼저 나갈 후보가 됩니다.",
+   "takeaway": "주황으로 바뀐 두 파드가 요청을 얼마나 넘었는지 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "MemoryPressure"
+    ],
+    [
+     "고르는 기준",
+     "요청 넘음"
+    ],
+    [
+     "내보낼 파드",
+     "웹이나 배치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "MemoryPressure",
+      "tagTone": "amber",
+      "tint": "orange",
+      "nameDrop": 5,
+      "sub": "kubelet 견줌"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -5,
+        "max": 56,
+        "ticks": [
+         0,
+         10,
+         20,
+         30
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           10,
+           200
+          ],
+          [
+           20,
+           20
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           300
+          ],
+          [
+           10,
+           200
+          ]
+         ],
+         "marks": [
+          0,
+          10
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -5,
+           100
+          ],
+          [
+           55,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          55
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "요청 안쪽",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ],
+      "nameDrop": 4,
+      "sub": "우선순위 0"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "요청보다 +300Mi",
+      "tagTone": "amber",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "orange",
+      "sub": "우선순위 1000"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "요청보다 +100Mi",
+      "tagTone": "amber",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "orange",
+      "sub": "우선순위 100"
+     }
+    },
+    "links": {
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "reference": true
+     },
+     "nr": {
+      "carry": {
+       "value": "900 < 1000",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "r"
+     },
+     "nw": {
+      "carry": {
+       "value": "400 > 100",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "w"
+     },
+     "nb": {
+      "carry": {
+       "value": "300 > 200",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "워커 노드에서 세 파드로 화살표가 갑니다. 보고서 파드에는 요청 안쪽이라고 뜨고 색이 그대로입니다. 웹 파드는 주황이 되고 요청보다 +300Mi, 배치 파드도 주황이 되고 요청보다 +100Mi라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나 고르기",
+   "role": "답",
+   "title": "그 가운데 우선순위가 낮은 배치 파드가 나갑니다",
+   "body": "요청을 넘긴 둘 가운데 우선순위가 100으로 낮은 배치 파드가 축출됩니다. 이미 선을 넘었으므로 종료 유예 기간 없이 바로 끝냅니다. 배치 파드가 쓰던 300Mi가 비어 남은 메모리는 320Mi가 됩니다.",
+   "takeaway": "붉어진 파드의 우선순위를 웹 파드와 견주고, 화면의 마지막 점을 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "MemoryPressure"
+    ],
+    [
+     "고르는 기준",
+     "낮은 우선순위"
+    ],
+    [
+     "내보낼 파드",
+     "배치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "MemoryPressure",
+      "tagTone": "amber",
+      "tint": "orange",
+      "nameDrop": 5,
+      "sub": "kubelet 고름"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -5,
+        "max": 56,
+        "ticks": [
+         0,
+         10,
+         20,
+         30
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           20,
+           20
+          ],
+          [
+           30,
+           320
+          ]
+         ],
+         "marks": [
+          30
+         ],
+         "label": true,
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           10,
+           200
+          ],
+          [
+           20,
+           20
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           300
+          ],
+          [
+           10,
+           200
+          ]
+         ],
+         "marks": [
+          0,
+          10
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -5,
+           100
+          ],
+          [
+           55,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          55
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "요청 안쪽",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ],
+      "nameDrop": 4,
+      "sub": "우선순위 0"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "요청보다 +300Mi",
+      "tagTone": "amber",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "orange",
+      "sub": "우선순위 1000"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "Evicted, 유예 0초",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "우선순위 100",
+      "harmed": true
+     }
+    },
+    "links": {
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "carry": {
+       "value": "320Mi",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "reference": true
+     },
+     "nw": {
+      "from": "n",
+      "to": "w",
+      "reference": true
+     },
+     "nb": {
+      "carry": {
+       "value": "축출",
+       "tone": "red"
+      },
+      "phase": 0,
+      "from": "n",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "워커 노드에서 배치 파드로 축출 화살표가 가고, 배치 파드가 붉어지며 Evicted, 유예 0초라고 뜹니다. 이어서 워커 노드에서 화면으로 320Mi가 가고, 꺾은선이 30초에 320으로 올라 점선 위로 돌아옵니다. 웹 파드는 주황, 보고서 파드는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 우선순위",
+   "role": "사례",
+   "title": "우선순위가 같으면 더 많이 넘은 파드가 나갑니다",
+   "body": "배치 파드의 우선순위도 1000이었다면 어떨까요? 둘 다 요청을 넘겼고 우선순위도 같으니, 요청보다 얼마나 넘었는지를 견줍니다. +300Mi인 웹 파드가 +100Mi인 배치 파드보다 먼저 나갑니다.",
+   "takeaway": "두 파드의 우선순위가 같은지 보고, 카드에서 넘은 양을 견줘 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "MemoryPressure"
+    ],
+    [
+     "고르는 기준",
+     "넘은 양"
+    ],
+    [
+     "내보낼 파드",
+     "웹"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "MemoryPressure",
+      "tagTone": "amber",
+      "tint": "orange",
+      "nameDrop": 5,
+      "sub": "kubelet 고름"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -5,
+        "max": 56,
+        "ticks": [
+         0,
+         10,
+         20,
+         30
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           20,
+           20
+          ],
+          [
+           30,
+           420
+          ]
+         ],
+         "marks": [
+          30
+         ],
+         "label": true,
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           10,
+           200
+          ],
+          [
+           20,
+           20
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           300
+          ],
+          [
+           10,
+           200
+          ]
+         ],
+         "marks": [
+          0,
+          10
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -5,
+           100
+          ],
+          [
+           55,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          55
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "요청 안쪽",
+      "tagTone": "paper",
+      "reveal": [
+       "tag"
+      ],
+      "nameDrop": 4,
+      "sub": "우선순위 0"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "Evicted, 유예 0초",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "sub": "우선순위 1000",
+      "harmed": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "요청보다 +100Mi",
+      "tagTone": "amber",
+      "sub": "우선순위 1000",
+      "tint": "orange"
+     }
+    },
+    "links": {
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "carry": {
+       "value": "420Mi",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "reference": true
+     },
+     "nw": {
+      "from": "n",
+      "to": "w",
+      "carry": {
+       "value": "축출",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "nb": {
+      "carry": {
+       "value": "+100Mi",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "b",
+      "to": "n"
+     }
+    },
+    "memo": {
+     "title": "배치도 1000이라면",
+     "lines": [
+      "웹 +300Mi, 배치 +100Mi",
+      "많이 넘은 웹부터"
+     ]
+    }
+   },
+   "description": "배치 파드의 이름표가 우선순위 1000으로 바뀌고 요청보다 +100Mi로 남아 있습니다. 배치 파드에서 워커 노드로 +100Mi가 간 다음 축출 화살표가 웹 파드로 가고, 웹 파드가 붉어지며 Evicted, 유예 0초라고 뜹니다. 화면의 꺾은선은 30초에 420으로 오릅니다. 카드에 배치도 1000이라면, 웹 +300Mi, 배치 +100Mi, 많이 넘은 웹부터라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "디스크 압박",
+   "role": "사례",
+   "title": "디스크가 모자라면 먼저 쓰지 않는 것을 치웁니다",
+   "body": "이번에는 남은 디스크가 2%로 떨어져 DiskPressure가 켜졌습니다. kubelet은 끝난 파드와 컨테이너를 치우고, 이어서 쓰지 않는 이미지를 지웁니다. 남은 디스크가 선 위로 돌아왔으니 도는 파드는 내보내지 않습니다.",
+   "takeaway": "카드의 두 줄을 화면에서 오르는 두 점과 짝지어 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "DiskPressure"
+    ],
+    [
+     "고르는 기준",
+     "치울 것 먼저"
+    ],
+    [
+     "내보낼 파드",
+     "없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "DiskPressure",
+      "tagTone": "amber",
+      "tint": "orange",
+      "nameDrop": 5,
+      "sub": "kubelet 치움"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -7,
+        "max": 88,
+        "ticks": [
+         0,
+         20,
+         40,
+         60
+        ]
+       },
+       "y": {
+        "name": "남은 디스크 (%)",
+        "min": 0,
+        "max": 42,
+        "ticks": [
+         0,
+         10,
+         20,
+         40
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           20,
+           2
+          ],
+          [
+           40,
+           20
+          ],
+          [
+           60,
+           36
+          ]
+         ],
+         "marks": [
+          40,
+          60
+         ],
+         "label": true,
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           30
+          ],
+          [
+           20,
+           2
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           30
+          ]
+         ],
+         "marks": [
+          0
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -7,
+           10
+          ],
+          [
+           66,
+           10
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          66
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "900Mi 씀, 요청 1000",
+      "tagTone": "paper",
+      "nameDrop": 4,
+      "sub": "우선순위 0"
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "400Mi 씀, 요청 100",
+      "tagTone": "paper",
+      "sub": "우선순위 1000"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "300Mi 씀, 요청 200",
+      "tagTone": "paper",
+      "sub": "우선순위 100"
+     }
+    },
+    "links": {
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "carry": {
+       "value": "치움",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "reference": true
+     },
+     "nw": {
+      "from": "n",
+      "to": "w",
+      "reference": true
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "치우는 차례",
+     "lines": [
+      "끝난 것: 2 → 20%",
+      "안 쓰는 이미지: 20 → 36%",
+      "그래도 선 아래면 파드 축출"
+     ]
+    }
+   },
+   "description": "화면의 세로축이 남은 디스크로 바뀌고 점선은 10%에 있습니다. 꺾은선은 0초 30에서 20초 2로 떨어졌다가 40초 20, 60초 36으로 오릅니다. 워커 노드 위에는 DiskPressure가 뜨고, 세 파드는 모두 파랗게 돕니다. 카드에 끝난 것: 2 → 20%, 안 쓰는 이미지: 20 → 36%, 그래도 선 아래면 파드 축출이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "커널이 먼저",
+   "role": "사례",
+   "title": "커널이 끝낸 컨테이너는 다시 뜨고, 축출된 파드는 아닙니다",
+   "body": "배치 파드가 나간 뒤, 재는 때와 때 사이에 메모리가 갑자기 바닥났습니다. 커널의 OOM 킬러가 웹 파드의 컨테이너를 끝냈지만, kubelet이 재시작 정책대로 같은 자리에서 다시 띄웁니다. 축출된 배치 파드는 이 워커 노드에서 다시 뜨지 않습니다.",
+   "takeaway": "초록 파드로 가는 선과 붉은 파드로 가는 선이 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "재기 전"
+    ],
+    [
+     "고르는 기준",
+     "OOM 점수"
+    ],
+    [
+     "내보낼 파드",
+     "커널이 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "남은 메모리 0Mi",
+      "tagTone": "red",
+      "nameDrop": 5,
+      "sub": "kubelet 띄움"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": 57,
+        "max": 94,
+        "ticks": [
+         60,
+         70,
+         80
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           70,
+           300
+          ],
+          [
+           75,
+           0
+          ]
+         ],
+         "marks": [
+          75
+         ],
+         "label": true,
+         "tone": "red",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           60,
+           400
+          ],
+          [
+           70,
+           300
+          ]
+         ],
+         "marks": [
+          60,
+          70
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           57,
+           100
+          ],
+          [
+           84,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          84
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "요청 안쪽",
+      "tagTone": "paper",
+      "nameDrop": 4,
+      "sub": "우선순위 0",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "끝난 뒤 재시작",
+      "tagTone": "green",
+      "sub": "우선순위 1000",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "Evicted, 다시 안 뜸",
+      "tagTone": "red",
+      "sub": "우선순위 100",
+      "harmed": true
+     }
+    },
+    "links": {
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "carry": {
+       "value": "0Mi",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "reference": true
+     },
+     "nw": {
+      "from": "n",
+      "to": "w",
+      "carry": {
+       "value": "다시 띄움",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "cut": true
+     }
+    },
+    "memo": {
+     "title": "끝난 뒤가 다름",
+     "lines": [
+      "웹 컨테이너: 커널이 끝냄",
+      "→ 재시작 정책대로 다시 뜸",
+      "배치 파드: 축출, 다시 안 뜸"
+     ]
+    }
+   },
+   "description": "화면의 꺾은선이 70초 300에서 75초 0으로 떨어집니다. 75초는 재는 때인 70초와 80초 사이입니다. 워커 노드에서 웹 파드로 다시 띄움 화살표가 가고, 워커 노드 위에는 남은 메모리 0Mi라고 떠 있고, 웹 파드가 초록이 되며 끝난 뒤 재시작이라고 뜹니다. 배치 파드는 붉고 Evicted, 다시 안 뜸이라고 적혀 있으며, 거기로 가는 선은 끊겨 있습니다. 카드에 웹 컨테이너는 커널이 끝냄, 재시작 정책대로 다시 뜸, 배치 파드는 축출, 다시 안 뜸이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 묶기",
+   "role": "정리",
+   "title": "요청, 우선순위, 넘은 양의 차례로 고릅니다",
+   "body": "kubelet은 남은 양이 축출 임곗값을 넘으면 압박 표시를 켜고, 디스크라면 먼저 치웁니다. 그래도 모자라면 요청을 넘긴 파드 가운데 우선순위가 낮은 것, 같으면 많이 넘은 것부터 축출합니다. 그래서 배치 파드가 보고서 파드와 웹 파드보다 먼저 나갔습니다.",
+   "takeaway": "세 파드의 색과 우선순위를 메모의 차례대로 따라가 보세요.",
+   "chips": [
+    [
+     "압박 표시",
+     "MemoryPressure"
+    ],
+    [
+     "고르는 기준",
+     "셋을 차례로"
+    ],
+    [
+     "내보낼 파드",
+     "배치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "n": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "nameSide": "below",
+      "tag": "MemoryPressure",
+      "tagTone": "amber",
+      "nameDrop": 5,
+      "sub": "kubelet 고름",
+      "tint": "orange"
+     },
+     "v": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 368,
+      "h": 184,
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "title": "",
+       "legend": "near",
+       "gaps": [],
+       "x": {
+        "name": "시간 (초)",
+        "min": -5,
+        "max": 56,
+        "ticks": [
+         0,
+         10,
+         20,
+         30
+        ]
+       },
+       "y": {
+        "name": "남은 메모리 (Mi)",
+        "min": 0,
+        "max": 450,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           20,
+           20
+          ],
+          [
+           30,
+           320
+          ]
+         ],
+         "marks": [
+          30
+         ],
+         "label": true,
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           10,
+           200
+          ],
+          [
+           20,
+           20
+          ]
+         ],
+         "marks": [
+          20
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "line",
+         "mark": "round",
+         "dash": "1 0",
+         "points": [
+          [
+           0,
+           300
+          ],
+          [
+           10,
+           200
+          ]
+         ],
+         "marks": [
+          0,
+          10
+         ],
+         "label": true,
+         "tone": "green"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -5,
+           100
+          ],
+          [
+           55,
+           100
+          ]
+         ],
+         "dash": "7 5",
+         "marks": [
+          55
+         ],
+         "small": true,
+         "mark": "square",
+         "tone": "teal",
+         "tag": "축출 임곗값"
+        }
+       ]
+      }
+     },
+     "r": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "보고서 파드",
+      "nameSide": "below",
+      "tag": "요청 안쪽",
+      "tagTone": "paper",
+      "nameDrop": 4,
+      "sub": "우선순위 0",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "웹 파드",
+      "nameSide": "below",
+      "tag": "요청보다 +300Mi",
+      "tagTone": "amber",
+      "sub": "우선순위 1000",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "orange"
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "icon": "box",
+      "name": "배치 파드",
+      "nameSide": "below",
+      "tag": "Evicted, 유예 0초",
+      "tagTone": "red",
+      "sub": "우선순위 100",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "nv": {
+      "from": "n",
+      "to": "v",
+      "carry": {
+       "value": "320Mi",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "reference": true
+     },
+     "nw": {
+      "from": "n",
+      "to": "w",
+      "reference": true
+     },
+     "nb": {
+      "from": "n",
+      "to": "b",
+      "carry": {
+       "value": "축출",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "요청 → 우선순위 → 넘은 양"
+   },
+   "description": "4단계의 그림으로 돌아옵니다. 보고서 파드는 요청 안쪽이라 파랗고, 웹 파드는 요청보다 +300Mi로 주황이며, 배치 파드는 붉고 Evicted, 유예 0초입니다. 화면의 꺾은선은 20에서 320으로 올라 있습니다. 오른쪽 아래에 요청 → 우선순위 → 넘은 양이라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"n": [0, 0], "v": [0, 13], "r": [-12.2, 0], "w": [11.8, 0], "b": [0, -11.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

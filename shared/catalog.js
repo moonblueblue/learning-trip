@@ -6730,6 +6730,10 @@ const courseCatalog = {
             },
             {
               "id": "53",
+              "ref": "kubernetes/node-pressure-eviction"
+            },
+            {
+              "id": "54",
               "ref": "kubernetes/hpa"
             }
           ]
@@ -6742,11 +6746,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -25044,6 +25048,22 @@ const courseCatalog = {
           "page": "kubernetes/priority-preemption.html"
         },
         {
+          "id": "node-pressure-eviction",
+          "title": "커널보다 먼저 파드를 내보내는 선",
+          "titleEn": "The line where pods leave before the kernel acts",
+          "question": "워커 노드의 남은 메모리가 100Mi 아래로 떨어지면, kubelet 은 커널이 나서기 전에 어느 파드부터 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/priority-preemption",
+            "kubernetes/resource-requests",
+            "kubernetes/qos-classes",
+            "linux/memory-pressure",
+            "os/pagecache",
+            "linux/units"
+          ],
+          "page": "kubernetes/node-pressure-eviction.html"
+        },
+        {
           "id": "hpa",
           "title": "수평 자동 확장",
           "titleEn": "HPA",
@@ -30107,6 +30127,7 @@ const courseCatalog = {
     "kubernetes/taints-tolerations": "kubernetes",
     "kubernetes/topology-spread": "kubernetes",
     "kubernetes/priority-preemption": "kubernetes",
+    "kubernetes/node-pressure-eviction": "kubernetes",
     "kubernetes/hpa": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
