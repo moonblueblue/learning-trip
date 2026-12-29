@@ -7557,6 +7557,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "machine-learning/feature-scaling"
+            },
+            {
+              "id": "18",
+              "ref": "machine-learning/clipping"
             }
           ]
         }
@@ -26360,6 +26364,21 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "machine-learning/feature-scaling.html"
+        },
+        {
+          "id": "clipping",
+          "title": "클리핑",
+          "titleEn": "Clipping",
+          "question": "하루 판매가 대부분 50~230개인데 축제날 하루만 2,400개였다면, 이 값과 기온을 그대로 모델에 넣어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/feature-scaling",
+            "machine-learning/linear-regression",
+            "machine-learning/squared-error",
+            "math/least-squares",
+            "computing-basics/data-cleaning"
+          ],
+          "page": "machine-learning/clipping.html"
         }
       ]
     },
@@ -28091,6 +28110,7 @@ const courseCatalog = {
     "machine-learning/minibatch-epoch": "machine-learning",
     "machine-learning/hyperparameters": "machine-learning",
     "machine-learning/feature-scaling": "machine-learning",
+    "machine-learning/clipping": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
