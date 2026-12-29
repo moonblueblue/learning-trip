@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="2.1 처럼 낱말을 세었더니 'Apple'과 'apple', 맥에서 저장한 '한글'과 다른 컴퓨터에서 쓴 '한글'이 서로 다른 낱말로 잡혔다면, 세기 전에 글을 어떻게 맞춰야 할까요?">
+<title>텍스트 정규화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8408d26c8f294395"></script>
+<script defer blocking="render" src="./text-normalization.en.js?v=f44ca8b57418b468"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 글을 조각으로 끊기</p>
+    <h1>텍스트 정규화</h1>
+    <p>2.1 처럼 낱말을 세었더니 'Apple'과 'apple', 맥에서 저장한 '한글'과 다른 컴퓨터에서 쓴 '한글'이 서로 다른 낱말로 잡혔다면, 세기 전에 글을 어떻게 맞춰야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같게 볼 범위</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같게 볼 범위</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/text-normalization.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 자모 칸은 소리를 알아보도록 그린 표지입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "2.1 처럼 낱말을 세었더니 'Apple'과 'apple', 맥에서 저장한 '한글'과 다른 컴퓨터에서 쓴 '한글'이 서로 다른 낱말로 잡혔다면, 세기 전에 글을 어떻게 맞춰야 할까요?",
+ "terms": [
+  {
+   "term": "텍스트 정규화",
+   "meaning": "같게 볼 글을 한 가지 꼴로 맞추기",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "찾기",
+   "role": "문제",
+   "title": "같은 한글이 왜 따로 잡힐까요?",
+   "body": "이 예에서 맥의 파일에서 한글을 복사해 다른 컴퓨터의 파일에서 그대로 찾았는데 결과가 없습니다. 화면에는 둘 다 한글입니다. 낱말을 세어도 한글이 두 번이 아니라 각각 한 번으로 잡힙니다. Apple과 apple도 따로 셉니다.",
+   "takeaway": "두 파일에서 한글의 모양과 횟수를 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "한글 찾기"
+    ],
+    [
+     "규칙",
+     "일치 0개"
+    ],
+    [
+     "결과",
+     "각각 한 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "mac": {
+      "type": "sheet",
+      "tab": "파일",
+      "icon": "file",
+      "rows": [
+       "맥",
+       "한글 · Apple",
+       "한글 1회"
+      ],
+      "w": 155
+     },
+     "pc": {
+      "type": "sheet",
+      "tab": "파일",
+      "icon": "file",
+      "rows": [
+       "다른 컴퓨터",
+       "한글 · apple",
+       "한글 1회"
+      ],
+      "w": 155
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "mac",
+      "to": "pc",
+      "label": "찾기 실패"
+     }
+    },
+    "memo": null
+   },
+   "description": "같아 보이는 한글이 두 파일에서 따로 세어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호 하나",
+   "role": "해 보기",
+   "title": "한 글자가 몇 바이트일까요?",
+   "body": "유니코드는 문자에 번호를 붙입니다. U+D55C는 한이라는 글자의 번호를 적는 방식입니다. 이 번호를 UTF-8로 저장하면 ED, 95, 9C 세 바이트입니다. 한 칸이 한 바이트입니다.",
+   "takeaway": "번호 한 칸에서 화살표를 따라 바이트 칸을 세세요.",
+   "chips": [
+    [
+     "대상",
+     "한"
+    ],
+    [
+     "규칙",
+     "번호 1개"
+    ],
+    [
+     "결과",
+     "3바이트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "slots-row",
+      "name": "한 · 번호 하나",
+      "nameSide": "left",
+      "cells": [
+       "U+D55C"
+      ],
+      "wide": 3
+     },
+     "y": {
+      "type": "slots-row",
+      "name": "UTF-8 · 3바이트",
+      "nameSide": "below",
+      "cells": [
+       "ED",
+       "95",
+       "9C"
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x",
+      "to": "y"
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번호에서 바이트 세 칸으로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자모 셋",
+   "role": "해 보기",
+   "title": "같은 한을 풀어 쓰면 어떻게 될까요?",
+   "body": "한을 초성, 중성, 종성으로 풀어 쓰면 번호가 세 개입니다. U+1112는 첫소리, U+1161은 모음, U+11AB는 받침입니다. 각각 UTF-8 세 바이트이므로 모두 아홉 바이트입니다.",
+   "takeaway": "바이트 칸을 앞에서부터 세 칸씩 묶어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "한"
+    ],
+    [
+     "규칙",
+     "3 × 3"
+    ],
+    [
+     "결과",
+     "9바이트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x3": {
+      "type": "slots-row",
+      "name": "한 · 자모 셋",
+      "nameSide": "below",
+      "cells": [
+       "U+1112",
+       "U+1161",
+       "U+11AB"
+      ],
+      "wide": 3
+     },
+     "y3": {
+      "type": "slots-row",
+      "name": "UTF-8 · 9바이트",
+      "nameSide": "below",
+      "cells": [
+       "E1",
+       "84",
+       "92",
+       "E1",
+       "85",
+       "A1",
+       "E1",
+       "86",
+       "AB"
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x3",
+      "to": "y3"
+     }
+    },
+    "memo": null
+   },
+   "description": "세 번호와 아홉 바이트가 마주한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 글자",
+   "role": "해 보기",
+   "title": "한글 전체의 길이는 얼마일까요?",
+   "body": "글에도 받침이 있어 한과 똑같이 셉니다. 번호를 단위로 글자 수를 재면 두 개 또는 여섯 개입니다. UTF-8로는 2 × 3 = 6바이트 또는 6 × 3 = 18바이트입니다. 겉모양은 두 음절로 같습니다.",
+   "takeaway": "두 칸과 여섯 칸을 비교하세요. 자모는 알아보기 쉽게 따로 표시했습니다.",
+   "chips": [
+    [
+     "대상",
+     "한글"
+    ],
+    [
+     "규칙",
+     "번호 2개 · 6개"
+    ],
+    [
+     "결과",
+     "6 · 18바이트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x4": {
+      "type": "slots-row",
+      "name": "한글 · 6바이트",
+      "nameSide": "below",
+      "cells": [
+       "한",
+       "글"
+      ]
+     },
+     "y4": {
+      "type": "slots-row",
+      "name": "한글 · 18바이트",
+      "nameSide": "below",
+      "cells": [
+       "ㅎ",
+       "ㅏ",
+       "ㄴ",
+       "ㄱ",
+       "ㅡ",
+       "ㄹ"
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x4",
+      "to": "y4",
+      "label": "자모로 풀기"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 음절과 자모 여섯 칸의 길이가 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "글자 폭",
+   "role": "해 보기",
+   "title": "폭만 다른 A도 같은 번호일까요?",
+   "body": "전각 Ａ는 넓은 칸을 쓰며 번호가 U+FF21입니다. UTF-8로 세 바이트입니다. 보통 폭 A는 U+0041이고 한 바이트입니다. 폭을 구별할 필요가 없는 검색이라면 둘을 A로 맞출 수 있습니다.",
+   "takeaway": "EF BC A1 세 칸과 41 한 칸을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "Ａ → A"
+    ],
+    [
+     "규칙",
+     "3 → 1바이트"
+    ],
+    [
+     "결과",
+     "폭 통일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x5": {
+      "type": "slots-row",
+      "name": "전각 Ａ · U+FF21",
+      "nameSide": "below",
+      "cells": [
+       "EF",
+       "BC",
+       "A1"
+      ]
+     },
+     "y5": {
+      "type": "slots-row",
+      "name": "보통 A · U+0041",
+      "nameSide": "below",
+      "cells": [
+       "41"
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x5",
+      "to": "y5",
+      "label": "폭 맞추기"
+     }
+    },
+    "memo": null
+   },
+   "description": "전각과 보통 폭의 바이트 수가 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "텍스트 정규화",
+   "role": "답",
+   "title": "찾기 전에 무엇을 맞출까요?",
+   "body": "같게 볼 글을 한 가지 꼴로 맞추는 일이 텍스트 정규화입니다. 한글을 자모로 푼 꼴은 NFD, 합친 꼴은 NFC입니다. 찾는 말과 두 파일을 모두 NFC로 맞추면 한글을 두 번으로 셉니다. 폭은 별도 규칙으로 맞춥니다.",
+   "takeaway": "점선 안에서 여섯 칸이 초록 두 칸으로 합쳐지는 방향을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "NFD → NFC"
+    ],
+    [
+     "규칙",
+     "번호 6 → 2"
+    ],
+    [
+     "결과",
+     "한글 두 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "x": {
+      "type": "slots-row",
+      "name": "한글 · NFD",
+      "nameSide": "below",
+      "cells": [
+       "ㅎ",
+       "ㅏ",
+       "ㄴ",
+       "ㄱ",
+       "ㅡ",
+       "ㄹ"
+      ]
+     },
+     "y": {
+      "type": "slots-row",
+      "name": "한글 · NFC",
+      "nameSide": "below",
+      "cells": [
+       "한",
+       "글"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "rule": {
+      "type": "zone",
+      "name": "텍스트 정규화",
+      "around": [
+       "x",
+       "y"
+      ],
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x",
+      "to": "y",
+      "label": "자모 합치기"
+     }
+    },
+    "memo": null
+   },
+   "description": "점선이 자모를 합치는 변환을 감싼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "과일",
+   "role": "사례",
+   "title": "과일을 세려면 어떻게 할까요?",
+   "body": "두 표현이 모두 과일을 가리킨다면 Apple과 apple을 소문자로 맞춥니다. 토큰화한 뒤 어휘에 apple 하나를 적고 횟수는 둘로 셉니다. 회사 이름을 구별해야 한다면 이 규칙을 다시 생각해야 합니다.",
+   "takeaway": "첫 칸의 대문자만 바뀌어 두 초록 칸이 같아집니다.",
+   "chips": [
+    [
+     "대상",
+     "Apple · apple"
+    ],
+    [
+     "규칙",
+     "소문자로"
+    ],
+    [
+     "결과",
+     "한 종류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "rule": {
+      "type": "zone",
+      "name": "텍스트 정규화",
+      "around": [
+       "x7",
+       "y7"
+      ],
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "x7": {
+      "type": "slots-row",
+      "name": "과일 이름",
+      "nameSide": "below",
+      "cells": [
+       "Apple",
+       "apple"
+      ],
+      "wide": 2
+     },
+     "y7": {
+      "type": "slots-row",
+      "name": "두 번 · 한 종류",
+      "nameSide": "below",
+      "cells": [
+       "apple",
+       "apple"
+      ],
+      "wide": 2,
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x7",
+      "to": "y7",
+      "label": "소문자로"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 표기가 같은 과일 이름으로 모인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뜻 손실",
+   "role": "사례",
+   "title": "모든 말을 소문자로 바꿔도 될까요?",
+   "body": "US는 미국을 가리키고 us는 우리를 뜻합니다. 둘을 소문자로 바꾸면 서로 다른 뜻이 같은 문자열로 합쳐집니다. 미국을 찾을 때 우리를 뜻하는 말까지 따라옵니다.",
+   "takeaway": "빨간 두 칸에서 어느 쪽이 미국이었는지 구별해 보세요.",
+   "chips": [
+    [
+     "대상",
+     "US · us"
+    ],
+    [
+     "규칙",
+     "소문자로"
+    ],
+    [
+     "결과",
+     "뜻 손실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "rule": {
+      "type": "zone",
+      "name": "텍스트 정규화",
+      "around": [
+       "x8",
+       "y8"
+      ],
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "x8": {
+      "type": "slots-row",
+      "name": "미국 · 우리를",
+      "nameSide": "below",
+      "cells": [
+       "US",
+       "us"
+      ]
+     },
+     "y8": {
+      "type": "slots-row",
+      "name": "뜻이 섞임",
+      "nameSide": "below",
+      "cells": [
+       "us",
+       "us"
+      ],
+      "harmed": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x8",
+      "to": "y8",
+      "label": "소문자로"
+     }
+    },
+    "memo": null
+   },
+   "description": "서로 다른 뜻이 같은 소문자로 겹친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "정리",
+   "title": "무엇을 같게 볼지 어떻게 정할까요?",
+   "body": "찾거나 세려는 뜻을 먼저 정하세요. 한글은 양쪽을 NFC로 맞추고 과일 이름은 소문자로 맞출 수 있습니다. 미국과 우리를 구별하는 검색에서는 대소문자를 그대로 둡니다.",
+   "takeaway": "두 초록 칸에서 대소문자가 남아 있는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "US · us"
+    ],
+    [
+     "규칙",
+     "대소문자 유지"
+    ],
+    [
+     "결과",
+     "두 종류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "rule": {
+      "type": "zone",
+      "name": "텍스트 정규화",
+      "around": [
+       "x8",
+       "y8"
+      ],
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "x8": {
+      "type": "slots-row",
+      "name": "미국 · 우리를",
+      "nameSide": "below",
+      "cells": [
+       "US",
+       "us"
+      ]
+     },
+     "y8": {
+      "type": "slots-row",
+      "name": "두 뜻 유지",
+      "nameSide": "below",
+      "cells": [
+       "US",
+       "us"
+      ],
+      "marked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "route": {
+      "relation": true,
+      "from": "x8",
+      "to": "y8",
+      "label": "대소문자 유지"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 뜻을 구별하는 글자 차이를 남긴다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"mac": [-11, 0], "pc": [11, 0], "x": [-11, 0], "y": [11, 0], "x3": [-11, 0], "x4": [-11, 0], "x5": [-11, 0], "x7": [-11, 0], "x8": [-11, 0], "y3": [11, 0], "y4": [11, 0], "y5": [11, 0], "y7": [11, 0], "y8": [11, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.74});
+</script>
+</body>
+</html>

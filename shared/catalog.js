@@ -7691,6 +7691,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "nlp-language-models/corpus-vocabulary"
+            },
+            {
+              "id": "5",
+              "ref": "nlp-language-models/text-normalization"
             }
           ]
         }
@@ -26650,6 +26654,21 @@ const courseCatalog = {
             "math/histograms"
           ],
           "page": "nlp-language-models/corpus-vocabulary.html"
+        },
+        {
+          "id": "text-normalization",
+          "title": "텍스트 정규화",
+          "titleEn": "Text normalization",
+          "question": "2.1 처럼 낱말을 세었더니 'Apple'과 'apple', 맥에서 저장한 '한글'과 다른 컴퓨터에서 쓴 '한글'이 서로 다른 낱말로 잡혔다면, 세기 전에 글을 어떻게 맞춰야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/text",
+            "computing-basics/bits",
+            "computing-basics/data-cleaning",
+            "programming/values-types",
+            "nlp-language-models/corpus-vocabulary"
+          ],
+          "page": "nlp-language-models/text-normalization.html"
         }
       ]
     },
@@ -28259,6 +28278,7 @@ const courseCatalog = {
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
+    "nlp-language-models/text-normalization": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
