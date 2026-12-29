@@ -6607,14 +6607,18 @@ const courseCatalog = {
             },
             {
               "id": "29",
-              "ref": "kubernetes/pod-network"
+              "ref": "kubernetes/service-types"
             },
             {
               "id": "30",
-              "ref": "kubernetes/network-policies"
+              "ref": "kubernetes/pod-network"
             },
             {
               "id": "31",
+              "ref": "kubernetes/network-policies"
+            },
+            {
+              "id": "32",
               "ref": "kubernetes/topology-routing"
             }
           ]
@@ -6627,11 +6631,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6644,7 +6648,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6657,11 +6661,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6674,11 +6678,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24318,6 +24322,22 @@ const courseCatalog = {
           "page": "kubernetes/owners-finalizers.html"
         },
         {
+          "id": "service-types",
+          "title": "바깥 손님에게 클러스터의 문 열어 주기",
+          "titleEn": "Opening a door to the cluster for outside customers",
+          "question": "클러스터 바깥의 손님 휴대폰은 클러스터 IP에 닿지 못하는데, 무엇을 열어 주어야 주문 앱에 들어올 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/services",
+            "kubernetes/cluster-dns",
+            "parallel-distributed/loadbalancing",
+            "server-cloud/security-groups",
+            "network/sockets",
+            "network/dns-names"
+          ],
+          "page": "kubernetes/service-types.html"
+        },
+        {
           "id": "pod-network",
           "title": "파드 네트워크",
           "titleEn": "Pod network",
@@ -28419,6 +28439,7 @@ const courseCatalog = {
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/services": "kubernetes",
     "kubernetes/cluster-dns": "kubernetes",
+    "kubernetes/service-types": "kubernetes",
     "kubernetes/pod-network": "kubernetes",
     "kubernetes/network-policies": "kubernetes",
     "kubernetes/topology-routing": "kubernetes",
