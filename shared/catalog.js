@@ -7027,6 +7027,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "devops/command-post"
+            },
+            {
+              "id": "49",
+              "ref": "devops/mitigate-first"
             }
           ]
         },
@@ -7038,15 +7042,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/throughput"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/instability"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25915,6 +25919,20 @@ const courseCatalog = {
             "devops/on-call"
           ],
           "page": "devops/command-post.html"
+        },
+        {
+          "id": "mitigate-first",
+          "title": "피해 완화",
+          "titleEn": "Mitigation",
+          "question": "원인은 아직 모르는데 1.5 판을 이전 판으로 돌리면 결제 오류가 멈출 것 같다면, 원인을 먼저 찾을까요 피해를 먼저 멈출까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/command-post",
+            "devops/roll-back-or-forward",
+            "security/incident-response",
+            "server-cloud/snapshots"
+          ],
+          "page": "devops/mitigate-first.html"
         }
       ]
     },
@@ -30529,6 +30547,7 @@ const courseCatalog = {
     "devops/incidents": "devops",
     "devops/incident-roles": "devops",
     "devops/command-post": "devops",
+    "devops/mitigate-first": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
