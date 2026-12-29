@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주문 앱의 Deployment 를 지우면 그 아래 파드 복제본 묶음과 파드는 누가 언제 치우고, 어떤 기록은 왜 Terminating 에서 멈춰 있을까요?">
+<title>파이널라이저</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=adf680cd3ef685d1"></script>
+<script defer blocking="render" src="./owners-finalizers.en.js?v=2f148b1f81a44169"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 파드를 여럿 띄우기</p>
+    <h1>파이널라이저</h1>
+    <p>주문 앱의 Deployment 를 지우면 그 아래 파드 복제본 묶음과 파드는 누가 언제 치우고, 어떤 기록은 왜 Terminating 에서 멈춰 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">위를 지우면 아래는</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">위를 지우면 아래는</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/owners-finalizers.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 만든 쪽은 기록의 ownerReferences 칸에 적히고, 지우라는 요청을 받은 시각은 deletionTimestamp 칸에 적힌다. 이 칸이 찬 기록은 kubectl에 Terminating으로 보인다. 지우는 방식은 --cascade로 고른다. background는 위를 먼저 지우는 기본 방식, foreground는 아래를 먼저 지우는 방식, orphan은 아래를 남겨 두는 방식이다. kubernetes.io/pv-protection은 쓰이는 중인 저장 공간의 기록에 쿠버네티스가 붙이는 파이널라이저다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "주문 앱의 Deployment 를 지우면 그 아래 파드 복제본 묶음과 파드는 누가 언제 치우고, 어떤 기록은 왜 Terminating 에서 멈춰 있을까요?",
+ "terms": [
+  {
+   "term": "소유자 참조",
+   "meaning": "만들어진 기록에 남아 만든 쪽을 가리키는 표시",
+   "step": 2
+  },
+  {
+   "term": "연쇄 삭제",
+   "meaning": "소유자 참조를 따라, 위를 지우면 그 아래 기록들도 함께 지우는 일",
+   "step": 4
+  },
+  {
+   "term": "파이널라이저",
+   "meaning": "지우기 전에 마쳐야 할 정리가 있다고 기록에 붙여 둔 표시",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앱 지우기",
+   "role": "문제",
+   "title": "Deployment만 지웠는데 아래 기록이 남았습니다",
+   "body": "Deployment 기록은 파드 복제본 묶음을 만들었고, 그 묶음은 파드 둘을 만들었습니다. 주문 앱을 없애려고 맨 위의 Deployment를 지웠더니 아래 셋은 아직 남아 있습니다. 이것들은 누가, 언제 치울까요?",
+   "takeaway": "점선이 된 기록과 그 아래 남은 기록의 수를 세어 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "1개"
+    ],
+    [
+     "지우는 중",
+     "0개"
+    ],
+    [
+     "한 일",
+     "앱 지움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q"
+      ],
+      "name": "주문 앱의 기록",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "mr": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "만듦",
+      "labelTone": null,
+      "from": "d",
+      "to": "r"
+     },
+     "mp": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "p"
+     },
+     "mq": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 앱의 기록이라는 점선 구역 안에 나무가 있습니다. 맨 위 Deployment는 회색 점선 원판이고 지워짐이라고 적혀 있습니다. 거기서 만듦이라고 적힌 화살표가 복제본 묶음으로, 묶음에서 다시 파드 1과 파드 2로 내려갑니다. 아래 셋은 파란색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표시 읽기",
+   "role": "해 보기",
+   "title": "아래 기록마다 만든 쪽을 가리키는 표시가 있습니다",
+   "body": "만든 쪽은 자기가 만든 기록에 내 것이라는 표시를 남깁니다. 이것이 소유자 참조입니다. 파드는 복제본 묶음을, 복제본 묶음은 Deployment를 가리킵니다.",
+   "takeaway": "화살표가 아래에서 위로, 만든 쪽을 향하는지 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "1개"
+    ],
+    [
+     "지우는 중",
+     "0개"
+    ],
+    [
+     "한 일",
+     "만든 쪽 표시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q"
+      ],
+      "name": "주문 앱의 기록",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "rd": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "소유자 참조",
+      "labelTone": "teal",
+      "from": "r",
+      "to": "d"
+     },
+     "pr": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "r"
+     },
+     "qr": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "q",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "화살표의 방향이 거꾸로 바뀝니다. 파드 1과 파드 2에서 복제본 묶음으로, 복제본 묶음에서 지워진 Deployment로 화살표가 올라갑니다. 맨 위 화살표에 소유자 참조라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 줄 치우기",
+   "role": "해 보기",
+   "title": "컨트롤러가 주인 없는 기록부터 지웁니다",
+   "body": "기록을 살피는 컨트롤러가 Deployment가 없어진 것을 봅니다. 그것을 주인으로 가리키던 복제본 묶음에 지우라는 요청이 가고, 묶음이 지워집니다. 파드 둘은 아직 그대로입니다.",
+   "takeaway": "컨트롤러에서 온 화살표가 어느 기록에서 멈추는지 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "2개"
+    ],
+    [
+     "지우는 중",
+     "0개"
+    ],
+    [
+     "한 일",
+     "묶음 지움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q"
+      ],
+      "name": "소유자 참조로 이어진 기록",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": "dropped",
+      "reveal": true,
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": null,
+      "reveal": null,
+      "sub": null,
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "left",
+      "sub": "기록 정리"
+     }
+    },
+    "links": {
+     "pr": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "r"
+     },
+     "qr": {
+      "waiting": null,
+      "relation": true,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "q",
+      "to": "r"
+     },
+     "cd": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "주인이 없어짐",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "d"
+     },
+     "dr": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "지우기 요청",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "d",
+      "to": "r"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위의 컨트롤러에서 화살표가 지워진 Deployment로 가고, 거기서 복제본 묶음으로 내려갑니다. 복제본 묶음이 회색 점선이 됩니다. 구역 이름은 소유자 참조로 이어진 기록이고, 파드 둘은 아직 파랗습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다음 줄 치우기",
+   "role": "해 보기",
+   "title": "같은 일이 한 줄 아래에서 되풀이됩니다",
+   "body": "이제 복제본 묶음이 없으니 그것을 주인으로 가리키던 파드 둘이 지워집니다. 이렇게 위를 지우면 표시를 따라 아래까지 함께 지워지는 일이 연쇄 삭제입니다. 위가 먼저, 아래가 나중인 것이 기본입니다.",
+   "takeaway": "회색이 위에서 아래로 한 줄씩 번진 것을 확인하세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "4개"
+    ],
+    [
+     "지우는 중",
+     "0개"
+    ],
+    [
+     "한 일",
+     "위부터(기본)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q"
+      ],
+      "name": "연쇄 삭제: 소유자 참조를 따라",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": "dropped",
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": "dropped",
+      "reveal": true,
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": "dropped",
+      "reveal": true,
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "left",
+      "sub": "기록 정리"
+     }
+    },
+    "links": {
+     "cd": {
+      "reference": true,
+      "from": "c",
+      "to": "d"
+     },
+     "dr": {
+      "reference": true,
+      "from": "d",
+      "to": "r"
+     },
+     "rp": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "지우기 요청",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "p"
+     },
+     "rq": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "지우기 요청",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "구역 이름이 연쇄 삭제: 소유자 참조를 따라로 바뀝니다. 화살표가 지워진 복제본 묶음에서 파드 1과 파드 2로 내려가고, 두 파드가 회색 점선이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춘 기록 보기",
+   "role": "해 보기",
+   "title": "같은 요청을 받고도 남은 기록이 있습니다",
+   "body": "앱이 쓰던 디스크의 기록도 Deployment를 주인으로 가리켰습니다. 그런데 이 기록에는 파이널라이저가 붙어 있습니다. 실제 디스크를 먼저 치워야 지울 수 있다는 표시라서, 기록은 지우는 중으로 기다립니다.",
+   "takeaway": "붉은 기록과 이어진 실제 디스크가 아직 있는지 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "4개"
+    ],
+    [
+     "지우는 중",
+     "1개"
+    ],
+    [
+     "한 일",
+     "까닭 찾음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q",
+       "s"
+      ],
+      "name": "연쇄 삭제: 소유자 참조를 따라",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": "dropped",
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "left",
+      "sub": "기록 정리"
+     },
+     "s": {
+      "type": "node",
+      "icon": "file-text",
+      "name": "디스크 기록: 지우는 중",
+      "state": "failed",
+      "reveal": true,
+      "sub": "파이널라이저 붙음",
+      "nameSide": "below",
+      "nameShift": -76
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "실제 디스크",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "cd": {
+      "reference": true,
+      "from": "c",
+      "to": "d"
+     },
+     "dr": {
+      "reference": true,
+      "from": "d",
+      "to": "r"
+     },
+     "rp": {
+      "reference": true,
+      "from": "r",
+      "to": "p"
+     },
+     "rq": {
+      "reference": true,
+      "from": "r",
+      "to": "q"
+     },
+     "ds": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "지우기 요청",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "d",
+      "to": "s"
+     },
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "s",
+      "to": "k"
+     }
+    },
+    "memo": null
+   },
+   "description": "지워진 Deployment에서 오른쪽 아래로 화살표가 내려가 디스크 기록에 닿습니다. 디스크 기록은 굵은 테두리의 붉은 원판이고 이름 옆에 지우는 중, 둘째 줄에 파이널라이저 붙음이라고 적혀 있습니다. 구역 밖의 파란 실제 디스크와 회색 선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리 마치기",
+   "role": "답",
+   "title": "정리가 끝나야 기록이 사라집니다",
+   "body": "디스크를 맡은 컨트롤러가 실제 디스크를 치웁니다. 그다음 기록에서 파이널라이저를 뗍니다. 남은 표시가 없어지자 기록도 지워집니다.",
+   "takeaway": "디스크가 먼저, 기록이 나중에 회색이 되는 차례를 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "5개"
+    ],
+    [
+     "지우는 중",
+     "0개"
+    ],
+    [
+     "한 일",
+     "정리 마침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q",
+       "s"
+      ],
+      "name": "연쇄 삭제: 소유자 참조를 따라",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": "dropped",
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "left",
+      "sub": "기록 정리"
+     },
+     "s": {
+      "type": "node",
+      "icon": "file-text",
+      "name": "디스크 기록",
+      "state": "dropped",
+      "reveal": true,
+      "sub": "파이널라이저 뗌",
+      "nameSide": "below",
+      "nameShift": -38
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "실제 디스크",
+      "tag": "치움",
+      "tagTone": "gray",
+      "run": "stopped",
+      "reveal": [
+       "run",
+       "tag"
+      ],
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "디스크 정리"
+     }
+    },
+    "links": {
+     "cd": {
+      "reference": true,
+      "from": "c",
+      "to": "d"
+     },
+     "dr": {
+      "reference": true,
+      "from": "d",
+      "to": "r"
+     },
+     "rp": {
+      "reference": true,
+      "from": "r",
+      "to": "p"
+     },
+     "rq": {
+      "reference": true,
+      "from": "r",
+      "to": "q"
+     },
+     "ds": {
+      "reference": true,
+      "from": "d",
+      "to": "s"
+     },
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "s",
+      "to": "k"
+     },
+     "gk": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "디스크 치우기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "k",
+      "via": [
+       [
+        18.4,
+        10
+       ]
+      ]
+     },
+     "gs": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파이널라이저 떼기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "g",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 위의 디스크 정리 컨트롤러에서 1번 화살표가 실제 디스크로 가 회색으로 만들고 치움이라고 뜹니다. 2번 화살표는 디스크 기록으로 가고, 기록이 회색 점선이 됩니다. 기록의 둘째 줄은 파이널라이저 뗌입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손으로 떼기",
+   "role": "사례",
+   "title": "표시만 떼면 디스크가 홀로 남습니다",
+   "body": "기다리기 싫어 사람이 파이널라이저를 손으로 떼면 기록은 바로 사라집니다. 그러나 디스크를 치우라는 근거도 함께 사라집니다. 컨트롤러는 치울 것을 알지 못하고, 실제 디스크는 남아 요금이 계속 나갑니다.",
+   "takeaway": "기록은 회색인데 디스크는 붉게 남은 것을 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "5개"
+    ],
+    [
+     "지우는 중",
+     "0개"
+    ],
+    [
+     "한 일",
+     "손으로 뗌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q",
+       "s"
+      ],
+      "name": "연쇄 삭제: 소유자 참조를 따라",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": "dropped",
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "left",
+      "sub": "기록 정리"
+     },
+     "s": {
+      "type": "node",
+      "icon": "file-text",
+      "name": "디스크 기록",
+      "state": "dropped",
+      "sub": "파이널라이저 뗌",
+      "nameSide": "below",
+      "nameShift": -38
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "실제 디스크",
+      "tag": "치울 근거 없음",
+      "tagTone": "red",
+      "nameSide": "below",
+      "harmed": true
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "디스크 정리"
+     }
+    },
+    "links": {
+     "cd": {
+      "reference": true,
+      "from": "c",
+      "to": "d"
+     },
+     "dr": {
+      "reference": true,
+      "from": "d",
+      "to": "r"
+     },
+     "rp": {
+      "reference": true,
+      "from": "r",
+      "to": "p"
+     },
+     "rq": {
+      "reference": true,
+      "from": "r",
+      "to": "q"
+     },
+     "ds": {
+      "reference": true,
+      "from": "d",
+      "to": "s"
+     },
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "s",
+      "to": "k"
+     },
+     "gk": {
+      "cut": true,
+      "from": "g",
+      "to": "k",
+      "via": [
+       [
+        18.4,
+        10
+       ]
+      ]
+     },
+     "gs": {
+      "reference": true,
+      "from": "g",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "디스크 기록은 회색 점선이고 둘째 줄은 파이널라이저 뗌입니다. 디스크 정리 컨트롤러와 실제 디스크 사이는 붉은 점선과 가위표로 끊겨 있고, 실제 디스크는 붉은색이며 치울 근거 없음이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 모아 보기",
+   "role": "정리",
+   "title": "아래는 컨트롤러가 치우고, 정리가 남은 기록은 기다립니다",
+   "body": "컨트롤러가 소유자 참조를 따라 위에서 아래로 지웁니다. 파이널라이저가 붙은 기록만 붉게 남아 디스크 정리를 기다립니다. 그래서 멈춘 기록을 보면 표시를 떼지 말고, 먼저 끝나지 않은 정리를 찾습니다.",
+   "takeaway": "붉은 기록이 무엇을 기다리는지 디스크 쪽 화살표에서 짚어 보세요.",
+   "chips": [
+    [
+     "지워진 기록",
+     "4개"
+    ],
+    [
+     "지우는 중",
+     "1개"
+    ],
+    [
+     "한 일",
+     "정리 기다림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "z": {
+      "type": "zone",
+      "around": [
+       "d",
+       "r",
+       "p",
+       "q",
+       "s"
+      ],
+      "name": "연쇄 삭제: 소유자 참조를 따라",
+      "clear": "all",
+      "cut": true
+     },
+     "d": {
+      "type": "node",
+      "icon": "owner-object",
+      "name": "Deployment",
+      "state": "dropped",
+      "reveal": null,
+      "sub": "지워짐",
+      "nameShift": -14
+     },
+     "r": {
+      "type": "node",
+      "icon": "layers",
+      "name": "복제본 묶음",
+      "state": "dropped",
+      "nameSide": "left",
+      "nameShift": -5
+     },
+     "p": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 1",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "node",
+      "icon": "box",
+      "name": "파드 2",
+      "state": "dropped",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "nameSide": "left",
+      "sub": "기록 정리"
+     },
+     "s": {
+      "type": "node",
+      "icon": "file-text",
+      "name": "디스크 기록: 지우는 중",
+      "state": "failed",
+      "sub": "파이널라이저 붙음",
+      "nameSide": "below",
+      "nameShift": -76
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "실제 디스크",
+      "tag": "치우는 중",
+      "tagTone": "amber",
+      "nameSide": "below",
+      "tint": "yellow",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "tag": null,
+      "tagTone": null,
+      "done": null,
+      "harmed": null,
+      "tint": null,
+      "run": null,
+      "reveal": null,
+      "sub": "디스크 정리"
+     }
+    },
+    "links": {
+     "cd": {
+      "reference": true,
+      "from": "c",
+      "to": "d"
+     },
+     "dr": {
+      "reference": true,
+      "from": "d",
+      "to": "r"
+     },
+     "rp": {
+      "reference": true,
+      "from": "r",
+      "to": "p"
+     },
+     "rq": {
+      "reference": true,
+      "from": "r",
+      "to": "q"
+     },
+     "ds": {
+      "reference": true,
+      "from": "d",
+      "to": "s"
+     },
+     "sk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "s",
+      "to": "k"
+     },
+     "gk": {
+      "from": "g",
+      "to": "k",
+      "via": [
+       [
+        18.4,
+        10
+       ]
+      ],
+      "carry": {
+       "value": "디스크 치우기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gs": {
+      "reference": true,
+      "from": "g",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "연쇄 삭제 구역에서 Deployment, 복제본 묶음, 파드 둘이 회색 점선이고 디스크 기록만 붉은색입니다. 이름표에는 지우는 중, 파이널라이저 붙음이라고 적혀 있습니다. 디스크 정리 컨트롤러에서 화살표가 실제 디스크로 가고, 디스크는 노란색이 되며 치우는 중이라고 뜹니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"d": [0, 0], "r": [0, -16.5], "s": [9, 0], "p": [0, -23.7], "q": [7.2, -16.5], "k": [18.4, 0], "c": [-10.5, 0], "g": [9, 10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

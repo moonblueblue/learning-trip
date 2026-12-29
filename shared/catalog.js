@@ -6582,6 +6582,10 @@ const courseCatalog = {
             },
             {
               "id": "25",
+              "ref": "kubernetes/owners-finalizers"
+            },
+            {
+              "id": "26",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6594,7 +6598,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/services"
             }
           ]
@@ -6607,11 +6611,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6624,7 +6628,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6637,11 +6641,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6654,11 +6658,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24022,6 +24026,21 @@ const courseCatalog = {
             "software-engineering/version-control"
           ],
           "page": "kubernetes/rollout-history.html"
+        },
+        {
+          "id": "owners-finalizers",
+          "title": "파이널라이저",
+          "titleEn": "Finalizer",
+          "question": "주문 앱의 Deployment 를 지우면 그 아래 파드 복제본 묶음과 파드는 누가 언제 치우고, 어떤 기록은 왜 Terminating 에서 멈춰 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/rolling-update",
+            "kubernetes/replicas",
+            "kubernetes/graceful-shutdown",
+            "kubernetes/labels-selectors",
+            "kubernetes/api-objects"
+          ],
+          "page": "kubernetes/owners-finalizers.html"
         }
       ]
     },
@@ -27508,6 +27527,7 @@ const courseCatalog = {
     "kubernetes/replicas": "kubernetes",
     "kubernetes/rolling-update": "kubernetes",
     "kubernetes/rollout-history": "kubernetes",
+    "kubernetes/owners-finalizers": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/services": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
