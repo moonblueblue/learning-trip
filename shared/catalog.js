@@ -7337,6 +7337,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "machine-learning/learn-from-examples"
+            },
+            {
+              "id": "2",
+              "ref": "machine-learning/regression-classification"
             }
           ]
         }
@@ -25292,6 +25296,19 @@ const courseCatalog = {
             "programming/conditionals"
           ],
           "page": "machine-learning/learn-from-examples.html"
+        },
+        {
+          "id": "regression-classification",
+          "title": "회귀·분류·군집 분석",
+          "titleEn": "Regression, classification and clustering",
+          "question": "온라인 서점이 같은 손님 기록으로 '다음 달에 얼마를 쓸까', '다음 달에 떠날까', '비슷한 손님끼리 묶으면 몇 무리일까'를 알고 싶다면, 세 물음의 답은 각각 어떤 모양일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/learn-from-examples",
+            "ai-intro/learning-kinds",
+            "ai-intro/method-fit"
+          ],
+          "page": "machine-learning/regression-classification.html"
         }
       ]
     },
@@ -26672,6 +26689,7 @@ const courseCatalog = {
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
-    "machine-learning/learn-from-examples": "machine-learning"
+    "machine-learning/learn-from-examples": "machine-learning",
+    "machine-learning/regression-classification": "machine-learning"
   }
 };
