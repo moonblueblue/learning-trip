@@ -7279,6 +7279,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "ai-search-reasoning/expected-utility"
+            },
+            {
+              "id": "39",
+              "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
         }
@@ -25140,6 +25144,20 @@ const courseCatalog = {
             "ai-intro/utility-based"
           ],
           "page": "ai-search-reasoning/expected-utility.html"
+        },
+        {
+          "id": "multiattribute-dominance",
+          "title": "다속성 효용",
+          "titleEn": "Multiattribute utility",
+          "question": "새 공항을 지을 두 후보지가 건설비·소음 피해 인구·사고 확률에서 서로 다를 때, 한 줄 점수로 바꾸지 않고도 한쪽이 확실히 낫다고 말할 수 있는 경우가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/expected-utility",
+            "ai-search-reasoning/preferences-utility",
+            "math/cdf",
+            "ai-intro/performance-measure"
+          ],
+          "page": "ai-search-reasoning/multiattribute-dominance.html"
         }
       ]
     },
@@ -26514,6 +26532,7 @@ const courseCatalog = {
     "ai-search-reasoning/propositional-encoding": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
-    "ai-search-reasoning/expected-utility": "ai-search-reasoning"
+    "ai-search-reasoning/expected-utility": "ai-search-reasoning",
+    "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning"
   }
 };
