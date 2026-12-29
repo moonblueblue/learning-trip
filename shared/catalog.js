@@ -6289,6 +6289,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "storage/object-lock"
+            },
+            {
+              "id": "43",
+              "ref": "storage/read-after-write"
             }
           ]
         },
@@ -6300,19 +6304,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6325,19 +6329,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/clones"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6350,35 +6354,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/backup-window"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/dedup"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6391,11 +6395,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "storage/sanitization"
             }
           ]
@@ -22804,6 +22808,21 @@ const courseCatalog = {
             "computer-architecture/hierarchy"
           ],
           "page": "storage/storage-classes.html"
+        },
+        {
+          "id": "read-after-write",
+          "title": "쓰고 바로 읽기",
+          "titleEn": "Consistency",
+          "question": "사진을 올리자마자 목록을 불렀는데 방금 올린 사진이 빠져 있다면, 그 저장 서비스는 무엇을 약속하지 않은 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/buckets",
+            "network/web-caching",
+            "network/http",
+            "os/race",
+            "os/file-sharing"
+          ],
+          "page": "storage/read-after-write.html"
         }
       ]
     },
@@ -25747,6 +25766,7 @@ const courseCatalog = {
     "storage/object-versions": "storage",
     "storage/storage-classes": "storage",
     "storage/object-lock": "storage",
+    "storage/read-after-write": "storage",
     "storage/spread-copies": "storage",
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
