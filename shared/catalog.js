@@ -7342,6 +7342,10 @@ const courseCatalog = {
             },
             {
               "id": "40",
+              "ref": "ai-search-reasoning/chaining"
+            },
+            {
+              "id": "41",
               "ref": "ai-search-reasoning/sat-solving"
             }
           ]
@@ -7354,7 +7358,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7367,15 +7371,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25682,6 +25686,21 @@ const courseCatalog = {
           "page": "ai-search-reasoning/resolution.html"
         },
         {
+          "id": "chaining",
+          "title": "전진·후진 연쇄",
+          "titleEn": "Chaining",
+          "question": "'불이 나면 연기가 난다', '연기가 나면 경보가 울린다' 같은 규칙이 수백 개일 때, 아는 사실에서 출발해 앞으로 따질지 묻는 질문에서 출발해 거꾸로 따질지는 무엇이 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/resolution",
+            "ai-search-reasoning/knowledge-base",
+            "math/inference",
+            "algorithms/dfs",
+            "ai-intro/expert-systems"
+          ],
+          "page": "ai-search-reasoning/chaining.html"
+        },
+        {
           "id": "sat-solving",
           "title": "SAT 풀기",
           "titleEn": "SAT solvers",
@@ -27434,6 +27453,7 @@ const courseCatalog = {
     "ai-search-reasoning/predicate-encoding": "ai-search-reasoning",
     "ai-search-reasoning/proof-search": "ai-search-reasoning",
     "ai-search-reasoning/resolution": "ai-search-reasoning",
+    "ai-search-reasoning/chaining": "ai-search-reasoning",
     "ai-search-reasoning/sat-solving": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
