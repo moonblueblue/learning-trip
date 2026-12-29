@@ -6375,18 +6375,22 @@ const courseCatalog = {
             },
             {
               "id": "57",
-              "ref": "storage/impact-analysis"
+              "ref": "storage/restore-test"
             },
             {
               "id": "58",
-              "ref": "storage/rpo-rto"
+              "ref": "storage/impact-analysis"
             },
             {
               "id": "59",
-              "ref": "storage/methods-by-target"
+              "ref": "storage/rpo-rto"
             },
             {
               "id": "60",
+              "ref": "storage/methods-by-target"
+            },
+            {
+              "id": "61",
               "ref": "storage/alternate-sites"
             }
           ]
@@ -6399,11 +6403,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "storage/sanitization"
             }
           ]
@@ -22856,6 +22860,21 @@ const courseCatalog = {
             "server-cloud/failure-domains"
           ],
           "page": "storage/offsite-copies.html"
+        },
+        {
+          "id": "restore-test",
+          "title": "복원 시험",
+          "titleEn": "Restore tests",
+          "question": "1년 동안 날마다 '성공'이라 찍힌 백업으로 오늘 실제로 서버 한 대를 되살려 보면, 무엇이 드러날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/dedup",
+            "storage/offsite-copies",
+            "storage/backup-policy",
+            "os/data-protection",
+            "computing-basics/encryption"
+          ],
+          "page": "storage/restore-test.html"
         }
       ]
     },
@@ -25859,6 +25878,7 @@ const courseCatalog = {
     "storage/backup-policy": "storage",
     "storage/offsite-copies": "storage",
     "storage/dedup": "storage",
+    "storage/restore-test": "storage",
     "storage/impact-analysis": "storage",
     "storage/rpo-rto": "storage",
     "storage/methods-by-target": "storage",
