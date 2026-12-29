@@ -7389,6 +7389,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "computer-vision/what-and-where"
+            },
+            {
+              "id": "2",
+              "ref": "computer-vision/where-vision"
             }
           ]
         }
@@ -25502,6 +25506,20 @@ const courseCatalog = {
             "ai-intro/ai-subfields"
           ],
           "page": "computer-vision/what-and-where.html"
+        },
+        {
+          "id": "where-vision",
+          "title": "어디에 쓰나",
+          "titleEn": "Uses of computer vision",
+          "question": "택배 송장의 주소 읽기, 공장 부품의 불량 찾기, 병원 엑스선 사진에서 의심 자리 표시, 자율 주행 차의 보행자 찾기, 얼굴로 휴대폰 잠금 풀기에서 컴퓨터가 잘못 본다면, 각각 어떤 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/what-and-where",
+            "math/bayes",
+            "computing-basics/personal-data",
+            "ai-intro/human-oversight"
+          ],
+          "page": "computer-vision/where-vision.html"
         }
       ]
     },
@@ -26926,6 +26944,7 @@ const courseCatalog = {
     "machine-learning/ml-workflow": "machine-learning",
     "machine-learning/when-to-use-ml": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
+    "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics"
   }
