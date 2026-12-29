@@ -6578,6 +6578,10 @@ const courseCatalog = {
             },
             {
               "id": "24",
+              "ref": "kubernetes/rollout-history"
+            },
+            {
+              "id": "25",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6590,11 +6594,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6607,7 +6611,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6620,11 +6624,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6637,11 +6641,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23908,6 +23912,19 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "kubernetes/rolling-update.html"
+        },
+        {
+          "id": "rollout-history",
+          "title": "롤아웃 이력",
+          "titleEn": "Rollout history",
+          "question": "1.5 로 바꾼 뒤 주문 오류가 늘었다면, 무엇을 근거로 몇 분 안에 1.4 로 돌아갈 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/rolling-update",
+            "kubernetes/replicas",
+            "software-engineering/version-control"
+          ],
+          "page": "kubernetes/rollout-history.html"
         }
       ]
     },
@@ -27211,6 +27228,7 @@ const courseCatalog = {
     "kubernetes/graceful-shutdown": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/rolling-update": "kubernetes",
+    "kubernetes/rollout-history": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",

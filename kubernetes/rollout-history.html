@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1.5 로 바꾼 뒤 주문 오류가 늘었다면, 무엇을 근거로 몇 분 안에 1.4 로 돌아갈 수 있을까요?">
+<title>롤아웃 이력</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=97414c867a4e446a"></script>
+<script defer blocking="render" src="./rollout-history.en.js?v=707c9d2b9c2229be"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 파드를 여럿 띄우기</p>
+    <h1>롤아웃 이력</h1>
+    <p>1.5 로 바꾼 뒤 주문 오류가 늘었다면, 무엇을 근거로 몇 분 안에 1.4 로 돌아갈 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">남겨 둔 옛 판으로 돌아가기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">남겨 둔 옛 판으로 돌아가기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/rollout-history.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// kubectl rollout history는 이력의 판 번호들을 보여 주고, kubectl rollout undo --to-revision=2는 그 번호의 템플릿으로 다시 롤아웃한다. 번호를 빼면 바로 앞 판으로 간다. 남길 옛 판의 수는 revisionHistoryLimit: 10, 멈춤을 재는 시간은 progressDeadlineSeconds: 600이며, 실패 표시의 까닭은 ProgressDeadlineExceeded로 적힌다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "1.5 로 바꾼 뒤 주문 오류가 늘었다면, 무엇을 근거로 몇 분 안에 1.4 로 돌아갈 수 있을까요?",
+ "terms": [
+  {
+   "term": "롤아웃 이력",
+   "meaning": "파드 템플릿이 바뀔 때마다 판 번호를 붙여 남겨 두는 옛 템플릿과 그 파드 묶음의 목록",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오류가 늘어남",
+   "role": "문제",
+   "title": "1.5로 바꾸자 주문 오류가 늘었습니다",
+   "body": "주문 앱의 기록에서 파드 템플릿을 1.5로 바꿔 롤아웃을 마쳤습니다. 그런데 새 판에서 주문 오류가 늘었습니다. 잘 되던 1.4로 빨리 돌아가려면 무엇이 남아 있어야 할까요?",
+   "takeaway": "붉은 파드의 판과 기록의 파드 템플릿을 견줘 보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.5"
+    ],
+    [
+     "판 번호",
+     "3번"
+    ],
+    [
+     "한 일",
+     "1.5로 바꿈"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.5",
+       "파드 수: 10개",
+       "남길 옛 판: 기본 10개"
+      ],
+      "w": 170,
+      "rowGap": -5
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.5, 10개",
+      "tag": "주문 오류 늘음",
+      "tagTone": "red",
+      "harmed": true,
+      "done": null,
+      "tint": null,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "tc": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "t",
+      "to": "c"
+     },
+     "cp": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "1.5로 띄움",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "p"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 주문 앱의 기록에 파드 템플릿: 1.5, 파드 수: 10개, 남길 옛 판: 기본 10개라고 적혀 있습니다. 가운데 컨트롤러에서 오른쪽 위 주문 앱 파드로 화살표가 가고, 1.5, 10개인 파드가 붉어지며 주문 오류 늘음이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옛 판 찾기",
+   "role": "해 보기",
+   "title": "옛 묶음이 개수 0으로 남아 있습니다",
+   "body": "파드 템플릿이 바뀔 때마다 컨트롤러는 판 번호를 붙이고, 옛 묶음을 지우지 않고 파드 수만 0으로 줄여 둡니다. 이 목록이 롤아웃 이력입니다. 옛 판은 기본으로 10개까지 남습니다.",
+   "takeaway": "이력에서 1.4가 적힌 줄의 판 번호와 개수를 찾아보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.5"
+    ],
+    [
+     "판 번호",
+     "3번"
+    ],
+    [
+     "한 일",
+     "이력 봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.5",
+       "파드 수: 10개",
+       "남길 옛 판: 기본 10개"
+      ],
+      "w": 170,
+      "rowGap": -5
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.5, 10개",
+      "tag": "주문 오류 늘음",
+      "tagTone": "red",
+      "harmed": true,
+      "done": null,
+      "tint": null,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "tab": "롤아웃 이력",
+      "icon": "history",
+      "tabTone": "teal",
+      "rows": [
+       "1번: 1.3, 0개",
+       "2번: 1.4, 0개",
+       "3번: 1.5, 10개"
+      ],
+      "w": 152,
+      "rowGap": -5,
+      "rowTone": {
+       "2": "green"
+      }
+     }
+    },
+    "links": {
+     "tc": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "t",
+      "to": "c"
+     },
+     "cp": {
+      "reference": true,
+      "from": "c",
+      "to": "p"
+     },
+     "ch": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "h"
+     }
+    },
+    "memo": null
+   },
+   "description": "컨트롤러 오른쪽 아래에 롤아웃 이력이 이어져 있고 판 번호마다 1번: 1.3, 0개, 2번: 1.4, 0개, 3번: 1.5, 10개라고 적혀 있습니다. 셋째 줄이 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판 고르기",
+   "role": "해 보기",
+   "title": "판 번호 2의 템플릿을 기록에 되돌려 적습니다",
+   "body": "돌아갈 판 번호로 2를 고릅니다. 그러면 이력에 있던 판 번호 2의 파드 템플릿이 주문 앱의 기록에 다시 적힙니다. 새로 빌드하거나 적을 것이 없습니다.",
+   "takeaway": "이력에서 기록으로 온 화살표가 어느 줄을 바꾸는지 보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.5"
+    ],
+    [
+     "판 번호",
+     "3번"
+    ],
+    [
+     "한 일",
+     "2번 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.4",
+       "파드 수: 10개",
+       "남길 옛 판: 기본 10개"
+      ],
+      "w": 170,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "파드 템플릿: 1.5"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.5, 10개",
+      "tag": "주문 오류 늘음",
+      "tagTone": "red",
+      "harmed": true,
+      "done": null,
+      "tint": null,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "tab": "롤아웃 이력",
+      "icon": "history",
+      "tabTone": "teal",
+      "rows": [
+       "1번: 1.3, 0개",
+       "2번: 1.4, 0개",
+       "3번: 1.5, 10개"
+      ],
+      "w": 152,
+      "rowGap": -5,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 1,
+       "text": "2번 고름",
+       "tone": "amber",
+       "gap": 9
+      }
+     }
+    },
+    "links": {
+     "tc": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "t",
+      "to": "c"
+     },
+     "cp": {
+      "reference": true,
+      "from": "c",
+      "to": "p"
+     },
+     "ch": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "h"
+     },
+     "ht": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "판 번호 2의 템플릿",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "h",
+      "to": "t",
+      "via": [
+       [
+        15,
+        -19
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "롤아웃 이력의 둘째 줄에 2번 고름이라는 꼬리표가 붙고, 거기서 화살표가 앞쪽 바닥을 돌아 주문 앱의 기록에 닿고, 기록의 첫 줄이 파드 템플릿: 1.4로 바뀝니다. 파드는 아직 붉은 1.5입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 롤아웃",
+   "role": "답",
+   "title": "돌아가기는 옛 템플릿으로 하는 새 롤아웃입니다",
+   "body": "템플릿이 바뀌었으니 컨트롤러가 평소처럼 롤아웃합니다. 남아 있던 1.4 묶음을 0개에서 10개로 늘리고 1.5를 0개로 줄입니다. 이 롤아웃에도 새 번호가 붙어, 1.4는 판 번호 4가 됩니다.",
+   "takeaway": "이력에서 1.4 줄의 판 번호와 개수가 어떻게 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.4"
+    ],
+    [
+     "판 번호",
+     "4번"
+    ],
+    [
+     "한 일",
+     "롤아웃함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.4",
+       "파드 수: 10개",
+       "남길 옛 판: 기본 10개"
+      ],
+      "w": 170,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "파드 템플릿: 1.5"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.4, 10개",
+      "tag": "오류 줄어듦",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "tab": "롤아웃 이력",
+      "icon": "history",
+      "tabTone": "teal",
+      "rows": [
+       "1번: 1.3, 0개",
+       "3번: 1.5, 0개",
+       "4번: 1.4, 10개"
+      ],
+      "w": 152,
+      "rowGap": -5,
+      "rowTone": {
+       "2": "green"
+      },
+      "reveal": [
+       1,
+       2
+      ],
+      "lineTag": {
+       "row": 2,
+       "text": "2번이 4번으로",
+       "tone": "amber",
+       "gap": 9
+      },
+      "before": [
+       null,
+       "2번: 1.4, 0개",
+       "3번: 1.5, 10개"
+      ]
+     }
+    },
+    "links": {
+     "tc": {
+      "carry": {
+       "value": "바뀐 템플릿",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "롤아웃",
+      "from": "t",
+      "to": "c"
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "1.4로 바꿈",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ch": {
+      "carry": {
+       "value": "판 번호 4",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "h"
+     }
+    },
+    "memo": null
+   },
+   "description": "롤아웃이라고 적힌 화살표가 기록에서 컨트롤러로 가고, 컨트롤러에서 파드와 이력으로 화살표가 갈라집니다. 파드는 초록이 되며 1.4, 10개, 오류 줄어듦이라고 뜹니다. 이력은 1번: 1.3, 0개, 3번: 1.5, 0개, 4번: 1.4, 10개가 되고, 마지막 줄 옆에 2번이 4번으로라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "개수만 바꾸기",
+   "role": "사례",
+   "title": "파드 수만 바꾸면 번호가 늘지 않습니다",
+   "body": "이번에는 파드 템플릿은 그대로 두고 파드 수만 10개에서 12개로 바꿨습니다. 컨트롤러는 같은 묶음에 둘을 더할 뿐, 새 판 번호를 만들지 않습니다. 그래서 돌아가기로는 옛 개수를 되찾을 수 없습니다.",
+   "takeaway": "이력의 줄 수와 마지막 판 번호가 그대로인지 보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.4"
+    ],
+    [
+     "판 번호",
+     "4번"
+    ],
+    [
+     "한 일",
+     "12개로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.4",
+       "파드 수: 12개",
+       "남길 옛 판: 기본 10개"
+      ],
+      "w": 170,
+      "rowGap": -5,
+      "rowTone": {
+       "1": "green"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.4, 12개",
+      "tag": "오류 없음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "h": {
+      "type": "sheet",
+      "tab": "롤아웃 이력",
+      "icon": "history",
+      "tabTone": "teal",
+      "rows": [
+       "1번: 1.3, 0개",
+       "3번: 1.5, 0개",
+       "4번: 1.4, 12개"
+      ],
+      "w": 152,
+      "rowGap": -5,
+      "rowTone": {
+       "2": "green"
+      },
+      "reveal": [
+       2
+      ],
+      "before": [
+       null,
+       null,
+       "4번: 1.4, 10개"
+      ]
+     }
+    },
+    "links": {
+     "tc": {
+      "carry": {
+       "value": "파드 수 12개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "t",
+      "to": "c"
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "2개 더",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ch": {
+      "carry": {
+       "value": "개수만 12개",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "h"
+     }
+    },
+    "memo": null
+   },
+   "description": "기록의 파드 수가 12개로 바뀌고 화살표가 컨트롤러로, 이어서 파드와 이력으로 갑니다. 파드는 1.4, 12개입니다. 이력은 여전히 세 줄이고 4번: 1.4의 개수만 12개로 바뀝니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "진행이 멈춤",
+   "role": "사례",
+   "title": "600초 멈추면 실패로 표시만 합니다",
+   "body": "1.6으로 바꿨더니 새 파드가 준비되지 않아 롤아웃이 멈췄습니다. 600초 동안 나아가지 않으면 기록에 실패로 표시됩니다. 그러나 저절로 돌아가지는 않으니, 사람이 표시를 보고 돌아갈 판을 골라야 합니다.",
+   "takeaway": "기록의 붉은 줄과, 이력에서 기록으로 오는 끊긴 선을 보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.4와 1.6"
+    ],
+    [
+     "판 번호",
+     "5번"
+    ],
+    [
+     "한 일",
+     "실패 표시"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.6",
+       "파드 수: 12개",
+       "남길 옛 판: 기본 10개",
+       "600초 멈춤: 실패"
+      ],
+      "w": 170,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "red",
+       "3": "red"
+      }
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.4 9개, 1.6 6개",
+      "tag": "6개 준비 안 됨",
+      "tagTone": "amber",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "yellow"
+     },
+     "h": {
+      "type": "sheet",
+      "tab": "롤아웃 이력",
+      "icon": "history",
+      "tabTone": "teal",
+      "rows": [
+       "1번: 1.3, 0개",
+       "3번: 1.5, 0개",
+       "4번: 1.4, 9개",
+       "5번: 1.6, 6개"
+      ],
+      "w": 152,
+      "rowGap": -5,
+      "rowTone": {
+       "2": "green",
+       "3": "red"
+      },
+      "reveal": [
+       2,
+       3
+      ],
+      "before": [
+       null,
+       null,
+       "4번: 1.4, 12개",
+       null
+      ]
+     }
+    },
+    "links": {
+     "tc": {
+      "carry": {
+       "value": "바뀐 템플릿",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "t",
+      "to": "c",
+      "label": "롤아웃"
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "1.6 띄우다 멈춤",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ch": {
+      "carry": {
+       "value": "판 번호 5",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "h"
+     },
+     "ht": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": "저절로 안 돌아감",
+      "labelTone": "red",
+      "from": "h",
+      "to": "t",
+      "via": [
+       [
+        15,
+        -19
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "기록의 파드 템플릿이 1.6이고 넷째 줄에 600초 멈춤: 실패라고 붉게 적혀 있습니다. 이력에 5번: 1.6, 6개가 붉게 더해졌고 4번: 1.4는 9개입니다. 이력에서 기록으로 오는 선은 붉은 가위표로 끊겨 있고 저절로 안 돌아감이라고 적혀 있습니다. 파드는 노란색이 되며 1.4 9개, 1.6 6개이고 6개 준비 안 됨이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호로 돌아가기",
+   "role": "정리",
+   "title": "남은 번호를 골라 다시 롤아웃하면 됩니다",
+   "body": "사람이 판 번호 4를 고르면 1.4의 템플릿이 기록으로 가고, 컨트롤러가 다시 롤아웃합니다. 근거는 이력에 남은 옛 템플릿과 묶음입니다. 새로 만들 것이 없으니 몇 분이면 돌아갑니다.",
+   "takeaway": "이력에서 기록, 컨트롤러, 파드로 이어지는 길을 따라가 보세요.",
+   "chips": [
+    [
+     "지금 판",
+     "1.4"
+    ],
+    [
+     "판 번호",
+     "6번"
+    ],
+    [
+     "한 일",
+     "4번 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "tab": "주문 앱의 기록",
+      "tabTone": "paper",
+      "rows": [
+       "파드 템플릿: 1.4",
+       "파드 수: 12개",
+       "남길 옛 판: 기본 10개"
+      ],
+      "w": 170,
+      "rowGap": -5,
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "파드 템플릿: 1.6"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "주문 앱 파드",
+      "sub": "1.4, 12개",
+      "tag": "오류 없음",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "h": {
+      "type": "sheet",
+      "tab": "롤아웃 이력",
+      "icon": "history",
+      "tabTone": "teal",
+      "rows": [
+       "1번: 1.3, 0개",
+       "3번: 1.5, 0개",
+       "5번: 1.6, 0개",
+       "6번: 1.4, 12개"
+      ],
+      "w": 152,
+      "rowGap": -5,
+      "rowTone": {
+       "3": "green"
+      },
+      "reveal": [
+       2,
+       3
+      ],
+      "lineTag": {
+       "row": 3,
+       "text": "4번이 6번으로",
+       "tone": "amber",
+       "gap": 9
+      },
+      "before": [
+       null,
+       null,
+       "4번: 1.4, 9개",
+       "5번: 1.6, 6개"
+      ]
+     }
+    },
+    "links": {
+     "tc": {
+      "carry": {
+       "value": "바뀐 템플릿",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "t",
+      "to": "c",
+      "label": "롤아웃"
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "1.4로 바꿈",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "ch": {
+      "carry": {
+       "value": "판 번호 6",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "c",
+      "to": "h"
+     },
+     "ht": {
+      "carry": {
+       "value": "판 번호 4의 템플릿",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "h",
+      "to": "t",
+      "via": [
+       [
+        15,
+        -19
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "화살표가 롤아웃 이력에서 주문 앱의 기록으로, 기록에서 컨트롤러로, 컨트롤러에서 파드와 이력으로 이어집니다. 기록의 파드 템플릿은 1.4이고 실패 줄은 없습니다. 파드는 초록이고 1.4, 12개입니다. 이력에는 5번: 1.6, 0개와 6번: 1.4, 12개가 있고, 마지막 줄 옆에 4번이 6번으로라고 적혀 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [0, -19], "c": [0, 0], "p": [0, 15], "h": [15, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
