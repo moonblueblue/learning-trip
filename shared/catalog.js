@@ -7369,6 +7369,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "machine-learning/when-to-use-ml"
+            },
+            {
+              "id": "5",
+              "ref": "machine-learning/examples-features-labels"
             }
           ]
         }
@@ -25490,6 +25494,21 @@ const courseCatalog = {
             "ai-intro/data-check"
           ],
           "page": "machine-learning/when-to-use-ml.html"
+        },
+        {
+          "id": "examples-features-labels",
+          "title": "특징과 정답",
+          "titleEn": "Features and labels",
+          "question": "아이스크림 가게의 하루 기록에 날짜·기온·요일·비·판매 개수가 적혀 있을 때, 내일 판매 개수를 맞히는 모델에게 어느 칸을 주고 어느 칸을 맞히게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/ml-workflow",
+            "machine-learning/regression-classification",
+            "machine-learning/learn-from-examples",
+            "math/population-sample",
+            "programming/dictionaries"
+          ],
+          "page": "machine-learning/examples-features-labels.html"
         }
       ]
     },
@@ -26961,6 +26980,7 @@ const courseCatalog = {
     "machine-learning/regression-classification": "machine-learning",
     "machine-learning/ml-workflow": "machine-learning",
     "machine-learning/when-to-use-ml": "machine-learning",
+    "machine-learning/examples-features-labels": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
