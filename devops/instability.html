@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 달 배포 20번 가운데 3번이 나가자마자 손을 써야 했고 2번은 운영 고장 때문에 계획에 없이 한 배포였다면, 이 팀의 변경은 얼마나 불안정할까요?">
+<title>배포 불안정성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a3407cd3ddb8b6dc"></script>
+<script defer blocking="render" src="./instability.en.js?v=7765c6d444c1e7df"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 측정과 개선</p>
+    <h1>배포 불안정성</h1>
+    <p>한 달 배포 20번 가운데 3번이 나가자마자 손을 써야 했고 2번은 운영 고장 때문에 계획에 없이 한 배포였다면, 이 팀의 변경은 얼마나 불안정할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">결제 앱 한 달</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">결제 앱 한 달</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/instability.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 번호는 배포 순서다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "한 달 배포 20번 가운데 3번이 나가자마자 손을 써야 했고 2번은 운영 고장 때문에 계획에 없이 한 배포였다면, 이 팀의 변경은 얼마나 불안정할까요?",
+ "terms": [
+  {
+   "term": "변경 실패율",
+   "meaning": "즉시 조치가 필요했던 배포의 비율",
+   "step": 2
+  },
+  {
+   "term": "배포 재작업률",
+   "meaning": "운영 고장 탓에 계획에 없이 한 배포의 비율",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록",
+   "role": "문제",
+   "title": "왜 빨강과 파랑이 다를까요?",
+   "body": "결제 앱이 한 달에 운영 환경으로 나간 횟수는 스무 번입니다. 빨강은 나가자마자 문제가 생겨 손을 써야 했던 배포입니다. 파랑은 운영 고장을 고치려고 계획에 없이 나간 배포입니다. 두 색은 각각 전체의 얼마일까요?",
+   "takeaway": "한 줄 다섯 칸씩 네 줄을 세어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "한 달"
+    ],
+    [
+     "기준",
+     "한 칸 한 번"
+    ],
+    [
+     "결과",
+     "20회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "빨강 즉시 조치",
+       "파랑 운영 고장 수정",
+       "전체 4 × 5 = 20"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "색칠한 칸도 전체에 넣는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실패",
+   "role": "해 보기",
+   "title": "배포 자체가 문제를 일으킨 경우를 셉니다",
+   "body": "2번과 8번은 핫픽스가 필요했고 16번은 곧바로 옛 판으로 되돌렸습니다. 조치 횟수와 관계없이 문제가 된 배포 하나를 한 번만 셉니다. 이 비율을 변경 실패율이라고 합니다.",
+   "takeaway": "빨간 칸 세 개를 전체 스무 칸으로 나누세요.",
+   "chips": [
+    [
+     "대상",
+     "즉시 조치"
+    ],
+    [
+     "기준",
+     "빨강 3회"
+    ],
+    [
+     "결과",
+     "15%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "빨강 즉시 조치",
+       "2 · 8 · 16",
+       "변경 실패율",
+       "3 ÷ 20 = 15%"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "100번당 15번꼴이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재작업",
+   "role": "해 보기",
+   "title": "고장 때문에 추가로 내보낸 경우를 셉니다",
+   "body": "3번과 9번은 앞선 고장 때문에 급히 내보낸 핫픽스입니다. 이처럼 운영 고장으로 계획에 없이 한 배포의 비율을 배포 재작업률이라고 합니다. 이 예에서 16번은 새 배포 없이 트래픽만 돌렸습니다.",
+   "takeaway": "파란 두 칸도 스무 칸 안에 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "계획 밖"
+    ],
+    [
+     "기준",
+     "파랑 2회"
+    ],
+    [
+     "결과",
+     "10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "변경 실패율",
+       "3 ÷ 20 = 15%",
+       "파랑 운영 고장 수정",
+       "3 · 9",
+       "배포 재작업률",
+       "2 ÷ 20 = 10%"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "분모는 그대로 20이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구분",
+   "role": "답",
+   "title": "같은 스무 번에 두 질문을 던집니다",
+   "body": "2번은 고장을 일으켰고 3번은 그 고장을 고치려고 나갔습니다. 이 두 지표가 DORA 연구에서 말하는 불안정성입니다. 긴급 수정도 실패할 수 있으므로 두 비율을 더해 하나의 실패율로 쓰지 않습니다.",
+   "takeaway": "빨강과 파랑의 분자를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 20회"
+    ],
+    [
+     "기준",
+     "원인과 수정"
+    ],
+    [
+     "결과",
+     "15% · 10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "변경 실패율",
+       "3 ÷ 20 = 15%",
+       "배포 재작업률",
+       "2 ÷ 20 = 10%",
+       "불안정성 두 지표"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "문제를 낸 쪽과 고치러 간 쪽을 가른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처리량",
+   "role": "사례",
+   "title": "변경이 얼마나 빨리 흐르나요?",
+   "body": "같은 앱에서 커밋부터 운영까지 보통 하루가 걸리고 한 달에 스무 번 배포합니다. 실패한 배포에서 복구하는 데 보통 20분이 걸립니다. 이 세 지표는 DORA의 처리량 묶음입니다. 복구 시간과 실패 비율은 다른 질문에 답합니다.",
+   "takeaway": "시간 두 개와 횟수 하나를 찾아보세요.",
+   "chips": [
+    [
+     "대상",
+     "처리량"
+    ],
+    [
+     "기준",
+     "1일 · 월 20회"
+    ],
+    [
+     "결과",
+     "복구 20분"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "변경 실패율 15%",
+       "배포 재작업률 10%",
+       "변경 리드 타임 1일",
+       "배포 빈도 월 20회",
+       "실패 배포 복구 20분"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "20분은 실패 횟수가 아니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "사례",
+   "title": "더 자주 내면서 실패도 줄일 수 있습니다",
+   "body": "지난달에는 열 번 중 두 번 실패했고 한 번은 고장 때문에 급히 나갔습니다. 이번 달에는 배포 빈도가 두 배가 되고 실패 비율은 줄었으며 재작업 비율은 같습니다. DORA 연구에서는 대부분의 팀에서 빠르기와 안정이 함께 좋아지는 경향을 봤습니다. 빈도만 올리면 안정된다는 뜻은 아닙니다.",
+   "takeaway": "지난달과 이번 달의 비율을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "월 10 → 20회"
+    ],
+    [
+     "기준",
+     "20% → 15%"
+    ],
+    [
+     "결과",
+     "10% → 10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "변경 실패율",
+       "2/10 → 3/20",
+       "배포 재작업률",
+       "1/10 → 2/20",
+       "DORA 연구 결과",
+       "대부분 팀 속도·안정 ↑"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       5
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실패 건수는 늘어도 비율은 줄었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "불안정성을 두 비율로 읽습니다",
+   "body": "즉시 손을 써야 했던 세 번은 변경 실패율 15%입니다. 고장을 고치려고 계획에 없이 배포한 두 번은 배포 재작업률 10%입니다. 같은 앱의 처리량 세 지표와 함께 보면 더 자주 내는 동안 실패가 어떻게 달라졌는지도 알 수 있습니다.",
+   "takeaway": "두 식에 같은 20이 있는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "한 달 20회"
+    ],
+    [
+     "기준",
+     "즉시 15%"
+    ],
+    [
+     "결과",
+     "재작업 10%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "한 달 집계",
+      "rows": [
+       "변경 실패율",
+       "3 ÷ 20 = 15%",
+       "배포 재작업률",
+       "2 ÷ 20 = 10%"
+      ],
+      "w": 186,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "배포 기록",
+      "sub": "한 칸 한 배포",
+      "nameSide": "below",
+      "labelGap": 19,
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "red",
+         "value": "2"
+        },
+        {
+         "colour": "blue",
+         "value": "3"
+        },
+        {
+         "colour": "white",
+         "value": "4"
+        },
+        {
+         "colour": "white",
+         "value": "5"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "6"
+        },
+        {
+         "colour": "white",
+         "value": "7"
+        },
+        {
+         "colour": "red",
+         "value": "8"
+        },
+        {
+         "colour": "blue",
+         "value": "9"
+        },
+        {
+         "colour": "white",
+         "value": "10"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "11"
+        },
+        {
+         "colour": "white",
+         "value": "12"
+        },
+        {
+         "colour": "white",
+         "value": "13"
+        },
+        {
+         "colour": "white",
+         "value": "14"
+        },
+        {
+         "colour": "white",
+         "value": "15"
+        }
+       ],
+       [
+        {
+         "colour": "red",
+         "value": "16"
+        },
+        {
+         "colour": "white",
+         "value": "17"
+        },
+        {
+         "colour": "white",
+         "value": "18"
+        },
+        {
+         "colour": "white",
+         "value": "19"
+        },
+        {
+         "colour": "white",
+         "value": "20"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처리량 셋과 불안정성 둘을 함께 본다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 33]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

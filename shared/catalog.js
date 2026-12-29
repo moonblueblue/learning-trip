@@ -6861,6 +6861,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "devops/throughput"
+            },
+            {
+              "id": "34",
+              "ref": "devops/instability"
             }
           ]
         }
@@ -24618,6 +24622,19 @@ const courseCatalog = {
             "parallel-distributed/breaker"
           ],
           "page": "devops/config-changes.html"
+        },
+        {
+          "id": "instability",
+          "title": "배포 불안정성",
+          "titleEn": "Deployment instability",
+          "question": "한 달 배포 20번 가운데 3번이 나가자마자 손을 써야 했고 2번은 운영 고장 때문에 계획에 없이 한 배포였다면, 이 팀의 변경은 얼마나 불안정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/throughput",
+            "devops/roll-back-or-forward",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "devops/instability.html"
         }
       ]
     },
@@ -27837,6 +27854,7 @@ const courseCatalog = {
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",
+    "devops/instability": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
