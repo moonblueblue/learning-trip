@@ -6535,6 +6535,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "kubernetes/replicas"
+            },
+            {
+              "id": "18",
+              "ref": "kubernetes/node-heartbeat"
             }
           ]
         },
@@ -6546,7 +6550,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "kubernetes/api-access"
             }
           ]
@@ -23378,6 +23382,24 @@ const courseCatalog = {
             "server-cloud/autoscaling"
           ],
           "page": "kubernetes/replicas.html"
+        },
+        {
+          "id": "node-heartbeat",
+          "title": "워커 노드 하트비트",
+          "titleEn": "Worker node heartbeat",
+          "question": "주문 앱 파드 세 개 가운데 하나가 돌던 워커 노드의 전원이 나가면, 제어 평면은 그것을 어떻게 알아채고 그 파드는 언제 다른 워커 노드에 다시 뜰까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/cluster-parts",
+            "kubernetes/controllers",
+            "kubernetes/namespaces",
+            "kubernetes/replicas",
+            "parallel-distributed/failure-detection",
+            "network/dhcp",
+            "parallel-distributed/unreliable-network",
+            "parallel-distributed/why-hard"
+          ],
+          "page": "kubernetes/node-heartbeat.html"
         }
       ]
     },
@@ -26250,6 +26272,7 @@ const courseCatalog = {
     "kubernetes/namespaces": "kubernetes",
     "kubernetes/pods": "kubernetes",
     "kubernetes/replicas": "kubernetes",
+    "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
