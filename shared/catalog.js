@@ -6819,6 +6819,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "devops/dark-launch"
+            },
+            {
+              "id": "29",
+              "ref": "devops/roll-back-or-forward"
             }
           ]
         },
@@ -6830,11 +6834,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "devops/iac-review"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "devops/gitops"
             }
           ]
@@ -6847,7 +6851,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "devops/throughput"
             }
           ]
@@ -7540,6 +7544,19 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "computer-vision/where-vision"
+            }
+          ]
+        },
+        {
+          "id": "02",
+          "title": "카메라와 영상 획득",
+          "titleEn": "Cameras",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "4",
+              "ref": "computer-vision/pinhole-focal-length"
             }
           ]
         }
@@ -24531,6 +24548,21 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "devops/dark-launch.html"
+        },
+        {
+          "id": "roll-back-or-forward",
+          "title": "복귀와 긴급 수정",
+          "titleEn": "Rollback and hotfix",
+          "question": "1.5 판을 내보낸 뒤 결제 오류가 늘었다면, 1.4 로 돌아갈까요, 고친 1.5.1 을 빨리 내보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/blue-green",
+            "devops/parallel-change",
+            "devops/release-branches",
+            "devops/deployment-pipeline",
+            "kubernetes/rollout-history"
+          ],
+          "page": "devops/roll-back-or-forward.html"
         }
       ]
     },
@@ -26189,6 +26221,18 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "computer-vision/where-vision.html"
+        },
+        {
+          "id": "pinhole-focal-length",
+          "title": "초점 거리",
+          "titleEn": "Focal length",
+          "question": "길이 2 m 인 기둥 두 개가 카메라에서 5 m, 10 m 떨어져 서 있다면, 사진 속 두 기둥의 길이는 각각 몇 칸이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/what-and-where",
+            "math/rotation-translation"
+          ],
+          "page": "computer-vision/pinhole-focal-length.html"
         }
       ]
     },
@@ -27680,6 +27724,7 @@ const courseCatalog = {
     "devops/staged-rollout": "devops",
     "devops/blue-green": "devops",
     "devops/dark-launch": "devops",
+    "devops/roll-back-or-forward": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",
@@ -27797,6 +27842,7 @@ const courseCatalog = {
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
+    "computer-vision/pinhole-focal-length": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
