@@ -7839,6 +7839,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "robotics/mass-acceleration"
+            },
+            {
+              "id": "15",
+              "ref": "robotics/moment-of-inertia"
             }
           ]
         }
@@ -27059,6 +27063,19 @@ const courseCatalog = {
             "math/rate-of-change"
           ],
           "page": "robotics/mass-acceleration.html"
+        },
+        {
+          "id": "moment-of-inertia",
+          "title": "관성 모멘트",
+          "titleEn": "Moment of inertia",
+          "question": "같은 한 관절 팔이 빈손일 때와 0.8 m 끝에 1 kg 을 들었을 때, 수평으로 버티는 데 드는 토크와 돌리기 어려운 정도는 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/mass-acceleration",
+            "robotics/motors-gears",
+            "robotics/angular-velocity"
+          ],
+          "page": "robotics/moment-of-inertia.html"
         }
       ]
     },
@@ -28526,6 +28543,7 @@ const courseCatalog = {
     "robotics/rigid-body-pose": "robotics",
     "robotics/angular-velocity": "robotics",
     "robotics/rotation-representations": "robotics",
-    "robotics/mass-acceleration": "robotics"
+    "robotics/mass-acceleration": "robotics",
+    "robotics/moment-of-inertia": "robotics"
   }
 };
