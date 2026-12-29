@@ -7310,6 +7310,10 @@ const courseCatalog = {
             },
             {
               "id": "37",
+              "ref": "ai-search-reasoning/predicate-encoding"
+            },
+            {
+              "id": "38",
               "ref": "ai-search-reasoning/proof-search"
             }
           ]
@@ -7322,7 +7326,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7335,15 +7339,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -7406,6 +7410,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "machine-learning/linear-regression"
+            },
+            {
+              "id": "10",
+              "ref": "machine-learning/squared-error"
             }
           ]
         }
@@ -25487,6 +25495,23 @@ const courseCatalog = {
           "page": "ai-search-reasoning/multiattribute-dominance.html"
         },
         {
+          "id": "predicate-encoding",
+          "title": "술어로 적기",
+          "titleEn": "Predicate KBs",
+          "question": "지뢰 찾기 판이 30 × 16 칸으로 커지면, 칸마다 따로 적던 규칙을 한 줄로 적을 수는 없을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/entailment",
+            "ai-search-reasoning/propositional-encoding",
+            "math/predicates",
+            "math/quantifiers",
+            "math/functions-math",
+            "math/relations",
+            "ai-intro/representations"
+          ],
+          "page": "ai-search-reasoning/predicate-encoding.html"
+        },
+        {
           "id": "proof-search",
           "title": "정리 증명법",
           "titleEn": "Theorem proving",
@@ -25635,6 +25660,20 @@ const courseCatalog = {
             "math/tangent-slope"
           ],
           "page": "machine-learning/linear-regression.html"
+        },
+        {
+          "id": "squared-error",
+          "title": "평균 제곱 오차",
+          "titleEn": "Mean squared error",
+          "question": "기록 닷새에 두 직선을 대 보았더니 하나는 날마다 4개씩, 다른 하나는 하루만 20개 빗나갔다면, 어느 직선이 더 낫다고 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/linear-regression",
+            "machine-learning/examples-features-labels",
+            "machine-learning/ml-workflow",
+            "math/least-squares"
+          ],
+          "page": "machine-learning/squared-error.html"
         }
       ]
     },
@@ -27127,6 +27166,7 @@ const courseCatalog = {
     "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
     "ai-search-reasoning/propositional-encoding": "ai-search-reasoning",
     "ai-search-reasoning/entailment": "ai-search-reasoning",
+    "ai-search-reasoning/predicate-encoding": "ai-search-reasoning",
     "ai-search-reasoning/proof-search": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
@@ -27141,6 +27181,7 @@ const courseCatalog = {
     "machine-learning/label-sources": "machine-learning",
     "machine-learning/explore-data": "machine-learning",
     "machine-learning/linear-regression": "machine-learning",
+    "machine-learning/squared-error": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
