@@ -7395,6 +7395,19 @@ const courseCatalog = {
               "ref": "machine-learning/explore-data"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "선형 회귀와 경사 하강",
+          "titleEn": "Regression",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "9",
+              "ref": "machine-learning/linear-regression"
+            }
+          ]
         }
       ]
     },
@@ -25602,6 +25615,22 @@ const courseCatalog = {
             "ai-intro/data-check"
           ],
           "page": "machine-learning/explore-data.html"
+        },
+        {
+          "id": "linear-regression",
+          "title": "선형 회귀",
+          "titleEn": "Linear regression",
+          "question": "기온 하나로 아이스크림 판매 개수를 어림하는 직선이 '판매 = 6 × 기온 − 20'이라면, 내일 기온이 30 ℃일 때 몇 개를 준비하라고 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/learn-from-examples",
+            "machine-learning/regression-classification",
+            "machine-learning/ml-workflow",
+            "machine-learning/examples-features-labels",
+            "math/least-squares",
+            "math/tangent-slope"
+          ],
+          "page": "machine-learning/linear-regression.html"
         }
       ]
     },
@@ -27094,6 +27123,7 @@ const courseCatalog = {
     "machine-learning/prediction-row": "machine-learning",
     "machine-learning/label-sources": "machine-learning",
     "machine-learning/explore-data": "machine-learning",
+    "machine-learning/linear-regression": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
