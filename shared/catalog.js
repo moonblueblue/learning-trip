@@ -6640,6 +6640,10 @@ const courseCatalog = {
             },
             {
               "id": "35",
+              "ref": "kubernetes/pv-pvc"
+            },
+            {
+              "id": "36",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6652,7 +6656,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6665,11 +6669,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6682,11 +6686,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24415,6 +24419,22 @@ const courseCatalog = {
           "page": "kubernetes/topology-routing.html"
         },
         {
+          "id": "pv-pvc",
+          "title": "영구 볼륨",
+          "titleEn": "Persistent volume",
+          "question": "앱 개발자는 '10Gi 짜리 저장 공간'만 원하는데, 어느 저장 장치의 어느 볼륨을 내줄지는 누가 정하고 어떻게 짝지을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-volumes",
+            "kubernetes/controllers",
+            "storage/logical-blocks",
+            "storage/block-file-object",
+            "storage/nfs",
+            "os/restart-and-storage"
+          ],
+          "page": "kubernetes/pv-pvc.html"
+        },
+        {
           "id": "ingress",
           "title": "규칙 한 장으로 여러 서비스에 나누기",
           "titleEn": "One sheet of rules for many services",
@@ -28573,6 +28593,7 @@ const courseCatalog = {
     "kubernetes/network-policies": "kubernetes",
     "kubernetes/topology-routing": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
+    "kubernetes/pv-pvc": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
