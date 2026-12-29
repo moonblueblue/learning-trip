@@ -7865,6 +7865,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "reinforcement-learning/policy-value-model"
+            },
+            {
+              "id": "4",
+              "ref": "reinforcement-learning/bandit-sample-average"
             }
           ]
         }
@@ -27383,6 +27387,21 @@ const courseCatalog = {
             "machine-learning/learning-rate"
           ],
           "page": "reinforcement-learning/policy-value-model.html"
+        },
+        {
+          "id": "bandit-sample-average",
+          "title": "밴딧 문제",
+          "titleEn": "Bandit problem",
+          "question": "레버가 셋 달린 슬롯머신에서 A 를 세 번 당겨 2, 0, 1 을, B 를 두 번 당겨 3, 0 을, C 를 한 번 당겨 0.5 를 받았다면, 어느 레버가 가장 좋다고 보아야 하고 그 짐작은 얼마나 믿을 만할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/what-rl-does",
+            "math/lln-clt",
+            "math/expectation",
+            "math/random-variables"
+          ],
+          "page": "reinforcement-learning/bandit-sample-average.html"
         }
       ]
     },
@@ -29113,6 +29132,7 @@ const courseCatalog = {
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
+    "reinforcement-learning/bandit-sample-average": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
