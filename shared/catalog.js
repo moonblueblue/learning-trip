@@ -7462,6 +7462,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "robotics/where-robots-work"
+            },
+            {
+              "id": "5",
+              "ref": "robotics/robot-bodies"
             }
           ]
         }
@@ -25728,6 +25732,19 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "robotics/where-robots-work.html"
+        },
+        {
+          "id": "robot-bodies",
+          "title": "머니퓰레이터와 이동 로봇",
+          "titleEn": "Manipulators & mobile robots",
+          "question": "공장 바닥에 고정된 팔, 바퀴로 방을 도는 청소기, 팔을 얹고 창고를 다니는 운반 차는 각각 무엇을 할 수 있고 무엇을 못 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/what-robots-do",
+            "robotics/where-robots-work",
+            "ai-intro/peas"
+          ],
+          "page": "robotics/robot-bodies.html"
         }
       ]
     },
@@ -27129,6 +27146,7 @@ const courseCatalog = {
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
-    "robotics/where-robots-work": "robotics"
+    "robotics/where-robots-work": "robotics",
+    "robotics/robot-bodies": "robotics"
   }
 };
