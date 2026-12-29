@@ -7595,6 +7595,19 @@ const courseCatalog = {
               "ref": "machine-learning/feature-crosses"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "일반화 성능과 정칙화",
+          "titleEn": "Generalization",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "22",
+              "ref": "machine-learning/holdout-test"
+            }
+          ]
         }
       ]
     },
@@ -26581,6 +26594,20 @@ const courseCatalog = {
             "math/histograms"
           ],
           "page": "machine-learning/feature-crosses.html"
+        },
+        {
+          "id": "holdout-test",
+          "title": "시험 세트",
+          "titleEn": "Test set",
+          "question": "아이스크림 기록 730일을 모두 외운 모델이 그 날들의 판매는 한 개도 틀리지 않는다면, 처음 보는 날의 판매도 그만큼 잘 맞힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/ml-workflow",
+            "machine-learning/squared-error",
+            "machine-learning/linear-regression",
+            "machine-learning/learn-from-examples"
+          ],
+          "page": "machine-learning/holdout-test.html"
         }
       ]
     },
@@ -28422,6 +28449,7 @@ const courseCatalog = {
     "machine-learning/missing-readings": "machine-learning",
     "machine-learning/categorical-encoding": "machine-learning",
     "machine-learning/feature-crosses": "machine-learning",
+    "machine-learning/holdout-test": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
