@@ -7231,6 +7231,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "효용과 졸업 과제",
+          "titleEn": "Decisions",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "36",
+              "ref": "ai-search-reasoning/preferences-utility"
+            }
+          ]
         }
       ]
     }
@@ -24968,6 +24981,20 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "ai-search-reasoning/transition-probability-markov.html"
+        },
+        {
+          "id": "preferences-utility",
+          "title": "효용 함수",
+          "titleEn": "Utility function",
+          "question": "짜장면·짬뽕·볶음밥 가운데 하나를 고를 때, 음식마다 좋아하는 정도를 수로 매겨 두고 가장 큰 수를 고르는 방법은 언제나 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/relations",
+            "math/orders",
+            "ai-intro/utility-based",
+            "ai-intro/performance-measure"
+          ],
+          "page": "ai-search-reasoning/preferences-utility.html"
         }
       ]
     },
@@ -26334,6 +26361,7 @@ const courseCatalog = {
     "ai-search-reasoning/min-conflicts": "ai-search-reasoning",
     "ai-search-reasoning/problem-structure": "ai-search-reasoning",
     "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
-    "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning"
+    "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
+    "ai-search-reasoning/preferences-utility": "ai-search-reasoning"
   }
 };

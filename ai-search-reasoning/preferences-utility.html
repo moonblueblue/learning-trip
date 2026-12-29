@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="짜장면·짬뽕·볶음밥 가운데 하나를 고를 때, 음식마다 좋아하는 정도를 수로 매겨 두고 가장 큰 수를 고르는 방법은 언제나 쓸 수 있을까요?">
+<title>효용 함수</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bb322e5cf19475bc"></script>
+<script defer blocking="render" src="./preferences-utility.en.js?v=afe9fd0147e371df"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 효용으로 결정하기</p>
+    <h1>효용 함수</h1>
+    <p>짜장면·짬뽕·볶음밥 가운데 하나를 고를 때, 음식마다 좋아하는 정도를 수로 매겨 두고 가장 큰 수를 고르는 방법은 언제나 쓸 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 음식의 선택 순서</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 음식의 선택 순서</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/preferences-utility.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 세 음식은 각각 하나의 결과다. 교환할 때마다 100원을 낸다고 가정한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "짜장면·짬뽕·볶음밥 가운데 하나를 고를 때, 음식마다 좋아하는 정도를 수로 매겨 두고 가장 큰 수를 고르는 방법은 언제나 쓸 수 있을까요?",
+ "terms": [
+  {
+   "term": "선호",
+   "meaning": "두 결과 중 어느 쪽을 더 좋아하는지 나타내는 관계",
+   "step": 1
+  },
+  {
+   "term": "효용",
+   "meaning": "선호 순서를 나타내는 수",
+   "step": 6
+  },
+  {
+   "term": "효용 함수",
+   "meaning": "결과마다 효용을 하나씩 매기는 규칙",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메뉴 비교",
+   "role": "문제",
+   "title": "가장 좋아하는 음식은 무엇일까요?",
+   "body": "짜장면을 주문했습니다. 100원을 내면 다른 음식으로 바꿀 수 있습니다. 둘 중 더 좋아하는 쪽을 가리키는 관계가 선호입니다. 화살표 끝을 보세요. 세 쌍의 선택을 모두 만족하는 점수를 매길 수 있을까요?",
+   "takeaway": "짜장면에서 시작해 세 화살표의 끝에 각각 어떤 음식이 있는지 보세요.",
+   "chips": [
+    [
+     "비교",
+     "세 쌍"
+    ],
+    [
+     "주문",
+     "짜장면"
+    ],
+    [
+     "총지출",
+     "0원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "choices": {
+      "type": "sheet",
+      "title": "선호 →",
+      "rows": [
+       "짜장면 → 짬뽕",
+       "짬뽕 → 볶음밥",
+       "볶음밥 → 짜장면"
+      ],
+      "rowMarked": [
+       0,
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     },
+     "fees": {
+      "type": "sheet",
+      "title": "총지출 · 원",
+      "rows": [
+       "1. ?",
+       "2. ?",
+       "3. ?"
+      ],
+      "rowMarked": [],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     }
+    },
+    "links": {
+     "order": {
+      "from": "choices",
+      "to": "fees",
+      "relation": true
+     }
+    },
+    "memo": "화살표 끝이 더 좋은 음식 · 매번 100원 지불"
+   },
+   "description": "짜장면에서 짬뽕, 짬뽕에서 볶음밥, 볶음밥에서 짜장면으로 화살표가 이어진다. 교환 비용은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 교환",
+   "role": "해 보기",
+   "title": "짬뽕으로 바꾸면 100원이 듭니다",
+   "body": "짜장면보다 짬뽕을 더 좋아하고, 그 차이에 100원을 낼 마음이 있어 한 번 바꿉니다.",
+   "takeaway": "첫 화살표 끝의 짬뽕과 교환 기록 첫 줄의 100원을 맞춰 보세요.",
+   "chips": [
+    [
+     "비교",
+     "첫째 쌍"
+    ],
+    [
+     "주문",
+     "짬뽕"
+    ],
+    [
+     "총지출",
+     "100원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "choices": {
+      "type": "sheet",
+      "title": "선호 →",
+      "rows": [
+       "짜장면 → 짬뽕",
+       "짬뽕 → 볶음밥",
+       "볶음밥 → 짜장면"
+      ],
+      "rowMarked": [
+       0,
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     },
+     "fees": {
+      "type": "sheet",
+      "title": "총지출 · 원",
+      "rows": [
+       "1. 짬뽕 100",
+       "2. ?",
+       "3. ?"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     }
+    },
+    "links": {
+     "order": {
+      "from": "choices",
+      "to": "fees",
+      "relation": true
+     }
+    },
+    "memo": "선호 · 짜장면보다 짬뽕"
+   },
+   "description": "첫 교환 짬뽕 100원에 테두리가 생긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 더",
+   "role": "해 보기",
+   "title": "처음 주문으로 돌아왔습니다",
+   "body": "나머지 두 쌍도 더 좋아하는 쪽으로 갈 때마다 100원을 낸다고 해 봅니다. 짬뽕에서 볶음밥으로, 다시 짜장면으로 바꿉니다. 같은 제안을 계속 받아들이면 한 바퀴마다 300원씩 더 잃습니다.",
+   "takeaway": "두 번째와 세 번째 교환 뒤의 누계와 마지막 음식 짜장면, 반복할 때마다 커지는 지출을 보세요.",
+   "chips": [
+    [
+     "비교",
+     "세 쌍"
+    ],
+    [
+     "주문",
+     "짜장면"
+    ],
+    [
+     "총지출",
+     "300원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "choices": {
+      "type": "sheet",
+      "title": "선호 →",
+      "rows": [
+       "짜장면 → 짬뽕",
+       "짬뽕 → 볶음밥",
+       "볶음밥 → 짜장면"
+      ],
+      "rowMarked": [
+       0,
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     },
+     "fees": {
+      "type": "sheet",
+      "title": "반복 지출 · 원",
+      "rows": [
+       "1. 짬뽕 100",
+       "2. 볶음밥 200",
+       "3. 짜장면 300"
+      ],
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     }
+    },
+    "links": {
+     "order": {
+      "from": "choices",
+      "to": "fees",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "반복할 때마다 지출",
+     "lines": [
+      "3 × 100 = 300원",
+      "300 + 300 = 600원",
+      "300 → 600 → 900 → …"
+     ]
+    }
+   },
+   "description": "볶음밥 200원과 짜장면 300원이 더해지고 반복 지출은 600원, 900원으로 늘어난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순서 검사",
+   "role": "답",
+   "title": "모든 선택에 맞는 점수는 없습니다",
+   "body": "더 좋아할수록 큰 점수를 준다면 짬뽕이 짜장면보다 높고 볶음밥은 짬뽕보다 높아야 합니다. 수의 대소 관계에는 추이 성질이 있으므로 볶음밥이 짜장면보다 높아야 하는데 마지막 선택은 거꾸로입니다.",
+   "takeaway": "첫 두 줄로 얻은 짜장면에서 볶음밥 방향과 셋째 줄의 반대 방향을 보세요.",
+   "chips": [
+    [
+     "비교",
+     "추이 위반"
+    ],
+    [
+     "주문",
+     "짜장면"
+    ],
+    [
+     "총지출",
+     "300원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "choices": {
+      "type": "sheet",
+      "title": "선호 →",
+      "rows": [
+       "짜장면 → 짬뽕",
+       "짬뽕 → 볶음밥",
+       "볶음밥 → 짜장면"
+      ],
+      "rowMarked": [
+       0,
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     },
+     "fees": {
+      "type": "sheet",
+      "title": "추이 검사",
+      "rows": [
+       "1행과 2행",
+       "3행에 필요",
+       "짜장면 → 볶음밥"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     }
+    },
+    "links": {
+     "order": {
+      "from": "choices",
+      "to": "fees",
+      "relation": true
+     }
+    },
+    "memo": "필요한 순서 · 짜장면 → 볶음밥"
+   },
+   "description": "첫 두 쌍이 요구하는 방향과 세 번째 쌍의 방향이 서로 반대다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 쌍 수정",
+   "role": "사례",
+   "title": "세 쌍의 방향이 맞아떨어집니다",
+   "body": "주문을 확정하기 전에 마지막 한 쌍만 바꿔 봅니다. 이제 짜장면보다 볶음밥을 더 좋아합니다. 합리적인 선호라면 어느 두 결과든 견줄 수 있어야 하고, 앞의 두 비교가 정한 순서를 세 번째 비교도 따라야 합니다.",
+   "takeaway": "세 쌍을 빠짐없이 비교했는지, 짜장면에서 바로 가도 짬뽕을 거쳐도 볶음밥인지 보세요.",
+   "chips": [
+    [
+     "비교",
+     "추이 충족"
+    ],
+    [
+     "주문",
+     "짜장면"
+    ],
+    [
+     "총지출",
+     "0원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "choices": {
+      "type": "sheet",
+      "title": "선호 →",
+      "rows": [
+       "짜장면 → 짬뽕",
+       "짬뽕 → 볶음밥",
+       "짜장면 → 볶음밥"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     },
+     "fees": {
+      "type": "sheet",
+      "title": "추이 검사",
+      "rows": [
+       "1행과 2행",
+       "3행에 필요",
+       "짜장면 → 볶음밥"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     }
+    },
+    "links": {
+     "order": {
+      "from": "choices",
+      "to": "fees",
+      "relation": true
+     }
+    },
+    "memo": "새 주문 · 세 쌍 모두 비교 가능"
+   },
+   "description": "셋째 화살표가 짜장면에서 볶음밥으로 뒤집힌다. 두 길 모두 볶음밥에서 끝난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수 매기기",
+   "role": "사례",
+   "title": "더 좋아하는 음식에 큰 수를 줍니다",
+   "body": "칸의 짜·짬·볶은 음식 이름의 첫 글자입니다. 이렇게 순서가 맞는 세 음식에 1, 2, 3을 매깁니다. 선호 순서를 나타내는 이 수를 효용이라고 합니다. 3은 1보다 더 좋아한다는 뜻입니다. 세 배나 좋아한다는 뜻까지 담지는 않습니다.",
+   "takeaway": "세 화살표를 따라갈 때마다 효용 칸의 수가 커지는지 확인하세요.",
+   "chips": [
+    [
+     "비교",
+     "추이 충족"
+    ],
+    [
+     "주문",
+     "짜장면"
+    ],
+    [
+     "총지출",
+     "0원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "choices": {
+      "type": "sheet",
+      "title": "선호 →",
+      "rows": [
+       "짜장면 → 짬뽕",
+       "짬뽕 → 볶음밥",
+       "짜장면 → 볶음밥"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowGap": 2,
+      "w": 156
+     },
+     "values": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "짜",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "짬",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "볶",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ]
+      ],
+      "name": "효용 · 선호 순서",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "order": {
+      "from": "choices",
+      "to": "values",
+      "relation": true
+     }
+    },
+    "memo": "효용이 가장 큰 음식 · 볶음밥 3"
+   },
+   "description": "세 음식 옆에 효용 1, 2, 3이 놓이고 볶음밥 칸이 표시된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점으로 옮기기",
+   "role": "사례",
+   "title": "음식마다 점 하나를 찍습니다",
+   "body": "각 결과에 효용 하나씩을 정해 주는 규칙이 효용 함수입니다. 세 음식의 모든 쌍을 견줄 수 있고 추이 성질도 지키면 이런 함수를 만들 수 있습니다.",
+   "takeaway": "음식마다 점이 하나인지 보고, 가장 높은 점과 효용 3인 칸을 짝지어 보세요.",
+   "chips": [
+    [
+     "비교",
+     "추이 충족"
+    ],
+    [
+     "주문",
+     "짜장면"
+    ],
+    [
+     "총지출",
+     "0원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "graph": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 174,
+      "plot": {
+       "title": "효용 함수",
+       "x": {
+        "name": "음식",
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "짜장면",
+         "2": "짬뽕",
+         "3": "볶음밥"
+        }
+       },
+       "y": {
+        "name": "효용",
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          2
+         ]
+        }
+       ]
+      }
+     },
+     "values": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "짜",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "짬",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "볶",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ]
+      ],
+      "name": "효용 · 선호 순서",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "order": {
+      "from": "values",
+      "to": "graph",
+      "relation": true
+     }
+    },
+    "memo": "짜 · 짜장면   짬 · 짬뽕   볶 · 볶음밥"
+   },
+   "description": "세 음식의 점은 높이가 1, 2, 3이고 가장 높은 볶음밥이 효용 3과 맞는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 확인",
+   "role": "정리",
+   "title": "순서가 맞으면 가장 큰 수로 고릅니다",
+   "body": "처음처럼 선호가 돌면 모든 화살표를 따라 수가 커질 수 없습니다. 지금은 세 쌍을 모두 견줄 수 있고 추이도 지킵니다. 짜장면보다 짬뽕, 짬뽕보다 볶음밥을 더 좋아하고 볶음밥이 짜장면도 이깁니다. 그래서 교환 비용을 내기 전에 주문을 볶음밥으로 정합니다.",
+   "takeaway": "볶음밥 점과 나머지 두 점의 높이를 견주고 세 쌍의 방향을 확인하세요.",
+   "chips": [
+    [
+     "비교",
+     "추이 충족"
+    ],
+    [
+     "주문",
+     "볶음밥"
+    ],
+    [
+     "총지출",
+     "0원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "graph": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 174,
+      "plot": {
+       "title": "효용 함수",
+       "x": {
+        "name": "음식",
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "짜장면",
+         "2": "짬뽕",
+         "3": "볶음밥"
+        }
+       },
+       "y": {
+        "name": "효용",
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "green",
+         "marks": [
+          0,
+          1,
+          2
+         ]
+        }
+       ]
+      }
+     },
+     "values": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "짜",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "짬",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "볶",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ]
+      ],
+      "name": "효용 · 선호 순서",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "order": {
+      "from": "values",
+      "to": "graph",
+      "relation": true
+     }
+    },
+    "memo": "선호 · 짜 → 짬, 짬 → 볶, 짜 → 볶"
+   },
+   "description": "세 쌍의 선호와 높이 1, 2, 3을 대조하면 볶음밥이 두 음식보다 높다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"choices": [-11, 0], "fees": [11, 0], "values": [11, 0], "graph": [-11, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
