@@ -7506,6 +7506,10 @@ const courseCatalog = {
             },
             {
               "id": "2",
+              "ref": "computer-vision/vision-tasks"
+            },
+            {
+              "id": "3",
               "ref": "computer-vision/where-vision"
             }
           ]
@@ -26051,6 +26055,19 @@ const courseCatalog = {
           "page": "computer-vision/what-and-where.html"
         },
         {
+          "id": "vision-tasks",
+          "title": "비전 과제",
+          "titleEn": "Tasks",
+          "question": "횡단보도 앞 거리 사진 한 장을 두고 '무슨 장면인가', '차는 어디에 있나', '어느 칸이 도로인가', '보행자는 어느 쪽으로 가나', '버스는 몇 m 앞인가', '같은 거리의 비 오는 사진을 지어낼 수 있나'를 묻는다면, 답은 각각 어떤 모양일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/what-and-where",
+            "machine-learning/regression-classification",
+            "machine-learning/examples-features-labels"
+          ],
+          "page": "computer-vision/vision-tasks.html"
+        },
+        {
           "id": "where-vision",
           "title": "어디에 쓰나",
           "titleEn": "Uses of computer vision",
@@ -27639,6 +27656,7 @@ const courseCatalog = {
     "machine-learning/gradient-descent": "machine-learning",
     "machine-learning/learning-rate": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
+    "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
