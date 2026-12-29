@@ -6790,6 +6790,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "devops/parallel-change"
+            },
+            {
+              "id": "26",
+              "ref": "devops/staged-rollout"
             }
           ]
         },
@@ -6801,11 +6805,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "devops/iac-review"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "devops/gitops"
             }
           ]
@@ -6818,7 +6822,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "devops/throughput"
             }
           ]
@@ -24365,6 +24369,20 @@ const courseCatalog = {
             "kubernetes/rolling-update"
           ],
           "page": "devops/parallel-change.html"
+        },
+        {
+          "id": "staged-rollout",
+          "title": "단계적 롤아웃",
+          "titleEn": "Staged rollout",
+          "question": "새 판을 서버 1,000대에 한꺼번에 내보낼 때와 1% → 10% → 50% → 100% 로 넓혀 갈 때, 그 판에 결함이 있으면 다치는 손님 수는 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/deploy-automation",
+            "kubernetes/rolling-update",
+            "server-cloud/failure-domains",
+            "server-cloud/regions-zones"
+          ],
+          "page": "devops/staged-rollout.html"
         }
       ]
     },
@@ -27379,6 +27397,7 @@ const courseCatalog = {
     "devops/deploy-automation": "devops",
     "devops/change-approval": "devops",
     "devops/parallel-change": "devops",
+    "devops/staged-rollout": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
     "devops/throughput": "devops",

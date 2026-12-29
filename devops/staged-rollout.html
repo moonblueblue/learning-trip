@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새 판을 서버 1,000대에 한꺼번에 내보낼 때와 1% → 10% → 50% → 100% 로 넓혀 갈 때, 그 판에 결함이 있으면 다치는 손님 수는 어떻게 다를까요?">
+<title>단계적 롤아웃</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=970369776196fb67"></script>
+<script defer blocking="render" src="./staged-rollout.en.js?v=2355b9668fca9f00"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 배포 전략</p>
+    <h1>단계적 롤아웃</h1>
+    <p>새 판을 서버 1,000대에 한꺼번에 내보낼 때와 1% → 10% → 50% → 100% 로 넓혀 갈 때, 그 판에 결함이 있으면 다치는 손님 수는 어떻게 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주문 거절 범위</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주문 거절 범위</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/staged-rollout.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 처음에는 한 대에 한 명씩 주문한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "새 판을 서버 1,000대에 한꺼번에 내보낼 때와 1% → 10% → 50% → 100% 로 넓혀 갈 때, 그 판에 결함이 있으면 다치는 손님 수는 어떻게 다를까요?",
+ "terms": [
+  {
+   "term": "단계적 롤아웃",
+   "meaning": "일부부터 결과를 살피며 배포 범위를 넓히는 방법",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손님 수",
+   "role": "문제",
+   "title": "손님 한 명씩 주문하면?",
+   "body": "서버마다 서로 다른 손님 한 명이 한 번씩 주문합니다. 새 판에는 주문을 거절하는 결함이 있습니다. 새 판을 몇 대에 까느냐에 따라 몇 명의 주문이 막힐까요?",
+   "takeaway": "손님 수와 서버 수를 짝지어 보세요.",
+   "chips": [
+    [
+     "범위",
+     "1,000대"
+    ],
+    [
+     "판단",
+     "한 명씩"
+    ],
+    [
+     "결과",
+     "주문 거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "손님 1,000명",
+       "한 대에 한 명",
+       "주문 한 건씩",
+       "결함 → 거절"
+      ],
+      "rowTone": {
+       "3": "red"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버 1,000대 옆에 손님 1,000명과 주문 거절 결함이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한꺼번에",
+   "role": "해 보기",
+   "title": "마지막 칸부터 쓰면?",
+   "body": "자동 배포로 한꺼번에 1,000대를 바꿨습니다. 첫 주문이 들어오자 모든 손님이 거절을 겪었습니다. 오류를 보고 멈추려 해도 남은 서버가 없습니다.",
+   "takeaway": "100% 칸과 거절된 주문 수를 보세요.",
+   "chips": [
+    [
+     "범위",
+     "100%"
+    ],
+    [
+     "판단",
+     "1,000대"
+    ],
+    [
+     "결과",
+     "1,000명 피해"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true,
+      "marked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "100% → 1,000대",
+       "거절 1,000건",
+       "성공 0건",
+       "피해 1,000명"
+      ],
+      "rowTone": {
+       "1": "red",
+       "3": "red"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [],
+      "rowMarkedLow": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "100%",
+       "tone": "green"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "100%에 해당하는 1,000대에서 주문 1,000건이 거절된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 칸",
+   "role": "해 보기",
+   "title": "첫 10대에서 멈추면?",
+   "body": "같은 주문을 받기 전에 이번에는 1%인 10대만 바꿉니다. 이 10대의 주문 10건 중 10건이 실패해 오류율은 100%입니다. 다음 100대로 넓히지 않으면 나머지 990명은 주문할 수 있습니다.",
+   "takeaway": "새 판의 오류율과 전체 손님 중 피해 비율을 구별하세요.",
+   "chips": [
+    [
+     "범위",
+     "1%"
+    ],
+    [
+     "판단",
+     "10대"
+    ],
+    [
+     "결과",
+     "10명 피해"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true,
+      "marked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "1% → 10대",
+       "거절 10/10",
+       "확대 중지",
+       "피해 10명 (1%)"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "amber"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "1%",
+       "tone": "green"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 1%인 10대에서 10건이 거절돼 멈추면 손님 10명만 피해를 본다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확대",
+   "role": "답",
+   "title": "어느 수를 보고 다음 칸으로 갈까요?",
+   "body": "결함을 고쳐 다시 시작합니다. 각 칸에서 새 판이 받은 주문 중 실패한 비율을 살핍니다. 이번에는 매번 0%라서 다음 칸으로 갑니다. 100대는 먼저 바꾼 10대를 포함한 수입니다.",
+   "takeaway": "왼쪽 네 칸과 오른쪽 네 줄을 순서대로 맞추세요.",
+   "chips": [
+    [
+     "범위",
+     "네 단계"
+    ],
+    [
+     "판단",
+     "오류율 확인"
+    ],
+    [
+     "결과",
+     "확대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true,
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "1. 10대 오류 0%",
+       "2. 100대 0%",
+       "3. 500대 0%",
+       "4. 1,000대 0%"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "100%",
+       "tone": "green"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "오류율이 매번 0%여서 새 판이 10대에서 100대, 500대, 1,000대로 늘어난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "대기",
+   "role": "사례",
+   "title": "첫 1분에 주문이 없다면?",
+   "body": "한산한 시간에 다시 배포합니다. 첫 1분에는 주문이 없어 오류율을 알 수 없습니다. 이 가게는 결제 결과가 돌아올 5분과 주문 20건을 모두 기다린 뒤 판단합니다. 주문이 뜸하면 더 기다립니다.",
+   "takeaway": "주문 0건과 실패 0건을 구별하세요.",
+   "chips": [
+    [
+     "범위",
+     "첫 10대"
+    ],
+    [
+     "판단",
+     "5분·20건"
+    ],
+    [
+     "결과",
+     "확대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true,
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "1분 주문 0건",
+       "판단 대기",
+       "5분 실패 0/20",
+       "10대 → 100대"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "3": "green"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "reveal": [
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "10%",
+       "tone": "green"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "1분에 주문이 없어 기다리고 5분에 20건 중 실패가 0건이면 넓힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지역",
+   "role": "사례",
+   "title": "두 지역에서 동시에 시작하면?",
+   "body": "서로 따로 고장 날 수 있는 구역이 서울과 도쿄 리전에 두 곳씩 있습니다. 동시에 바꾸면 같은 결함이 두 리전에 번질 수 있습니다. 서울 A에서 확인하고 서울 B로 간 뒤 도쿄에서도 한 구역씩 바꿉니다.",
+   "takeaway": "확인을 마친 곳과 지금 바꾸는 곳을 찾으세요.",
+   "chips": [
+    [
+     "범위",
+     "고장 영역"
+    ],
+    [
+     "판단",
+     "한 곳씩"
+    ],
+    [
+     "결과",
+     "다음은 도쿄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "서울 A 확인 ✓",
+       "서울 B 변경 중",
+       "도쿄 A 대기",
+       "도쿄 B 대기"
+      ],
+      "rowTone": {
+       "0": "green",
+       "2": "amber",
+       "3": "amber"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서울 A 확인 뒤 서울 B만 바꾸고 도쿄 두 곳은 기다린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "정리",
+   "title": "어디에서 멈출 기회를 만들었나요?",
+   "body": "처음의 결함으로 돌아갑니다. 한꺼번에 바꾸면 1,000명이 겪지만 첫 10대에서 멈추면 10명만 겪습니다. 이렇게 일부에 먼저 내보내고 결과를 기다려 범위를 넓히는 방법을 단계적 롤아웃이라고 합니다.",
+   "takeaway": "두 경우에 주문이 막힌 손님 수를 견주어 보세요.",
+   "chips": [
+    [
+     "범위",
+     "1%부터"
+    ],
+    [
+     "판단",
+     "오류율 확인"
+    ],
+    [
+     "결과",
+     "990명 보호"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "서버 1,000대",
+      "icon": "server-crash",
+      "nameSide": "above",
+      "cells": [
+       "1%",
+       "10%",
+       "50%",
+       "100%"
+      ],
+      "cellW": 4.9,
+      "cellSize": 14,
+      "upright": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "새 판",
+      "icon": "file-plus-2",
+      "rows": [
+       "전체 1,000대",
+       "피해 1,000명",
+       "10대에서 중지",
+       "피해 10명 (1%)"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "amber",
+       "3": "green"
+      },
+      "w": 164,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b"
+      ],
+      "name": "단계적 롤아웃",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 7
+     }
+    },
+    "links": {
+     "plan": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "전체 배포에서 피해 1,000명과 첫 단계 중지에서 피해 10명을 견준다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [17, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.84});
+</script>
+</body>
+</html>
