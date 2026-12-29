@@ -7538,6 +7538,19 @@ const courseCatalog = {
               "ref": "machine-learning/hyperparameters"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "특징 다루기",
+          "titleEn": "Features",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "machine-learning/feature-scaling"
+            }
+          ]
         }
       ]
     },
@@ -26273,6 +26286,21 @@ const courseCatalog = {
             "machine-learning/learn-from-examples"
           ],
           "page": "machine-learning/hyperparameters.html"
+        },
+        {
+          "id": "feature-scaling",
+          "title": "표준화",
+          "titleEn": "Standardization",
+          "question": "기온(−5~34 ℃)과 지난주 판매 합계(223~1,355개)를 한 모델에 함께 넣어 경사 하강법으로 학습하기 전에, 두 칸을 그대로 두어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/gradient-descent",
+            "machine-learning/learning-rate",
+            "machine-learning/feature-vector",
+            "machine-learning/squared-error",
+            "math/variance"
+          ],
+          "page": "machine-learning/feature-scaling.html"
         }
       ]
     },
@@ -27968,6 +27996,7 @@ const courseCatalog = {
     "machine-learning/learning-rate": "machine-learning",
     "machine-learning/minibatch-epoch": "machine-learning",
     "machine-learning/hyperparameters": "machine-learning",
+    "machine-learning/feature-scaling": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
