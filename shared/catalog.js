@@ -7581,6 +7581,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "machine-learning/categorical-encoding"
+            },
+            {
+              "id": "21",
+              "ref": "machine-learning/feature-crosses"
             }
           ]
         }
@@ -26510,6 +26514,20 @@ const courseCatalog = {
             "algorithms/hash-collisions"
           ],
           "page": "machine-learning/categorical-encoding.html"
+        },
+        {
+          "id": "feature-crosses",
+          "title": "구간화와 특징 교차",
+          "titleEn": "Binning and feature crosses",
+          "question": "더운 날에는 주말에 판매가 크게 늘지만 추운 날에는 주말이어도 별 차이가 없다면, 기온 칸과 주말 칸을 따로 넣은 선형 회귀가 이것을 담을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/categorical-encoding",
+            "machine-learning/feature-vector",
+            "machine-learning/linear-regression",
+            "math/histograms"
+          ],
+          "page": "machine-learning/feature-crosses.html"
         }
       ]
     },
@@ -28336,6 +28354,7 @@ const courseCatalog = {
     "machine-learning/clipping": "machine-learning",
     "machine-learning/missing-readings": "machine-learning",
     "machine-learning/categorical-encoding": "machine-learning",
+    "machine-learning/feature-crosses": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
