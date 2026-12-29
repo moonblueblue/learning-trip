@@ -7614,6 +7614,10 @@ const courseCatalog = {
             },
             {
               "id": "71",
+              "ref": "ai-search-reasoning/observation-value-utility"
+            },
+            {
+              "id": "72",
               "ref": "ai-search-reasoning/capstone-design"
             }
           ]
@@ -27123,6 +27127,20 @@ const courseCatalog = {
           "page": "ai-search-reasoning/decision-network.html"
         },
         {
+          "id": "observation-value-utility",
+          "title": "정보의 가치",
+          "titleEn": "Info value",
+          "question": "일기 예보 앱을 열어 보는 데 시간이 든다면, 우산을 고르기 전에 예보를 볼지 말지는 무엇으로 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/decision-network",
+            "ai-search-reasoning/expected-utility",
+            "ai-search-reasoning/state-estimation",
+            "ai-intro/future-and-safety"
+          ],
+          "page": "ai-search-reasoning/observation-value-utility.html"
+        },
+        {
           "id": "capstone-design",
           "title": "탐색 설계 과제",
           "titleEn": "Search design project",
@@ -29812,6 +29830,7 @@ const courseCatalog = {
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
     "ai-search-reasoning/decision-network": "ai-search-reasoning",
+    "ai-search-reasoning/observation-value-utility": "ai-search-reasoning",
     "ai-search-reasoning/capstone-design": "ai-search-reasoning",
     "machine-learning/learn-from-examples": "machine-learning",
     "machine-learning/regression-classification": "machine-learning",
