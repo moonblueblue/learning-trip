@@ -6677,6 +6677,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "42",
+              "ref": "kubernetes/configmaps"
+            },
+            {
+              "id": "43",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6689,11 +6693,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6706,11 +6710,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24681,6 +24685,24 @@ const courseCatalog = {
           "page": "kubernetes/csi-snapshots.html"
         },
         {
+          "id": "configmaps",
+          "title": "주소는 이미지 밖의 기록 한 장에",
+          "titleEn": "The address goes on a record outside the image",
+          "question": "같은 주문 앱 이미지를 개발 클러스터에서는 테스트 DB에, 운영에서는 실제 DB에 붙게 하려면, 그 주소를 어디에 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-volumes",
+            "kubernetes/api-objects",
+            "kubernetes/container-images",
+            "os/exec",
+            "linux/fhs",
+            "programming/dictionaries",
+            "computing-basics/units",
+            "computer-architecture/memory"
+          ],
+          "page": "kubernetes/configmaps.html"
+        },
+        {
           "id": "jobs-cronjobs",
           "title": "잡과 크론잡",
           "titleEn": "Jobs",
@@ -29241,6 +29263,7 @@ const courseCatalog = {
     "kubernetes/statefulset": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/jobs-cronjobs": "kubernetes",
+    "kubernetes/configmaps": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
