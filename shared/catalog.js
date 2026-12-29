@@ -8109,6 +8109,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "reinforcement-learning/state-value"
+            },
+            {
+              "id": "14",
+              "ref": "reinforcement-learning/state-action-value"
             }
           ]
         }
@@ -28395,6 +28399,20 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "reinforcement-learning/state-value.html"
+        },
+        {
+          "id": "state-action-value",
+          "title": "행동 가치 함수",
+          "titleEn": "Action-value function",
+          "question": "출구 바로 위 칸에서 '아래로'를 먼저 한 뒤 무작위로 움직이는 것과 '위로'를 먼저 하는 것의 몫이 다르다면, 칸의 가치는 그 칸에서 고르는 행동들의 몫과 어떻게 이어질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/state-value",
+            "reinforcement-learning/policy-trajectory",
+            "reinforcement-learning/bandit-sample-average",
+            "math/expectation"
+          ],
+          "page": "reinforcement-learning/state-action-value.html"
         }
       ]
     },
@@ -30177,6 +30195,7 @@ const courseCatalog = {
     "reinforcement-learning/termination-time-limit": "reinforcement-learning",
     "reinforcement-learning/policy-trajectory": "reinforcement-learning",
     "reinforcement-learning/state-value": "reinforcement-learning",
+    "reinforcement-learning/state-action-value": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
