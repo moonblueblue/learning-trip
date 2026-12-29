@@ -7585,6 +7585,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "deep-learning/learned-features"
+            },
+            {
+              "id": "2",
+              "ref": "deep-learning/feature-stages"
             }
           ]
         }
@@ -26432,6 +26436,19 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "deep-learning/learned-features.html"
+        },
+        {
+          "id": "feature-stages",
+          "title": "특징의 단계",
+          "titleEn": "Feature stages",
+          "question": "사진에서 고양이 얼굴을 알아보는 계산을 여러 단계로 나눈다면, 첫 단계와 마지막 단계는 각각 무엇을 찾고 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/learned-features",
+            "ai-intro/ai-ml-dl",
+            "computing-basics/media"
+          ],
+          "page": "deep-learning/feature-stages.html"
         }
       ]
     },
@@ -28156,6 +28173,7 @@ const courseCatalog = {
     "machine-learning/feature-scaling": "machine-learning",
     "machine-learning/clipping": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
+    "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
