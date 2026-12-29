@@ -7658,6 +7658,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "machine-learning/future-leakage"
+            },
+            {
+              "id": "27",
+              "ref": "machine-learning/l2-regularization"
             }
           ]
         }
@@ -26906,6 +26910,21 @@ const courseCatalog = {
             "machine-learning/missing-readings"
           ],
           "page": "machine-learning/future-leakage.html"
+        },
+        {
+          "id": "l2-regularization",
+          "title": "L2 정칙화",
+          "titleEn": "L2 regularization",
+          "question": "9차 곡선이 기록 10일에 과적합할 때, 가중치가 클수록 벌점을 주는 항을 손실에 더하면 곡선은 어떻게 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/fit-diagnosis",
+            "machine-learning/validation-set",
+            "machine-learning/feature-crosses",
+            "machine-learning/squared-error",
+            "machine-learning/hyperparameters"
+          ],
+          "page": "machine-learning/l2-regularization.html"
         }
       ]
     },
@@ -28863,6 +28882,7 @@ const courseCatalog = {
     "machine-learning/fit-diagnosis": "machine-learning",
     "machine-learning/bias-variance": "machine-learning",
     "machine-learning/future-leakage": "machine-learning",
+    "machine-learning/l2-regularization": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
