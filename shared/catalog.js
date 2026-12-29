@@ -7462,6 +7462,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "machine-learning/gradient-descent"
+            },
+            {
+              "id": "14",
+              "ref": "machine-learning/learning-rate"
             }
           ]
         }
@@ -25936,6 +25940,19 @@ const courseCatalog = {
             "ai-search-reasoning/local-optima"
           ],
           "page": "machine-learning/gradient-descent.html"
+        },
+        {
+          "id": "learning-rate",
+          "title": "학습률",
+          "titleEn": "Learning rate",
+          "question": "같은 경사 하강법에서 한 걸음에 곱하는 수만 0.0001, 0.001, 0.003 으로 바꾸면, 손실은 각각 어떻게 움직일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/gradient-descent",
+            "machine-learning/squared-error",
+            "machine-learning/least-loss"
+          ],
+          "page": "machine-learning/learning-rate.html"
         }
       ]
     },
@@ -27508,6 +27525,7 @@ const courseCatalog = {
     "machine-learning/feature-vector": "machine-learning",
     "machine-learning/least-loss": "machine-learning",
     "machine-learning/gradient-descent": "machine-learning",
+    "machine-learning/learning-rate": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
