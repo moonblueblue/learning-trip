@@ -6342,6 +6342,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "storage/erasure-coding"
+            },
+            {
+              "id": "54",
+              "ref": "storage/unified-cluster"
             }
           ]
         },
@@ -6353,19 +6357,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/clones"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6378,47 +6382,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "storage/backup-window"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "storage/offsite-copies"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "storage/dedup"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "storage/restore-test"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "storage/alternate-sites"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "storage/continuity-plan"
             }
           ]
@@ -6431,19 +6435,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "69",
+              "id": "70",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "storage/sanitization"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "storage/protection-plane"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "storage/capstone-design"
             }
           ]
@@ -7319,6 +7323,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "ai-search-reasoning/proof-search"
+            },
+            {
+              "id": "39",
+              "ref": "ai-search-reasoning/resolution"
             }
           ]
         },
@@ -7330,7 +7338,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7343,15 +7351,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -23047,6 +23055,23 @@ const courseCatalog = {
           "page": "storage/erasure-coding.html"
         },
         {
+          "id": "unified-cluster",
+          "title": "소프트웨어 정의",
+          "titleEn": "SDS",
+          "question": "한 저장 클러스터가 가상 머신 디스크, 공유 폴더, 사진 버킷을 함께 내준다면 셋은 그 아래에서 무엇을 함께 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/erasure-coding",
+            "storage/computed-placement",
+            "storage/buckets",
+            "storage/parallel-fs",
+            "storage/block-file-object",
+            "storage/storage-pools",
+            "network/sdn"
+          ],
+          "page": "storage/unified-cluster.html"
+        },
+        {
           "id": "pit-copies",
           "title": "시점 사본",
           "titleEn": "Point-in-time copy",
@@ -25559,6 +25584,21 @@ const courseCatalog = {
             "math/direct-proof"
           ],
           "page": "ai-search-reasoning/proof-search.html"
+        },
+        {
+          "id": "resolution",
+          "title": "도출 원리",
+          "titleEn": "Resolution rule",
+          "question": "'A 또는 B'와 'A 가 아니거나 C' 두 문장에서 'B 또는 C'를 끌어내는 규칙 하나만으로, 어떤 증명이든 해낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/proof-search",
+            "ai-search-reasoning/entailment",
+            "math/normal-forms",
+            "math/contradiction",
+            "math/inference"
+          ],
+          "page": "ai-search-reasoning/resolution.html"
         }
       ]
     },
@@ -27053,6 +27093,7 @@ const courseCatalog = {
     "storage/computed-placement": "storage",
     "storage/node-recovery": "storage",
     "storage/erasure-coding": "storage",
+    "storage/unified-cluster": "storage",
     "storage/pit-copies": "storage",
     "storage/cow-vs-row": "storage",
     "storage/clones": "storage",
@@ -27216,6 +27257,7 @@ const courseCatalog = {
     "ai-search-reasoning/entailment": "ai-search-reasoning",
     "ai-search-reasoning/predicate-encoding": "ai-search-reasoning",
     "ai-search-reasoning/proof-search": "ai-search-reasoning",
+    "ai-search-reasoning/resolution": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",

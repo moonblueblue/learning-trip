@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 저장 클러스터가 가상 머신 디스크, 공유 폴더, 사진 버킷을 함께 내준다면 셋은 그 아래에서 무엇을 함께 쓸까요?">
+<title>소프트웨어 정의</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b42ec50b7b4be71e"></script>
+<script defer blocking="render" src="./unified-cluster.en.js?v=94a75e328995b3c6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 여러 서버에 흩어 두기</p>
+    <h1>소프트웨어 정의</h1>
+    <p>한 저장 클러스터가 가상 머신 디스크, 공유 폴더, 사진 버킷을 함께 내준다면 셋은 그 아래에서 무엇을 함께 쓸까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 입구와 한 층</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 입구와 한 층</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/storage/unified-cluster.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 선은 저장 경로를 나타냅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "layer",
+ "question": "한 저장 클러스터가 가상 머신 디스크, 공유 폴더, 사진 버킷을 함께 내준다면 셋은 그 아래에서 무엇을 함께 쓸까요?",
+ "terms": [
+  {
+   "term": "소프트웨어 정의 스토리지",
+   "meaning": "서버의 소프트웨어가 저장 기능을 맡는 방식",
+   "step": 1
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 가지 입구",
+   "role": "문제",
+   "title": "디스크와 폴더와 버킷 아래에는 무엇이 있을까요?",
+   "body": "한 Ceph 클러스터에서 가상 머신 디스크, 공유 폴더, 사진 버킷을 제공합니다. 먼저 가상 머신이 주소를 지정해 블록을 읽고 쓰는 RBD 디스크부터 살펴봅시다.",
+   "takeaway": "왼쪽 디스크에서 선을 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "가상 머신"
+    ],
+    [
+     "동작",
+     "RBD"
+    ],
+    [
+     "결과",
+     "블록"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "서버 디스크"
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체"
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가상 머신 디스크가 위층으로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버 디스크",
+   "role": "해 보기",
+   "title": "바이트는 어디에 남을까요?",
+   "body": "아래층에는 각자 디스크를 하나씩 단 일반 서버 세 대가 있습니다. 전용 저장 장비 한 대를 구입하는 대신 이 디스크들을 모아 저장 공간을 만듭니다.",
+   "takeaway": "아래층의 디스크 수를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "서버 3대"
+    ],
+    [
+     "동작",
+     "각 1개"
+    ],
+    [
+     "결과",
+     "디스크 3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "디스크 3개",
+      "done": true,
+      "reveal": ["done"]
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체"
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "carry": {
+       "value": "객체",
+       "tone": "green"
+      }
+     }
+    },
+    "memo": null
+   },
+   "description": "일반 서버 층이 초록색으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공통 층",
+   "role": "해 보기",
+   "title": "어느 서버에 놓을지는 누가 정할까요?",
+   "body": "일반 서버에서 실행하는 소프트웨어에 배치와 복구 같은 저장 기능을 맡기는 방식을 소프트웨어 정의 스토리지(SDS)라고 합니다. Ceph에서는 RADOS가 클러스터 맵과 배치 규칙에 따라 객체를 여러 서버에 나누어 저장합니다.",
+   "takeaway": "RBD 아래의 초록 판을 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "전용 장비 대신"
+    ],
+    [
+     "동작",
+     "서버 SW·RADOS"
+    ],
+    [
+     "결과",
+     "분산 객체"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "디스크 3개",
+      "done": true,
+      "reveal": ["done"]
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체",
+      "done": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "RADOS가 디스크 위에서 객체를 관리한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "파일 경로",
+   "role": "해 보기",
+   "title": "폴더를 열 때도 같은 층을 거칠까요?",
+   "body": "CephFS는 경로와 파일 이름을 제공합니다. 메타데이터 서버가 이름과 권한을 관리하고, 파일 내용은 객체로 나뉘어 RADOS에 저장됩니다. 응용 프로그램은 여전히 파일을 엽니다.",
+   "takeaway": "공유 폴더와 디스크의 선이 만나는 곳을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "CephFS"
+    ],
+    [
+     "동작",
+     "파일"
+    ],
+    [
+     "결과",
+     "RADOS"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "디스크 3개",
+      "done": true,
+      "reveal": ["done"]
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체",
+      "done": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "folder",
+      "z": 211,
+      "w": 68,
+      "h": 34,
+      "name": "공유 폴더",
+      "sub": "CephFS",
+      "nameSide": "left",
+      "open": true
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공유 폴더가 같은 RADOS로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사진 한 장",
+   "role": "답",
+   "title": "사진을 올리면 세 입구가 어디에서 만날까요?",
+   "body": "사진 버킷은 RGW라는 S3 호환 입구를 거쳐 RADOS를 씁니다. 세 입구가 같은 분산 객체 층과 서버 디스크를 공유합니다. 저장 기반이 같아도 버킷에 올린 사진이 공유 폴더에 저절로 나타나지는 않습니다.",
+   "takeaway": "RGW에서 시작해 세 선이 모이는 판을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "사진 버킷"
+    ],
+    [
+     "동작",
+     "RGW · S3"
+    ],
+    [
+     "결과",
+     "RADOS"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "디스크 3개",
+      "done": true,
+      "reveal": ["done"]
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체",
+      "done": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "folder",
+      "z": 211,
+      "w": 68,
+      "h": 34,
+      "name": "공유 폴더",
+      "sub": "CephFS",
+      "nameSide": "left",
+      "open": true
+     },
+     "b": {
+      "type": "store",
+      "z": 211,
+      "name": "사진 버킷 · RGW",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "relation": true
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 버킷도 공통 객체 층으로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "용량 늘리기",
+   "role": "사례",
+   "title": "디스크를 하나 더 넣으려면요?",
+   "body": "디스크 한 개가 달린 서버를 하나 더 넣으면 전체 디스크가 네 개가 됩니다. 새 배치에 맞춰 데이터를 옮길 시간이 필요하고 복제나 이레이저 코딩에 쓰는 공간도 남겨야 합니다.",
+   "takeaway": "아래층의 폭과 디스크 수를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "디스크 3개"
+    ],
+    [
+     "동작",
+     "서버 1대만 추가"
+    ],
+    [
+     "결과",
+     "디스크 4개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 8,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "서버 추가 · 디스크 4개",
+      "done": true
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체",
+      "done": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "folder",
+      "z": 211,
+      "w": 68,
+      "h": 34,
+      "name": "공유 폴더",
+      "sub": "CephFS",
+      "nameSide": "left",
+      "open": true
+     },
+     "b": {
+      "type": "store",
+      "z": 211,
+      "name": "사진 버킷 · RGW",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "relation": true
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버를 추가해 아래층이 넓어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자원 비용",
+   "role": "사례",
+   "title": "무엇을 더 쓰게 될까요?",
+   "body": "서버가 이레이저 코딩의 복구 조각을 계산하면 CPU를 씁니다. 다른 서버에 조각을 보내면 네트워크를 씁니다. 디스크에 여유가 있어도 이 두 자원이 바쁘면 저장 요청이 늦어질 수 있습니다.",
+   "takeaway": "노란 장치의 두 자원을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "복구 조각"
+    ],
+    [
+     "동작",
+     "CPU"
+    ],
+    [
+     "결과",
+     "네트워크"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 8,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "서버 추가 · 디스크 4개",
+      "done": true
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체",
+      "done": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "folder",
+      "z": 211,
+      "w": 68,
+      "h": 34,
+      "name": "공유 폴더",
+      "sub": "CephFS",
+      "nameSide": "left",
+      "open": true
+     },
+     "b": {
+      "type": "store",
+      "z": 211,
+      "name": "사진 버킷 · RGW",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": "서버 자원",
+      "nameSide": "right",
+      "sub": "CPU + 네트워크",
+      "tint": "yellow"
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "relation": true
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서버가 계산과 전송 비용을 부담한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같이 쓰는 서버",
+   "role": "사례",
+   "title": "가상 머신도 같은 서버에서 돌리면요?",
+   "body": "가상 머신의 계산과 저장 기능을 같은 서버에 모은 구성이 HCI입니다. 저장 복구에 CPU가 몰리면 같은 서버의 가상 머신도 느려질 수 있어 여유 자원을 확보합니다.",
+   "takeaway": "같은 장치에 계산과 저장이 함께 적혔는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "HCI"
+    ],
+    [
+     "동작",
+     "가상 머신"
+    ],
+    [
+     "결과",
+     "계산 + 저장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 8,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "서버 추가 · 디스크 4개",
+      "done": true
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS · 객체",
+      "done": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "folder",
+      "z": 211,
+      "w": 68,
+      "h": 34,
+      "name": "공유 폴더",
+      "sub": "CephFS",
+      "nameSide": "left",
+      "open": true
+     },
+     "b": {
+      "type": "store",
+      "z": 211,
+      "name": "사진 버킷 · RGW",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": "서버 자원",
+      "nameSide": "right",
+      "sub": "HCI · 계산 + 저장",
+      "tint": "yellow",
+      "done": true
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "v",
+      "to": "m",
+      "relation": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "fm": {
+      "from": "f",
+      "to": "m",
+      "relation": true
+     },
+     "bm": {
+      "from": "b",
+      "to": "m",
+      "relation": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 서버가 가상 머신과 저장을 함께 맡는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 장애",
+   "role": "정리",
+   "title": "세 입구가 한꺼번에 멈출 수도 있을까요?",
+   "body": "디스크 하나의 고장은 중복 저장으로 견딜 수 있습니다. 하지만 공통 RADOS 층 전체가 응답하지 않으면 RBD 블록 읽기, CephFS 파일 읽기와 RGW 사진 내려받기가 모두 실패할 수 있습니다. 세 입구를 독립적인 백업 세 개로 셀 수 없습니다.",
+   "takeaway": "빨간 판에 닿는 세 입구를 거꾸로 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "RADOS 중단"
+    ],
+    [
+     "동작",
+     "세 입구"
+    ],
+    [
+     "결과",
+     "함께 실패"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "layer",
+      "ground": true,
+      "z": 0,
+      "w": 8,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "일반 서버",
+      "icon": "hard-drive",
+      "sub": "서버 추가 · 디스크 4개",
+      "done": true
+     },
+     "m": {
+      "type": "layer",
+      "ground": true,
+      "z": 211,
+      "w": 5.5,
+      "d": 5.5,
+      "at": "base",
+      "nameSide": "right",
+      "name": "소프트웨어 정의 스토리지",
+      "icon": "layers",
+      "sub": "RADOS 중단 · 셋 다 영향",
+      "done": false,
+      "harmed": true
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "z": 211,
+      "icon": "hard-drive",
+      "name": "가상 머신 디스크",
+      "sub": "RBD · 블록",
+      "nameSide": "left"
+     },
+     "f": {
+      "type": "folder",
+      "z": 211,
+      "w": 68,
+      "h": 34,
+      "name": "공유 폴더",
+      "sub": "CephFS",
+      "nameSide": "left",
+      "open": true
+     },
+     "b": {
+      "type": "store",
+      "z": 211,
+      "name": "사진 버킷 · RGW",
+      "nameSide": "right"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "cpu",
+      "name": "서버 자원",
+      "nameSide": "right",
+      "sub": "HCI · 계산 + 저장",
+      "tint": "yellow",
+      "done": true
+     }
+    },
+    "links": {
+     "vm": {
+      "from": "m",
+      "to": "v",
+      "cut": true
+     },
+     "md": {
+      "from": "m",
+      "to": "d",
+      "relation": true
+     },
+     "fm": {
+      "from": "m",
+      "to": "f",
+      "cut": true
+     },
+     "bm": {
+      "from": "m",
+      "to": "b",
+      "cut": true
+     },
+     "dc": {
+      "from": "d",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 입구가 공유하는 판이 빨갛게 바뀐다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "folder", "layer", "store"].map(name => [name, Stage.objects[name]]));
+const CFG = {"base": [0, 0], "v": [-12, 0], "f": [0, -14.5], "b": [0, 14], "c": [14, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.70});
+</script>
+</body>
+</html>
