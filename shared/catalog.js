@@ -7666,6 +7666,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "machine-learning/l2-regularization"
+            },
+            {
+              "id": "28",
+              "ref": "machine-learning/l1-feature-selection"
             }
           ]
         }
@@ -26944,6 +26948,19 @@ const courseCatalog = {
             "machine-learning/hyperparameters"
           ],
           "page": "machine-learning/l2-regularization.html"
+        },
+        {
+          "id": "l1-feature-selection",
+          "title": "L1과 특징 선택",
+          "titleEn": "L1 and feature selection",
+          "question": "특징 50개 가운데 판매와 실제로 관계있는 것이 5개뿐이라면, 쓸모없는 45개의 가중치를 아예 0 으로 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/l2-regularization",
+            "machine-learning/feature-vector",
+            "machine-learning/linear-regression"
+          ],
+          "page": "machine-learning/l1-feature-selection.html"
         }
       ]
     },
@@ -28903,6 +28920,7 @@ const courseCatalog = {
     "machine-learning/bias-variance": "machine-learning",
     "machine-learning/future-leakage": "machine-learning",
     "machine-learning/l2-regularization": "machine-learning",
+    "machine-learning/l1-feature-selection": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
