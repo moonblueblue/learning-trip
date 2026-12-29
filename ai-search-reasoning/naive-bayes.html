@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="스팸 메일을 거를 때 '무료', '당첨', '회의' 같은 낱말 수천 개를 한꺼번에 따지려면, 확률을 어떻게 줄여 적어야 할까요?">
+<title>나이브 베이즈 모델</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=cbed9e1a480ab9a2"></script>
+<script defer blocking="render" src="./naive-bayes.en.js?v=e6c68c20407a2a2c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 불확실성을 확률로 다루기</p>
+    <h1>나이브 베이즈 모델</h1>
+    <p>스팸 메일을 거를 때 '무료', '당첨', '회의' 같은 낱말 수천 개를 한꺼번에 따지려면, 확률을 어떻게 줄여 적어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">무료와 당첨</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">무료와 당첨</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/naive-bayes.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 빗금 양쪽은 스팸과 정상 순입니다. 선은 계산 순서이고 확인 표시는 앞선 쪽을 나타냅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "스팸 메일을 거를 때 '무료', '당첨', '회의' 같은 낱말 수천 개를 한꺼번에 따지려면, 확률을 어떻게 줄여 적어야 할까요?",
+ "terms": [
+  {
+   "term": "나이브 베이즈 모델",
+   "meaning": "종류가 주어지면 증거들이 서로 독립이라고 가정하는 분류 모델",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메일",
+   "role": "문제",
+   "title": "무료 당첨이라는 메일이 왔습니다",
+   "body": "메일 열 통 중 두 통은 스팸입니다. 낱말을 보기 전의 사전 분포는 스팸 0.2, 정상 0.8입니다. 무료와 당첨이 모두 보이면 어느 쪽이 더 그럴듯할까요? 그림의 두 수는 늘 스팸, 정상 순서입니다.",
+   "takeaway": "두 낱말을 읽기 전에는 큰 쪽이 어디인가요?",
+   "chips": [
+    [
+     "조건",
+     "무료 당첨"
+    ],
+    [
+     "행동·계산",
+     "사전 분포"
+    ],
+    [
+     "결과",
+     "0.2 / 0.8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "스팸과 정상의 출발 확률을 놓는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 낱말",
+   "role": "해 보기",
+   "title": "무료는 어느 쪽에 더 자주 보일까요?",
+   "body": "스팸 중 절반에 무료가 있고 정상 메일 중에는 5퍼센트에만 있습니다. 이 두 확률은 메일 종류를 먼저 정하고 낱말이 보이는지 센 값입니다. 우리가 구하려는 방향과 거꾸로입니다.",
+   "takeaway": "무료가 있는 비율을 두 종류에서 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "종류 고정"
+    ],
+    [
+     "행동·계산",
+     "무료 확률"
+    ],
+    [
+     "결과",
+     ".5 / .05"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "무료의 두 확률을 붙인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 점수",
+   "role": "해 보기",
+   "title": "각 출발 확률에 무료의 확률을 곱합니다",
+   "body": "베이즈 규칙을 쓰면 어느 종류일 확률은 사전 확률과 그 종류에서 증거가 보일 확률의 곱에 비례합니다. 비례한다는 기호 ∝는 두 점수에 같은 수를 곱해 확률을 얻는다는 뜻입니다. 지금은 크기만 비교해도 됩니다.",
+   "takeaway": "0.2에는 0.5를, 0.8에는 0.05를 곱하세요.",
+   "chips": [
+    [
+     "조건",
+     ".2 × .5"
+    ],
+    [
+     "행동·계산",
+     ".8 × .05"
+    ],
+    [
+     "결과",
+     ".1 > .04"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "스팸 점수가 정상 점수를 앞선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째 낱말",
+   "role": "해 보기",
+   "title": "당첨의 확률도 종류별로 읽습니다",
+   "body": "스팸에서 당첨이 보일 확률은 0.3이고 정상 메일에서는 0.01입니다. 원래는 무료가 있는 메일로 좁혀서 다시 세어야 합니다. 여기서는 종류를 알면 무료를 보아도 당첨의 확률이 그대로라고 가정합니다. 이것이 두 낱말의 조건부 독립입니다.",
+   "takeaway": "종류만 정했을 때의 값을 그대로 쓰는 가정을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "종류 고정"
+    ],
+    [
+     "행동·계산",
+     "조건부 독립"
+    ],
+    [
+     "결과",
+     ".3 / .01"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "c": {
+      "type": "node",
+      "name": "당첨 곱하기",
+      "sub": ".3 / .01",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "당첨의 두 확률을 붙인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반복",
+   "role": "답",
+   "title": "낱말마다 곱할 수 하나씩만 더 둡니다",
+   "body": "스팸은 0.1에 0.3을 곱하고 정상은 0.04에 0.01을 곱합니다. 이렇게 종류별로 낱말들이 서로 조건부 독립이라고 가정해 베이즈 규칙을 쓰는 방법이 나이브 베이즈 모델입니다. 수천 낱말의 모든 조합을 저장할 필요가 없습니다. 여기서는 두 낱말이 있다는 증거만 씁니다.",
+   "takeaway": "두 번째 곱셈 뒤에도 앞선 쪽을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     ".1 × .3"
+    ],
+    [
+     "행동·계산",
+     ".04 × .01"
+    ],
+    [
+     "결과",
+     "확률 ∝ 점수"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "c": {
+      "type": "node",
+      "name": "당첨 곱하기",
+      "sub": ".3 / .01",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "e": {
+      "type": "node",
+      "name": "스팸 > 정상",
+      "sub": ".03 > .0004",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -17
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "relation": true,
+      "label": "나이브 베이즈 모델"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 점수를 비교하는 선에 이름이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나누기",
+   "role": "사례",
+   "title": "점수의 합으로 나누면 약 98.7퍼센트입니다",
+   "body": "두 점수의 합은 0.0304입니다. 스팸 점수 0.03을 이 합으로 나누면 약 0.987입니다. 두 점수에 같은 비율을 적용했으므로 순서는 그대로입니다.",
+   "takeaway": "분모에 정상 점수도 들어갔는지 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "스팸 점수"
+    ],
+    [
+     "행동·계산",
+     ".03 ÷ .0304"
+    ],
+    [
+     "결과",
+     "≈ .987"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "c": {
+      "type": "node",
+      "name": "당첨 곱하기",
+      "sub": ".3 / .01",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "d": {
+      "type": "node",
+      "name": "점수 합",
+      "sub": ".0304",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "e": {
+      "type": "node",
+      "name": "스팸 > 정상",
+      "sub": ".03 > .0004",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -17
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "relation": true,
+      "label": "나이브 베이즈 모델"
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 낱말을 본 뒤의 스팸 확률을 얻는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "동반 등장",
+   "role": "사례",
+   "title": "무료와 당첨이 짝을 지어 나온다면요?",
+   "body": "조건부 독립이라면 스팸에서 둘이 함께 나올 확률은 0.5 곱하기 0.3인 0.15입니다. 정상에서는 0.05 곱하기 0.01인 0.0005입니다. 실제로 센 값이 각각 0.2와 0.001이라고 해 봅시다. 둘 다 예상보다 큽니다.",
+   "takeaway": "가정으로 구한 두 값과 함께 등장한 비율을 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "무료와 당첨"
+    ],
+    [
+     "행동·계산",
+     "독립 가정"
+    ],
+    [
+     "결과",
+     ".15 / .0005"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "c": {
+      "type": "node",
+      "name": "당첨 곱하기",
+      "sub": ".3 / .01",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "d": {
+      "type": "node",
+      "name": "점수 합",
+      "sub": ".0304",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "e": {
+      "type": "node",
+      "name": "스팸 > 정상",
+      "sub": ".03 > .0004",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -17
+     },
+     "f": {
+      "type": "node",
+      "name": "함께 등장",
+      "sub": ".2 / .001",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "relation": true,
+      "label": "나이브 베이즈 모델"
+     },
+     "df": {
+      "from": "d",
+      "to": "f",
+      "relation": true
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 낱말이 함께 나온 비율을 따로 표시한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 계산",
+   "role": "사례",
+   "title": "함께 나온 비율로도 스팸이 앞섭니다",
+   "body": "사전 확률에 이번에는 두 낱말이 함께 나온 비율을 한 번만 곱합니다. 스팸은 0.04이고 정상은 0.0008입니다. 이미 두 낱말을 모두 반영했으므로 무료나 당첨의 확률을 또 곱하지 않습니다.",
+   "takeaway": "가정으로 얻은 점수와 새 점수의 순위를 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     ".2 × .2"
+    ],
+    [
+     "행동·계산",
+     ".8 × .001"
+    ],
+    [
+     "결과",
+     "스팸 선택"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "c": {
+      "type": "node",
+      "name": "당첨 곱하기",
+      "sub": ".3 / .01",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "d": {
+      "type": "node",
+      "name": "점수 합",
+      "sub": ".0304",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "e": {
+      "type": "node",
+      "name": "스팸 > 정상",
+      "sub": ".03 > .0004",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -17
+     },
+     "f": {
+      "type": "node",
+      "name": "함께 등장",
+      "sub": ".2 / .001",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     },
+     "g": {
+      "type": "node",
+      "name": "실제 스팸 우세",
+      "sub": ".04 > .0008",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "relation": true,
+      "label": "나이브 베이즈 모델"
+     },
+     "df": {
+      "from": "d",
+      "to": "f",
+      "relation": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "relation": true
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 비율로 계산한 두 점수가 나타난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정",
+   "role": "정리",
+   "title": "확률이 달라져도 선택은 같을 수 있습니다",
+   "body": "가상 메일 만 통에서 두 낱말이 함께 든 것은 스팸 400통과 정상 8통입니다. 모두 스팸으로 고르면 408통 중 400통을 맞힙니다. 이 비율은 약 0.980으로 모델의 0.987과 다르지만 두 경우 모두 스팸 점수가 더 큽니다. 이처럼 점수 차이가 커서 순서가 유지되면 독립 가정이 틀려도 분류가 잘 되는 경우가 많습니다. 두 점수가 가까우면 선택도 뒤집힐 수 있습니다.",
+   "takeaway": "두 확률이 다른데도 선택이 같은 이유를 말해 보세요.",
+   "chips": [
+    [
+     "조건",
+     "가상 1만 통"
+    ],
+    [
+     "행동·계산",
+     "400 ÷ 408"
+    ],
+    [
+     "결과",
+     "적중 98%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "무료 곱하기",
+      "sub": ".5 / .05",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -43
+     },
+     "b": {
+      "type": "node",
+      "name": "무료 반영",
+      "sub": ".1 / .04",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "c": {
+      "type": "node",
+      "name": "당첨 곱하기",
+      "sub": ".3 / .01",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "d": {
+      "type": "node",
+      "name": "점수 합",
+      "sub": ".0304",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 12,
+      "nameShift": -25
+     },
+     "e": {
+      "type": "node",
+      "name": "스팸 > 정상",
+      "sub": ".03 > .0004",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": -17
+     },
+     "f": {
+      "type": "node",
+      "name": "함께 등장",
+      "sub": ".2 / .001",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     },
+     "g": {
+      "type": "node",
+      "name": "둘 다 스팸",
+      "sub": ".987 ≠ .980",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 28,
+      "nameShift": 0
+     },
+     "h": {
+      "type": "node",
+      "name": "스팸 / 정상",
+      "sub": ".2 / .8",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 12,
+      "nameShift": -28
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "relation": true,
+      "label": "나이브 베이즈 모델"
+     },
+     "df": {
+      "from": "d",
+      "to": "f",
+      "relation": true
+     },
+     "fg": {
+      "from": "f",
+      "to": "g",
+      "relation": true
+     },
+     "ha": {
+      "from": "h",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 방법이 고른 종류와 서로 다른 확률을 표시한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-7.5, -7.5], "b": [0, -7.5], "c": [0, 0], "d": [0, 7.5], "e": [20, 0], "f": [0, 15], "g": [8, 15], "h": [-15, -7.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

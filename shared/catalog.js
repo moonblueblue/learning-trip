@@ -7517,6 +7517,10 @@ const courseCatalog = {
             },
             {
               "id": "57",
+              "ref": "ai-search-reasoning/naive-bayes"
+            },
+            {
+              "id": "58",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7529,15 +7533,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26714,6 +26718,20 @@ const courseCatalog = {
             "math/joint-distributions"
           ],
           "page": "ai-search-reasoning/conditional-independence.html"
+        },
+        {
+          "id": "naive-bayes",
+          "title": "나이브 베이즈 모델",
+          "titleEn": "Naive Bayes model",
+          "question": "스팸 메일을 거를 때 '무료', '당첨', '회의' 같은 낱말 수천 개를 한꺼번에 따지려면, 확률을 어떻게 줄여 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/conditional-independence",
+            "ai-search-reasoning/joint-inference",
+            "math/bayes",
+            "math/map-estimation"
+          ],
+          "page": "ai-search-reasoning/naive-bayes.html"
         }
       ]
     },
@@ -29183,6 +29201,7 @@ const courseCatalog = {
     "ai-search-reasoning/degrees-of-belief": "ai-search-reasoning",
     "ai-search-reasoning/joint-inference": "ai-search-reasoning",
     "ai-search-reasoning/conditional-independence": "ai-search-reasoning",
+    "ai-search-reasoning/naive-bayes": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
