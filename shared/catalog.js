@@ -6679,6 +6679,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "devops/iac-review"
+            },
+            {
+              "id": "26",
+              "ref": "devops/gitops"
             }
           ]
         },
@@ -6690,7 +6694,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "devops/throughput"
             }
           ]
@@ -23659,6 +23663,23 @@ const courseCatalog = {
             "server-cloud/tags"
           ],
           "page": "devops/iac-review.html"
+        },
+        {
+          "id": "gitops",
+          "title": "깃옵스",
+          "titleEn": "GitOps",
+          "question": "클러스터의 원하는 상태를 저장소에만 적고 아무도 kubectl apply 를 치지 않는데, 어떻게 운영 클러스터가 새 판으로 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/thermostat",
+            "kubernetes/controllers",
+            "kubernetes/kubectl-apply",
+            "server-cloud/desired-state",
+            "server-cloud/provision-vs-config",
+            "software-engineering/version-control",
+            "security/auth"
+          ],
+          "page": "devops/gitops.html"
         }
       ]
     },
@@ -26127,6 +26148,7 @@ const courseCatalog = {
     "devops/deploy-automation": "devops",
     "devops/change-approval": "devops",
     "devops/iac-review": "devops",
+    "devops/gitops": "devops",
     "devops/throughput": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
