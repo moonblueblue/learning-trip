@@ -7603,6 +7603,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "ai-search-reasoning/decision-network"
+            },
+            {
+              "id": "71",
+              "ref": "ai-search-reasoning/capstone-design"
             }
           ]
         }
@@ -27073,6 +27077,24 @@ const courseCatalog = {
             "ai-search-reasoning/stochastic-opponent-expectimax"
           ],
           "page": "ai-search-reasoning/decision-network.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "탐색 설계 과제",
+          "titleEn": "Search design project",
+          "question": "작은 창고의 배송 로봇이 아침마다 주문 상자를 모아 포장대로 옮기는 계획기를 만든다는 설계서 여덟 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "과제",
+          "requires": [
+            "ai-search-reasoning/problem-kinds",
+            "ai-search-reasoning/state-space",
+            "ai-search-reasoning/cost-solution",
+            "ai-search-reasoning/heuristic-admissible-consistent",
+            "ai-search-reasoning/csp",
+            "ai-search-reasoning/warehouse-action-preconditions",
+            "ai-search-reasoning/joint-inference",
+            "ai-search-reasoning/expected-utility"
+          ],
+          "page": "ai-search-reasoning/capstone-design.html"
         }
       ]
     },
@@ -29716,6 +29738,7 @@ const courseCatalog = {
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
     "ai-search-reasoning/decision-network": "ai-search-reasoning",
+    "ai-search-reasoning/capstone-design": "ai-search-reasoning",
     "machine-learning/learn-from-examples": "machine-learning",
     "machine-learning/regression-classification": "machine-learning",
     "machine-learning/ml-workflow": "machine-learning",
