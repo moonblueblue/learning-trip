@@ -8097,6 +8097,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "reinforcement-learning/policy-trajectory"
+            },
+            {
+              "id": "13",
+              "ref": "reinforcement-learning/state-value"
             }
           ]
         }
@@ -28340,6 +28344,21 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "reinforcement-learning/policy-trajectory.html"
+        },
+        {
+          "id": "state-value",
+          "title": "상태 가치 함수",
+          "titleEn": "State-value function",
+          "question": "4 × 4 격자의 두 구석이 출구이고 로봇이 네 방향 가운데 아무 쪽이나 같은 확률로 움직이며 걸음마다 −1 을 받는다면, 칸마다 '여기서 출발하면 평균 몇 점을 받을까'를 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/policy-trajectory",
+            "math/expectation",
+            "math/random-variables"
+          ],
+          "page": "reinforcement-learning/state-value.html"
         }
       ]
     },
@@ -30119,6 +30138,7 @@ const courseCatalog = {
     "reinforcement-learning/reward-discount-return": "reinforcement-learning",
     "reinforcement-learning/termination-time-limit": "reinforcement-learning",
     "reinforcement-learning/policy-trajectory": "reinforcement-learning",
+    "reinforcement-learning/state-value": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
