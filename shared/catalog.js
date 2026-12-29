@@ -6554,10 +6554,14 @@ const courseCatalog = {
             },
             {
               "id": "19",
-              "ref": "kubernetes/replicas"
+              "ref": "kubernetes/init-sidecar"
             },
             {
               "id": "20",
+              "ref": "kubernetes/replicas"
+            },
+            {
+              "id": "21",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6570,7 +6574,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6583,7 +6587,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6596,11 +6600,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6613,11 +6617,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23683,6 +23687,20 @@ const courseCatalog = {
           "page": "kubernetes/rbac.html"
         },
         {
+          "id": "init-sidecar",
+          "title": "앞에서 끝내는 일과 곁에서 내내 하는 일",
+          "titleEn": "Work finished before, work done alongside",
+          "question": "주문 앱이 뜨기 전에 DB 표를 먼저 만들어야 하고 앱이 도는 내내 로그를 다른 곳으로 옮겨야 한다면, 이 두 일을 앱과 어떻게 함께 놓을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/pod-phases",
+            "kubernetes/restart-backoff",
+            "software-engineering/debugging"
+          ],
+          "page": "kubernetes/init-sidecar.html"
+        },
+        {
           "id": "node-affinity",
           "title": "노드 친화성",
           "titleEn": "Node affinity",
@@ -26703,6 +26721,7 @@ const courseCatalog = {
     "kubernetes/pods": "kubernetes",
     "kubernetes/pod-phases": "kubernetes",
     "kubernetes/restart-backoff": "kubernetes",
+    "kubernetes/init-sidecar": "kubernetes",
     "kubernetes/replicas": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
