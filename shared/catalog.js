@@ -6587,6 +6587,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "서비스와 네트워크",
+          "titleEn": "Services",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "26",
+              "ref": "kubernetes/services"
+            }
+          ]
+        },
+        {
           "id": "05",
           "title": "저장 공간과 앱의 종류",
           "titleEn": "Storage & workloads",
@@ -6594,11 +6607,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6611,7 +6624,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6624,11 +6637,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6641,11 +6654,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -23935,6 +23948,26 @@ const courseCatalog = {
           "page": "kubernetes/graceful-shutdown.html"
         },
         {
+          "id": "services",
+          "title": "파드가 바뀌어도 그대로인 주소",
+          "titleEn": "The address that stays when the pods change",
+          "question": "결제 파드가 다시 만들어질 때마다 IP가 바뀌는데, 주문 파드는 결제 파드를 무엇으로 찾아가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/cluster-parts",
+            "kubernetes/labels-selectors",
+            "kubernetes/probes",
+            "parallel-distributed/service-discovery",
+            "parallel-distributed/loadbalancing",
+            "server-cloud/takeover",
+            "network/web-caching",
+            "network/nat",
+            "linux/firewall"
+          ],
+          "page": "kubernetes/services.html"
+        },
+        {
           "id": "rolling-update",
           "title": "롤링 업데이트",
           "titleEn": "Rolling update",
@@ -27401,6 +27434,7 @@ const courseCatalog = {
     "kubernetes/rolling-update": "kubernetes",
     "kubernetes/rollout-history": "kubernetes",
     "kubernetes/node-heartbeat": "kubernetes",
+    "kubernetes/services": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
