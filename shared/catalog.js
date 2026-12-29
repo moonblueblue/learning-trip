@@ -7501,6 +7501,10 @@ const courseCatalog = {
             },
             {
               "id": "55",
+              "ref": "ai-search-reasoning/joint-inference"
+            },
+            {
+              "id": "56",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7513,15 +7517,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26618,6 +26622,20 @@ const courseCatalog = {
             "ai-intro/rationality"
           ],
           "page": "ai-search-reasoning/degrees-of-belief.html"
+        },
+        {
+          "id": "joint-inference",
+          "title": "결합 분포로 추론하기",
+          "titleEn": "Joint inference",
+          "question": "충치, 치통, '치과 의사가 뾰족한 도구로 긁을 때 이에 걸림' 세 변수의 결합 분포 표 하나가 있으면, '이가 아플 때 충치일 확률'을 어떻게 읽어 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/degrees-of-belief",
+            "math/joint-distributions",
+            "math/conditional",
+            "math/random-variables"
+          ],
+          "page": "ai-search-reasoning/joint-inference.html"
         }
       ]
     },
@@ -29039,6 +29057,7 @@ const courseCatalog = {
     "ai-search-reasoning/hierarchical-planning": "ai-search-reasoning",
     "ai-search-reasoning/contingent-replanning": "ai-search-reasoning",
     "ai-search-reasoning/degrees-of-belief": "ai-search-reasoning",
+    "ai-search-reasoning/joint-inference": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
