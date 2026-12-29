@@ -7426,6 +7426,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "machine-learning/squared-error"
+            },
+            {
+              "id": "11",
+              "ref": "machine-learning/feature-vector"
             }
           ]
         }
@@ -25748,6 +25752,21 @@ const courseCatalog = {
             "math/least-squares"
           ],
           "page": "machine-learning/squared-error.html"
+        },
+        {
+          "id": "feature-vector",
+          "title": "특징 벡터",
+          "titleEn": "Feature vector",
+          "question": "토요일(기온 30, 주말, 비 안 옴)과 화요일(기온 18, 평일, 비)의 기록을 같은 차례의 수 세 개로 적어 두면, 같은 가중치 세 개로 두 날의 판매를 똑같은 셈 한 번씩으로 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/linear-regression",
+            "machine-learning/examples-features-labels",
+            "math/vectors",
+            "math/dot-product",
+            "math/multiple-regression"
+          ],
+          "page": "machine-learning/feature-vector.html"
         }
       ]
     },
@@ -27272,6 +27291,7 @@ const courseCatalog = {
     "machine-learning/explore-data": "machine-learning",
     "machine-learning/linear-regression": "machine-learning",
     "machine-learning/squared-error": "machine-learning",
+    "machine-learning/feature-vector": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
