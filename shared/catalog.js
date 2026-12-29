@@ -6608,6 +6608,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "kubernetes/pod-network"
+            },
+            {
+              "id": "30",
+              "ref": "kubernetes/network-policies"
             }
           ]
         },
@@ -6619,11 +6623,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/daemonset"
             }
           ]
@@ -6636,7 +6640,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/resource-requests"
             }
           ]
@@ -6649,11 +6653,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6666,11 +6670,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24263,6 +24267,23 @@ const courseCatalog = {
             "network/forwarding"
           ],
           "page": "kubernetes/pod-network.html"
+        },
+        {
+          "id": "network-policies",
+          "title": "네트워크 정책",
+          "titleEn": "Network policy",
+          "question": "공격자가 프런트엔드 파드 하나를 뚫었을 때, 같은 클러스터의 DB 파드까지 바로 닿지 못하게 하려면 무엇을 걸어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-network",
+            "kubernetes/labels-selectors",
+            "kubernetes/cluster-dns",
+            "network/netfilter",
+            "linux/firewall",
+            "security/access-checks",
+            "security/defense-in-depth"
+          ],
+          "page": "kubernetes/network-policies.html"
         }
       ]
     },
@@ -28192,6 +28213,7 @@ const courseCatalog = {
     "kubernetes/services": "kubernetes",
     "kubernetes/cluster-dns": "kubernetes",
     "kubernetes/pod-network": "kubernetes",
+    "kubernetes/network-policies": "kubernetes",
     "kubernetes/pod-volumes": "kubernetes",
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
