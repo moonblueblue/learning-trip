@@ -7541,10 +7541,14 @@ const courseCatalog = {
             },
             {
               "id": "60",
-              "ref": "ai-search-reasoning/transition-probability-markov"
+              "ref": "ai-search-reasoning/d-separation"
             },
             {
               "id": "61",
+              "ref": "ai-search-reasoning/transition-probability-markov"
+            },
+            {
+              "id": "62",
               "ref": "ai-search-reasoning/state-estimation"
             }
           ]
@@ -7557,15 +7561,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26868,6 +26872,18 @@ const courseCatalog = {
             "algorithms/np-complete"
           ],
           "page": "ai-search-reasoning/bayes-variable-elimination.html"
+        },
+        {
+          "id": "d-separation",
+          "title": "d-분리",
+          "titleEn": "d-separation",
+          "question": "경보가 울렸다는 것을 알고 나면, 철수의 전화는 영희의 전화에 대해, 지진 소식은 도둑에 대해 무엇을 더 알려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/bayes-network-conditional-independence",
+            "ai-search-reasoning/conditional-independence"
+          ],
+          "page": "ai-search-reasoning/d-separation.html"
         }
       ]
     },
@@ -29413,6 +29429,7 @@ const courseCatalog = {
     "ai-search-reasoning/naive-bayes": "ai-search-reasoning",
     "ai-search-reasoning/bayes-network-conditional-independence": "ai-search-reasoning",
     "ai-search-reasoning/bayes-variable-elimination": "ai-search-reasoning",
+    "ai-search-reasoning/d-separation": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/state-estimation": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",

@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="경보가 울렸다는 것을 알고 나면, 철수의 전화는 영희의 전화에 대해, 지진 소식은 도둑에 대해 무엇을 더 알려 줄까요?">
+<title>d-분리</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9893e8c31b88872f"></script>
+<script defer blocking="render" src="./d-separation.en.js?v=0518e2981688491b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 베이즈 네트워크</p>
+    <h1>d-분리</h1>
+    <p>경보가 울렸다는 것을 알고 나면, 철수의 전화는 영희의 전화에 대해, 지진 소식은 도둑에 대해 무엇을 더 알려 줄까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">경보에서 만나는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">경보에서 만나는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-search-reasoning/d-separation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 확인 표시는 관측입니다. 화살표는 원인에서 결과로 향합니다. 마지막은 기준점을 표시합니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "경보가 울렸다는 것을 알고 나면, 철수의 전화는 영희의 전화에 대해, 지진 소식은 도둑에 대해 무엇을 더 알려 줄까요?",
+ "terms": [
+  {
+   "term": "d-분리",
+   "meaning": "관측한 조건에서 모든 길이 막혔는지 보는 독립 판정법",
+   "step": 3
+  },
+  {
+   "term": "마르코프 블랭킷",
+   "meaning": "부모와 자식과 자식의 다른 부모를 모은 집합",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어짐",
+   "role": "문제",
+   "title": "전화 한 통은 도둑의 단서일까요?",
+   "body": "도둑이 들면 경보가 울릴 수 있고, 경보를 들은 철수는 전화할 수 있습니다. 가운데 경보를 모르면 철수의 전화로 경보가 울렸는지 짐작할 수 있습니다. 그러면 도둑이 들었을 가능성도 달라집니다. 지금은 이 길이 열려 있습니다.",
+   "takeaway": "두 화살표가 차례로 같은 방향인지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "이어짐"
+    ],
+    [
+     "행동·계산",
+     "경보 모름"
+    ],
+    [
+     "결과",
+     "길 열림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "원인",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "미관측",
+      "icon": "map-pin",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "도둑에서 경보를 거쳐 철수의 전화로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 관측",
+   "role": "해 보기",
+   "title": "경보가 울렸다고 알면 이 길은 막힙니다",
+   "body": "경보가 울렸다면 철수가 전화할 확률은 0.90입니다. 도둑이 들었든 아니든 같습니다. 두 변수 사이의 길을 모두 살펴 주어진 조건에서 전부 막히면 조건부 독립이라고 판정합니다.",
+   "takeaway": "표시가 바뀐 경보를 사이에 두고 양끝을 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "이어짐"
+    ],
+    [
+     "행동·계산",
+     "경보 앎"
+    ],
+    [
+     "결과",
+     "길 막힘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "원인",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "경보가 확인되고 이어진 길이 막힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈라짐",
+   "role": "해 보기",
+   "title": "두 전화가 같은 경보에서 갈라집니다",
+   "body": "모든 길이 막히는지 보는 기준을 d-분리라고 합니다. 철수와 영희는 같은 경보를 듣습니다. 경보를 모를 때에는 철수의 전화가 영희의 전화도 예상하게 합니다. 경보가 울렸다고 이미 알면 영희의 전화 확률은 철수의 전화 여부와 관계없이 0.70입니다.",
+   "takeaway": "두 전화에서 선을 거슬러 공통 원인을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "갈라짐"
+    ],
+    [
+     "행동·계산",
+     "모름→앎"
+    ],
+    [
+     "결과",
+     "열림→막힘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "원인",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "경보에서 영희 쪽으로도 선이 갈라진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모임",
+   "role": "해 보기",
+   "title": "두 원인이 같은 경보로 모이면 반대입니다",
+   "body": "도둑과 지진은 경보를 울릴 수 있는 두 원인입니다. 경보도 두 전화도 모르면 이 길은 막힙니다. 그런데 경보가 울렸다는 사실을 알면 두 원인이 같은 결과를 설명하게 되어 길이 열립니다. 경보 자체를 몰라도 그 결과인 전화를 관측하면 이 길이 열립니다.",
+   "takeaway": "경보로 화살촉이 둘 다 들어오는 길만 따라가세요.",
+   "chips": [
+    [
+     "조건",
+     "모임"
+    ],
+    [
+     "행동·계산",
+     "모름→앎"
+    ],
+    [
+     "결과",
+     "막힘→열림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "원인",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "q": {
+      "type": "node",
+      "name": "지진",
+      "sub": "다른 원인",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "지진도 경보를 가리킨다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 추정",
+   "role": "해 보기",
+   "title": "경보만 들었을 때 도둑일 확률을 구합니다",
+   "body": "13.1의 확률을 씁니다. 도둑일 때 울릴 확률은 지진 여부를 합쳐 0.94002이고 도둑이 없을 때는 0.001578입니다. 각각에 0.001과 0.999를 곱하면 약 0.000940과 0.001576입니다. 앞의 값을 두 값의 합으로 나누면 약 0.37입니다.",
+   "takeaway": "경보만 확인한 상태에서 도둑 쪽 수를 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "경보만"
+    ],
+    [
+     "행동·계산",
+     ".00094÷합"
+    ],
+    [
+     "결과",
+     "≈ .37"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "경보만 .37",
+      "icon": "search",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "q": {
+      "type": "node",
+      "name": "지진",
+      "sub": "다른 원인",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "도둑에 첫 추정값이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 설명",
+   "role": "해 보기",
+   "title": "지진 소식이 경보를 설명합니다",
+   "body": "지진이 났다면 도둑까지 들었을 때 울릴 확률은 0.95이고 지진만 있을 때는 0.29입니다. 이제 지진만으로도 경보를 설명할 수 있습니다. 도둑일 가능성을 다시 셀 때 어느 쪽의 몫이 커질까요?",
+   "takeaway": "지진 표시가 바뀌어도 경보는 여전히 울렸는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "지진도 앎"
+    ],
+    [
+     "행동·계산",
+     "둘 다 .95"
+    ],
+    [
+     "결과",
+     "지진만 .29"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "경보만 .37",
+      "icon": "search",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "q": {
+      "type": "node",
+      "name": "지진",
+      "sub": "발생 확인",
+      "icon": "check",
+      "nameSide": "left",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "지진에 확인 표시가 생긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 추정",
+   "role": "답",
+   "title": "도둑일 확률은 약 0.003으로 내려갑니다",
+   "body": "도둑 쪽은 0.001 곱하기 0.95이고 반대쪽은 0.999 곱하기 0.29입니다. 앞의 값을 두 값의 합으로 나누면 약 0.003입니다. 경보를 알고 나면 두 전화는 독립이지만 두 원인은 서로의 가능성을 바꿉니다.",
+   "takeaway": "경보만 알 때와 지진까지 알 때의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     ".001×.95"
+    ],
+    [
+     "행동·계산",
+     ".999×.29"
+    ],
+    [
+     "결과",
+     ".37→.003"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "둘 다 .003",
+      "icon": "arrow-down",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "q": {
+      "type": "node",
+      "name": "지진",
+      "sub": "발생 확인",
+      "icon": "check",
+      "nameSide": "left",
+      "nameGap": 16
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "도둑 쪽 값이 작아진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이웃 묶음",
+   "role": "사례",
+   "title": "도둑에 관한 단서를 어디까지 모아야 할까요?",
+   "body": "한 노드의 부모와 자식, 그리고 자식의 다른 부모를 모은 집합을 마르코프 블랭킷이라고 합니다. 도둑의 부모는 없고 자식은 경보입니다. 경보의 다른 부모는 지진입니다. 두 노드를 모두 알면 두 전화가 도둑에 대해 더 알려 주는 것은 없습니다.",
+   "takeaway": "도둑을 제외하고 구역 안의 두 노드를 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "부모 포함"
+    ],
+    [
+     "행동·계산",
+     "자식 경보"
+    ],
+    [
+     "결과",
+     "다른 부모 지진"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "둘 다 .003",
+      "icon": "arrow-down",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "q": {
+      "type": "node",
+      "name": "지진",
+      "sub": "발생 확인",
+      "icon": "check",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "q"
+      ],
+      "name": "마르코프 블랭킷",
+      "clear": "all",
+      "room": 6,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "경보와 지진이 한 구역에 묶인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정",
+   "role": "정리",
+   "title": "길 하나만 보고 독립이라고 할 수 없습니다",
+   "body": "두 점 사이의 각 길에서 이어짐과 갈라짐은 가운데가 관측되면 막힙니다. 모임은 가운데와 그 아래 결과를 모두 모를 때 막힙니다. 모든 길이 하나 이상의 지점에서 막혀야 d-분리입니다. 이웃 묶음을 모두 알고 나면 해당 점과 묶음 바깥 사이의 모든 길도 막힙니다.",
+   "takeaway": "지진이 도둑의 자식이 아닌데도 묶음에 들어가는 까닭을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "모든 길"
+    ],
+    [
+     "행동·계산",
+     "전부 막힘"
+    ],
+    [
+     "결과",
+     "조건부 독립"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "b": {
+      "type": "node",
+      "name": "도둑",
+      "sub": "기준점",
+      "icon": "search",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "a": {
+      "type": "node",
+      "name": "경보",
+      "sub": "울림",
+      "icon": "check",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "c": {
+      "type": "node",
+      "name": "철수 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "y": {
+      "type": "node",
+      "name": "영희 전화",
+      "sub": "결과",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "nameGap": 16
+     },
+     "q": {
+      "type": "node",
+      "name": "지진",
+      "sub": "발생 확인",
+      "icon": "check",
+      "nameSide": "left",
+      "nameGap": 16
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "q"
+      ],
+      "name": "마르코프 블랭킷",
+      "clear": "all",
+      "room": 6,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     },
+     "qa": {
+      "from": "q",
+      "to": "a",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     },
+     "ay": {
+      "from": "a",
+      "to": "y",
+      "relation": true,
+      "label": "두 전화 d-분리"
+     }
+    },
+    "memo": null
+   },
+   "description": "도둑이 기준점임을 표시한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"b": [-11, 0], "q": [0, -12], "a": [0, 0], "c": [14, 0], "y": [0, 18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
