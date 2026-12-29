@@ -7437,6 +7437,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "ai-search-reasoning/frame-problem"
+            },
+            {
+              "id": "48",
+              "ref": "ai-search-reasoning/warehouse-action-preconditions"
             }
           ]
         },
@@ -7448,7 +7452,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7461,15 +7465,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26249,6 +26253,21 @@ const courseCatalog = {
             "ai-search-reasoning/knowledge-base"
           ],
           "page": "ai-search-reasoning/frame-problem.html"
+        },
+        {
+          "id": "warehouse-action-preconditions",
+          "title": "행동 스키마",
+          "titleEn": "Action schema",
+          "question": "창고 로봇의 '상자 싣기' 행동을 상자 100개마다 따로 적지 않고 한 번에 적으려면, 무엇을 적어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/frame-problem",
+            "ai-search-reasoning/state-space",
+            "ai-search-reasoning/think-before-moving",
+            "ai-intro/representations",
+            "math/predicates"
+          ],
+          "page": "ai-search-reasoning/warehouse-action-preconditions.html"
         }
       ]
     },
@@ -28377,6 +28396,7 @@ const courseCatalog = {
     "ai-search-reasoning/default-reasoning": "ai-search-reasoning",
     "ai-search-reasoning/case-model-reasoning": "ai-search-reasoning",
     "ai-search-reasoning/frame-problem": "ai-search-reasoning",
+    "ai-search-reasoning/warehouse-action-preconditions": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
