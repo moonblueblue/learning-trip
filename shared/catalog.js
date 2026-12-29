@@ -6288,26 +6288,30 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "storage/parallel-fs"
+              "ref": "storage/nfs-locks"
             },
             {
               "id": "43",
-              "ref": "storage/buckets"
+              "ref": "storage/parallel-fs"
             },
             {
               "id": "44",
-              "ref": "storage/object-versions"
+              "ref": "storage/buckets"
             },
             {
               "id": "45",
-              "ref": "storage/storage-classes"
+              "ref": "storage/object-versions"
             },
             {
               "id": "46",
-              "ref": "storage/object-lock"
+              "ref": "storage/storage-classes"
             },
             {
               "id": "47",
+              "ref": "storage/object-lock"
+            },
+            {
+              "id": "48",
               "ref": "storage/read-after-write"
             }
           ]
@@ -6320,19 +6324,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6345,19 +6349,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/clones"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6370,47 +6374,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/backup-window"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "storage/offsite-copies"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "storage/dedup"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "storage/restore-test"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "storage/alternate-sites"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "storage/continuity-plan"
             }
           ]
@@ -6423,19 +6427,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "storage/sanitization"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "storage/protection-plane"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "storage/capstone-design"
             }
           ]
@@ -22684,6 +22688,21 @@ const courseCatalog = {
           "page": "storage/nfs-cache.html"
         },
         {
+          "id": "nfs-locks",
+          "title": "NFS 잠금",
+          "titleEn": "NFS locks",
+          "question": "공유 파일에 잠금을 건 서버가 갑자기 네트워크에서 사라지면, 그 잠금은 영원히 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/nfs-cache",
+            "network/dhcp",
+            "os/race",
+            "os/file-sharing",
+            "network/ack-retransmit"
+          ],
+          "page": "storage/nfs-locks.html"
+        },
+        {
           "id": "full-incremental",
           "title": "전체·점진 백업",
           "titleEn": "Incrementals",
@@ -26368,6 +26387,7 @@ const courseCatalog = {
     "storage/san-access": "storage",
     "storage/nfs": "storage",
     "storage/nfs-cache": "storage",
+    "storage/nfs-locks": "storage",
     "storage/parallel-fs": "storage",
     "storage/buckets": "storage",
     "storage/object-versions": "storage",
