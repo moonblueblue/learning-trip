@@ -6681,14 +6681,18 @@ const courseCatalog = {
             },
             {
               "id": "43",
-              "ref": "kubernetes/resource-requests"
+              "ref": "kubernetes/secrets"
             },
             {
               "id": "44",
-              "ref": "kubernetes/resource-limits"
+              "ref": "kubernetes/resource-requests"
             },
             {
               "id": "45",
+              "ref": "kubernetes/resource-limits"
+            },
+            {
+              "id": "46",
               "ref": "kubernetes/qos-classes"
             }
           ]
@@ -6701,11 +6705,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "kubernetes/node-affinity"
             }
           ]
@@ -6718,11 +6722,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24780,6 +24784,25 @@ const courseCatalog = {
           "page": "kubernetes/jobs-cronjobs.html"
         },
         {
+          "id": "secrets",
+          "title": "시크릿에 넣은 비밀번호를 읽는 세 길",
+          "titleEn": "Three ways to read a password in a Secret",
+          "question": "DB 비밀번호를 Secret에 넣었으니 이제 안전할까요, 아니면 누가 그 비밀번호를 읽을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/configmaps",
+            "kubernetes/registries",
+            "security/crypto-hash",
+            "computing-basics/encryption",
+            "database/data-states",
+            "storage/at-rest-encryption",
+            "os/least-privilege",
+            "security/auth",
+            "os/mount"
+          ],
+          "page": "kubernetes/secrets.html"
+        },
+        {
           "id": "resource-limits",
           "title": "자원 상한",
           "titleEn": "Resource limit",
@@ -29510,6 +29533,7 @@ const courseCatalog = {
     "kubernetes/daemonset": "kubernetes",
     "kubernetes/jobs-cronjobs": "kubernetes",
     "kubernetes/configmaps": "kubernetes",
+    "kubernetes/secrets": "kubernetes",
     "kubernetes/resource-requests": "kubernetes",
     "kubernetes/resource-limits": "kubernetes",
     "kubernetes/qos-classes": "kubernetes",
