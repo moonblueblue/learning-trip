@@ -6092,6 +6092,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "storage/storage-work"
+            },
+            {
+              "id": "5",
+              "ref": "storage/capstone-restore"
             }
           ]
         },
@@ -6103,39 +6107,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "storage/logical-blocks"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "storage/hdd-access"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "storage/flash-ftl"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "storage/wear-trim"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "storage/nvme-queues"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "storage/iops-throughput"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "storage/queue-depth"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "storage/cache-effect"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "storage/measure-io"
             }
           ]
@@ -6148,35 +6152,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "storage/extents"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "storage/sparse-files"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "storage/cow-filesystem"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "storage/silent-corruption"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "storage/write-path"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "storage/fsync-directory"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "storage/cache-flush"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "storage/late-errors"
             }
           ]
@@ -6189,43 +6193,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "storage/striping"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "storage/parity-raid"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "storage/degraded-rebuild"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "storage/raid-choices"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "storage/failure-signs"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "storage/write-hole"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "storage/lvm"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "storage/resize-move"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "storage/thin-provisioning"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "storage/storage-pools"
             }
           ]
@@ -6238,31 +6242,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "storage/block-file-object"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "storage/object-vs-file"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "storage/choose-access"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "storage/das-san-nas"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "storage/iscsi"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "storage/multipath"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "storage/san-access"
             }
           ]
@@ -6275,23 +6279,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "storage/buckets"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "storage/object-versions"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "storage/storage-classes"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "storage/object-lock"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "storage/read-after-write"
             }
           ]
@@ -6304,19 +6308,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "storage/spread-copies"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "storage/computed-placement"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "storage/node-recovery"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "storage/erasure-coding"
             }
           ]
@@ -6329,19 +6333,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "storage/pit-copies"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "storage/cow-vs-row"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "storage/clones"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "storage/consistent-snapshots"
             }
           ]
@@ -6354,47 +6358,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "storage/full-incremental"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "storage/backup-window"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "storage/backup-policy"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "storage/offsite-copies"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "storage/dedup"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "storage/restore-test"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "storage/impact-analysis"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "storage/rpo-rto"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "storage/methods-by-target"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "storage/alternate-sites"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "storage/continuity-plan"
             }
           ]
@@ -6407,15 +6411,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "storage/at-rest-encryption"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "storage/sanitization"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "storage/protection-plane"
             }
           ]
@@ -22934,6 +22938,23 @@ const courseCatalog = {
             "server-cloud/iam"
           ],
           "page": "storage/protection-plane.html"
+        },
+        {
+          "id": "capstone-restore",
+          "title": "되살리기 과제",
+          "titleEn": "Restore it",
+          "question": "일주일 전에 지워진 측정 파일 한 개를 스냅숏·백업·객체 버전 가운데 무엇으로, 몇 분 만에 되살릴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/silent-corruption",
+            "storage/object-versions",
+            "storage/pit-copies",
+            "storage/full-incremental",
+            "storage/restore-test",
+            "storage/rpo-rto",
+            "linux/system-logs"
+          ],
+          "page": "storage/capstone-restore.html"
         }
       ]
     },
@@ -25915,6 +25936,7 @@ const courseCatalog = {
     "storage/ways-to-lose": "storage",
     "storage/where-to-keep": "storage",
     "storage/storage-work": "storage",
+    "storage/capstone-restore": "storage",
     "storage/logical-blocks": "storage",
     "storage/hdd-access": "storage",
     "storage/flash-ftl": "storage",
