@@ -7433,6 +7433,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "robotics/sense-plan-act"
+            },
+            {
+              "id": "4",
+              "ref": "robotics/where-robots-work"
             }
           ]
         }
@@ -25627,6 +25631,21 @@ const courseCatalog = {
             "ai-intro/agents"
           ],
           "page": "robotics/sense-plan-act.html"
+        },
+        {
+          "id": "where-robots-work",
+          "title": "산업·서비스 로봇",
+          "titleEn": "Uses",
+          "question": "공장의 용접 팔, 창고의 운반 차, 집의 청소기, 수술실의 팔, 도로의 무인 택시는 일하는 곳이 어떻게 다르고, 그 차이가 어떤 어려움을 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/what-robots-do",
+            "robotics/why-robots-struggle",
+            "robotics/sense-plan-act",
+            "ai-intro/dynamic",
+            "ai-intro/human-oversight"
+          ],
+          "page": "robotics/where-robots-work.html"
         }
       ]
     },
@@ -27023,6 +27042,7 @@ const courseCatalog = {
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
-    "robotics/sense-plan-act": "robotics"
+    "robotics/sense-plan-act": "robotics",
+    "robotics/where-robots-work": "robotics"
   }
 };
