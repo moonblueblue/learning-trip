@@ -7569,6 +7569,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "machine-learning/clipping"
+            },
+            {
+              "id": "19",
+              "ref": "machine-learning/missing-readings"
             }
           ]
         }
@@ -26436,6 +26440,20 @@ const courseCatalog = {
             "computing-basics/data-cleaning"
           ],
           "page": "machine-learning/clipping.html"
+        },
+        {
+          "id": "missing-readings",
+          "title": "결측값",
+          "titleEn": "Missing value",
+          "question": "온도계가 고장 나 겨울 30일 치 기온 칸이 비어 있다면, 그 30일을 버릴까요, 평균 기온으로 채울까요, '비어 있었음'을 따로 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/explore-data",
+            "machine-learning/examples-features-labels",
+            "computing-basics/data-cleaning",
+            "math/center"
+          ],
+          "page": "machine-learning/missing-readings.html"
         }
       ]
     },
@@ -28195,6 +28213,7 @@ const courseCatalog = {
     "machine-learning/hyperparameters": "machine-learning",
     "machine-learning/feature-scaling": "machine-learning",
     "machine-learning/clipping": "machine-learning",
+    "machine-learning/missing-readings": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
