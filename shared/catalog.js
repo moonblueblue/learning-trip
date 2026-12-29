@@ -7299,6 +7299,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "ai-search-reasoning/propositional-encoding"
+            },
+            {
+              "id": "36",
+              "ref": "ai-search-reasoning/entailment"
             }
           ]
         },
@@ -7310,7 +7314,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7323,15 +7327,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -25346,6 +25350,20 @@ const courseCatalog = {
           "page": "ai-search-reasoning/propositional-encoding.html"
         },
         {
+          "id": "entailment",
+          "title": "논리적 귀결",
+          "titleEn": "Entailment",
+          "question": "지뢰 찾기에서 숫자 칸 두 개가 알려 준 것만으로 '이 칸에는 지뢰가 없다'고 확실히 말할 수 있는지, 진리표로 어떻게 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/propositional-encoding",
+            "ai-search-reasoning/knowledge-base",
+            "math/implication",
+            "math/satisfiability"
+          ],
+          "page": "ai-search-reasoning/entailment.html"
+        },
+        {
           "id": "transition-probability-markov",
           "title": "마르코프 연쇄",
           "titleEn": "Markov chain",
@@ -26898,6 +26916,7 @@ const courseCatalog = {
     "ai-search-reasoning/problem-structure": "ai-search-reasoning",
     "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
     "ai-search-reasoning/propositional-encoding": "ai-search-reasoning",
+    "ai-search-reasoning/entailment": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
