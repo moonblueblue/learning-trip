@@ -7039,6 +7039,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "devops/incident-drills"
+            },
+            {
+              "id": "51",
+              "ref": "devops/postmortem"
             }
           ]
         },
@@ -7050,15 +7054,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/throughput"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/instability"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25978,6 +25982,19 @@ const courseCatalog = {
             "devops/on-call"
           ],
           "page": "devops/incident-drills.html"
+        },
+        {
+          "id": "postmortem",
+          "title": "포스트모템",
+          "titleEn": "Postmortem",
+          "question": "결제가 40분 멈춘 사고가 끝났다면, 무엇을 적어 남겨야 같은 사고가 다시 나지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/command-post",
+            "devops/incidents",
+            "devops/budget-policy"
+          ],
+          "page": "devops/postmortem.html"
         }
       ]
     },
@@ -30623,6 +30640,7 @@ const courseCatalog = {
     "devops/command-post": "devops",
     "devops/mitigate-first": "devops",
     "devops/incident-drills": "devops",
+    "devops/postmortem": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
