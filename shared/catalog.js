@@ -6850,14 +6850,18 @@ const courseCatalog = {
             },
             {
               "id": "27",
-              "ref": "devops/blue-green"
+              "ref": "devops/canary"
             },
             {
               "id": "28",
-              "ref": "devops/dark-launch"
+              "ref": "devops/blue-green"
             },
             {
               "id": "29",
+              "ref": "devops/dark-launch"
+            },
+            {
+              "id": "30",
               "ref": "devops/roll-back-or-forward"
             }
           ]
@@ -6870,15 +6874,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "devops/config-changes"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "devops/iac-review"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "devops/gitops"
             }
           ]
@@ -6891,15 +6895,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "devops/throughput"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "devops/instability"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25092,6 +25096,21 @@ const courseCatalog = {
             "software-engineering/measurement"
           ],
           "page": "devops/metric-pitfalls.html"
+        },
+        {
+          "id": "canary",
+          "title": "카나리아 배포",
+          "titleEn": "Canary deployment",
+          "question": "새 판을 받은 서버 5% 의 오류율이 0.3% 라면, 그 판을 더 넓혀도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/staged-rollout",
+            "devops/ab-tests",
+            "math/experiments",
+            "computer-architecture/latency-numbers",
+            "kubernetes/gateway-api"
+          ],
+          "page": "devops/canary.html"
         }
       ]
     },
@@ -28983,6 +29002,7 @@ const courseCatalog = {
     "devops/change-approval": "devops",
     "devops/parallel-change": "devops",
     "devops/staged-rollout": "devops",
+    "devops/canary": "devops",
     "devops/blue-green": "devops",
     "devops/dark-launch": "devops",
     "devops/roll-back-or-forward": "devops",
