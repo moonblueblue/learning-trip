@@ -7434,6 +7434,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "machine-learning/feature-vector"
+            },
+            {
+              "id": "12",
+              "ref": "machine-learning/least-loss"
             }
           ]
         }
@@ -25790,6 +25794,22 @@ const courseCatalog = {
             "math/multiple-regression"
           ],
           "page": "machine-learning/feature-vector.html"
+        },
+        {
+          "id": "least-loss",
+          "title": "손실 최소화",
+          "titleEn": "Least loss",
+          "question": "직선의 가중치를 4 에서 8 까지 바꿔 가며 기록 닷새에 대 보면, 가장 잘 맞는 가중치는 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/squared-error",
+            "machine-learning/linear-regression",
+            "machine-learning/learn-from-examples",
+            "math/least-squares",
+            "ai-search-reasoning/hill-climbing",
+            "math/inverse-matrix"
+          ],
+          "page": "machine-learning/least-loss.html"
         }
       ]
     },
@@ -27329,6 +27349,7 @@ const courseCatalog = {
     "machine-learning/linear-regression": "machine-learning",
     "machine-learning/squared-error": "machine-learning",
     "machine-learning/feature-vector": "machine-learning",
+    "machine-learning/least-loss": "machine-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "robotics/what-robots-do": "robotics",
