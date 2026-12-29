@@ -6865,6 +6865,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "devops/instability"
+            },
+            {
+              "id": "35",
+              "ref": "devops/metric-pitfalls"
             }
           ]
         }
@@ -24648,6 +24652,20 @@ const courseCatalog = {
             "software-engineering/quality-attributes"
           ],
           "page": "devops/instability.html"
+        },
+        {
+          "id": "metric-pitfalls",
+          "title": "지표의 함정",
+          "titleEn": "Metric pitfalls",
+          "question": "'모든 팀은 연말까지 하루에 여러 번 배포한다'를 성과 목표로 정하면, 어떤 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/throughput",
+            "devops/instability",
+            "devops/dev-and-ops",
+            "software-engineering/measurement"
+          ],
+          "page": "devops/metric-pitfalls.html"
         }
       ]
     },
@@ -27883,6 +27901,7 @@ const courseCatalog = {
     "devops/gitops": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
+    "devops/metric-pitfalls": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
