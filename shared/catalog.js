@@ -7704,6 +7704,19 @@ const courseCatalog = {
               "ref": "machine-learning/hyperparameter-search"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "분류와 모델 평가",
+          "titleEn": "Classification",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "32",
+              "ref": "machine-learning/logistic-regression"
+            }
+          ]
         }
       ]
     },
@@ -27139,6 +27152,20 @@ const courseCatalog = {
             "algorithms/brute-force"
           ],
           "page": "machine-learning/hyperparameter-search.html"
+        },
+        {
+          "id": "logistic-regression",
+          "title": "로지스틱 회귀",
+          "titleEn": "Logistic regression",
+          "question": "모터의 진동 세기로 '일주일 안에 고장 날까'를 맞히려는데 선형 회귀를 쓰면 1.3 이나 −0.2 같은 값이 나온다면, 0 과 1 사이의 확률로 바꾸려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/linear-regression",
+            "machine-learning/regression-classification",
+            "math/sample-space",
+            "ai-search-reasoning/restarts-annealing"
+          ],
+          "page": "machine-learning/logistic-regression.html"
         }
       ]
     },
@@ -29170,6 +29197,7 @@ const courseCatalog = {
     "machine-learning/early-stopping": "machine-learning",
     "machine-learning/cross-validation": "machine-learning",
     "machine-learning/hyperparameter-search": "machine-learning",
+    "machine-learning/logistic-regression": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
