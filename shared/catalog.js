@@ -7468,6 +7468,10 @@ const courseCatalog = {
             },
             {
               "id": "51",
+              "ref": "ai-search-reasoning/partial-order-planning"
+            },
+            {
+              "id": "52",
               "ref": "ai-search-reasoning/hierarchical-planning"
             }
           ]
@@ -7480,7 +7484,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7493,15 +7497,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26449,6 +26453,20 @@ const courseCatalog = {
           "page": "ai-search-reasoning/planning-graph.html"
         },
         {
+          "id": "partial-order-planning",
+          "title": "부분 순서 계획",
+          "titleEn": "Partial-order planning",
+          "question": "타이어를 갈 때 '헌 바퀴 빼기'와 '트렁크에서 예비 바퀴 꺼내기'는 어느 것을 먼저 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/warehouse-action-preconditions",
+            "math/orders",
+            "math/dags",
+            "algorithms/topological-sort"
+          ],
+          "page": "ai-search-reasoning/partial-order-planning.html"
+        },
+        {
           "id": "hierarchical-planning",
           "title": "계층적 계획",
           "titleEn": "Hierarchical planning",
@@ -28734,6 +28752,7 @@ const courseCatalog = {
     "ai-search-reasoning/warehouse-action-preconditions": "ai-search-reasoning",
     "ai-search-reasoning/forward-backward-planning": "ai-search-reasoning",
     "ai-search-reasoning/planning-graph": "ai-search-reasoning",
+    "ai-search-reasoning/partial-order-planning": "ai-search-reasoning",
     "ai-search-reasoning/hierarchical-planning": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
