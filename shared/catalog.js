@@ -8027,6 +8027,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "reinforcement-learning/episodes-returns"
+            },
+            {
+              "id": "10",
+              "ref": "reinforcement-learning/reward-discount-return"
             }
           ]
         }
@@ -28077,6 +28081,20 @@ const courseCatalog = {
             "ai-intro/episodic"
           ],
           "page": "reinforcement-learning/episodes-returns.html"
+        },
+        {
+          "id": "reward-discount-return",
+          "title": "할인 계수",
+          "titleEn": "Discount factor",
+          "question": "보상 −1, 2, 6, 3, 2 를 차례로 받았는데 한 걸음 뒤의 보상을 절반만 쳐 준다면 처음 순간의 수익은 얼마이고, 같은 보상을 거꾸로 받으면 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/delayed-reward",
+            "math/sums",
+            "math/recurrences"
+          ],
+          "page": "reinforcement-learning/reward-discount-return.html"
         }
       ]
     },
@@ -29843,6 +29861,7 @@ const courseCatalog = {
     "reinforcement-learning/contextual-bandit": "reinforcement-learning",
     "reinforcement-learning/mdp-dynamics": "reinforcement-learning",
     "reinforcement-learning/episodes-returns": "reinforcement-learning",
+    "reinforcement-learning/reward-discount-return": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
