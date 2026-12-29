@@ -7043,6 +7043,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "devops/postmortem"
+            },
+            {
+              "id": "52",
+              "ref": "devops/blameless"
             }
           ]
         },
@@ -7054,15 +7058,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/throughput"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/instability"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25995,6 +25999,20 @@ const courseCatalog = {
             "devops/budget-policy"
           ],
           "page": "devops/postmortem.html"
+        },
+        {
+          "id": "blameless",
+          "title": "비난 없는 포스트모템",
+          "titleEn": "Blameless postmortem",
+          "question": "포스트모템에 '김 대리가 잘못된 명령을 쳐서 DB 가 지워졌다'고 적으면, 다음 사고 때 어떤 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/postmortem",
+            "devops/dev-and-ops",
+            "os/least-privilege",
+            "security/defense-in-depth"
+          ],
+          "page": "devops/blameless.html"
         }
       ]
     },
@@ -30641,6 +30659,7 @@ const courseCatalog = {
     "devops/mitigate-first": "devops",
     "devops/incident-drills": "devops",
     "devops/postmortem": "devops",
+    "devops/blameless": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
