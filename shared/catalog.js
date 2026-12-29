@@ -7197,6 +7197,19 @@ const courseCatalog = {
               "ref": "ai-search-reasoning/knowledge-base"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "확률 추론",
+          "titleEn": "Probability",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "35",
+              "ref": "ai-search-reasoning/transition-probability-markov"
+            }
+          ]
         }
       ]
     }
@@ -24870,6 +24883,20 @@ const courseCatalog = {
             "math/why-proof"
           ],
           "page": "ai-search-reasoning/knowledge-base.html"
+        },
+        {
+          "id": "transition-probability-markov",
+          "title": "마르코프 연쇄",
+          "titleEn": "Markov chain",
+          "question": "오늘 비가 오면 내일도 비가 올 확률이 0.7, 오늘 맑으면 0.3 이라면, 일주일 뒤 날씨를 짐작하려고 지난 한 달 날씨를 모두 알아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-space",
+            "math/random-variables",
+            "math/conditional",
+            "math/state-machines"
+          ],
+          "page": "ai-search-reasoning/transition-probability-markov.html"
         }
       ]
     },
@@ -26232,6 +26259,7 @@ const courseCatalog = {
     "ai-search-reasoning/forward-checking": "ai-search-reasoning",
     "ai-search-reasoning/min-conflicts": "ai-search-reasoning",
     "ai-search-reasoning/problem-structure": "ai-search-reasoning",
-    "ai-search-reasoning/knowledge-base": "ai-search-reasoning"
+    "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
+    "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning"
   }
 };
