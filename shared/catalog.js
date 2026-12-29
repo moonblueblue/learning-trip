@@ -7902,6 +7902,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "machine-learning/naive-bayes-counts"
+            },
+            {
+              "id": "43",
+              "ref": "machine-learning/generative-discriminative"
             }
           ]
         }
@@ -28013,6 +28017,22 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "machine-learning/naive-bayes-counts.html"
+        },
+        {
+          "id": "generative-discriminative",
+          "title": "생성·판별 모델",
+          "titleEn": "Generative",
+          "question": "고장 모터 기록이 몇십 대뿐일 때 '고장 모터의 진동은 대개 7 근처, 정상 모터는 4 근처'라는 모양부터 배워 두면, 진동이 6 인 새 모터의 고장 확률을 말할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/naive-bayes-counts",
+            "machine-learning/logistic-regression",
+            "machine-learning/decision-boundary",
+            "math/bayes",
+            "math/continuous-normal",
+            "ai-search-reasoning/naive-bayes"
+          ],
+          "page": "machine-learning/generative-discriminative.html"
         }
       ]
     },
@@ -30259,6 +30279,7 @@ const courseCatalog = {
     "machine-learning/imbalanced-data": "machine-learning",
     "machine-learning/regression-metrics": "machine-learning",
     "machine-learning/naive-bayes-counts": "machine-learning",
+    "machine-learning/generative-discriminative": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
