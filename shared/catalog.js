@@ -6425,6 +6425,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "storage/protection-plane"
+            },
+            {
+              "id": "68",
+              "ref": "storage/capstone-design"
             }
           ]
         }
@@ -22988,6 +22992,39 @@ const courseCatalog = {
             "linux/system-logs"
           ],
           "page": "storage/capstone-restore.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "저장 설계 과제",
+          "titleEn": "Design it",
+          "question": "사진 서비스의 저장 설계서가 '디스크 두 대 고장 견딤, 잃어도 되는 시간 15분, 되살리는 시간 2시간, 10년 보관, 관리 계정이 털려도 사본 하나는 남음'을 비롯한 점검표 열 줄을 모두 통과할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "storage/striping",
+            "storage/parity-raid",
+            "storage/degraded-rebuild",
+            "storage/raid-choices",
+            "storage/failure-signs",
+            "storage/write-hole",
+            "storage/buckets",
+            "storage/object-versions",
+            "storage/storage-classes",
+            "storage/object-lock",
+            "storage/read-after-write",
+            "storage/erasure-coding",
+            "storage/consistent-snapshots",
+            "storage/full-incremental",
+            "storage/backup-window",
+            "storage/backup-policy",
+            "storage/offsite-copies",
+            "storage/dedup",
+            "storage/restore-test",
+            "storage/rpo-rto",
+            "storage/methods-by-target",
+            "storage/at-rest-encryption",
+            "storage/protection-plane"
+          ],
+          "page": "storage/capstone-design.html"
         }
       ]
     },
@@ -26048,6 +26085,7 @@ const courseCatalog = {
     "storage/at-rest-encryption": "storage",
     "storage/sanitization": "storage",
     "storage/protection-plane": "storage",
+    "storage/capstone-design": "storage",
     "kubernetes/lunch-rush": "kubernetes",
     "kubernetes/thermostat": "kubernetes",
     "kubernetes/what-k8s-does": "kubernetes",
