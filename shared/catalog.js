@@ -7656,6 +7656,19 @@ const courseCatalog = {
               "ref": "nlp-language-models/ambiguity"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "토큰화와 n-그램",
+          "titleEn": "Tokenizing & n-grams",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "4",
+              "ref": "nlp-language-models/corpus-vocabulary"
+            }
+          ]
         }
       ]
     },
@@ -26518,6 +26531,18 @@ const courseCatalog = {
             "programming/syntax-errors"
           ],
           "page": "nlp-language-models/ambiguity.html"
+        },
+        {
+          "id": "corpus-vocabulary",
+          "title": "토큰화와 어휘",
+          "titleEn": "Tokenizing",
+          "question": "동화책 한 권을 띄어쓰기 자리에서 끊어 세었더니 낱말이 2만 개 나왔다면, 서로 다른 낱말은 몇 개쯤이고, 책을 열 권으로 늘리면 그 수도 열 배가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/dictionaries",
+            "math/histograms"
+          ],
+          "page": "nlp-language-models/corpus-vocabulary.html"
         }
       ]
     },
@@ -28120,6 +28145,7 @@ const courseCatalog = {
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
+    "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",

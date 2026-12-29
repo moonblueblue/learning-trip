@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="동화책 한 권을 띄어쓰기 자리에서 끊어 세었더니 낱말이 2만 개 나왔다면, 서로 다른 낱말은 몇 개쯤이고, 책을 열 권으로 늘리면 그 수도 열 배가 될까요?">
+<title>토큰화와 어휘</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=51c2e2b62df71d1d"></script>
+<script defer blocking="render" src="./corpus-vocabulary.en.js?v=42ef1b1168323474"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 글을 조각으로 끊기</p>
+    <h1>토큰화와 어휘</h1>
+    <p>동화책 한 권을 띄어쓰기 자리에서 끊어 세었더니 낱말이 2만 개 나왔다면, 서로 다른 낱말은 몇 개쯤이고, 책을 열 권으로 늘리면 그 수도 열 배가 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">나온 수와 종류 수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">나온 수와 종류 수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/corpus-vocabulary.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 이야기 속 책은 같은 길이입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "동화책 한 권을 띄어쓰기 자리에서 끊어 세었더니 낱말이 2만 개 나왔다면, 서로 다른 낱말은 몇 개쯤이고, 책을 열 권으로 늘리면 그 수도 열 배가 될까요?",
+ "terms": [
+  {
+   "term": "말뭉치",
+   "meaning": "연구나 학습을 위해 모은 글",
+   "step": 1
+  },
+  {
+   "term": "토큰화",
+   "meaning": "정한 규칙에 따라 글을 조각으로 나누기",
+   "step": 2
+  },
+  {
+   "term": "어휘",
+   "meaning": "서로 다른 조각의 목록",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "동화책",
+   "role": "문제",
+   "title": "낱말 2만 개가 모두 다를까요?",
+   "body": "동화책 한 권을 띄어쓰기 자리에서 끊어 낱말 2만 개를 셌습니다. 연구나 학습을 위해 모아 둔 글을 말뭉치라고 합니다. 이 말뭉치를 열 권으로 늘리면 서로 다른 낱말 수도 열 배가 될까요?",
+   "takeaway": "말뭉치의 2만 개와 두 물음표를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "연구·학습용"
+    ],
+    [
+     "세기",
+     "2만 개"
+    ],
+    [
+     "결과",
+     "종류 수는?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "library",
+      "rows": [
+       "모은 글",
+       "동화책 한 권",
+       "낱말 20,000개"
+      ],
+      "w": 138
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "서로 다른 낱말",
+      "icon": "list",
+      "rows": [
+       "한 권 ?",
+       "열 권 ?"
+      ],
+      "w": 158
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "q",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 권의 낱말 수에서 한 권과 열 권의 서로 다른 낱말 수를 묻는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "띄어쓰기",
+   "role": "해 보기",
+   "title": "한 문장을 어디서 끊을까요?",
+   "body": "“오늘 저녁에 밥을 먹고 내일 저녁에 빵을 먹자”를 빈칸마다 끊습니다. 글을 정한 규칙에 따라 조각으로 나누는 일을 토큰화라고 합니다. 여기서는 낱말 하나가 조각 하나입니다.",
+   "takeaway": "문장의 첫 낱말부터 마지막 낱말까지 칸을 세어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "빈칸마다"
+    ],
+    [
+     "세기",
+     "여덟 칸"
+    ],
+    [
+     "결과",
+     "8개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "list",
+      "rows": [
+       "오늘 저녁에 밥을 먹고",
+       "내일 저녁에 빵을 먹자"
+      ],
+      "w": 158
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "text-cursor",
+      "name": "조각 · 커서",
+      "nameSide": "below",
+      "wide": 2,
+      "cells": [
+       "오늘",
+       "저녁에",
+       "밥을",
+       "먹고",
+       "내일",
+       "저녁에",
+       "빵을",
+       "먹자"
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "read": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "토큰화"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 줄로 적은 문장이 여덟 칸에 순서대로 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반복",
+   "role": "해 보기",
+   "title": "두 번 나온 낱말도 두 번 셀까요?",
+   "body": "“저녁에”는 둘째 칸과 여섯째 칸에 있습니다. 나온 낱말의 수를 셀 때는 두 자리를 모두 셉니다. 서로 다른 낱말만 센다면 한 자리만 남겨야 합니다.",
+   "takeaway": "두 초록 칸의 글자가 같은지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "저녁에"
+    ],
+    [
+     "세기",
+     "두 번 등장"
+    ],
+    [
+     "결과",
+     "한 종류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "list",
+      "rows": [
+       "오늘 저녁에 밥을 먹고",
+       "내일 저녁에 빵을 먹자"
+      ],
+      "w": 158
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "text-cursor",
+      "name": "조각 · 커서",
+      "nameSide": "below",
+      "wide": 2,
+      "cells": [
+       "오늘",
+       "저녁에",
+       "밥을",
+       "먹고",
+       "내일",
+       "저녁에",
+       "빵을",
+       "먹자"
+      ],
+      "marked": [
+       1,
+       5
+      ]
+     }
+    },
+    "links": {
+     "read": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "토큰화"
+     }
+    },
+    "memo": null
+   },
+   "description": "“저녁에”가 있는 두 칸만 함께 강조된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어휘",
+   "role": "해 보기",
+   "title": "목록에는 몇 개를 적을까요?",
+   "body": "말뭉치에 나온 서로 다른 조각의 목록을 어휘라고 합니다. 사전의 키처럼 같은 조각은 한 번만 적습니다. “저녁에” 하나를 빼면 8개에서 1개가 줄어 7개입니다.",
+   "takeaway": "두 칸의 “저녁에”가 어휘 첫 줄에는 한 번만 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "8개"
+    ],
+    [
+     "세기",
+     "중복 하나 빼기"
+    ],
+    [
+     "결과",
+     "7종류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "list",
+      "rows": [
+       "오늘 저녁에 밥을 먹고",
+       "내일 저녁에 빵을 먹자"
+      ],
+      "w": 158
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "text-cursor",
+      "name": "조각 · 커서",
+      "nameSide": "below",
+      "wide": 2,
+      "cells": [
+       "오늘",
+       "저녁에",
+       "밥을",
+       "먹고",
+       "내일",
+       "저녁에",
+       "빵을",
+       "먹자"
+      ],
+      "marked": [
+       1,
+       5
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "어휘",
+      "icon": "list",
+      "rows": [
+       "오늘 · 저녁에",
+       "밥을 · 먹고",
+       "내일 · 빵을 · 먹자"
+      ],
+      "w": 158,
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "read": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "label": "토큰화"
+     },
+     "list": {
+      "from": "b",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여덟 칸 옆에 일곱 낱말의 목록이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 권과 열 권",
+   "role": "해 보기",
+   "title": "낱말 수로 어휘 크기를 짐작해 볼까요?",
+   "body": "이야기 속 책에서는 어휘 크기를 나온 낱말 수의 제곱근에 20을 곱해 어림합니다. 2만 개면 약 2,828종류, 20만 개면 약 8,944종류입니다. 실제 책마다 값은 다릅니다.",
+   "takeaway": "가로축의 2와 20에서 청록색 선의 높이를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "2만 → 20만"
+    ],
+    [
+     "세기",
+     "2,828 → 8,944"
+    ],
+    [
+     "결과",
+     "약 3.2배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "library",
+      "rows": [
+       "동화책 한 권",
+       "낱말 20,000개"
+      ],
+      "w": 138
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 189,
+      "plot": {
+       "title": "목록 크기",
+       "x": {
+        "name": "낱말 (만 개)",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         2,
+         10,
+         20
+        ]
+       },
+       "y": {
+        "name": "종류 수",
+        "min": 0,
+        "max": 30000,
+        "ticks": [
+         0,
+         10000,
+         20000,
+         30000
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "제곱근",
+         "tone": "teal",
+         "points": [
+          [
+           2,
+           2828
+          ],
+          [
+           3,
+           3464
+          ],
+          [
+           4,
+           4000
+          ],
+          [
+           5,
+           4472
+          ],
+          [
+           6,
+           4899
+          ],
+          [
+           7,
+           5292
+          ],
+          [
+           8,
+           5657
+          ],
+          [
+           9,
+           6000
+          ],
+          [
+           10,
+           6325
+          ],
+          [
+           11,
+           6633
+          ],
+          [
+           12,
+           6928
+          ],
+          [
+           13,
+           7211
+          ],
+          [
+           14,
+           7483
+          ],
+          [
+           15,
+           7746
+          ],
+          [
+           16,
+           8000
+          ],
+          [
+           17,
+           8246
+          ],
+          [
+           18,
+           8485
+          ],
+          [
+           19,
+           8718
+          ],
+          [
+           20,
+           8944
+          ]
+         ],
+         "marks": [
+          2,
+          20
+         ]
+        }
+       ]
+      }
+     },
+     "words": {
+      "type": "sheet",
+      "tab": "어휘",
+      "icon": "list",
+      "rows": [
+       "오늘 · 저녁에",
+       "…",
+       "β 0.44~0.56"
+      ],
+      "w": 108
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "words",
+      "relation": true,
+      "label": "토큰화"
+     },
+     "count": {
+      "from": "words",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말 수에 따라 어휘가 점점 완만하게 늘어난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비례와 비교",
+   "role": "답",
+   "title": "책이 열 배면 어휘도 열 배일까요?",
+   "body": "비례한다면 2,828의 열 배인 28,280종류가 됩니다. 하지만 익숙한 말이 반복됩니다. 헤르단의 법칙은 어휘 크기를 낱말 수의 거듭제곱으로 어림합니다. 지수 β는 보통 0.44~0.56입니다. 지수가 0.5인 이 예에서 글이 100배면 어휘는 10배입니다.",
+   "takeaway": "주황 직선보다 청록 곡선이 낮아지는 쪽을 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "글 10배"
+    ],
+    [
+     "세기",
+     "어휘 약 3.2배"
+    ],
+    [
+     "결과",
+     "100배면 10배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "library",
+      "rows": [
+       "동화책 한 권",
+       "낱말 20,000개"
+      ],
+      "w": 138
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 189,
+      "plot": {
+       "title": "목록 크기",
+       "x": {
+        "name": "낱말 (만 개)",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         2,
+         10,
+         20
+        ]
+       },
+       "y": {
+        "name": "종류 수",
+        "min": 0,
+        "max": 30000,
+        "ticks": [
+         0,
+         10000,
+         20000,
+         30000
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "제곱근",
+         "tone": "teal",
+         "points": [
+          [
+           2,
+           2828
+          ],
+          [
+           3,
+           3464
+          ],
+          [
+           4,
+           4000
+          ],
+          [
+           5,
+           4472
+          ],
+          [
+           6,
+           4899
+          ],
+          [
+           7,
+           5292
+          ],
+          [
+           8,
+           5657
+          ],
+          [
+           9,
+           6000
+          ],
+          [
+           10,
+           6325
+          ],
+          [
+           11,
+           6633
+          ],
+          [
+           12,
+           6928
+          ],
+          [
+           13,
+           7211
+          ],
+          [
+           14,
+           7483
+          ],
+          [
+           15,
+           7746
+          ],
+          [
+           16,
+           8000
+          ],
+          [
+           17,
+           8246
+          ],
+          [
+           18,
+           8485
+          ],
+          [
+           19,
+           8718
+          ],
+          [
+           20,
+           8944
+          ]
+         ],
+         "marks": [
+          2,
+          20
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "비례",
+         "tone": "amber",
+         "points": [
+          [
+           3,
+           4242
+          ],
+          [
+           20,
+           28280
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "words": {
+      "type": "sheet",
+      "tab": "어휘",
+      "icon": "list",
+      "rows": [
+       "오늘 · 저녁에",
+       "…",
+       "β 0.44~0.56"
+      ],
+      "w": 108
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "words",
+      "relation": true,
+      "label": "토큰화"
+     },
+     "count": {
+      "from": "words",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "열 배로 늘어나는 직선과 제곱근 곡선을 비교한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 흔한 말",
+   "role": "사례",
+   "title": "소설에서 가장 흔한 말은 몇 번 나올까요?",
+   "body": "이번에는 영어 소설 《타임머신》에서 영문자만 남겨 소문자로 센 사례입니다. 가장 흔한 낱말 the는 2,261번 나왔습니다. 어휘에는 한 번 적지만 글의 많은 자리를 차지합니다.",
+   "takeaway": "첫 막대 위에서 the의 횟수를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "1위 the"
+    ],
+    [
+     "세기",
+     "2,261번"
+    ],
+    [
+     "결과",
+     "어휘 한 칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "novel": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "library",
+      "rows": [
+       "영어 소설 한 권",
+       "32,775개"
+      ],
+      "w": 158
+     },
+     "hist": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 189,
+      "plot": {
+       "title": "순위별 횟수",
+       "x": {
+        "name": "순위",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "1 · the",
+         "2": "10 · my"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "횟수",
+        "min": 0,
+        "max": 2600,
+        "ticks": [
+         0,
+         1000,
+         2000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "points": [
+          [
+           1,
+           2261
+          ]
+         ],
+         "label": true
+        }
+       ]
+      }
+     },
+     "words": {
+      "type": "sheet",
+      "tab": "어휘",
+      "icon": "list",
+      "rows": [
+       "1 · the",
+       "10 · my",
+       "4,579종"
+      ],
+      "w": 108
+     }
+    },
+    "links": {
+     "read": {
+      "from": "novel",
+      "to": "words",
+      "relation": true,
+      "label": "토큰화"
+     },
+     "count": {
+      "from": "words",
+      "to": "hist",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1위 the의 막대가 2천을 넘는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열 번째",
+   "role": "사례",
+   "title": "10위도 1위만큼 자주 나올까요?",
+   "body": "10위 my는 440번입니다. 440의 다섯 배는 2,200으로 2,261보다 작습니다. 상위 열 낱말이 32,775개 중 9,415개를 차지합니다. 4,579종 중 3,160종은 한두 번만 나옵니다. 순위와 횟수가 대략 반비례하는 경향을 지프의 법칙이라고 합니다.",
+   "takeaway": "두 막대의 높이와 위쪽 수를 함께 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "상위 열 낱말"
+    ],
+    [
+     "세기",
+     "9,415회"
+    ],
+    [
+     "결과",
+     "한두 번 3,160종"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "novel": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "library",
+      "rows": [
+       "영어 소설 한 권",
+       "32,775개"
+      ],
+      "w": 158
+     },
+     "hist": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 189,
+      "plot": {
+       "title": "순위별 횟수",
+       "x": {
+        "name": "순위",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "1 · the",
+         "2": "10 · my"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "횟수",
+        "min": 0,
+        "max": 2600,
+        "ticks": [
+         0,
+         1000,
+         2000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "points": [
+          [
+           1,
+           2261
+          ],
+          [
+           2,
+           440
+          ]
+         ],
+         "label": true
+        }
+       ]
+      }
+     },
+     "words": {
+      "type": "sheet",
+      "tab": "어휘",
+      "icon": "list",
+      "rows": [
+       "1 · the",
+       "10 · my",
+       "4,579종"
+      ],
+      "w": 108
+     }
+    },
+    "links": {
+     "read": {
+      "from": "novel",
+      "to": "words",
+      "relation": true,
+      "label": "토큰화"
+     },
+     "count": {
+      "from": "words",
+      "to": "hist",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "10위 막대는 1위 막대의 5분의 1보다 낮다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 낱말",
+   "role": "정리",
+   "title": "어휘 목록은 언제 끝날까요?",
+   "body": "헤르단의 법칙 ∣V∣ = kN^β에서 N은 나온 낱말 수, ∣V∣는 어휘 크기입니다. 이 예에서는 k = 20, β = 0.5입니다. 다른 책을 더하면 새 낱말은 계속 나오지만 증가 속도는 느려집니다.",
+   "takeaway": "청록 곡선이 오른쪽에서도 계속 올라가는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "낱말 수 N"
+    ],
+    [
+     "세기",
+     "20 × √N"
+    ],
+    [
+     "결과",
+     "40만 → 12,649"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "말뭉치",
+      "icon": "library",
+      "rows": [
+       "동화책 한 권",
+       "낱말 20,000개"
+      ],
+      "w": 138
+     },
+     "g": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 265,
+      "h": 189,
+      "plot": {
+       "title": "목록 크기",
+       "x": {
+        "name": "낱말 (만 개)",
+        "min": 0,
+        "max": 42,
+        "ticks": [
+         2,
+         20,
+         40
+        ]
+       },
+       "y": {
+        "name": "종류 수",
+        "min": 0,
+        "max": 30000,
+        "ticks": [
+         0,
+         10000,
+         20000,
+         30000
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "제곱근",
+         "tone": "teal",
+         "points": [
+          [
+           2,
+           2828
+          ],
+          [
+           3,
+           3464
+          ],
+          [
+           4,
+           4000
+          ],
+          [
+           5,
+           4472
+          ],
+          [
+           6,
+           4899
+          ],
+          [
+           7,
+           5292
+          ],
+          [
+           8,
+           5657
+          ],
+          [
+           9,
+           6000
+          ],
+          [
+           10,
+           6325
+          ],
+          [
+           11,
+           6633
+          ],
+          [
+           12,
+           6928
+          ],
+          [
+           13,
+           7211
+          ],
+          [
+           14,
+           7483
+          ],
+          [
+           15,
+           7746
+          ],
+          [
+           16,
+           8000
+          ],
+          [
+           17,
+           8246
+          ],
+          [
+           18,
+           8485
+          ],
+          [
+           19,
+           8718
+          ],
+          [
+           20,
+           8944
+          ],
+          [
+           21,
+           9165
+          ],
+          [
+           22,
+           9381
+          ],
+          [
+           23,
+           9592
+          ],
+          [
+           24,
+           9798
+          ],
+          [
+           25,
+           10000
+          ],
+          [
+           26,
+           10198
+          ],
+          [
+           27,
+           10392
+          ],
+          [
+           28,
+           10583
+          ],
+          [
+           29,
+           10770
+          ],
+          [
+           30,
+           10954
+          ],
+          [
+           31,
+           11136
+          ],
+          [
+           32,
+           11314
+          ],
+          [
+           33,
+           11489
+          ],
+          [
+           34,
+           11662
+          ],
+          [
+           35,
+           11832
+          ],
+          [
+           36,
+           12000
+          ],
+          [
+           37,
+           12166
+          ],
+          [
+           38,
+           12329
+          ],
+          [
+           39,
+           12490
+          ],
+          [
+           40,
+           12649
+          ]
+         ],
+         "marks": [
+          2,
+          20,
+          40
+         ]
+        }
+       ]
+      }
+     },
+     "words": {
+      "type": "sheet",
+      "tab": "어휘",
+      "icon": "list",
+      "rows": [
+       "오늘 · 저녁에",
+       "…",
+       "β 0.44~0.56"
+      ],
+      "w": 108
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "words",
+      "relation": true,
+      "label": "토큰화"
+     },
+     "count": {
+      "from": "words",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "제곱근 곡선이 완만해져도 계속 오른다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-19.5, 0], "q": [0, 0], "s": [-16, 0], "b": [0, 0], "v": [17, 0], "g": [18.5, 0], "hist": [18.5, 0], "novel": [-19.5, 0], "words": [-2, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.72});
+</script>
+</body>
+</html>
