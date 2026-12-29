@@ -7355,6 +7355,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "computer-vision",
+      "title": "컴퓨터 비전",
+      "titleEn": "Computer vision",
+      "chapters": [
+        {
+          "id": "01",
+          "title": "컴퓨터 비전",
+          "titleEn": "Vision",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "computer-vision/what-and-where"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "robotics",
       "title": "로봇공학",
       "titleEn": "Robotics",
@@ -25371,6 +25391,26 @@ const courseCatalog = {
       ]
     },
     {
+      "id": "computer-vision",
+      "title": "컴퓨터 비전",
+      "titleEn": "Computer vision",
+      "lessons": [
+        {
+          "id": "what-and-where",
+          "title": "무엇과 어디",
+          "titleEn": "What and where",
+          "question": "아파트 주차장 차단기의 카메라가 들어오는 차의 번호를 읽어 문을 열려면, 찍힌 사진에서 무엇을 어떤 차례로 알아내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/media",
+            "ai-intro/agents",
+            "ai-intro/ai-subfields"
+          ],
+          "page": "computer-vision/what-and-where.html"
+        }
+      ]
+    },
+    {
       "id": "robotics",
       "title": "로봇공학",
       "titleEn": "Robotics",
@@ -26771,6 +26811,7 @@ const courseCatalog = {
     "ai-search-reasoning/multiattribute-dominance": "ai-search-reasoning",
     "machine-learning/learn-from-examples": "machine-learning",
     "machine-learning/regression-classification": "machine-learning",
+    "computer-vision/what-and-where": "computer-vision",
     "robotics/what-robots-do": "robotics"
   }
 };
