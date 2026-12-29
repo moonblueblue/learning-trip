@@ -7862,6 +7862,19 @@ const courseCatalog = {
               "ref": "machine-learning/regression-metrics"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "확률 모델·이웃·커널",
+          "titleEn": "Probabilistic & kernel models",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "42",
+              "ref": "machine-learning/naive-bayes-counts"
+            }
+          ]
         }
       ]
     },
@@ -27855,6 +27868,21 @@ const courseCatalog = {
             "math/least-squares"
           ],
           "page": "machine-learning/regression-metrics.html"
+        },
+        {
+          "id": "naive-bayes-counts",
+          "title": "라플라스 평활",
+          "titleEn": "Laplace",
+          "question": "스팸 400통과 정상 메일 1,600통에서 낱말마다 나온 메일 수를 세어 나이브 베이즈 모델을 채웠는데, 스팸에 한 번도 나온 적 없는 '회의'가 새 메일에 있으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/naive-bayes",
+            "ai-search-reasoning/joint-inference",
+            "ai-search-reasoning/transition-probability-markov",
+            "math/maximum-likelihood",
+            "math/bayes"
+          ],
+          "page": "machine-learning/naive-bayes-counts.html"
         }
       ]
     },
@@ -30041,6 +30069,7 @@ const courseCatalog = {
     "machine-learning/roc-auc": "machine-learning",
     "machine-learning/imbalanced-data": "machine-learning",
     "machine-learning/regression-metrics": "machine-learning",
+    "machine-learning/naive-bayes-counts": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
