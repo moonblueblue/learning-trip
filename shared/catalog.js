@@ -7767,6 +7767,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "machine-learning/multiclass-softmax"
+            },
+            {
+              "id": "36",
+              "ref": "machine-learning/confusion-matrix"
             }
           ]
         }
@@ -27417,6 +27421,19 @@ const courseCatalog = {
             "ai-search-reasoning/restarts-annealing"
           ],
           "page": "machine-learning/multiclass-softmax.html"
+        },
+        {
+          "id": "confusion-matrix",
+          "title": "혼동 행렬",
+          "titleEn": "Confusion matrix",
+          "question": "모터 1,000대 가운데 실제로 고장 난 20대를 두고, 모델이 '고장'이라고 한 30대를 실제와 견주면 어떤 네 칸이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/logistic-regression",
+            "machine-learning/ml-workflow",
+            "math/bayes"
+          ],
+          "page": "machine-learning/confusion-matrix.html"
         }
       ]
     },
@@ -29505,6 +29522,7 @@ const courseCatalog = {
     "machine-learning/logistic-log-loss": "machine-learning",
     "machine-learning/decision-boundary": "machine-learning",
     "machine-learning/multiclass-softmax": "machine-learning",
+    "machine-learning/confusion-matrix": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
