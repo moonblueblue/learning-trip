@@ -7453,6 +7453,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "ai-search-reasoning/forward-backward-planning"
+            },
+            {
+              "id": "50",
+              "ref": "ai-search-reasoning/planning-graph"
             }
           ]
         },
@@ -7464,7 +7468,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7477,15 +7481,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-search-reasoning/expected-utility"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-search-reasoning/multiattribute-dominance"
             }
           ]
@@ -26374,6 +26378,20 @@ const courseCatalog = {
             "algorithms/heuristic-search"
           ],
           "page": "ai-search-reasoning/forward-backward-planning.html"
+        },
+        {
+          "id": "planning-graph",
+          "title": "계획 그래프",
+          "titleEn": "Planning graph",
+          "question": "계획 문제에서 목표까지 몇 걸음 남았는지 어림하려면, 문제를 어떻게 쉽게 바꿔 보면 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/forward-backward-planning",
+            "ai-search-reasoning/relaxed-problems",
+            "ai-search-reasoning/heuristic-admissible-consistent",
+            "ai-search-reasoning/csp"
+          ],
+          "page": "ai-search-reasoning/planning-graph.html"
         }
       ]
     },
@@ -28618,6 +28636,7 @@ const courseCatalog = {
     "ai-search-reasoning/frame-problem": "ai-search-reasoning",
     "ai-search-reasoning/warehouse-action-preconditions": "ai-search-reasoning",
     "ai-search-reasoning/forward-backward-planning": "ai-search-reasoning",
+    "ai-search-reasoning/planning-graph": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning",
