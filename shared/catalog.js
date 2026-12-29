@@ -8146,6 +8146,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "reinforcement-learning/state-action-value"
+            },
+            {
+              "id": "15",
+              "ref": "reinforcement-learning/bellman-expectation"
             }
           ]
         }
@@ -28560,6 +28564,24 @@ const courseCatalog = {
             "math/expectation"
           ],
           "page": "reinforcement-learning/state-action-value.html"
+        },
+        {
+          "id": "bellman-expectation",
+          "title": "벨만 기대 방정식",
+          "titleEn": "Bellman expectation equation",
+          "question": "칸의 가치를 끝까지 여러 번 해 보지 않고, 한 걸음 뒤 칸들의 가치만으로 셈할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/state-value",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/reward-discount-return",
+            "math/gaussian-elimination",
+            "algorithms/dynamic",
+            "math/recurrences",
+            "math/linearity"
+          ],
+          "page": "reinforcement-learning/bellman-expectation.html"
         }
       ]
     },
@@ -30389,6 +30411,7 @@ const courseCatalog = {
     "reinforcement-learning/policy-trajectory": "reinforcement-learning",
     "reinforcement-learning/state-value": "reinforcement-learning",
     "reinforcement-learning/state-action-value": "reinforcement-learning",
+    "reinforcement-learning/bellman-expectation": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",

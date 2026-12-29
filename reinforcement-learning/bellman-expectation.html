@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="칸의 가치를 끝까지 여러 번 해 보지 않고, 한 걸음 뒤 칸들의 가치만으로 셈할 수 있을까요?">
+<title>벨만 기대 방정식</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8d3ff7b7f07d8620"></script>
+<script defer blocking="render" src="./bellman-expectation.en.js?v=45c772c537127e98"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 앞으로 받을 몫: 가치 함수와 벨만 방정식</p>
+    <h1>벨만 기대 방정식</h1>
+    <p>칸의 가치를 끝까지 여러 번 해 보지 않고, 한 걸음 뒤 칸들의 가치만으로 셈할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">이웃에서 지금으로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">이웃에서 지금으로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/bellman-expectation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 대각선 칸을 본다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "칸의 가치를 끝까지 여러 번 해 보지 않고, 한 걸음 뒤 칸들의 가치만으로 셈할 수 있을까요?",
+ "terms": [
+  {
+   "term": "벨만 기대 방정식",
+   "meaning": "현재 가치를 즉시 보상과 할인한 다음 가치의 합의 기댓값으로 적는 식",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "4.1 격자",
+   "role": "문제",
+   "title": "한 걸음만 내다봅니다",
+   "body": "초록 출구와 대각선으로 이웃한 노란 s는 2행 2열입니다. 4.1에서 네 방향을 같은 확률로 고르면 이 칸의 가치는 −18이었습니다. 출구까지 매번 가지 않고도 파란 이웃 네 칸의 값으로 이 점수를 확인할 수 있을까요?",
+   "takeaway": "네 물음표와 파란 네 칸을 방향에 맞춰 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "4.1 격자"
+    ],
+    [
+     "조건",
+     "네 방향 각 1/4"
+    ],
+    [
+     "확인",
+     "이웃만으로 −18?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 ?",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "",
+      "state": null
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 ?",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "",
+      "state": null
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 ?",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "",
+      "state": null
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 ?",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "",
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "이웃 네 칸",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "대각선 칸 s의 값 −18을 이웃 값으로 확인한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "출구 쪽",
+   "role": "해 보기",
+   "title": "출구에 붙은 이웃을 읽습니다",
+   "body": "위로 가면 1행 2열이고 왼쪽으로 가면 2행 1열입니다. 두 칸 모두 출구 옆입니다. 4.1의 무작위 정책에서 그곳부터 받을 평균 점수는 각각 −14입니다. s에서 거기까지 가는 비용은 아직 빠져 있습니다.",
+   "takeaway": "초록 원판 둘의 −14를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "출구 쪽"
+    ],
+    [
+     "조건",
+     "위와 왼쪽"
+    ],
+    [
+     "확인",
+     "다음 가치 각각 −14"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "",
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "",
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 ?",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "",
+      "state": null
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 ?",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "",
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "출구 옆 이웃",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위와 왼쪽의 다음 가치는 −14다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반대쪽",
+   "role": "해 보기",
+   "title": "나머지 두 이웃을 읽습니다",
+   "body": "아래와 오른쪽은 출구에서 더 멀어집니다. 각각의 다음 가치는 −20입니다. 이 네 숫자에는 이웃에서 시작한 뒤의 미래가 이미 담겨 있습니다.",
+   "takeaway": "아래와 오른쪽 이름 옆 숫자를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "반대쪽"
+    ],
+    [
+     "조건",
+     "아래와 오른쪽"
+    ],
+    [
+     "확인",
+     "다음 가치 각각 −20"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "",
+      "state": null
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "",
+      "state": null
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 −20",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "",
+      "state": "marked"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 −20",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "",
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "남은 두 이웃",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "아래와 오른쪽의 다음 가치는 −20이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벨만 기대 방정식",
+   "role": "해 보기",
+   "title": "빠진 첫걸음을 더합니다",
+   "body": "첫 보상 r에 다음 상태 가치 v를 할인 계수 γ만큼 반영해 더합니다. 이 합의 기댓값으로 현재 가치를 적는 식이 벨만 기대 방정식입니다. 여기서는 r이 −1이고 γ가 1이라서 각 이웃 값에 −1을 더합니다.",
+   "takeaway": "각 원판 아래에서 −15와 −21이 두 번씩 나오는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "벨만 기대 방정식"
+    ],
+    [
+     "조건",
+     "보상 −1 · 할인 γ 1"
+    ],
+    [
+     "확인",
+     "r + γv(s′)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 −20",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 20 = −21",
+      "state": null
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 −20",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 20 = −21",
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "벨만 기대 방정식 · 한 걸음",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이웃 값에 첫 보상을 더하면 −15 둘과 −21 둘이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행동 평균",
+   "role": "해 보기",
+   "title": "네 갈래에 같은 무게를 줍니다",
+   "body": "Σ는 모두 더하라는 표시입니다. Σₐ는 가능한 행동을 하나씩 넣어 더합니다. −15 두 개와 −21 두 개의 합은 −72입니다. 각 행동의 확률이 1/4이므로 4로 나누면 −18입니다.",
+   "takeaway": "네 원판의 아랫줄을 하나씩 합해 보세요.",
+   "chips": [
+    [
+     "대상",
+     "행동 평균"
+    ],
+    [
+     "조건",
+     "Σ 행동별 각 1/4"
+    ],
+    [
+     "확인",
+     "−72 ÷ 4 = −18"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 14 = −15",
+      "state": null
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 14 = −15",
+      "state": null
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 −20",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 20 = −21",
+      "state": null
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 −20",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 20 = −21",
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "벨만 기대 방정식 · 네 방향 평균",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "네 행동의 평균 −18이 s의 가치와 일치한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "현재 가치",
+   "role": "답",
+   "title": "두 번의 평균을 구별합니다",
+   "body": "한 행동 안에서 다음 상태와 보상이 갈리면 각 결과의 확률 p로 먼저 평균을 냅니다. 이어 정책 π로 행동 사이의 평균을 냅니다. 식으로 쓰면 vπ(s) = Σₐ π(a ∣ s) Σ p(s′, r ∣ s, a)[r + γvπ(s′)]입니다. 이 격자에서는 방향을 고르면 다음 칸이 하나라 안쪽 합에 항이 하나입니다.",
+   "takeaway": "네 화살표가 가리키는 격자에서 s의 −18을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "현재 가치"
+    ],
+    [
+     "조건",
+     "안쪽 Σ 모든 (s′, r)"
+    ],
+    [
+     "확인",
+     "바깥 Σ 모든 행동"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 −20",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 20 = −21",
+      "state": "marked"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 −20",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 20 = −21",
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "벨만 기대 방정식 · vπ(s) = Σ π(a∣s) Σ p(s′,r∣s,a)[r+γvπ(s′)]",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지금 가치는 바로 받을 보상과 할인한 다음 가치를 더한 값의 기댓값이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "3.1 청소기",
+   "role": "사례",
+   "title": "미끄러지면 결과가 갈립니다",
+   "body": "청소기가 오른쪽을 고르면 이동 보상은 0입니다. γ는 1로 두고 다음 칸의 가치를 1, 제자리 가치를 0.5라고 가정합니다. 성공 확률 0.8과 미끄러질 확률 0.2를 각각 곱하면 0.8과 0.1입니다. 합인 0.9가 오른쪽 행동의 몫입니다.",
+   "takeaway": "청소기에서 갈리는 두 결과의 곱을 더하세요.",
+   "chips": [
+    [
+     "대상",
+     "3.1 청소기"
+    ],
+    [
+     "조건",
+     "보상 0 · γ 1"
+    ],
+    [
+     "확인",
+     "0.8 + 0.1 = 0.9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 −20",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 20 = −21",
+      "state": "marked"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 −20",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 20 = −21",
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "벨만 기대 방정식 · vπ(s) = Σ π(a∣s) Σ p(s′,r∣s,a)[r+γvπ(s′)]",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     },
+     "v": {
+      "type": "robot-vacuum",
+      "name": "청소기 오른쪽",
+      "nameSide": "below"
+     },
+     "x": {
+      "type": "node",
+      "name": "다음 칸 0.8",
+      "sub": "0.8 × 1 = 0.8",
+      "icon": "map-pin",
+      "nameSide": "left"
+     },
+     "y": {
+      "type": "node",
+      "name": "제자리 0.2",
+      "sub": "0.2 × 0.5 = 0.1",
+      "icon": "map-pin",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     },
+     "x": {
+      "from": "v",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "v",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "확률 0.8과 0.2가 두 결과에 주는 무게다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수학 연결",
+   "role": "사례",
+   "title": "칸마다 식을 하나씩 적습니다",
+   "body": "열여섯 칸에서 초록 출구 두 값은 이미 0입니다. 다른 열네 칸의 가치를 모두 모른다고 두고 칸마다 식을 하나씩 씁니다. 정책을 고정하면 더하고 상수를 곱할 뿐이어서 미지수 열네 개의 연립일차방정식이 됩니다.",
+   "takeaway": "전체 칸을 센 다음 초록 0 두 칸을 빼세요.",
+   "chips": [
+    [
+     "대상",
+     "수학 연결"
+    ],
+    [
+     "조건",
+     "칸마다 식·미지수 14"
+    ],
+    [
+     "확인",
+     "연립일차방정식 14개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 −14",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽 −14",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 14 = −15",
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 −20",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−1 − 20 = −21",
+      "state": "marked"
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 −20",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−1 − 20 = −21",
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "벨만 기대 방정식 · vπ(s) = Σ π(a∣s) Σ p(s′,r∣s,a)[r+γvπ(s′)]",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "출구 둘을 빼면 미지수 14개와 식 14개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "동적 계획법",
+   "role": "정리",
+   "title": "이웃의 답으로 지금 답을 씁니다",
+   "body": "지금 칸에서 출발한 긴 경로의 답을 한 걸음 뒤부터의 답으로 적었습니다. 알고리즘의 동적 계획법에서 작은 문제의 답으로 큰 문제의 답을 적는 점화식과 같은 생각입니다. 칸의 글자를 그 칸의 가치로 쓰겠습니다. s에서 왼쪽은 l, 아래는 d, 오른쪽은 r입니다. 위 칸 u에서 위로 가면 벽이라 u에 남고 왼쪽은 출구, 오른쪽은 b, 아래는 s입니다. 두 식에 4를 곱하면 s와 u가 서로의 식에 보입니다.",
+   "takeaway": "초록 두 식에서 s와 u가 모두 보이는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "동적 계획법"
+    ],
+    [
+     "조건",
+     "다음 칸 → 지금 칸"
+    ],
+    [
+     "확인",
+     "b는 u 오른쪽 칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "layout-grid",
+      "name": "격자 세계",
+      "sub": "출구 0 · 대각선 s −18",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "sky",
+        {
+         "value": "s",
+         "colour": "yellow"
+        },
+        "sky",
+        "white"
+       ],
+       [
+        "white",
+        "sky",
+        "white",
+        "white"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "u": {
+      "type": "node",
+      "name": "위 u의 식",
+      "icon": "calculator",
+      "nameSide": "right",
+      "sub": "4u = −4+u+s+b",
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "지금 s의 식",
+      "icon": "calculator",
+      "nameSide": "left",
+      "sub": "4s = −4+u+l+d+r",
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "아래 d · 왼쪽 l",
+      "icon": "map-pin",
+      "nameSide": "left",
+      "sub": "−20 · −14",
+      "state": null
+     },
+     "r": {
+      "type": "node",
+      "name": "오른쪽 r · 위 u",
+      "icon": "map-pin",
+      "nameSide": "right",
+      "sub": "−20 · −14",
+      "state": null
+     },
+     "z": {
+      "type": "zone",
+      "name": "벨만 기대 방정식 · 점화식 · s와 위 칸 u",
+      "around": [
+       "m",
+       "u",
+       "l",
+       "d",
+       "r"
+      ],
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "u": {
+      "from": "u",
+      "to": "m",
+      "relation": true
+     },
+     "l": {
+      "from": "l",
+      "to": "m",
+      "relation": true
+     },
+     "d": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "r": {
+      "from": "r",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "끝까지 가지 않아도 이웃의 가치와 한 걸음 보상을 확률에 맞춰 더하면 지금 가치를 얻는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "robot-vacuum", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "u": [0, 14], "d": [0, -14], "l": [-14, 0], "r": [14, 0], "v": [18, -18], "x": [18, -29], "y": [29, -18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
