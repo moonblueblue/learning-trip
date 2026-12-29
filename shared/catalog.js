@@ -7241,6 +7241,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "ai-search-reasoning/knowledge-base"
+            },
+            {
+              "id": "35",
+              "ref": "ai-search-reasoning/propositional-encoding"
             }
           ]
         },
@@ -7252,7 +7256,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-search-reasoning/transition-probability-markov"
             }
           ]
@@ -7265,11 +7269,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-search-reasoning/preferences-utility"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-search-reasoning/expected-utility"
             }
           ]
@@ -25059,6 +25063,21 @@ const courseCatalog = {
           "page": "ai-search-reasoning/knowledge-base.html"
         },
         {
+          "id": "propositional-encoding",
+          "title": "명제 기호",
+          "titleEn": "Proposition symbol",
+          "question": "'숫자 1 칸 옆의 두 칸 가운데 정확히 한 칸에 지뢰가 있다'는 말을 컴퓨터가 따질 수 있게 어떻게 적을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/knowledge-base",
+            "math/implication",
+            "math/equivalence",
+            "programming/booleans",
+            "ai-intro/rules-and-examples"
+          ],
+          "page": "ai-search-reasoning/propositional-encoding.html"
+        },
+        {
           "id": "transition-probability-markov",
           "title": "마르코프 연쇄",
           "titleEn": "Markov chain",
@@ -26470,6 +26489,7 @@ const courseCatalog = {
     "ai-search-reasoning/min-conflicts": "ai-search-reasoning",
     "ai-search-reasoning/problem-structure": "ai-search-reasoning",
     "ai-search-reasoning/knowledge-base": "ai-search-reasoning",
+    "ai-search-reasoning/propositional-encoding": "ai-search-reasoning",
     "ai-search-reasoning/transition-probability-markov": "ai-search-reasoning",
     "ai-search-reasoning/preferences-utility": "ai-search-reasoning",
     "ai-search-reasoning/expected-utility": "ai-search-reasoning"
