@@ -6722,6 +6722,10 @@ const courseCatalog = {
             },
             {
               "id": "51",
+              "ref": "kubernetes/topology-spread"
+            },
+            {
+              "id": "52",
               "ref": "kubernetes/priority-preemption"
             }
           ]
@@ -6734,11 +6738,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "kubernetes/rbac"
             }
           ]
@@ -24927,6 +24931,22 @@ const courseCatalog = {
           "page": "kubernetes/metrics.html"
         },
         {
+          "id": "topology-spread",
+          "title": "토폴로지 분산",
+          "titleEn": "Spreading",
+          "question": "결제 파드 여섯 개가 모두 한 가용 영역에 몰려 있다가 그 영역이 꺼지면 어떻게 될까요, 그리고 어떻게 흩어 놓아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/node-affinity",
+            "kubernetes/topology-routing",
+            "kubernetes/labels-selectors",
+            "server-cloud/failure-domains",
+            "server-cloud/regions-zones",
+            "database/partitioning"
+          ],
+          "page": "kubernetes/topology-spread.html"
+        },
+        {
           "id": "priority-preemption",
           "title": "급한 파드에게 비켜 주는 자리",
           "titleEn": "Making room for an urgent pod",
@@ -29817,6 +29837,7 @@ const courseCatalog = {
     "kubernetes/pod-scheduling": "kubernetes",
     "kubernetes/node-affinity": "kubernetes",
     "kubernetes/taints-tolerations": "kubernetes",
+    "kubernetes/topology-spread": "kubernetes",
     "kubernetes/priority-preemption": "kubernetes",
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
