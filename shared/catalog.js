@@ -8170,6 +8170,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "reinforcement-learning/bellman-expectation"
+            },
+            {
+              "id": "16",
+              "ref": "reinforcement-learning/optimal-policy-value"
             }
           ]
         }
@@ -28672,6 +28676,22 @@ const courseCatalog = {
             "math/linearity"
           ],
           "page": "reinforcement-learning/bellman-expectation.html"
+        },
+        {
+          "id": "optimal-policy-value",
+          "title": "최적 정책",
+          "titleEn": "Optimal policy",
+          "question": "4 × 4 격자의 모든 칸에서 동시에 가치를 가장 크게 만드는 정책이 있다면, 그 정책은 칸마다 어떤 행동을 고르고 칸의 값은 얼마가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/bellman-expectation",
+            "reinforcement-learning/state-value",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/policy-trajectory",
+            "ai-search-reasoning/stochastic-opponent-expectimax",
+            "ai-search-reasoning/cost-solution"
+          ],
+          "page": "reinforcement-learning/optimal-policy-value.html"
         }
       ]
     },
@@ -30507,6 +30527,7 @@ const courseCatalog = {
     "reinforcement-learning/state-value": "reinforcement-learning",
     "reinforcement-learning/state-action-value": "reinforcement-learning",
     "reinforcement-learning/bellman-expectation": "reinforcement-learning",
+    "reinforcement-learning/optimal-policy-value": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
