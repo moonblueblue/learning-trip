@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새벽에 주문 서버가 느려진 것을 손님의 항의보다 먼저 알려면, 무엇을 늘 재어 어디에 띄워 두어야 할까요?">
+<title>대시보드</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=243b07be3a6f7fa3"></script>
+<script defer blocking="render" src="./monitoring.en.js?v=322a2e15274300d5"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 모니터링</p>
+    <h1>대시보드</h1>
+    <p>새벽에 주문 서버가 느려진 것을 손님의 항의보다 먼저 알려면, 무엇을 늘 재어 어디에 띄워 두어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">새벽 주문 기록</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">새벽 주문 기록</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/monitoring.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 건수는 03:03 새 판의 1분 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "새벽에 주문 서버가 느려진 것을 손님의 항의보다 먼저 알려면, 무엇을 늘 재어 어디에 띄워 두어야 할까요?",
+ "terms": [
+  {
+   "term": "모니터링",
+   "meaning": "수치를 계속 수집하고 계산해 보여 주는 일",
+   "step": 1
+  },
+  {
+   "term": "대시보드",
+   "meaning": "한 서비스의 핵심 수치를 한눈에 보는 화면",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "전화",
+   "role": "문제",
+   "title": "새벽 세 시에 누가 먼저 알아챘나요?",
+   "body": "수치를 계속 모으고 계산해 보여 주는 모니터링을 도입하기 전입니다. 주문이 느리다는 손님의 전화가 새벽 3시 8분에 왔습니다. 나중에 기록을 그려 보니 3시 3분에 이미 새 판의 평균 지연 시간이 500ms였습니다. 그때 바로 알아채려면 무엇을 바꿔야 할까요?",
+   "takeaway": "전화 시각과 실선 끝의 시각을 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "주문 서버"
+    ],
+    [
+     "관찰",
+     "전화로 인지"
+    ],
+    [
+     "결과",
+     "5분 늦음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "03:03 지연 500ms",
+       "03:08 손님 전화",
+       "그때 처음 인지",
+       "나중에 그린 그래프"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "주문 지연",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "전화는 5분 뒤다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수집",
+   "role": "해 보기",
+   "title": "서버에서 매분 세 값을 가져옵니다",
+   "body": "주문 서버가 /metrics에 내놓은 누적 수치를 매분 읽습니다. 두 번 읽은 값의 차이로 새 판의 마지막 1분을 봅니다. 요청 100건 중 오류는 2건이고 응답에 걸린 시간을 더하면 50초입니다. Prometheus는 이런 수치를 수집하는 도구입니다.",
+   "takeaway": "요청 수와 오류 수를 구분하세요.",
+   "chips": [
+    [
+     "조건",
+     "새 판 03:03"
+    ],
+    [
+     "관찰",
+     "매분 수집"
+    ],
+    [
+     "결과",
+     "100건 중 2건"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "매분 /metrics",
+       "새 판 요청 100건",
+       "그중 오류 2건",
+       "지연 합계 50초"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "주문 지연",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "오류 두 건도 요청에 포함된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "계산",
+   "role": "해 보기",
+   "title": "모은 수치로 오류율과 평균을 구합니다",
+   "body": "오류 2건을 요청 100건으로 나누면 2%입니다. 실패까지 포함한 응답 시간 합계 50초를 같은 100건으로 나누면 0.5초입니다. 이렇게 계속 모으고 계산해서 보여 주는 일을 모니터링이라고 합니다.",
+   "takeaway": "0.5초가 실선 끝의 몇 ms인지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "매분 반복"
+    ],
+    [
+     "관찰",
+     "오류율 2%"
+    ],
+    [
+     "결과",
+     "평균 500ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "매분 수집 → 계산",
+       "2 ÷ 100 = 2%",
+       "50s ÷ 100 = 0.5s",
+       "화면에 500ms"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "주문 지연",
+      "nameSide": "right",
+      "plot": {
+       "title": "요청 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0.5초는 500ms다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 화면",
+   "role": "답",
+   "title": "전화를 기다리지 않고 화면에서 봅니다",
+   "body": "한 서비스의 핵심 수치를 한 화면에 모아 늘 띄워 두는 것이 대시보드입니다. Grafana 같은 도구로 주문 요청 수와 오류 수, 판별 평균 지연 시간을 함께 봅니다. 3시 3분에 화면을 보고 있었다면 전화보다 5분 먼저 알 수 있었습니다.",
+   "takeaway": "화면 위 건수와 두 선의 높이를 보세요.",
+   "chips": [
+    [
+     "조건",
+     "주문 상시 표시"
+    ],
+    [
+     "관찰",
+     "03:03 확인"
+    ],
+    [
+     "결과",
+     "전화보다 5분 전"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "매분 수집 → 계산",
+       "2 ÷ 100 = 2%",
+       "50s ÷ 100 = 0.5s",
+       "화면에 500ms"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "대시보드",
+      "nameSide": "right",
+      "plot": {
+       "title": "주문 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 화면에서 세 수치를 본다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추세",
+   "role": "사례",
+   "title": "한 달로 넓히면 느려지는 흐름이 보입니다",
+   "body": "오른쪽은 새벽 3분의 기록입니다. 같은 주문 서비스에서 매주 같은 시간대의 평균을 꺼내 봅니다. 4주 동안 80ms에서 140ms로 조금씩 늘었습니다. 오늘의 급증과 따로 살펴볼 변화입니다.",
+   "takeaway": "네 주의 평균을 순서대로 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "같은 시간대"
+    ],
+    [
+     "관찰",
+     "4주 추세"
+    ],
+    [
+     "결과",
+     "60ms 증가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "1주 80ms",
+       "2주 100ms",
+       "3주 120ms",
+       "4주 140ms"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "대시보드",
+      "nameSide": "right",
+      "plot": {
+       "title": "주문 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "4주 사이 60ms 늘었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판 비교",
+   "role": "사례",
+   "title": "두 판이 함께 느려졌나요?",
+   "body": "같은 분에 비슷한 주문을 처리한 두 판을 견줍니다. 옛 판은 100ms에 머물렀고 새 판은 500ms까지 올랐습니다. 새 판부터 조사할 단서입니다. 이 차이만으로 원인을 확정하지는 않습니다.",
+   "takeaway": "3분 눈금에서 두 선의 차이를 구하세요.",
+   "chips": [
+    [
+     "조건",
+     "판 비교"
+    ],
+    [
+     "관찰",
+     "같은 시각"
+    ],
+    [
+     "결과",
+     "새 판 조사"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "03:03 같은 주문 유형",
+       "옛 판 100ms",
+       "새 판 500ms",
+       "차이 400ms"
+      ],
+      "rowTone": {
+       "2": "red"
+      },
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "대시보드",
+      "nameSide": "right",
+      "plot": {
+       "title": "주문 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "새 판이 400ms 더 걸렸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "통지와 복기",
+   "role": "사례",
+   "title": "사람에게 알리고 나중에 기록을 다시 봅니다",
+   "body": "이 팀은 새 판 평균이 400ms를 넘으면 담당자에게 알리기로 했습니다. 3시 3분에 조건을 충족합니다. 아침에는 저장한 수치에서 3시 2분에 이미 300ms였음을 찾고 그 시각의 로그를 확인합니다.",
+   "takeaway": "처음 오른 분과 통지한 분을 구분하세요.",
+   "chips": [
+    [
+     "조건",
+     "규칙 통지"
+    ],
+    [
+     "관찰",
+     "기록 복기"
+    ],
+    [
+     "결과",
+     "03:02 상승"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "평균 400ms 초과",
+       "03:03 담당자 통지",
+       "아침 기록 재조회",
+       "03:02 로그 확인"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "대시보드",
+      "nameSide": "right",
+      "plot": {
+       "title": "주문 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상승은 통지보다 1분 앞섰다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "수집부터 화면과 통지까지 이어 봅니다",
+   "body": "매분 요청 수와 오류 수, 지연 시간 합계를 모아 오류율과 평균 지연 시간을 계산합니다. 주문 서비스 대시보드에 계속 표시하고 규칙으로 사람에게 알립니다. 남긴 기록은 추세와 판을 비교하고 지난 일을 되짚는 데 씁니다.",
+   "takeaway": "전화보다 앞선 시각을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "주문 서비스"
+    ],
+    [
+     "관찰",
+     "상시 표시"
+    ],
+    [
+     "결과",
+     "5분 먼저"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "server",
+      "tab": "주문 기록",
+      "rows": [
+       "요청 100 · 오류 2",
+       "매분 평균 지연 계산",
+       "03:03 표시와 통지",
+       "03:08 손님 전화"
+      ],
+      "rowTone": {},
+      "w": 174,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "w": 341,
+      "h": 170,
+      "name": "대시보드",
+      "nameSide": "right",
+      "plot": {
+       "title": "주문 100 · 오류 2",
+       "x": {
+        "name": "03시 (분)",
+        "min": 0,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ]
+       },
+       "y": {
+        "name": "평균 지연 (ms)",
+        "min": 0,
+        "max": 700,
+        "ticks": [
+         100,
+         300,
+         500
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "red",
+         "mark": "round",
+         "name": "새 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           300
+          ],
+          [
+           3,
+           500
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "teal",
+         "mark": "diamond",
+         "dash": "3 4",
+         "name": "옛 판",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           100
+          ],
+          [
+           3,
+           100
+          ]
+         ]
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "모니터링",
+      "nameSide": "above",
+      "clear": "all",
+      "room": 12,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "read": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "손님의 전화보다 먼저 확인했다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 29]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

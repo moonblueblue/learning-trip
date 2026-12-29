@@ -6924,6 +6924,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "모니터링과 관측",
+          "titleEn": "Monitoring",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "devops/monitoring"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "측정과 졸업 과제",
           "titleEn": "Measuring",
@@ -6931,15 +6944,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "devops/throughput"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "devops/instability"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25429,6 +25442,20 @@ const courseCatalog = {
             "kubernetes/gateway-api"
           ],
           "page": "devops/canary.html"
+        },
+        {
+          "id": "monitoring",
+          "title": "대시보드",
+          "titleEn": "Dashboard",
+          "question": "새벽에 주문 서버가 느려진 것을 손님의 항의보다 먼저 알려면, 무엇을 늘 재어 어디에 띄워 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/app-update",
+            "kubernetes/metrics",
+            "linux/bottlenecks",
+            "software-engineering/debugging"
+          ],
+          "page": "devops/monitoring.html"
         }
       ]
     },
@@ -29768,6 +29795,7 @@ const courseCatalog = {
     "devops/config-changes": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
+    "devops/monitoring": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
