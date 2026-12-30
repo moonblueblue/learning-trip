@@ -8741,6 +8741,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "computer-vision/connected-components"
+            },
+            {
+              "id": "27",
+              "ref": "computer-vision/region-growing"
             }
           ]
         },
@@ -8752,7 +8756,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "computer-vision/hog-features"
             }
           ]
@@ -31617,6 +31621,20 @@ const courseCatalog = {
           "page": "computer-vision/erosion-dilation.html"
         },
         {
+          "id": "region-growing",
+          "title": "영역 성장",
+          "titleEn": "Region growing",
+          "question": "사과·바나나·포도가 담긴 과일 바구니 사진처럼 밝기 기준 하나로 나눌 수 없는 사진은, 비슷한 칸끼리 어떻게 묶어 덩어리로 나눌 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/thresholding-otsu",
+            "computer-vision/image-gradient-edges",
+            "machine-learning/k-means",
+            "machine-learning/regression-classification"
+          ],
+          "page": "computer-vision/region-growing.html"
+        },
+        {
           "id": "hog-features",
           "title": "기울기 방향 히스토그램",
           "titleEn": "Histogram of oriented gradients",
@@ -35051,6 +35069,7 @@ const courseCatalog = {
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "computer-vision/connected-components": "computer-vision",
+    "computer-vision/region-growing": "computer-vision",
     "computer-vision/hog-features": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
