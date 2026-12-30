@@ -6776,6 +6776,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "kubernetes/limit-ranges"
+            },
+            {
+              "id": "63",
+              "ref": "kubernetes/multi-tenancy"
             }
           ]
         },
@@ -6787,23 +6791,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "kubernetes/container-logs"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "kubernetes/events"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "kubernetes/debug-containers"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "kubernetes/troubleshoot-502"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "kubernetes/troubleshoot-nodes"
             }
           ]
@@ -25721,6 +25725,26 @@ const courseCatalog = {
           "page": "kubernetes/resource-quotas.html"
         },
         {
+          "id": "multi-tenancy",
+          "title": "믿는 만큼 함께 쓰는 클러스터",
+          "titleEn": "Share a cluster as far as you trust",
+          "question": "한 클러스터를 다섯 팀이, 또는 고객사 다섯 곳이 함께 쓴다면, 서로를 무엇으로 얼마나 갈라 놓아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/namespaces",
+            "kubernetes/rbac",
+            "kubernetes/resource-quotas",
+            "kubernetes/network-policies",
+            "kubernetes/pod-security",
+            "kubernetes/taints-tolerations",
+            "kubernetes/node-affinity",
+            "parallel-distributed/sharding-tradeoffs",
+            "network/forwarding-routing",
+            "os/sandbox"
+          ],
+          "page": "kubernetes/multi-tenancy.html"
+        },
+        {
           "id": "limit-ranges",
           "title": "하나하나에 거는 범위와 기본값",
           "titleEn": "A range and defaults for each one",
@@ -32238,6 +32262,7 @@ const courseCatalog = {
     "kubernetes/pod-security": "kubernetes",
     "kubernetes/resource-quotas": "kubernetes",
     "kubernetes/limit-ranges": "kubernetes",
+    "kubernetes/multi-tenancy": "kubernetes",
     "kubernetes/container-logs": "kubernetes",
     "kubernetes/events": "kubernetes",
     "kubernetes/debug-containers": "kubernetes",
