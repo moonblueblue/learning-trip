@@ -9460,6 +9460,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "robotics/singular-configurations"
+            },
+            {
+              "id": "23",
+              "ref": "robotics/statics"
             }
           ]
         },
@@ -9471,31 +9475,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "robotics/friction"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "robotics/path-time-scaling"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "robotics/trapezoidal-profile"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "robotics/via-points"
             }
           ]
@@ -9508,24 +9512,37 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "robotics/motion-planning-problem"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "robotics/visibility-voronoi"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "robotics/sampling-planners"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "robotics/potential-fields"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "robotics/trajectory-optimization"
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "title": "추정·SLAM·탐사",
+          "titleEn": "Estimation",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "36",
+              "ref": "robotics/dead-reckoning"
             }
           ]
         }
@@ -33894,6 +33911,36 @@ const courseCatalog = {
             "robotics/why-robots-struggle"
           ],
           "page": "robotics/body-sensors.html"
+        },
+        {
+          "id": "dead-reckoning",
+          "title": "추측 항법",
+          "titleEn": "Dead reckoning",
+          "question": "바퀴가 돈 양만 세어 자기 자리를 셈하는 청소기는 10 m 를 간 뒤 얼마나 어긋나 있을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/body-sensors",
+            "robotics/rigid-body-pose",
+            "robotics/sense-plan-act",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/dead-reckoning.html"
+        },
+        {
+          "id": "statics",
+          "title": "정역학",
+          "titleEn": "Statics",
+          "question": "(30°, 60°) 형상의 팔이 손끝으로 책상을 10 N 으로 누르고 있다면, 두 관절은 각각 얼마의 토크를 버텨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/jacobian",
+            "robotics/singular-configurations",
+            "robotics/configuration-dof",
+            "robotics/motors-gears",
+            "robotics/body-sensors",
+            "math/matrices"
+          ],
+          "page": "robotics/statics.html"
         }
       ]
     },
@@ -36005,6 +36052,7 @@ const courseCatalog = {
     "robotics/open-closed-chains": "robotics",
     "robotics/jacobian": "robotics",
     "robotics/singular-configurations": "robotics",
+    "robotics/statics": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
@@ -36017,6 +36065,7 @@ const courseCatalog = {
     "robotics/sampling-planners": "robotics",
     "robotics/potential-fields": "robotics",
     "robotics/trajectory-optimization": "robotics",
+    "robotics/dead-reckoning": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
