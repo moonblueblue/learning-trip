@@ -8469,6 +8469,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "deep-learning/adversarial-examples"
+            },
+            {
+              "id": "26",
+              "ref": "deep-learning/deep-generalization"
             }
           ]
         },
@@ -8480,11 +8484,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "deep-learning/stable-softmax-logits"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "deep-learning/number-formats"
             }
           ]
@@ -8497,31 +8501,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "30",
-              "ref": "deep-learning/why-convolution"
-            },
-            {
               "id": "31",
-              "ref": "deep-learning/convolution"
+              "ref": "deep-learning/obtaining-embeddings"
             },
             {
               "id": "32",
-              "ref": "deep-learning/padding-stride"
+              "ref": "deep-learning/why-convolution"
             },
             {
               "id": "33",
-              "ref": "deep-learning/pooling-receptive-field"
+              "ref": "deep-learning/convolution"
             },
             {
               "id": "34",
+              "ref": "deep-learning/padding-stride"
+            },
+            {
+              "id": "35",
+              "ref": "deep-learning/pooling-receptive-field"
+            },
+            {
+              "id": "36",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8534,7 +8542,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "37",
               "ref": "deep-learning/sequence-models"
             }
           ]
@@ -30894,6 +30902,20 @@ const courseCatalog = {
           "page": "deep-learning/vanishing-exploding.html"
         },
         {
+          "id": "obtaining-embeddings",
+          "title": "사전 학습",
+          "titleEn": "Pretraining",
+          "question": "새로 연 서점처럼 판매 기록이 거의 없어 책 임베딩을 제대로 학습할 수 없다면, 책 임베딩을 어디서 얻을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/embedding-space",
+            "deep-learning/embedding-layer",
+            "machine-learning/pca",
+            "computing-basics/data-bias"
+          ],
+          "page": "deep-learning/obtaining-embeddings.html"
+        },
+        {
           "id": "number-formats",
           "title": "수 형식",
           "titleEn": "Number formats",
@@ -30919,6 +30941,24 @@ const courseCatalog = {
             "machine-learning/gradient-descent"
           ],
           "page": "deep-learning/weight-decay.html"
+        },
+        {
+          "id": "deep-generalization",
+          "title": "깊은 신경망의 일반화 성능",
+          "titleEn": "Generalization in deep networks",
+          "question": "가중치가 10만 개인 신경망이 손글씨 사진 6만 장의 정답을 모두 외울 수 있다면, 이 신경망이 시험 세트에서도 잘 맞는 까닭은 무엇이고 언제 그렇지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/weight-decay",
+            "deep-learning/dropout",
+            "deep-learning/data-augmentation",
+            "machine-learning/holdout-test",
+            "machine-learning/fit-diagnosis",
+            "machine-learning/early-stopping",
+            "machine-learning/validation-set",
+            "machine-learning/demand-distribution-shift"
+          ],
+          "page": "deep-learning/deep-generalization.html"
         }
       ]
     },
@@ -34287,10 +34327,12 @@ const courseCatalog = {
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
+    "deep-learning/deep-generalization": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/number-formats": "deep-learning",
     "deep-learning/embedding-layer": "deep-learning",
     "deep-learning/embedding-space": "deep-learning",
+    "deep-learning/obtaining-embeddings": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
     "deep-learning/convolution": "deep-learning",
     "deep-learning/padding-stride": "deep-learning",

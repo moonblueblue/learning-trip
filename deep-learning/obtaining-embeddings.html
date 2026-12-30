@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="새로 연 서점처럼 판매 기록이 거의 없어 책 임베딩을 제대로 학습할 수 없다면, 책 임베딩을 어디서 얻을 수 있을까요?">
+<title>사전 학습</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8aeb13d14d633fc4"></script>
+<script defer blocking="render" src="./obtaining-embeddings.en.js?v=8dd110b97b79fdaa"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 임베딩</p>
+    <h1>사전 학습</h1>
+    <p>새로 연 서점처럼 판매 기록이 거의 없어 책 임베딩을 제대로 학습할 수 없다면, 책 임베딩을 어디서 얻을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">책을 나타내는 수 얻기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">책을 나타내는 수 얻기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/obtaining-embeddings.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 세 책마다 수 하나를 둔다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "새로 연 서점처럼 판매 기록이 거의 없어 책 임베딩을 제대로 학습할 수 없다면, 책 임베딩을 어디서 얻을 수 있을까요?",
+ "terms": [
+  {
+   "term": "사전 학습",
+   "meaning": "다른 큰 자료로 먼저 배우는 일",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 서점",
+   "role": "문제",
+   "title": "팔린 적 없는 책은 어떻게 배울까요?",
+   "body": "손님이 다음에 살 책을 맞히고 싶습니다. 판매 30건 중 A와 B는 한 번씩 팔렸고 C는 한 번도 팔리지 않았습니다. 책마다 수 하나만 두더라도 C에 어떤 값을 줄지 근거가 부족합니다.",
+   "takeaway": "C의 판매 건수와 물음표를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "새 서점"
+    ],
+    [
+     "조건",
+     "판매 30건"
+    ],
+    [
+     "확인",
+     "C는 0건"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "새 서점",
+       "30건",
+       "거의 안 팔린 책",
+       "A 1 · B 1 · C 0",
+       "나머지 28건"
+      ],
+      "w": 162,
+      "rowMarked": [
+       1,
+       3
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [],
+      "tone": "gray"
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "새 서점",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": false,
+      "state": "failed"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "30건에는 C가 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음부터 학습",
+   "role": "해 보기",
+   "title": "예측을 배우면서 책의 수도 바꿉니다",
+   "body": "기록이 백만 건인 서점이라면 처음에는 작은 무작위 수를 줄 수 있습니다. 다음 책을 틀릴 때 신경망과 임베딩을 함께 고칩니다. 그림의 수는 학습 뒤 가능한 예입니다.",
+   "takeaway": "A와 B의 수가 얼마나 다른지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "처음부터 학습"
+    ],
+    [
+     "조건",
+     "100만 건"
+    ],
+    [
+     "확인",
+     "예측과 함께 학습"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "큰 서점",
+       "100만 건",
+       "다음 책 예측",
+       "A 다음 B",
+       "동시 학습"
+      ],
+      "w": 162,
+      "rowMarked": [
+       1,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "6",
+       "7",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       0,
+       1
+      ],
+      "tone": "green",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "다음 책 예측",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "marked"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "6",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "기록이 많으면 다음 책 예측과 함께 처음부터 배운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주성분 분석",
+   "role": "해 보기",
+   "title": "큰 구매 표를 줄여도 됩니다",
+   "body": "책마다 손님별 구매 횟수를 모은 표가 있다면 주성분 분석으로 줄일 수 있습니다. 두 손님만 남긴 예에서 둘째 열은 모두 2입니다. 변하는 첫 열에서 평균 3을 빼면 한 수씩 남습니다.",
+   "takeaway": "C의 첫 값 0에서 3을 빼세요.",
+   "chips": [
+    [
+     "대상",
+     "주성분 분석"
+    ],
+    [
+     "조건",
+     "첫 열 평균 3"
+    ],
+    [
+     "확인",
+     "두 열에서 한 열"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "책 × 손님",
+       "A    5   2",
+       "B    4   2",
+       "C    0   2",
+       "두 열에서 한 열"
+      ],
+      "w": 162,
+      "rowMarked": [
+       1,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "1",
+       "−3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       0,
+       1
+      ],
+      "tone": "green",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "다음 책 예측",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "marked"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "2",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 열을 한 열로 줄여 2와 1과 음수 3을 얻는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 서점",
+   "role": "해 보기",
+   "title": "다른 곳에서 배운 값을 가져옵니다",
+   "body": "여러 서점이 판매 기록 3억 건으로 같은 책들을 미리 학습했습니다. 새 서점은 책 번호를 맞춰 그 임베딩을 복사합니다. 이 예에서는 A와 B의 차이가 1이고 A와 C의 차이는 7입니다.",
+   "takeaway": "표의 마지막 줄과 가운데 세 칸을 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "다른 서점"
+    ],
+    [
+     "조건",
+     "3억 건으로 학습"
+    ],
+    [
+     "확인",
+     "새 서점에 복사"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "여러 서점",
+       "3억 건",
+       "도시 90% · A와 B",
+       "지역 10% · C",
+       "A 8 · B 9 · C 1"
+      ],
+      "w": 162,
+      "rowMarked": [
+       1,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "8",
+       "9",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       0,
+       1
+      ],
+      "tone": "green",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "새 서점",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "marked"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "8",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 서점에서 배운 8과 9와 1을 새 서점에서 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사전 학습",
+   "role": "답",
+   "title": "새 서점에 오기 전에 배운 값입니다",
+   "body": "다른 큰 자료로 미리 배우는 일을 사전 학습이라고 합니다. 새 서점에서는 그 결과로 나온 책 임베딩만 가져옵니다. 아직 판매가 없는 C에도 시작할 수가 생깁니다.",
+   "takeaway": "점선 구역에서 나온 C의 값을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "사전 학습"
+    ],
+    [
+     "조건",
+     "여러 서점 3억 건"
+    ],
+    [
+     "확인",
+     "새 서점 C는 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "여러 서점",
+       "3억 건",
+       "도시 90% · A와 B",
+       "지역 10% · C",
+       "A 8 · B 9 · C 1"
+      ],
+      "w": 162,
+      "rowMarked": [
+       1,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "8",
+       "9",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       0,
+       1
+      ],
+      "tone": "green",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "새 서점",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "room": 6.7,
+      "clear": "all",
+      "name": "사전 학습",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "8",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사전 학습에서 얻은 C의 값은 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "데이터 편향",
+   "role": "사례",
+   "title": "어느 손님이 많았는지도 따라옵니다",
+   "body": "원래 기록의 90퍼센트가 도시 손님입니다. A와 B가 가깝고 C가 먼 무리 모양도 그대로 옮겨집니다. 지역 손님이 주로 찾는 C가 멀리 놓여 새 서점에서는 C를 너무 적게 추천했습니다.",
+   "takeaway": "도시 비율과 빨간 이름표 위의 C를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "데이터 편향"
+    ],
+    [
+     "조건",
+     "도시 손님 90%"
+    ],
+    [
+     "확인",
+     "AB 차이 1 · AC 7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "여러 서점",
+       "3억 건",
+       "도시 90% · A와 B",
+       "지역 10% · C",
+       "A 8 · B 9 · C 1"
+      ],
+      "w": 162,
+      "rowMarked": [
+       2,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "8",
+       "9",
+       "1"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       2
+      ],
+      "tone": "red",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "새 서점 C 과소추천",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "failed"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "room": 6.7,
+      "clear": "all",
+      "name": "사전 학습",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "8",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "손님 구성의 편향과 책 무리 모양이 함께 옮겨진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추가 학습",
+   "role": "사례",
+   "title": "새 기록으로 조금 더 배웁니다",
+   "body": "이후 새 서점에 C 구매를 포함한 30건이 더 쌓였습니다. 가져온 값을 시작점으로 삼아 다음 책을 예측하며 조금 더 학습합니다. 예를 들어 C의 수를 1에서 3으로 고치면 A와의 차이가 5로 줄어듭니다.",
+   "takeaway": "표에 남은 C와 바뀐 칸을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "추가 학습"
+    ],
+    [
+     "조건",
+     "새 서점 30건 더"
+    ],
+    [
+     "확인",
+     "C는 1에서 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "여러 서점",
+       "3억 건",
+       "도시 90% · A와 B",
+       "지역 10% · C",
+       "A 8 · B 9 · C 1"
+      ],
+      "w": 162,
+      "rowMarked": [
+       2,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "8",
+       "9",
+       "3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       2
+      ],
+      "tone": "green",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "새 서점",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "room": 6.7,
+      "clear": "all",
+      "name": "사전 학습",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "C",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "3",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "새 기록을 배우면 C가 1에서 3으로 바뀔 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "정리",
+   "title": "판매 기록이 적을 때 쓸 출발점입니다",
+   "body": "기록이 많으면 예측과 함께 배우거나 큰 표를 줄일 수 있습니다. 기록이 적은 새 서점이라면 다른 서점에서 배운 임베딩을 가져와 편향을 살피고 새 기록으로 조정할 수 있습니다.",
+   "takeaway": "A와 B는 그대로이고 C만 달라졌는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "선택"
+    ],
+    [
+     "조건",
+     "3억 건에서 복사"
+    ],
+    [
+     "확인",
+     "새 서점 30건 조정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "판매 기록 표",
+      "rows": [
+       "여러 서점",
+       "3억 건",
+       "도시 90% · A와 B",
+       "지역 10% · C",
+       "A 8 · B 9 · C 1"
+      ],
+      "w": 162,
+      "rowMarked": [
+       1,
+       4
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "sub": "판의 화살표는 벡터",
+      "name": "임베딩",
+      "nameSide": "below",
+      "cells": [
+       "8",
+       "9",
+       "3"
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "cellW": 5.9,
+      "cellSize": 16,
+      "marked": [
+       0,
+       1
+      ],
+      "tone": "green",
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "c": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "새 서점",
+      "nameSide": "below",
+      "nameGap": 29.5,
+      "nameShift": 0,
+      "reveal": true,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "room": 6.7,
+      "clear": "all",
+      "name": "사전 학습",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "get": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "use": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "8",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사전 학습한 임베딩을 가져와 새 기록으로 더 배운다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -27.4], "b": [0, 0], "c": [16, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
