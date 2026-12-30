@@ -6849,6 +6849,10 @@ const courseCatalog = {
             },
             {
               "id": "76",
+              "ref": "kubernetes/devices-dra"
+            },
+            {
+              "id": "77",
               "ref": "kubernetes/capstone-design"
             }
           ]
@@ -8658,6 +8662,19 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "computer-vision/projective-warp"
+            }
+          ]
+        },
+        {
+          "id": "04",
+          "title": "테두리와 특징점",
+          "titleEn": "Features",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "computer-vision/image-gradient-edges"
             }
           ]
         }
@@ -26348,6 +26365,21 @@ const courseCatalog = {
           "page": "kubernetes/upgrades.html"
         },
         {
+          "id": "devices-dra",
+          "title": "GPU를 수로 받기와 골라서 받기",
+          "titleEn": "Getting a GPU by number or by kind",
+          "question": "GPU가 든 워커 노드에서 학습 파드가 'GPU 1개'를 달라고 하려면, 쿠버네티스는 GPU를 어떻게 세고 나눠 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/resource-requests",
+            "kubernetes/taints-tolerations",
+            "kubernetes/priority-preemption",
+            "computer-architecture/gpu",
+            "os/device-drivers"
+          ],
+          "page": "kubernetes/devices-dra.html"
+        },
+        {
           "id": "custom-resources",
           "title": "정의 한 장으로 더하는 새 종류",
           "titleEn": "A new kind added with one definition",
@@ -31206,6 +31238,21 @@ const courseCatalog = {
           "page": "computer-vision/spatial-frequency.html"
         },
         {
+          "id": "image-gradient-edges",
+          "title": "에지 검출",
+          "titleEn": "Edge detection",
+          "question": "흰 벽(밝기 200)과 어두운 문(50)이 만나는 곳을 컴퓨터가 칸 값만으로 찾으려면, 이웃 칸끼리 무엇을 견줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/smoothing-filters",
+            "math/partial-gradient",
+            "deep-learning/convolution",
+            "deep-learning/feature-stages",
+            "math/tangent-slope"
+          ],
+          "page": "computer-vision/image-gradient-edges.html"
+        },
+        {
           "id": "downsample-pyramid",
           "title": "영상 피라미드",
           "titleEn": "Image pyramid",
@@ -34086,6 +34133,7 @@ const courseCatalog = {
     "kubernetes/custom-resources": "kubernetes",
     "kubernetes/operator-pattern": "kubernetes",
     "kubernetes/admission-webhooks": "kubernetes",
+    "kubernetes/devices-dra": "kubernetes",
     "kubernetes/capstone-design": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
@@ -34416,6 +34464,7 @@ const courseCatalog = {
     "computer-vision/downsample-pyramid": "computer-vision",
     "computer-vision/resize-padding-coordinates": "computer-vision",
     "computer-vision/projective-warp": "computer-vision",
+    "computer-vision/image-gradient-edges": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
