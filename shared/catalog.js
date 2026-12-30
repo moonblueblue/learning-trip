@@ -8330,6 +8330,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "deep-learning/entropy"
+            },
+            {
+              "id": "12",
+              "ref": "deep-learning/cross-entropy"
             }
           ]
         },
@@ -8341,7 +8345,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8354,12 +8358,25 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "deep-learning/data-augmentation"
+            }
+          ]
+        },
+        {
+          "id": "06",
+          "title": "임베딩과 합성곱",
+          "titleEn": "Embeddings & CNNs",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "16",
+              "ref": "deep-learning/why-convolution"
             }
           ]
         }
@@ -29956,6 +29973,20 @@ const courseCatalog = {
           "page": "deep-learning/depth-advantage.html"
         },
         {
+          "id": "why-convolution",
+          "title": "가중치 공유",
+          "titleEn": "Weight sharing",
+          "question": "1,000 × 1,000 픽셀 흑백 사진을 뉴런 1,000개짜리 완전 연결층에 넣으면 가중치가 몇 개이고, 고양이가 사진 왼쪽에 있든 오른쪽에 있든 같은 방식으로 찾게 하려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/layer-matrix",
+            "deep-learning/pixel-distance",
+            "deep-learning/feature-stages",
+            "computing-basics/media"
+          ],
+          "page": "deep-learning/why-convolution.html"
+        },
+        {
           "id": "data-augmentation",
           "title": "데이터 증강",
           "titleEn": "Data augmentation",
@@ -29969,6 +30000,22 @@ const courseCatalog = {
             "machine-learning/future-leakage"
           ],
           "page": "deep-learning/data-augmentation.html"
+        },
+        {
+          "id": "cross-entropy",
+          "title": "교차 엔트로피와 KL 발산",
+          "titleEn": "Cross-entropy and KL divergence",
+          "question": "실제로는 '맑음 90%, 비 10%'인 도시에 예보 모델이 늘 '50%, 50%'라고 말한다면, 이 모델이 얼마나 빗나갔는지를 3.2 의 값으로 어떻게 잴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/entropy",
+            "deep-learning/output-layer",
+            "machine-learning/logistic-log-loss",
+            "machine-learning/likelihood-losses",
+            "machine-learning/categorical-encoding",
+            "math/expectation"
+          ],
+          "page": "deep-learning/cross-entropy.html"
         }
       ]
     },
@@ -32765,9 +32812,11 @@ const courseCatalog = {
     "deep-learning/depth-advantage": "deep-learning",
     "deep-learning/output-layer": "deep-learning",
     "deep-learning/entropy": "deep-learning",
+    "deep-learning/cross-entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
+    "deep-learning/why-convolution": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
