@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="실제로 한 걸음 움직일 때마다 기억해 둔 경험 가운데 50개를 머릿속에서 다시 꺼내 행동 가치를 더 고치면, 미로를 익히는 데 드는 에피소드는 얼마나 줄까요?">
+<title>모의 경험</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f3b4b375e8bcc7a6"></script>
+<script defer blocking="render" src="./dyna-planning.en.js?v=df525998bdc47c77"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 머릿속으로 미리 해 보기: 모델과 계획</p>
+    <h1>모의 경험</h1>
+    <p>실제로 한 걸음 움직일 때마다 기억해 둔 경험 가운데 50개를 머릿속에서 다시 꺼내 행동 가치를 더 고치면, 미로를 익히는 데 드는 에피소드는 얼마나 줄까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">한 걸음 뒤의 계획</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">한 걸음 뒤의 계획</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/dyna-planning.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 실험 모두 할인율 γ = 0.95, 탐험 확률 ε = 0.1, 학습률 α = 0.1입니다. 47칸 수치는 서튼과 바토 그림 8.2의 근삿값이고 13칸 수치는 이 과정의 모의실험 결과입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "실제로 한 걸음 움직일 때마다 기억해 둔 경험 가운데 50개를 머릿속에서 다시 꺼내 행동 가치를 더 고치면, 미로를 익히는 데 드는 에피소드는 얼마나 줄까요?",
+ "terms": [
+  {
+   "term": "모의 경험",
+   "meaning": "모델에서 얻은 상태, 행동, 다음 상태와 보상의 묶음",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 종류의 연습",
+   "role": "문제",
+   "title": "실제로 움직인 횟수만큼만 배울까요?",
+   "body": "왼쪽 위 0에서 오른쪽 위 9까지가 한 에피소드입니다. 검은 벽을 피하려면 맨 아래 줄로 돌아가야 합니다. 에이전트가 8까지 왔고 위로 가는 행동의 가치 Q가 아직 0이라고 합시다.",
+   "takeaway": "0부터 9까지 숫자를 따라가며 칸 사이의 이동을 세어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "4 × 4 미로"
+    ],
+    [
+     "계산·조건",
+     "열린 칸 13개"
+    ],
+    [
+     "결과",
+     "최단 9걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "행동 가치 Q",
+      "rows": [
+       "0 출발 → 9 목표",
+       "최단 9걸음",
+       "8에서 위로",
+       "처음 Q = 0"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "done": false,
+      "name": "전이 모델",
+      "tag": "기록 전",
+      "sub": "8에서 위로",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0부터 9까지 열 칸을 지나면 이동은 아홉 번이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행동",
+   "role": "해 보기",
+   "title": "목표로 한 걸음 움직입니다",
+   "body": "8에서 위로 가면 9에 닿아 보상 1을 받습니다. 여기서는 같은 칸에서 같은 행동을 하면 늘 같은 결과가 납니다. 목표에 닿으면 에피소드가 끝납니다.",
+   "takeaway": "초록색이 8에서 9로 옮겨 갔는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "1. 실제 행동"
+    ],
+    [
+     "계산·조건",
+     "8에서 위로"
+    ],
+    [
+     "결과",
+     "9 · 보상 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "행동 가치 Q",
+      "rows": [
+       "0 출발 → 9 목표",
+       "최단 9걸음",
+       "8에서 위로",
+       "처음 Q = 0"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "done": false,
+      "name": "전이 모델",
+      "tag": "기록 전",
+      "sub": "8에서 위로",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 경험 한 건에는 출발 칸, 행동, 다음 칸과 보상이 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "직접 학습",
+   "role": "해 보기",
+   "title": "받은 보상으로 Q를 한 번 고칩니다",
+   "body": "마지막 걸음이므로 목표값은 보상 1입니다. 학습률을 0.1로 두고 현재 값에서 목표까지 차이의 10%만큼 움직입니다. 실제로 얻은 결과 한 건을 쓴 Q 학습입니다.",
+   "takeaway": "1과 0의 차이에 0.1을 곱한 값을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "2. Q 학습"
+    ],
+    [
+     "계산·조건",
+     "실제 표본 1건"
+    ],
+    [
+     "결과",
+     "Q = 0.1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "행동 가치 Q",
+      "rows": [
+       "8 위 → 9, 보상 1",
+       "목표 1 · 학습률 0.1",
+       "0 + 0.1 × (1 − 0)",
+       "Q = 0.1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "done": false,
+      "name": "전이 모델",
+      "tag": "기록 전",
+      "sub": "8에서 위로",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 표본으로 8에서 위로 가는 Q가 0에서 0.1이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록",
+   "role": "해 보기",
+   "title": "같은 경험을 모델에도 적습니다",
+   "body": "행동 가치 표는 그 행동이 얼마나 좋은지 담습니다. 전이 모델에는 8에서 위로 가면 다음 칸은 9이고 보상은 1이라고 따로 적습니다. 이 기록만으로 Q가 또 바뀌지는 않습니다.",
+   "takeaway": "모델의 결과 9와 보상 1을 표의 Q와 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "3. 모델 기록"
+    ],
+    [
+     "계산·조건",
+     "상태와 행동"
+    ],
+    [
+     "결과",
+     "다음 칸과 보상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "행동 가치 Q",
+      "rows": [
+       "8 위 → 9, 보상 1",
+       "목표 1 · 학습률 0.1",
+       "0 + 0.1 × (1 − 0)",
+       "Q = 0.1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "small",
+      "done": true,
+      "name": "전이 모델",
+      "tag": "8 위 → 9, 보상 1",
+      "sub": "기록 완료",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델은 상태와 행동을 다음 상태와 보상에 연결한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무작위 선택",
+   "role": "해 보기",
+   "title": "전에 해 본 행동을 무작위로 뽑습니다",
+   "body": "실제 한 걸음마다 계획하는 횟수를 n이라고 씁니다. 난수로 이전에 방문한 상태를 뽑고 그곳에서 해 본 행동을 뽑습니다. 같은 쌍이 여러 번 나와도 됩니다.",
+   "takeaway": "두 번 모두 8과 위가 뽑힌 예를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "4. 계획"
+    ],
+    [
+     "계산·조건",
+     "한 걸음당 8 위"
+    ],
+    [
+     "결과",
+     "n = 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "행동 가치 Q",
+      "rows": [
+       "8 위 → 9, 보상 1",
+       "목표 1 · 학습률 0.1",
+       "0 + 0.1 × (1 − 0)",
+       "Q = 0.1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "done": true,
+      "name": "전이 모델",
+      "tag": "8 위 → 9, 보상 1",
+      "sub": "경험 중 무작위",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "계획은 지금 있는 칸에 한정되지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모델의 응답",
+   "role": "답",
+   "title": "모델에서 나온 결과도 표본입니다",
+   "body": "모델이 만들어 준 경험을 모의 경험이라고 합니다. 시뮬레이션으로 얻은 다음 칸과 보상도 실제 표본과 같은 Q 학습 식에 넣습니다. 행동과 직접 학습, 모델 학습, 계획을 한 차례로 묶은 Dyna에서 Q 학습을 쓰는 방식이 Dyna-Q입니다.",
+   "takeaway": "전이 모델에서 행동 가치 표로 향하는 선의 이름을 읽어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "Dyna-Q"
+    ],
+    [
+     "계산·조건",
+     "실제와 모의"
+    ],
+    [
+     "결과",
+     "같은 Q 학습"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "행동 가치 Q",
+      "rows": [
+       "8 위 → 9, 보상 1",
+       "목표 1 · 학습률 0.1",
+       "0 + 0.1 × (1 − 0)",
+       "Q = 0.1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "done": true,
+      "name": "전이 모델",
+      "tag": "8 위 → 9, 보상 1",
+      "sub": "경험 중 무작위",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "모의 경험"
+     }
+    },
+    "memo": null
+   },
+   "description": "모의 경험과 실제 경험은 출처가 달라도 같은 표본 갱신을 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 더",
+   "role": "사례",
+   "title": "같은 표본도 현재 값에 따라 다르게 작용합니다",
+   "body": "모델이 두 번 모두 보상 1을 돌려줍니다. 첫 계획에서는 0.1에 0.09를 더하고 다음에는 0.19에 0.081을 더합니다. 한 번 움직여 세 번 고쳤지만 새로 관측한 경험은 한 건뿐입니다.",
+   "takeaway": "첫 계획이 끝난 값이 두 번째 계산에 들어가는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "실제 1회"
+    ],
+    [
+     "계산·조건",
+     "계획 2회"
+    ],
+    [
+     "결과",
+     "갱신 3회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "같은 표본 갱신",
+      "rows": [
+       "실제 0 → 0.1",
+       "1. 0.1 + 0.09",
+       "2. 0.19 + 0.081",
+       "Q = 0.271"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "done": true,
+      "name": "전이 모델",
+      "tag": "8 위 → 9, 보상 1",
+      "sub": "경험 중 무작위",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "모의 경험"
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 한 번과 계획 두 번으로 Q가 0에서 0.271이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "책의 미로",
+   "role": "사례",
+   "title": "큰 미로에서는 약 25회가 3회로 줄었습니다",
+   "body": "서튼과 바토의 예 8.1은 열린 칸이 47개인 미로를 씁니다. 첫 성공 전에는 보상이 모두 0이라 초기값 0을 바꾸지 못해 세 조건 모두 첫 에피소드가 약 1,700걸음입니다. 이후 n이 0, 5, 50일 때 좋은 길에 가까워지기까지 약 25, 5, 3에피소드가 걸렸습니다.",
+   "takeaway": "아래 그림의 작은 미로와 책의 47칸 실험을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "최단 근접 에피소드"
+    ],
+    [
+     "계산·조건",
+     "첫 에피소드 모두"
+    ],
+    [
+     "결과",
+     "약 1,700걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "예 8.1 47칸 · 30회 평균",
+      "rows": [
+       "γ 0.95 · ε 0.1 · α 0.1",
+       "n 0 → 약 25 에피소드",
+       "n 5 → 약 5회",
+       "n 50 → 약 3회"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "done": true,
+      "name": "전이 모델",
+      "tag": "8 위 → 9, 보상 1",
+      "sub": "경험 중 무작위",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "모의 경험"
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 성공 뒤에야 보상 정보를 계획으로 퍼뜨릴 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 미로",
+   "role": "정리",
+   "title": "작은 미로에서도 계획이 줄인 것은 에피소드 수입니다",
+   "body": "그림의 4 × 4 미로에서는 30번 평균 걸음 수가 최단 9걸음의 1.5배 이내가 되는 첫 회를 찾았습니다. 계획을 0번에서 50번으로 늘리면 11회에서 3회로 줄었습니다. 대신 실제 한 걸음마다 계산하는 횟수는 늘어납니다.",
+   "takeaway": "계획 횟수와 에피소드 수를 서로 다른 단위로 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "최단에 근접"
+    ],
+    [
+     "계산·조건",
+     "에피소드 11 → 3"
+    ],
+    [
+     "결과",
+     "8회 절약"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 검정은 벽",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "9",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "7",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "13칸 · 30회 평균",
+      "rows": [
+       "모의 실험 · 회",
+       "n 0 → 11회",
+       "n 5 → 4회",
+       "n 50 → 3회"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "done": true,
+      "name": "전이 모델",
+      "tag": "8 위 → 9, 보상 1",
+      "sub": "경험 중 무작위",
+      "nameSide": "left"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true,
+      "label": "모의 경험"
+     }
+    },
+    "memo": null
+   },
+   "description": "실제와 모의 경험에 같은 Q 학습을 써서 실제 경험을 아낄 수 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-21, 0], "b": [0, -26], "a": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

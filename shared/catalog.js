@@ -9136,6 +9136,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "reinforcement-learning/model-based-model-free"
+            },
+            {
+              "id": "35",
+              "ref": "reinforcement-learning/dyna-planning"
             }
           ]
         },
@@ -9147,7 +9151,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/why-function-approximation"
             }
           ]
@@ -9160,7 +9164,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9173,15 +9177,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32758,6 +32762,21 @@ const courseCatalog = {
             "reinforcement-learning/td-mc-dp-compare"
           ],
           "page": "reinforcement-learning/model-based-model-free.html"
+        },
+        {
+          "id": "dyna-planning",
+          "title": "모의 경험",
+          "titleEn": "Simulated experience",
+          "question": "실제로 한 걸음 움직일 때마다 기억해 둔 경험 가운데 50개를 머릿속에서 다시 꺼내 행동 가치를 더 고치면, 미로를 익히는 데 드는 에피소드는 얼마나 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/model-based-model-free",
+            "reinforcement-learning/sarsa-q-learning",
+            "reinforcement-learning/td-mc-dp-compare",
+            "programming/simulation",
+            "programming/random"
+          ],
+          "page": "reinforcement-learning/dyna-planning.html"
         }
       ]
     },
@@ -35266,6 +35285,7 @@ const courseCatalog = {
     "reinforcement-learning/lambda-return": "reinforcement-learning",
     "reinforcement-learning/eligibility-traces": "reinforcement-learning",
     "reinforcement-learning/model-based-model-free": "reinforcement-learning",
+    "reinforcement-learning/dyna-planning": "reinforcement-learning",
     "reinforcement-learning/why-function-approximation": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
