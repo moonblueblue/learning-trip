@@ -8145,6 +8145,19 @@ const courseCatalog = {
               "ref": "deep-learning/feature-stages"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "신경망과 손실",
+          "titleEn": "Networks & loss",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "4",
+              "ref": "deep-learning/perceptron"
+            }
+          ]
         }
       ]
     },
@@ -29008,6 +29021,22 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "deep-learning/feature-stages.html"
+        },
+        {
+          "id": "perceptron",
+          "title": "퍼셉트론",
+          "titleEn": "Perceptron",
+          "question": "두 버튼을 모두 눌렀을 때만 열리는 문을 '버튼 값에 가중치를 곱해 더하고 절편을 더한 값이 0 이상이면 연다'는 규칙으로 만들 때, 틀릴 때마다 가중치를 고치는 방법으로 알맞은 가중치를 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/decision-boundary",
+            "machine-learning/linear-regression",
+            "machine-learning/logistic-regression",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/feature-vector",
+            "math/dot-product"
+          ],
+          "page": "deep-learning/perceptron.html"
         }
       ]
     },
@@ -31551,6 +31580,7 @@ const courseCatalog = {
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
+    "deep-learning/perceptron": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
