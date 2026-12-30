@@ -8900,6 +8900,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "ai-systems/data-sources-flows"
+            },
+            {
+              "id": "4",
+              "ref": "ai-systems/feature-store"
             }
           ]
         }
@@ -31225,6 +31229,20 @@ const courseCatalog = {
             "machine-learning/demand-distribution-shift"
           ],
           "page": "ai-systems/data-sources-flows.html"
+        },
+        {
+          "id": "feature-store",
+          "title": "특징 저장소",
+          "titleEn": "Feature store",
+          "question": "학습할 때는 데이터 웨어하우스에서 셈한 '가게별 지난 7일 평균 판매'를 쓰고, 예측할 때는 앱 서버가 따로 셈한 값을 쓴다면, 두 값이 어긋나지 않게 하려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/data-sources-flows",
+            "machine-learning/demand-distribution-shift",
+            "parallel-distributed/app-cache",
+            "database/oltp-olap"
+          ],
+          "page": "ai-systems/feature-store.html"
         }
       ]
     },
@@ -32898,6 +32916,7 @@ const courseCatalog = {
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
-    "ai-systems/data-sources-flows": "ai-systems"
+    "ai-systems/data-sources-flows": "ai-systems",
+    "ai-systems/feature-store": "ai-systems"
   }
 };
