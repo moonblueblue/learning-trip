@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="학습을 마친 책 임베딩에서 요리책 A 와 가장 가까운 벡터가 요리책 B 이고 추리 소설 C 는 멀다면, 그 가까움은 무엇을 뜻할까요?">
+<title>임베딩 공간</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7854633098d50103"></script>
+<script defer blocking="render" src="./embedding-space.en.js?v=9a91441b25239880"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 임베딩</p>
+    <h1>임베딩 공간</h1>
+    <p>학습을 마친 책 임베딩에서 요리책 A 와 가장 가까운 벡터가 요리책 B 이고 추리 소설 C 는 멀다면, 그 가까움은 무엇을 뜻할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">함께 산 책과 방향</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">함께 산 책과 방향</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/embedding-space.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 화면은 두 칸이고 유사도는 세 칸이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "학습을 마친 책 임베딩에서 요리책 A 와 가장 가까운 벡터가 요리책 B 이고 추리 소설 C 는 멀다면, 그 가까움은 무엇을 뜻할까요?",
+ "terms": [
+  {
+   "term": "임베딩 공간",
+   "meaning": "벡터가 놓인 공간",
+   "step": 4
+  },
+  {
+   "term": "분산 표현",
+   "meaning": "여러 칸에 나누어 담는 표현",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "책 구매 기록",
+   "role": "문제",
+   "title": "두 요리책은 얼마나 가까울까요?",
+   "body": "같은 손님이 산 책을 함께 예측하도록 학습했습니다. 책마다 수 세 개만 떼어 비교합니다. 화면에는 첫 두 칸만 그렸습니다. 요리책 B를 파란 점으로 찍으면 초록 점 근처일까요?",
+   "takeaway": "요리책 A의 첫 두 수를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "책 구매 기록"
+    ],
+    [
+     "조건",
+     "B 0.8 · 0.2 · 0.4"
+    ],
+    [
+     "확인",
+     "코사인 유사도는?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "name": "임베딩",
+      "sub": "요리책 A",
+      "nameSide": "below",
+      "cells": [
+       "0.9",
+       "0.1",
+       "0.3"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "cellW": 6.6,
+      "cellSnug": true,
+      "tone": "green"
+     },
+     "m": {
+      "type": "screen",
+      "name": "A 위치",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B는 어디에?",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A와 B의 첫 두 수는 각각 0.1씩 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "코사인",
+   "role": "해 보기",
+   "title": "두 방향이 거의 같습니다",
+   "body": "세 칸에서 같은 자리끼리 곱해 더하면 0.72와 0.02와 0.12를 더한 0.86입니다. 두 벡터의 길이는 각각 0.91과 0.84의 제곱근입니다. 내적을 두 길이의 곱으로 나누면 약 0.984입니다.",
+   "takeaway": "초록 점과 파란 점의 자리를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "코사인"
+    ],
+    [
+     "조건",
+     "0.86 ÷ √0.7644"
+    ],
+    [
+     "확인",
+     "AB 0.984"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "name": "임베딩",
+      "sub": "요리책 B",
+      "nameSide": "below",
+      "cells": [
+       "0.8",
+       "0.2",
+       "0.4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "cellW": 6.6,
+      "cellSnug": true,
+      "tone": "teal"
+     },
+     "m": {
+      "type": "screen",
+      "name": "A와 B 위치",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "B",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 요리책의 코사인 유사도는 1에 가깝다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추리 소설",
+   "role": "해 보기",
+   "title": "첫 칸의 부호가 달라집니다",
+   "body": "A와 C의 내적은 음수 0.18에 0.09와 0.03을 더한 음수 0.06입니다. 길이의 제곱은 0.91과 0.86입니다. 이번 코사인 유사도는 0에 가까워 세 칸으로 본 두 방향이 거의 직각입니다.",
+   "takeaway": "주황 점의 첫 칸이 0보다 작은지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "추리 소설"
+    ],
+    [
+     "조건",
+     "−0.06 ÷ √0.7826"
+    ],
+    [
+     "확인",
+     "AC −0.068"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "name": "임베딩",
+      "sub": "추리 소설 C",
+      "nameSide": "below",
+      "cells": [
+       "−0.2",
+       "0.9",
+       "0.1"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "cellW": 6.6,
+      "cellSnug": true,
+      "tone": "amber"
+     },
+     "m": {
+      "type": "screen",
+      "name": "세 점",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B · 주황 C",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           -0.2,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "C",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "A와 C의 코사인 유사도는 약 −0.068이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "임베딩 공간",
+   "role": "답",
+   "title": "손님이 겹치는 책이 가깝습니다",
+   "body": "책을 벡터로 놓은 곳을 임베딩 공간이라고 합니다. 예를 들어 A와 B는 손님 세 명이 모두 겹치고 C는 한 명도 겹치지 않습니다. 구매 기록을 배운 모델에서 가까움은 비슷한 손님이 샀다는 단서입니다.",
+   "takeaway": "초록 점에 더 가까운 점을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "임베딩 공간"
+    ],
+    [
+     "조건",
+     "공통 손님 AB 3명"
+    ],
+    [
+     "확인",
+     "AC 0명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "icon": "arrow-up-right",
+      "name": "임베딩",
+      "sub": "요리책 A",
+      "nameSide": "below",
+      "cells": [
+       "0.9",
+       "0.1",
+       "0.3"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "cellW": 6.6,
+      "cellSnug": true,
+      "tone": "green"
+     },
+     "m": {
+      "type": "screen",
+      "name": "임베딩 공간",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B · 주황 C",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           -0.2,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "A",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "이 예에서 A와 손님이 겹치는 B가 더 가깝다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원-핫 인코딩",
+   "role": "사례",
+   "title": "한 칸만 켜면 칸 수만큼입니다",
+   "body": "표현할 수 있는 가짓수를 비교하려고 임베딩 대신 간단한 스위치를 생각해 봅니다. 딱 한 칸만 켜야 한다면 네 칸에서 가능한 선택은 네 가지입니다. 나머지 칸은 모두 꺼집니다.",
+   "takeaway": "왼쪽에서 1의 자리가 달라지는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "원-핫 인코딩"
+    ],
+    [
+     "조건",
+     "한 칸만 켬"
+    ],
+    [
+     "확인",
+     "16칸에 16가지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원-핫 16칸",
+      "rows": [
+       "딱 한 칸만 1",
+       "1000…",
+       "0100…",
+       "0010…",
+       "16가지"
+      ],
+      "w": 208,
+      "rowMarked": [
+       0,
+       4
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "임베딩 공간",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B · 주황 C",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           -0.2,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원-핫 16칸은 16가지를 나타낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분산 표현",
+   "role": "사례",
+   "title": "여러 칸이 함께 성질을 담습니다",
+   "body": "칸마다 독립적으로 켜거나 끄면 새 칸이 생길 때마다 가짓수가 두 배입니다. 성질을 여러 칸에 나누어 담는 방식을 분산 표현이라고 합니다. 임베딩은 각 칸에 0과 1 외의 수도 쓸 수 있습니다.",
+   "takeaway": "왼쪽에서 1이 두 개 이상인 줄을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "분산 표현"
+    ],
+    [
+     "조건",
+     "여러 칸 함께 켬"
+    ],
+    [
+     "확인",
+     "16칸에 65,536가지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "분산 표현",
+      "rows": [
+       "16칸에 0 또는 1",
+       "0000…",
+       "1100…",
+       "1110…",
+       "2의 16제곱"
+      ],
+      "w": 208,
+      "rowMarked": [
+       2,
+       4
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "임베딩 공간",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B · 주황 C",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           -0.2,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 상태씩 16칸이면 65,536가지다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하위기호적 표현",
+   "role": "사례",
+   "title": "첫 칸을 요리라고 부를 수 있을까요?",
+   "body": "요리책 둘의 첫 수가 모두 커도 첫 칸의 뜻을 요리로 정한 적은 없습니다. 구매를 예측하는 동안 여러 수가 함께 조정됩니다. 칸마다 사람이 읽을 이름을 정해 두지 않는 하위기호적 표현입니다.",
+   "takeaway": "강조한 첫 칸과 축에 적힌 이름을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "하위기호적 표현"
+    ],
+    [
+     "조건",
+     "칸 1은 0.9와 0.8"
+    ],
+    [
+     "확인",
+     "칸별 의미 미지정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "분산 표현",
+      "rows": [
+       "요리책 A · 세 칸",
+       "칸 1 · 0.9",
+       "칸 2 · 0.1",
+       "칸 3 · 0.3",
+       "칸별 의미 미지정"
+      ],
+      "w": 208,
+      "rowMarked": [
+       1
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "임베딩 공간",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B · 주황 C",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           -0.2,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 칸에 정해 둔 뜻이 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가까움",
+   "role": "정리",
+   "title": "무엇을 배웠는지부터 봅니다",
+   "body": "세 칸으로 계산하면 A와 B가 더 가깝습니다. 함께 사는 책을 예측하도록 배웠으므로 두 책을 사는 손님이 겹친다는 단서입니다. 다른 목표로 학습하면 같은 책도 이웃이 달라질 수 있습니다.",
+   "takeaway": "초록 점에서 파란 점과 주황 점을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "가까움"
+    ],
+    [
+     "조건",
+     "AB 0.984 · 3명"
+    ],
+    [
+     "확인",
+     "AC −0.068 · 0명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "분산 표현",
+      "rows": [
+       "요리책 A · 세 칸",
+       "칸 1 · 0.9",
+       "칸 2 · 0.1",
+       "칸 3 · 0.3",
+       "칸별 의미 미지정"
+      ],
+      "w": 208,
+      "rowMarked": [
+       1,
+       3
+      ]
+     },
+     "m": {
+      "type": "screen",
+      "name": "임베딩 공간",
+      "nameSide": "below",
+      "facing": "viewer",
+      "w": 386,
+      "h": 162,
+      "plot": {
+       "title": "초록 A · 파랑 B · 주황 C",
+       "x": {
+        "name": "칸 1",
+        "min": -0.32,
+        "max": 1.05,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "칸 2",
+        "min": -0.1,
+        "max": 1.12,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.9,
+           0.1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.8,
+           0.2
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           -0.2,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "left": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공통 손님이 세 명인 A와 B가 한 명도 없는 A와 C보다 가깝다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "m": [0, 27]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.78});
+</script>
+</body>
+</html>

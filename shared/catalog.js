@@ -8494,22 +8494,26 @@ const courseCatalog = {
             },
             {
               "id": "27",
-              "ref": "deep-learning/why-convolution"
+              "ref": "deep-learning/embedding-space"
             },
             {
               "id": "28",
-              "ref": "deep-learning/convolution"
+              "ref": "deep-learning/why-convolution"
             },
             {
               "id": "29",
-              "ref": "deep-learning/padding-stride"
+              "ref": "deep-learning/convolution"
             },
             {
               "id": "30",
-              "ref": "deep-learning/pooling-receptive-field"
+              "ref": "deep-learning/padding-stride"
             },
             {
               "id": "31",
+              "ref": "deep-learning/pooling-receptive-field"
+            },
+            {
+              "id": "32",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -30803,6 +30807,20 @@ const courseCatalog = {
           "page": "deep-learning/lr-schedule.html"
         },
         {
+          "id": "embedding-space",
+          "title": "임베딩 공간",
+          "titleEn": "Embed space",
+          "question": "학습을 마친 책 임베딩에서 요리책 A 와 가장 가까운 벡터가 요리책 B 이고 추리 소설 C 는 멀다면, 그 가까움은 무엇을 뜻할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/embedding-layer",
+            "machine-learning/curse-of-dimensionality",
+            "machine-learning/categorical-encoding",
+            "ai-intro/rules-and-examples"
+          ],
+          "page": "deep-learning/embedding-space.html"
+        },
+        {
           "id": "vanishing-exploding",
           "title": "기울기 소실과 폭주",
           "titleEn": "Vanishing and exploding gradients",
@@ -34143,6 +34161,7 @@ const courseCatalog = {
     "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/embedding-layer": "deep-learning",
+    "deep-learning/embedding-space": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
     "deep-learning/convolution": "deep-learning",
     "deep-learning/padding-stride": "deep-learning",
