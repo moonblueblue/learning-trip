@@ -9090,6 +9090,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "함수 근사와 DQN",
+          "titleEn": "Approximation",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "35",
+              "ref": "reinforcement-learning/why-function-approximation"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "보상 설계·안전·묶음 행동",
           "titleEn": "Rewards, safety, options",
@@ -9097,7 +9110,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9110,15 +9123,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32516,6 +32529,26 @@ const courseCatalog = {
           "page": "reinforcement-learning/lambda-return.html"
         },
         {
+          "id": "why-function-approximation",
+          "title": "함수 근사",
+          "titleEn": "Function approximation",
+          "question": "백개먼의 판 모양이 약 10²⁰ 가지라면 판 모양마다 가치를 한 칸씩 적는 표를 만들 수 있을까요, 처음 보는 판 모양의 가치는 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/learn-from-examples",
+            "machine-learning/linear-regression",
+            "machine-learning/squared-error",
+            "machine-learning/holdout-test",
+            "machine-learning/regression-classification",
+            "machine-learning/examples-features-labels",
+            "reinforcement-learning/state-value",
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/episodes-returns"
+          ],
+          "page": "reinforcement-learning/why-function-approximation.html"
+        },
+        {
           "id": "eligibility-traces",
           "title": "적격 흔적",
           "titleEn": "Eligibility trace",
@@ -35045,6 +35078,7 @@ const courseCatalog = {
     "reinforcement-learning/lambda-return": "reinforcement-learning",
     "reinforcement-learning/eligibility-traces": "reinforcement-learning",
     "reinforcement-learning/model-based-model-free": "reinforcement-learning",
+    "reinforcement-learning/why-function-approximation": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
