@@ -6820,6 +6820,10 @@ const courseCatalog = {
             },
             {
               "id": "71",
+              "ref": "kubernetes/etcd-backup"
+            },
+            {
+              "id": "72",
               "ref": "kubernetes/ha-control-plane"
             }
           ]
@@ -26011,6 +26015,24 @@ const courseCatalog = {
           "page": "kubernetes/troubleshoot-nodes.html"
         },
         {
+          "id": "etcd-backup",
+          "title": "기계 셋을 다 잃어도 되살리는 기록",
+          "titleEn": "Records back after losing all three machines",
+          "question": "제어 평면 기계 셋이 모두 망가져도 클러스터의 모든 API 오브젝트를 되살리려면, 무엇을 어디에 떠 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/cluster-parts",
+            "kubernetes/secrets",
+            "kubernetes/csi-snapshots",
+            "parallel-distributed/coordination-service",
+            "parallel-distributed/quorum",
+            "server-cloud/snapshots",
+            "storage/backup-policy",
+            "storage/rpo-rto"
+          ],
+          "page": "kubernetes/etcd-backup.html"
+        },
+        {
           "id": "ha-control-plane",
           "title": "제어 평면 고가용성",
           "titleEn": "Control plane high availability",
@@ -32987,6 +33009,7 @@ const courseCatalog = {
     "kubernetes/troubleshoot-nodes": "kubernetes",
     "kubernetes/drain-disruptions": "kubernetes",
     "kubernetes/upgrades": "kubernetes",
+    "kubernetes/etcd-backup": "kubernetes",
     "kubernetes/ha-control-plane": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
