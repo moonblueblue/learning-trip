@@ -8272,6 +8272,19 @@ const courseCatalog = {
               "ref": "nlp-language-models/tf-idf"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "문장 짜임과 정보 추출",
+          "titleEn": "Syntax & extraction",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "9",
+              "ref": "nlp-language-models/pos-tagging"
+            }
+          ]
         }
       ]
     },
@@ -29219,6 +29232,23 @@ const courseCatalog = {
             "machine-learning/logistic-log-loss"
           ],
           "page": "nlp-language-models/tf-idf.html"
+        },
+        {
+          "id": "pos-tagging",
+          "title": "품사 태깅",
+          "titleEn": "POS tagging",
+          "question": "'하늘을 나는 새'와 '나는 학생이다'의 '나는'은 같은 글자인데, 컴퓨터는 앞뒤 낱말을 보고 어느 쪽이 동사이고 어느 쪽이 대명사와 조사인지 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/morphemes",
+            "nlp-language-models/ambiguity",
+            "ai-search-reasoning/hmm-viterbi",
+            "ai-search-reasoning/transition-probability-markov",
+            "ai-search-reasoning/state-estimation",
+            "machine-learning/regression-metrics",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "nlp-language-models/pos-tagging.html"
         }
       ]
     },
@@ -31484,6 +31514,7 @@ const courseCatalog = {
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
+    "nlp-language-models/pos-tagging": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
