@@ -7092,6 +7092,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "devops/restore-drills"
+            },
+            {
+              "id": "59",
+              "ref": "devops/chaos-engineering"
             }
           ]
         },
@@ -7103,15 +7107,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/throughput"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/instability"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26257,6 +26261,21 @@ const courseCatalog = {
             "server-cloud/regions-zones"
           ],
           "page": "devops/restore-drills.html"
+        },
+        {
+          "id": "chaos-engineering",
+          "title": "카오스 엔지니어링",
+          "titleEn": "Chaos engineering",
+          "question": "운영 중인 주문 서비스의 서버 한 대를 일부러 끄면서, 손님에게 피해가 없다는 것을 어떻게 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/canary",
+            "devops/sli",
+            "parallel-distributed/testing-distributed",
+            "math/hypothesis-tests",
+            "math/experiments"
+          ],
+          "page": "devops/chaos-engineering.html"
         }
       ]
     },
@@ -31032,6 +31051,7 @@ const courseCatalog = {
     "devops/toil": "devops",
     "devops/overload-ops": "devops",
     "devops/restore-drills": "devops",
+    "devops/chaos-engineering": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
