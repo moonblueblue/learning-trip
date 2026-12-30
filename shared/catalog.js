@@ -9180,6 +9180,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "ai-systems/detect-shift"
+            },
+            {
+              "id": "14",
+              "ref": "ai-systems/shadow-deployment"
             }
           ]
         }
@@ -32305,6 +32309,22 @@ const courseCatalog = {
           "page": "ai-systems/silent-failures.html"
         },
         {
+          "id": "shadow-deployment",
+          "title": "그림자 배포",
+          "titleEn": "Shadow deployment",
+          "question": "새 판매 모델을 일주일 동안 지금 모델 옆에서 실제 요청에 예측만 내게 하고 그 답은 앱에 보내지 않으면, 무엇을 알고 무엇을 모를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/release-and-monitor",
+            "ai-systems/batch-vs-online",
+            "ai-systems/silent-failures",
+            "machine-learning/demand-distribution-shift",
+            "software-engineering/debugging",
+            "machine-learning/squared-error"
+          ],
+          "page": "ai-systems/shadow-deployment.html"
+        },
+        {
           "id": "detect-shift",
           "title": "분포 변화 찾기",
           "titleEn": "Detecting shifts",
@@ -34048,6 +34068,7 @@ const courseCatalog = {
     "ai-systems/ml-system-tests": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
-    "ai-systems/detect-shift": "ai-systems"
+    "ai-systems/detect-shift": "ai-systems",
+    "ai-systems/shadow-deployment": "ai-systems"
   }
 };
