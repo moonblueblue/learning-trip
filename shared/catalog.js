@@ -8113,6 +8113,10 @@ const courseCatalog = {
             },
             {
               "id": "2",
+              "ref": "deep-learning/pixel-distance"
+            },
+            {
+              "id": "3",
               "ref": "deep-learning/feature-stages"
             }
           ]
@@ -28867,6 +28871,21 @@ const courseCatalog = {
           "page": "deep-learning/learned-features.html"
         },
         {
+          "id": "pixel-distance",
+          "title": "픽셀 거리",
+          "titleEn": "Pixel distance",
+          "question": "택배 송장에 손으로 쓴 숫자 '1' 사진을 오른쪽으로 두 칸만 옮기면, 픽셀 값끼리 잰 거리로는 원래 '1' 사진과 '7' 사진 가운데 어느 쪽에 더 가까울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/learned-features",
+            "machine-learning/nearest-neighbors",
+            "machine-learning/curse-of-dimensionality",
+            "computing-basics/media",
+            "math/basis-dimension"
+          ],
+          "page": "deep-learning/pixel-distance.html"
+        },
+        {
           "id": "feature-stages",
           "title": "특징의 단계",
           "titleEn": "Feature stages",
@@ -31358,6 +31377,7 @@ const courseCatalog = {
     "machine-learning/random-forest": "machine-learning",
     "machine-learning/k-means": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
+    "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
