@@ -8588,6 +8588,10 @@ const courseCatalog = {
             },
             {
               "id": "8",
+              "ref": "reinforcement-learning/optimism-ucb"
+            },
+            {
+              "id": "9",
               "ref": "reinforcement-learning/contextual-bandit"
             }
           ]
@@ -8600,39 +8604,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "reinforcement-learning/mdp-dynamics"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "reinforcement-learning/episodes-returns"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "reinforcement-learning/reward-discount-return"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "reinforcement-learning/termination-time-limit"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "reinforcement-learning/policy-trajectory"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "reinforcement-learning/state-value"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "reinforcement-learning/state-action-value"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "reinforcement-learning/bellman-expectation"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "reinforcement-learning/optimal-policy-value"
             }
           ]
@@ -8645,19 +8649,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "reinforcement-learning/iterative-policy-evaluation"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "reinforcement-learning/policy-evaluation-improvement"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "reinforcement-learning/grid-value-iteration"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "reinforcement-learning/generalized-policy-iteration"
             }
           ]
@@ -8670,7 +8674,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -30699,6 +30703,20 @@ const courseCatalog = {
             "machine-learning/smoothing-arima"
           ],
           "page": "reinforcement-learning/incremental-update.html"
+        },
+        {
+          "id": "optimism-ucb",
+          "title": "신뢰 상한 선택",
+          "titleEn": "UCB selection",
+          "question": "100번 당겨 평균 1.2 를 받은 레버와 네 번만 당겨 평균 0.9 를 받은 레버가 있다면, 무작위로 해 보는 것 말고 덜 해 본 쪽에 일부러 기회를 주는 방법이 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/explore-exploit",
+            "reinforcement-learning/incremental-update",
+            "math/confidence-intervals"
+          ],
+          "page": "reinforcement-learning/optimism-ucb.html"
         }
       ]
     },
@@ -32885,6 +32903,7 @@ const courseCatalog = {
     "reinforcement-learning/explore-exploit": "reinforcement-learning",
     "reinforcement-learning/epsilon-greedy-exploration": "reinforcement-learning",
     "reinforcement-learning/incremental-update": "reinforcement-learning",
+    "reinforcement-learning/optimism-ucb": "reinforcement-learning",
     "reinforcement-learning/contextual-bandit": "reinforcement-learning",
     "reinforcement-learning/mdp-dynamics": "reinforcement-learning",
     "reinforcement-learning/episodes-returns": "reinforcement-learning",
