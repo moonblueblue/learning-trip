@@ -7115,22 +7115,26 @@ const courseCatalog = {
             },
             {
               "id": "56",
-              "ref": "devops/incident-drills"
+              "ref": "devops/narrow-down"
             },
             {
               "id": "57",
-              "ref": "devops/postmortem"
+              "ref": "devops/incident-drills"
             },
             {
               "id": "58",
-              "ref": "devops/blameless"
+              "ref": "devops/postmortem"
             },
             {
               "id": "59",
-              "ref": "devops/root-causes"
+              "ref": "devops/blameless"
             },
             {
               "id": "60",
+              "ref": "devops/root-causes"
+            },
+            {
+              "id": "61",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7143,23 +7147,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/toil"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7172,15 +7176,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "devops/throughput"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "devops/instability"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26945,6 +26949,26 @@ const courseCatalog = {
             "devops/monitoring"
           ],
           "page": "devops/observability.html"
+        },
+        {
+          "id": "narrow-down",
+          "title": "문제 찾기",
+          "titleEn": "Troubleshooting",
+          "question": "피해를 멈춘 뒤, 주문·쿠폰·결제·DB 가운데 어디서 결제 오류가 났는지 어떤 차례로 좁혀 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/mitigate-first",
+            "devops/command-post",
+            "devops/distributed-tracing",
+            "devops/observability",
+            "devops/monitoring",
+            "computing-basics/troubleshooting",
+            "computing-basics/search",
+            "math/hypothesis-tests",
+            "kubernetes/troubleshoot-502",
+            "kubernetes/troubleshoot-nodes"
+          ],
+          "page": "devops/narrow-down.html"
         }
       ]
     },
@@ -32823,6 +32847,7 @@ const courseCatalog = {
     "devops/incident-roles": "devops",
     "devops/command-post": "devops",
     "devops/mitigate-first": "devops",
+    "devops/narrow-down": "devops",
     "devops/incident-drills": "devops",
     "devops/postmortem": "devops",
     "devops/blameless": "devops",
