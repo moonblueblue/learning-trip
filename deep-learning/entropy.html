@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="내일 날씨 예보가 '맑음 50%, 비 50%'인 도시와 '맑음 90%, 비 10%'인 도시에서, 내일 실제 날씨를 들었을 때 얻는 새 소식은 평균으로 어느 쪽이 더 클까요?">
+<title>엔트로피</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=75334eea37633e39"></script>
+<script defer blocking="render" src="./entropy.en.js?v=8736c188e89cd5ff"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 출력층과 손실</p>
+    <h1>엔트로피</h1>
+    <p>내일 날씨 예보가 '맑음 50%, 비 50%'인 도시와 '맑음 90%, 비 10%'인 도시에서, 내일 실제 날씨를 들었을 때 얻는 새 소식은 평균으로 어느 쪽이 더 클까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 도시의 날씨 소식</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 도시의 날씨 소식</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/entropy.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 비트 값은 소수 셋째 자리에서 반올림했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "내일 날씨 예보가 '맑음 50%, 비 50%'인 도시와 '맑음 90%, 비 10%'인 도시에서, 내일 실제 날씨를 들었을 때 얻는 새 소식은 평균으로 어느 쪽이 더 클까요?",
+ "terms": [
+  {
+   "term": "정보량",
+   "meaning": "확률이 p인 일이 일어났음을 알았을 때 얻는 새 소식의 크기로, −log₂ p 비트로 재어 드문 일일수록 크다",
+   "step": 2
+  },
+  {
+   "term": "엔트로피",
+   "meaning": "확률 분포에서 나올 일들의 정보량의 기댓값으로, 그 분포가 얼마나 불확실한지를 잰다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 예보",
+   "role": "문제",
+   "title": "어느 도시의 날씨가 더 큰 소식일까요",
+   "body": "반반 도시의 내일 예보는 맑음 50%, 비 50%입니다. 맑은 도시는 맑음 90%, 비 10%입니다. 내일 실제 날씨를 들으면 평균으로 어느 도시에서 새로 알게 되는 것이 더 많을까요?",
+   "takeaway": "두 예보의 확률을 견주어 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "?"
+    ],
+    [
+     "견줄 쪽",
+     "?"
+    ],
+    [
+     "재는 것",
+     "새 소식"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "새 소식의 평균은?",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "반반 도시",
+         "1": "맑은 도시"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "크기",
+        "min": 0,
+        "max": 1.3,
+        "ticks": [
+         0
+        ]
+       },
+       "series": []
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "waiting": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "반반 도시와 맑은 도시의 예보 카드에서 빈 화면으로 점선이 간다. 화면의 두 자리는 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반반의 소식",
+   "role": "해 보기",
+   "title": "확률이 반이면 소식의 크기는 1비트입니다",
+   "body": "확률이 p인 일이 일어났음을 알 때의 놀라움을 −log₂ p로 잽니다. log₂는 2를 몇 번 곱해야 그 수가 되는지 세는 값입니다. 0.5는 1/2이라 정확히 1비트이고, 이 크기를 정보량이라고 합니다.",
+   "takeaway": "화면에서 확률 0.5 위의 점이 몇 비트인지 읽어 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "?"
+    ],
+    [
+     "재는 것",
+     "정보량"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "정보량",
+       "x": {
+        "name": "확률",
+        "min": -0.03,
+        "max": 1.05,
+        "ticks": [
+         0.5
+        ],
+        "labels": {
+         "0.1": "비 0.1",
+         "0.5": "0.5",
+         "0.9": "맑음 0.9"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "−log2 확률 (비트)",
+        "min": -0.75,
+        "max": 3.9,
+        "ticks": [
+         1.0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "points": [
+          [
+           0.1,
+           3.322
+          ],
+          [
+           0.13,
+           2.943
+          ],
+          [
+           0.16,
+           2.644
+          ],
+          [
+           0.19,
+           2.396
+          ],
+          [
+           0.22,
+           2.184
+          ],
+          [
+           0.25,
+           2.0
+          ],
+          [
+           0.28,
+           1.837
+          ],
+          [
+           0.31,
+           1.69
+          ],
+          [
+           0.34,
+           1.556
+          ],
+          [
+           0.37,
+           1.434
+          ],
+          [
+           0.4,
+           1.322
+          ],
+          [
+           0.43,
+           1.218
+          ],
+          [
+           0.46,
+           1.12
+          ],
+          [
+           0.49,
+           1.029
+          ],
+          [
+           0.52,
+           0.943
+          ],
+          [
+           0.55,
+           0.862
+          ],
+          [
+           0.58,
+           0.786
+          ],
+          [
+           0.61,
+           0.713
+          ],
+          [
+           0.64,
+           0.644
+          ],
+          [
+           0.67,
+           0.578
+          ],
+          [
+           0.7,
+           0.515
+          ],
+          [
+           0.73,
+           0.454
+          ],
+          [
+           0.76,
+           0.396
+          ],
+          [
+           0.79,
+           0.34
+          ],
+          [
+           0.82,
+           0.286
+          ],
+          [
+           0.85,
+           0.234
+          ],
+          [
+           0.88,
+           0.184
+          ],
+          [
+           0.91,
+           0.136
+          ],
+          [
+           0.94,
+           0.089
+          ],
+          [
+           0.97,
+           0.044
+          ],
+          [
+           1.0,
+           -0.0
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "name": "반반 도시",
+         "kind": "scatter",
+         "points": [
+          [
+           0.5,
+           1.0
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round",
+         "drop": "both",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "0.5",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": "0.5 → 1비트"
+   },
+   "description": "반반 도시의 0.5가 화면으로 가고, 정보량 곡선에서 확률 0.5인 점이 1비트에 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "드문 비",
+   "role": "해 보기",
+   "title": "드문 비가 흔한 맑음보다 훨씬 큰 소식입니다",
+   "body": "맑은 도시에서 맑음은 90%라 0.152비트뿐입니다. 비는 10%라 3.32비트나 됩니다. 확률이 낮을수록 정보량이 큽니다.",
+   "takeaway": "확률 0.1과 0.9 위의 두 점 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "0.152 · 3.32"
+    ],
+    [
+     "재는 것",
+     "정보량"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "정보량",
+       "x": {
+        "name": "확률",
+        "min": -0.03,
+        "max": 1.05,
+        "ticks": [
+         0.1,
+         0.5,
+         0.9
+        ],
+        "labels": {
+         "0.1": "비 0.1",
+         "0.5": "0.5",
+         "0.9": "맑음 0.9"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "−log2 확률 (비트)",
+        "min": -0.75,
+        "max": 3.9,
+        "ticks": [
+         0.152,
+         1.0,
+         3.32
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "points": [
+          [
+           0.1,
+           3.322
+          ],
+          [
+           0.13,
+           2.943
+          ],
+          [
+           0.16,
+           2.644
+          ],
+          [
+           0.19,
+           2.396
+          ],
+          [
+           0.22,
+           2.184
+          ],
+          [
+           0.25,
+           2.0
+          ],
+          [
+           0.28,
+           1.837
+          ],
+          [
+           0.31,
+           1.69
+          ],
+          [
+           0.34,
+           1.556
+          ],
+          [
+           0.37,
+           1.434
+          ],
+          [
+           0.4,
+           1.322
+          ],
+          [
+           0.43,
+           1.218
+          ],
+          [
+           0.46,
+           1.12
+          ],
+          [
+           0.49,
+           1.029
+          ],
+          [
+           0.52,
+           0.943
+          ],
+          [
+           0.55,
+           0.862
+          ],
+          [
+           0.58,
+           0.786
+          ],
+          [
+           0.61,
+           0.713
+          ],
+          [
+           0.64,
+           0.644
+          ],
+          [
+           0.67,
+           0.578
+          ],
+          [
+           0.7,
+           0.515
+          ],
+          [
+           0.73,
+           0.454
+          ],
+          [
+           0.76,
+           0.396
+          ],
+          [
+           0.79,
+           0.34
+          ],
+          [
+           0.82,
+           0.286
+          ],
+          [
+           0.85,
+           0.234
+          ],
+          [
+           0.88,
+           0.184
+          ],
+          [
+           0.91,
+           0.136
+          ],
+          [
+           0.94,
+           0.089
+          ],
+          [
+           0.97,
+           0.044
+          ],
+          [
+           1.0,
+           -0.0
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "name": "반반 도시",
+         "kind": "scatter",
+         "points": [
+          [
+           0.5,
+           1.0
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round",
+         "drop": "both",
+         "reveal": false
+        },
+        {
+         "name": "맑은 도시",
+         "kind": "scatter",
+         "points": [
+          [
+           0.1,
+           3.322
+          ],
+          [
+           0.9,
+           0.152
+          ]
+         ],
+         "tone": "teal",
+         "mark": "diamond",
+         "drop": "both",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "0.9 · 0.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "0.1 → 3.32비트"
+   },
+   "description": "맑은 도시의 0.9와 0.1이 화면으로 가서 0.152비트와 3.32비트 자리에 점이 찍힌다. 반반 도시의 1비트 점은 그 사이에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 내기",
+   "role": "해 보기",
+   "title": "정보량에 확률을 곱해 평균을 냅니다",
+   "body": "날마다 듣는 소식의 평균은 정보량의 기댓값입니다. 반반 도시는 0.5 × 1 + 0.5 × 1 = 1비트입니다. 확률 분포가 얼마나 불확실한지 재는 이 평균을 엔트로피라고 합니다.",
+   "takeaway": "화면의 막대가 두 소식의 평균인 1비트까지 올라가는지 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "?"
+    ],
+    [
+     "재는 것",
+     "엔트로피"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "엔트로피",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "반반 도시",
+         "1": "맑은 도시 ?"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "1",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": "0.5 × 1 + 0.5 × 1 = 1"
+   },
+   "description": "화면이 정보량의 평균인 엔트로피 막대로 바뀌고 반반 도시 막대가 1비트에 닿는다. 맑은 도시 자리는 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 평균",
+   "role": "답",
+   "title": "평균 소식은 반반 도시가 더 큽니다",
+   "body": "맑은 도시의 평균은 0.9 × 0.152 + 0.1 × 3.32 = 0.469비트입니다. 비는 큰 소식이지만 열흘에 하루꼴이라 평균을 많이 올리지 못합니다. 결과를 짐작하기 어려운 반반 도시가 1비트로 더 큽니다.",
+   "takeaway": "두 막대의 높이를 견주고 어느 도시가 더 불확실한지 말해 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "0.469비트"
+    ],
+    [
+     "재는 것",
+     "엔트로피"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "엔트로피",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "반반 도시",
+         "1": "맑은 도시"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1"
+        },
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "points": [
+          [
+           1,
+           0.469
+          ]
+         ],
+         "label": "0.469",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "0.469",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "0.9 × 0.152 + 0.1 × 3.32 = 0.469"
+   },
+   "description": "맑은 도시의 0.469가 화면으로 가서 막대가 선다. 반반 도시의 1비트 막대가 두 배 넘게 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 가지 날씨",
+   "role": "사례",
+   "title": "똑같이 나올 일이 많을수록 더 불확실합니다",
+   "body": "맑음, 흐림, 비, 눈이 모두 25%인 도시를 봅시다. 저마다 정보량이 2비트라 평균도 2비트입니다. 고르게 나뉜 갈래가 둘에서 넷으로 늘자 엔트로피가 1비트에서 2비트가 됩니다.",
+   "takeaway": "네 날씨 막대가 반반 도시 막대의 몇 배인지 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "2비트"
+    ],
+    [
+     "재는 것",
+     "엔트로피"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "네 날씨 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "25% × 4",
+      "caption": "맑음·흐림·비·눈",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "엔트로피",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "반반 도시",
+         "1": "맑은 도시",
+         "2": "네 날씨"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1"
+        },
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "points": [
+          [
+           1,
+           0.469
+          ]
+         ],
+         "label": "0.469"
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "points": [
+          [
+           2,
+           2
+          ]
+         ],
+         "label": "2",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "2",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "4 × 0.25 × 2 = 2"
+   },
+   "description": "맑은 도시 자리에 네 날씨 도시가 오고 2비트가 화면으로 간다. 막대는 0.469, 1, 2비트다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확실한 날씨",
+   "role": "사례",
+   "title": "반반일 때 가장 크고 확실하면 0입니다",
+   "body": "두 날씨뿐일 때 비 올 확률을 0에서 1까지 바꿔 봅시다. 엔트로피는 0.5에서 1비트로 가장 크고 양 끝에서는 0입니다. 늘 맑은 도시에서는 날씨를 들어도 새로 알게 되는 것이 없습니다.",
+   "takeaway": "곡선의 가장 높은 곳과 바닥에 닿는 두 끝을 짚어 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "0비트"
+    ],
+    [
+     "재는 것",
+     "엔트로피"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "늘 맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "100 : 0",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "엔트로피",
+       "x": {
+        "name": "비 확률",
+        "min": -0.08,
+        "max": 1.12,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ],
+        "labels": {
+         "0": "늘 맑음 0",
+         "0.5": "반반 0.5",
+         "1": "1"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": -0.3,
+        "max": 1.45,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.05,
+           0.2864
+          ],
+          [
+           0.1,
+           0.469
+          ],
+          [
+           0.15,
+           0.6098
+          ],
+          [
+           0.2,
+           0.7219
+          ],
+          [
+           0.25,
+           0.8113
+          ],
+          [
+           0.3,
+           0.8813
+          ],
+          [
+           0.35,
+           0.9341
+          ],
+          [
+           0.4,
+           0.971
+          ],
+          [
+           0.45,
+           0.9928
+          ],
+          [
+           0.5,
+           1.0
+          ],
+          [
+           0.55,
+           0.9928
+          ],
+          [
+           0.6,
+           0.971
+          ],
+          [
+           0.65,
+           0.9341
+          ],
+          [
+           0.7,
+           0.8813
+          ],
+          [
+           0.75,
+           0.8113
+          ],
+          [
+           0.8,
+           0.7219
+          ],
+          [
+           0.85,
+           0.6098
+          ],
+          [
+           0.9,
+           0.469
+          ],
+          [
+           0.95,
+           0.2864
+          ],
+          [
+           1.0,
+           0.0
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.5,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "diamond",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "0",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "1 × 0 = 0"
+   },
+   "description": "늘 맑은 도시의 확률 0이 화면으로 가서 곡선의 왼쪽 끝 바닥에 점이 찍힌다. 곡선은 반반인 0.5에서 1비트로 가장 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나누기 고르기",
+   "role": "사례",
+   "title": "결정 트리도 이 값으로 나누기를 고릅니다",
+   "body": "결정 트리가 사과와 귤이 10개씩 섞인 묶음을 나눕니다. 크기로 나누면 두 묶음이 여전히 5 대 5이고, 색으로 나누면 사과만 10개인 묶음과 귤만 10개인 묶음이 됩니다. 지니 불순도 대신 엔트로피로 재도 색으로 나눈 쪽이 0으로 가장 작아 같은 나누기를 고릅니다.",
+   "takeaway": "두 곡선이 같은 자리에서 가장 높고 같은 끝에서 바닥에 닿는지 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "0비트"
+    ],
+    [
+     "재는 것",
+     "엔트로피"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "card",
+      "tab": "결정 트리의 묶음",
+      "tabTone": "paper",
+      "icon": "network",
+      "value": "10 : 10",
+      "caption": "사과 : 귤",
+      "w": 120
+     },
+     "a": {
+      "type": "card",
+      "tab": "크기로 나눔",
+      "tabTone": "paper",
+      "icon": "table",
+      "value": "5 : 5",
+      "caption": "다른 묶음 5 : 5",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "색으로 나눔 · 고름",
+      "tabTone": "green",
+      "icon": "table",
+      "value": "10 : 0",
+      "caption": "다른 묶음 0 : 10",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "덜 섞이면 작다",
+       "x": {
+        "name": "사과 비율",
+        "min": -0.08,
+        "max": 1.12,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ],
+        "labels": {
+         "0": "0 : 10",
+         "0.5": "5 : 5",
+         "1": "10 : 0"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "정보량의 평균 · 지니 불순도",
+        "min": -0.3,
+        "max": 1.45,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.05,
+           0.2864
+          ],
+          [
+           0.1,
+           0.469
+          ],
+          [
+           0.15,
+           0.6098
+          ],
+          [
+           0.2,
+           0.7219
+          ],
+          [
+           0.25,
+           0.8113
+          ],
+          [
+           0.3,
+           0.8813
+          ],
+          [
+           0.35,
+           0.9341
+          ],
+          [
+           0.4,
+           0.971
+          ],
+          [
+           0.45,
+           0.9928
+          ],
+          [
+           0.5,
+           1.0
+          ],
+          [
+           0.55,
+           0.9928
+          ],
+          [
+           0.6,
+           0.971
+          ],
+          [
+           0.65,
+           0.9341
+          ],
+          [
+           0.7,
+           0.8813
+          ],
+          [
+           0.75,
+           0.8113
+          ],
+          [
+           0.8,
+           0.7219
+          ],
+          [
+           0.85,
+           0.6098
+          ],
+          [
+           0.9,
+           0.469
+          ],
+          [
+           0.95,
+           0.2864
+          ],
+          [
+           1.0,
+           0.0
+          ]
+         ],
+         "tone": "sky",
+         "name": "엔트로피",
+         "reveal": true
+        },
+        {
+         "name": "지니 불순도",
+         "kind": "smooth",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.05,
+           0.095
+          ],
+          [
+           0.1,
+           0.18
+          ],
+          [
+           0.15,
+           0.255
+          ],
+          [
+           0.2,
+           0.32
+          ],
+          [
+           0.25,
+           0.375
+          ],
+          [
+           0.3,
+           0.42
+          ],
+          [
+           0.35,
+           0.455
+          ],
+          [
+           0.4,
+           0.48
+          ],
+          [
+           0.45,
+           0.495
+          ],
+          [
+           0.5,
+           0.5
+          ],
+          [
+           0.55,
+           0.495
+          ],
+          [
+           0.6,
+           0.48
+          ],
+          [
+           0.65,
+           0.455
+          ],
+          [
+           0.7,
+           0.42
+          ],
+          [
+           0.75,
+           0.375
+          ],
+          [
+           0.8,
+           0.32
+          ],
+          [
+           0.85,
+           0.255
+          ],
+          [
+           0.9,
+           0.18
+          ],
+          [
+           0.95,
+           0.095
+          ],
+          [
+           1.0,
+           0.0
+          ]
+         ],
+         "tone": "amber",
+         "dash": "7 5",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.5,
+           1
+          ]
+         ],
+         "tone": "violet",
+         "mark": "diamond",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           0
+          ]
+         ],
+         "tone": "green",
+         "mark": "diamond",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "1",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "carry": {
+       "value": "0",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "10 : 10",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "10 : 10",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "결정 트리의 10 대 10 묶음이 크기로 나눈 5 대 5 두 묶음과 색으로 나눈 10 대 0, 0 대 10 묶음으로 갈라져 화면으로 간다. 엔트로피와 지니 불순도 곡선 모두 5 대 5에서 가장 높고 양 끝에서 0이라 색으로 나눔을 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모아 보기",
+   "role": "정리",
+   "title": "엔트로피는 불확실함의 크기입니다",
+   "body": "일 하나의 새 소식은 정보량으로, 그 평균은 엔트로피로 잽니다. 반반 도시는 1비트, 맑은 도시는 0.469비트이니 평균 소식은 반반 도시가 더 큽니다. 모든 경우가 같은 확률일 때 가장 크고 한 경우가 확실하면 0입니다.",
+   "takeaway": "두 예보의 확률과 두 막대의 높이를 짝지어 보세요.",
+   "chips": [
+    [
+     "반반 쪽",
+     "1비트"
+    ],
+    [
+     "견줄 쪽",
+     "0.469비트"
+    ],
+    [
+     "재는 것",
+     "엔트로피"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "card",
+      "tab": "반반 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "b": {
+      "type": "card",
+      "tab": "맑은 도시",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 120
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 186,
+      "plot": {
+       "title": "엔트로피",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "반반 도시",
+         "1": "맑은 도시"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1"
+        },
+        {
+         "kind": "bar",
+         "tone": "teal",
+         "points": [
+          [
+           1,
+           0.469
+          ]
+         ],
+         "label": "0.469"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "reference": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "reference": true
+     }
+    },
+    "memo": "고를수록 크고 확실하면 0"
+   },
+   "description": "두 예보 카드와 두 막대가 남는다. 반반 도시는 1비트, 맑은 도시는 0.469비트다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "a": [0, -16.8], "b": [16.8, 0], "t": [16.8, -16.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
