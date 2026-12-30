@@ -8414,6 +8414,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "deep-learning/convolution"
+            },
+            {
+              "id": "21",
+              "ref": "deep-learning/padding-stride"
             }
           ]
         }
@@ -8713,6 +8717,19 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "reinforcement-learning/hierarchical-rl"
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "title": "결과 재기와 졸업 과제",
+          "titleEn": "Results & capstone",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "24",
+              "ref": "reinforcement-learning/policy-success-collision-seeds"
             }
           ]
         }
@@ -30206,6 +30223,18 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "deep-learning/convolution.html"
+        },
+        {
+          "id": "padding-stride",
+          "title": "패딩과 스트라이드",
+          "titleEn": "Padding and stride",
+          "question": "28 × 28 사진에 3 × 3 합성곱을 열 번 거듭하면 특징 맵이 몇 칸으로 줄어들고, 크기를 그대로 지키거나 일부러 반으로 줄이려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/convolution",
+            "computing-basics/media"
+          ],
+          "page": "deep-learning/padding-stride.html"
         }
       ]
     },
@@ -30895,6 +30924,22 @@ const courseCatalog = {
             "math/confidence-intervals"
           ],
           "page": "reinforcement-learning/optimism-ucb.html"
+        },
+        {
+          "id": "policy-success-collision-seeds",
+          "title": "난수 시드와 구간",
+          "titleEn": "Random seeds and intervals",
+          "question": "같은 알고리즘과 같은 설정으로 난수 시드만 바꿔 다섯 번 학습했더니 마지막 평균 수익이 1,200 에서 3,400 까지 흩어졌다면, 새 알고리즘이 옛것보다 낫다고 말하려면 무엇을 보여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/seeds-repeated-runs",
+            "math/confidence-intervals",
+            "math/variance",
+            "machine-learning/hyperparameters",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/epsilon-greedy-exploration"
+          ],
+          "page": "reinforcement-learning/policy-success-collision-seeds.html"
         }
       ]
     },
@@ -33117,6 +33162,7 @@ const courseCatalog = {
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
     "deep-learning/convolution": "deep-learning",
+    "deep-learning/padding-stride": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
@@ -33164,6 +33210,7 @@ const courseCatalog = {
     "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
     "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
+    "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",

@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 알고리즘과 같은 설정으로 난수 시드만 바꿔 다섯 번 학습했더니 마지막 평균 수익이 1,200 에서 3,400 까지 흩어졌다면, 새 알고리즘이 옛것보다 낫다고 말하려면 무엇을 보여야 할까요?">
+<title>난수 시드와 구간</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d784dec492c0831b"></script>
+<script defer blocking="render" src="./policy-success-collision-seeds.en.js?v=bfdba9f4c094a30f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 결과 재기와 응용</p>
+    <h1>난수 시드와 구간</h1>
+    <p>같은 알고리즘과 같은 설정으로 난수 시드만 바꿔 다섯 번 학습했더니 마지막 평균 수익이 1,200 에서 3,400 까지 흩어졌다면, 새 알고리즘이 옛것보다 낫다고 말하려면 무엇을 보여야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">로봇의 두 학습 방법 견주기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">로봇의 두 학습 방법 견주기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/policy-success-collision-seeds.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 설명용 가상 실험입니다. 구간의 끝은 반올림했습니다. 참고 문헌은 Henderson 외(2018)와 Agarwal 외(2021)입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "같은 알고리즘과 같은 설정으로 난수 시드만 바꿔 다섯 번 학습했더니 마지막 평균 수익이 1,200 에서 3,400 까지 흩어졌다면, 새 알고리즘이 옛것보다 낫다고 말하려면 무엇을 보여야 할까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 곡선",
+   "role": "문제",
+   "title": "같은 방법인데 마지막 수익이 다릅니다",
+   "body": "로봇이 장애물을 피해 목적지에 가도록 옛 방법 A로 다섯 번 학습했습니다. 설정은 그대로 두고 난수 시드만 바꿨습니다. 마지막 평균 수익이 1200부터 3400까지 벌어졌습니다. 새 방법 B가 더 낫다고 하려면 무엇을 보여야 할까요?",
+   "takeaway": "화면에서 실선과 점선이 네 번째 눈금에서 끝나는 높이를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "옛 방법 A"
+    ],
+    [
+     "계산·조건",
+     "시드만 변경"
+    ],
+    [
+     "결과",
+     "1200~3400"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "같은 설정 · 다섯 번",
+       "두 실행만 표시",
+       "실선 11 → 1200",
+       "점선 55 → 3400",
+       "각각 4만 걸음"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "학습 곡선",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "A 시드 두 개",
+       "legend": "near",
+       "x": {
+        "min": 0.8,
+        "max": 4.2,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "zero": false,
+        "name": "만 걸음"
+       },
+       "y": {
+        "min": 0,
+        "max": 3800,
+        "ticks": [
+         0,
+         1200,
+         2400,
+         3400
+        ],
+        "name": "평균 수익"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "sky",
+         "name": "11",
+         "points": [
+          [
+           1,
+           600
+          ],
+          [
+           2,
+           1000
+          ],
+          [
+           3,
+           900
+          ],
+          [
+           4,
+           1200
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "name": "55",
+         "dash": "7 4",
+         "points": [
+          [
+           1,
+           1200
+          ],
+          [
+           2,
+           2000
+          ],
+          [
+           3,
+           2600
+          ],
+          [
+           4,
+           3400
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 설정에서도 시드에 따라 학습 곡선이 갈린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흔들림",
+   "role": "해 보기",
+   "title": "처음 위치와 탐험 행동이 달라집니다",
+   "body": "시드가 바뀌면 환경에서 로봇을 놓는 위치가 달라질 수 있습니다. 학습 방법 안에서 탐험할 때 고른 행동도 달라집니다. 처음에 다른 길로 들어서면 뒤에 받는 보상과 배우는 내용도 달라집니다. 가장 높은 곡선만 고르면 이런 차이가 가려집니다.",
+   "takeaway": "실험 기록에서 환경과 학습 방법에 해당하는 줄을 각각 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "시드 변경"
+    ],
+    [
+     "계산·조건",
+     "위치와 행동"
+    ],
+    [
+     "결과",
+     "경로가 갈림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "시드 11과 55",
+       "환경 → 시작 위치",
+       "방법 → 탐험 행동",
+       "다른 경로와 보상",
+       "최고 한 번만 선택 ×"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "학습 곡선",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "A 시드 두 개",
+       "legend": "near",
+       "x": {
+        "min": 0.8,
+        "max": 4.2,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "zero": false,
+        "name": "만 걸음"
+       },
+       "y": {
+        "min": 0,
+        "max": 3800,
+        "ticks": [
+         0,
+         1200,
+         2400,
+         3400
+        ],
+        "name": "평균 수익"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "sky",
+         "name": "11",
+         "points": [
+          [
+           1,
+           600
+          ],
+          [
+           2,
+           1000
+          ],
+          [
+           3,
+           900
+          ],
+          [
+           4,
+           1200
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "name": "55",
+         "dash": "7 4",
+         "points": [
+          [
+           1,
+           1200
+          ],
+          [
+           2,
+           2000
+          ],
+          [
+           3,
+           2600
+          ],
+          [
+           4,
+           3400
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "환경의 무작위성과 방법 안의 무작위성이 함께 결과를 흔든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "A 다섯 번",
+   "role": "해 보기",
+   "title": "한 번의 학습에서 마지막 값 하나를 씁니다",
+   "body": "각 실행의 4만 걸음 시점에서 탐험을 끄고 100판을 평가해 평균 수익 하나를 얻습니다. 독립적으로 학습한 다섯 값의 합은 12100입니다. 5로 나누면 2420입니다. 다섯 값의 표본 표준편차는 약 834.87입니다.",
+   "takeaway": "화면의 두 끝값이 표에서 각각 한 번만 들어가는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "A 5회"
+    ],
+    [
+     "계산·조건",
+     "12100 ÷ 5"
+    ],
+    [
+     "결과",
+     "2420"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "A 마지막 평균 수익",
+       "1200 · 2100 · 2500",
+       "2900 · 3400",
+       "평균 2420",
+       "표본 표준편차 834.87"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "학습 곡선",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "A 시드 두 개",
+       "legend": "near",
+       "x": {
+        "min": 0.8,
+        "max": 4.2,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "zero": false,
+        "name": "만 걸음"
+       },
+       "y": {
+        "min": 0,
+        "max": 3800,
+        "ticks": [
+         0,
+         1200,
+         2400,
+         3400
+        ],
+        "name": "평균 수익"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "sky",
+         "name": "11",
+         "points": [
+          [
+           1,
+           600
+          ],
+          [
+           2,
+           1000
+          ],
+          [
+           3,
+           900
+          ],
+          [
+           4,
+           1200
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "name": "55",
+         "dash": "7 4",
+         "points": [
+          [
+           1,
+           1200
+          ],
+          [
+           2,
+           2000
+          ],
+          [
+           3,
+           2600
+          ],
+          [
+           4,
+           3400
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "판 수와 학습 실행 수를 구별해 A의 평균을 구한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 다섯 번",
+   "role": "해 보기",
+   "title": "새 방법은 평균이 320 높습니다",
+   "body": "B도 같은 조건에서 별도 시드 다섯 개로 학습합니다. 마지막 평균 수익 다섯 개를 더하면 13700입니다. 평균은 2740이고 표본 표준편차는 약 320.94입니다. 평균 차이만으로는 실행마다 얼마나 흔들리는지 알 수 없습니다.",
+   "takeaway": "실험 기록에서 B의 다섯 수와 평균을 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "B 5회"
+    ],
+    [
+     "계산·조건",
+     "2740−2420"
+    ],
+    [
+     "결과",
+     "차이 320"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "B 마지막 평균 수익",
+       "2300 · 2600 · 2700",
+       "3000 · 3100",
+       "평균 2740",
+       "표본 표준편차 320.94"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "학습 곡선",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "A 시드 두 개",
+       "legend": "near",
+       "x": {
+        "min": 0.8,
+        "max": 4.2,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "zero": false,
+        "name": "만 걸음"
+       },
+       "y": {
+        "min": 0,
+        "max": 3800,
+        "ticks": [
+         0,
+         1200,
+         2400,
+         3400
+        ],
+        "name": "평균 수익"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "sky",
+         "name": "11",
+         "points": [
+          [
+           1,
+           600
+          ],
+          [
+           2,
+           1000
+          ],
+          [
+           3,
+           900
+          ],
+          [
+           4,
+           1200
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "name": "55",
+         "dash": "7 4",
+         "points": [
+          [
+           1,
+           1200
+          ],
+          [
+           2,
+           2000
+          ],
+          [
+           3,
+           2600
+          ],
+          [
+           4,
+           3400
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B의 평균이 높지만 각 방법의 평균을 얼마나 정확히 짚었는지도 봐야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "구간 계산",
+   "role": "해 보기",
+   "title": "다섯 번이면 1.96 대신 2.776을 씁니다",
+   "body": "독립인 실행 값이 정규 분포를 따른다고 가정합니다. 표준편차를 표본 다섯 개로 추정하므로 95% 신뢰 구간의 반폭은 표본 표준편차를 √5로 나누고 2.776을 곱해 구합니다. A는 약 1036, B는 약 398입니다. 평균에서 반폭을 빼고 더합니다.",
+   "takeaway": "위쪽 A와 아래쪽 B의 가로 막대 길이를 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "각 5회 · 95%"
+    ],
+    [
+     "계산·조건",
+     "1.96 → 2.776"
+    ],
+    [
+     "결과",
+     "반폭 1036·398"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "B 마지막 평균 수익",
+       "2300 · 2600 · 2700",
+       "3000 · 3100",
+       "평균 2740",
+       "표본 표준편차 320.94"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "신뢰 구간",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "평균의 95% 구간",
+       "legend": "near",
+       "x": {
+        "min": 900,
+        "max": 3700,
+        "ticks": [
+         1000,
+         1800,
+         2600,
+         3400
+        ],
+        "zero": false,
+        "name": "평균 수익"
+       },
+       "y": {
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "zero": false,
+        "name": "행"
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "2 A",
+         "tone": "sky",
+         "intervals": [
+          [
+           1384,
+           3456,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "1 B",
+         "tone": "amber",
+         "intervals": [
+          [
+           2342,
+           3138,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 횟수라면 실행 값의 표본 표준편차가 클수록 평균의 구간도 넓다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹치는 구간",
+   "role": "답",
+   "title": "평균 두 개만으로 승자를 정하지 않습니다",
+   "body": "A의 구간은 1384부터 3456까지입니다. B의 2342부터 3138까지가 그 안에 들어갑니다. 다섯 번씩 얻은 평균만 보고 B가 낫다고 단정하기 어렵습니다. 구간이 겹친다는 사실만으로 두 방법이 같다고 결론 내릴 수도 없습니다.",
+   "takeaway": "B 막대의 양 끝이 A의 어느 범위에 놓이는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "평균만으론 부족"
+    ],
+    [
+     "계산·조건",
+     "B가 A 안에"
+    ],
+    [
+     "결과",
+     "우열 보류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "각 표준편차 ÷ √5",
+       "반폭 = 위 값 × 2.776",
+       "A 1384 ~ 3456",
+       "B 2342 ~ 3138",
+       "실행 적을수록 구간 보고"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "신뢰 구간",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "평균의 95% 구간",
+       "legend": "near",
+       "x": {
+        "min": 900,
+        "max": 3700,
+        "ticks": [
+         1000,
+         1800,
+         2600,
+         3400
+        ],
+        "zero": false,
+        "name": "평균 수익"
+       },
+       "y": {
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "zero": false,
+        "name": "행"
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "2 A",
+         "tone": "sky",
+         "intervals": [
+          [
+           1384,
+           3456,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "1 B",
+         "tone": "amber",
+         "intervals": [
+          [
+           2342,
+           3138,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실행이 적을수록 평균 한 점과 함께 신뢰 구간을 보고한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실험 조건",
+   "role": "사례",
+   "title": "같은 기회로 설정을 고릅니다",
+   "body": "각 방법에서 하이퍼파라미터 후보 세 개를 별도 검증 환경에서 비교하고 평균 수익이 가장 높은 설정을 골랐습니다. 그 설정을 고정하고 새 시드 다섯 개로 각각 4만 걸음씩 학습했습니다. 검증에 쓴 결과는 최종 다섯 값에 넣지 않습니다.",
+   "takeaway": "실험 기록에서 후보 수와 최종 학습 횟수를 나눠 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "A와 B 각각"
+    ],
+    [
+     "계산·조건",
+     "후보 3개"
+    ],
+    [
+     "결과",
+     "검증 평균 최고"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "하이퍼파라미터 선택",
+       "별도 검증 후보 3개",
+       "평균 수익 최고 선택",
+       "새 시드 각 5개",
+       "시드당 4만 걸음"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "신뢰 구간",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "평균의 95% 구간",
+       "legend": "near",
+       "x": {
+        "min": 900,
+        "max": 3700,
+        "ticks": [
+         1000,
+         1800,
+         2600,
+         3400
+        ],
+        "zero": false,
+        "name": "평균 수익"
+       },
+       "y": {
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "zero": false,
+        "name": "행"
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "2 A",
+         "tone": "sky",
+         "intervals": [
+          [
+           1384,
+           3456,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "1 B",
+         "tone": "amber",
+         "intervals": [
+          [
+           2342,
+           3138,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시드 수와 걸음 수, 하이퍼파라미터를 고른 방법을 함께 적는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실제 행동",
+   "role": "사례",
+   "title": "목적지 도착과 충돌도 따로 셉니다",
+   "body": "최종 평가는 탐험을 끄고 시드마다 100판씩 합니다. 방법마다 500판입니다. A는 400판에서 성공하고 25판에서 충돌했습니다. B는 420판에서 성공하고 40판에서 충돌했습니다. 나머지는 시간 안에 도착하지 못했습니다. B는 성공도 충돌도 많았습니다.",
+   "takeaway": "두 방법에서 성공률과 충돌률이 각각 어떻게 달라졌는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "탐험 끔"
+    ],
+    [
+     "계산·조건",
+     "5 × 100판"
+    ],
+    [
+     "결과",
+     "각 500판"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "탐험 끔 · 각 500판",
+       "A 성공 400 → 80%",
+       "B 성공 420 → 84%",
+       "A 충돌 25 → 5%",
+       "B 충돌 40 → 8%"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "신뢰 구간",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "평균의 95% 구간",
+       "legend": "near",
+       "x": {
+        "min": 900,
+        "max": 3700,
+        "ticks": [
+         1000,
+         1800,
+         2600,
+         3400
+        ],
+        "zero": false,
+        "name": "평균 수익"
+       },
+       "y": {
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "zero": false,
+        "name": "행"
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "2 A",
+         "tone": "sky",
+         "intervals": [
+          [
+           1384,
+           3456,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "1 B",
+         "tone": "amber",
+         "intervals": [
+          [
+           2342,
+           3138,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "평균 수익이 가려 버리는 위험을 보려면 탐험을 끈 성공률과 충돌률도 보고한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보고서",
+   "role": "정리",
+   "title": "높은 평균과 남은 불확실성을 함께 적습니다",
+   "body": "B의 평균 수익은 320 높지만 두 구간은 크게 겹칩니다. 충돌률도 5%에서 8%로 올랐습니다. 학습 조건과 평가 방법을 밝히고 구간과 행동 지표를 함께 제시하면 독자가 어떤 판단을 미뤄야 하는지 알 수 있습니다.",
+   "takeaway": "두 구간의 양 끝과 충돌률을 마지막으로 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "평균 +320"
+    ],
+    [
+     "계산·조건",
+     "구간 겹침"
+    ],
+    [
+     "결과",
+     "판단 보류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "A 1384 ~ 3456",
+       "B 2342 ~ 3138",
+       "시드·걸음·설정 선택",
+       "탐험 끈 성공·충돌",
+       "충돌 5% → 8%"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "신뢰 구간",
+      "nameSide": "below",
+      "w": 354,
+      "h": 231,
+      "plot": {
+       "title": "평균의 95% 구간",
+       "legend": "near",
+       "x": {
+        "min": 900,
+        "max": 3700,
+        "ticks": [
+         1000,
+         1800,
+         2600,
+         3400
+        ],
+        "zero": false,
+        "name": "평균 수익"
+       },
+       "y": {
+        "min": 0.35,
+        "max": 2.65,
+        "ticks": [
+         1,
+         2
+        ],
+        "zero": false,
+        "name": "행"
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "name": "2 A",
+         "tone": "sky",
+         "intervals": [
+          [
+           1384,
+           3456,
+           2
+          ]
+         ]
+        },
+        {
+         "kind": "interval",
+         "name": "1 B",
+         "tone": "amber",
+         "intervals": [
+          [
+           2342,
+           3138,
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다섯 시드의 평균만으로 우열을 정하지 않고 구간과 실험 조건, 탐험을 끈 성공률과 충돌률을 함께 보고한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 23]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.73});
+</script>
+</body>
+</html>
