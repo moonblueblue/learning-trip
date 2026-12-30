@@ -8220,6 +8220,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "nlp-language-models/bag-of-words"
+            },
+            {
+              "id": "8",
+              "ref": "nlp-language-models/tf-idf"
             }
           ]
         }
@@ -29037,6 +29041,20 @@ const courseCatalog = {
             "machine-learning/examples-features-labels"
           ],
           "page": "nlp-language-models/bag-of-words.html"
+        },
+        {
+          "id": "tf-idf",
+          "title": "TF-IDF",
+          "titleEn": "TF-IDF",
+          "question": "리뷰 1,000개 가운데 500개에 나오는 '맛있다'가 두 번, 10개에만 나오는 '불친절'이 한 번 나온 리뷰라면, 그 리뷰를 가르는 데는 어느 낱말이 더 큰 단서일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/bag-of-words",
+            "nlp-language-models/corpus-vocabulary",
+            "machine-learning/curse-of-dimensionality",
+            "machine-learning/logistic-log-loss"
+          ],
+          "page": "nlp-language-models/tf-idf.html"
         }
       ]
     },
@@ -31264,6 +31282,7 @@ const courseCatalog = {
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
+    "nlp-language-models/tf-idf": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
