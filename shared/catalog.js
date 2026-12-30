@@ -8757,6 +8757,10 @@ const courseCatalog = {
             },
             {
               "id": "30",
+              "ref": "robotics/sampling-planners"
+            },
+            {
+              "id": "31",
               "ref": "robotics/potential-fields"
             }
           ]
@@ -30740,6 +30744,22 @@ const courseCatalog = {
             "math/partial-gradient"
           ],
           "page": "robotics/potential-fields.html"
+        },
+        {
+          "id": "sampling-planners",
+          "title": "확률적 로드맵",
+          "titleEn": "Probabilistic roadmap",
+          "question": "관절이 여섯인 팔의 관절 각을 관절마다 100칸으로 나누면 칸이 몇 개가 되고, 칸을 다 보지 않고도 길을 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/motion-planning-problem",
+            "robotics/configuration-space",
+            "programming/random",
+            "math/trees-math",
+            "math/graphs",
+            "ai-search-reasoning/measure-search"
+          ],
+          "page": "robotics/sampling-planners.html"
         }
       ]
     },
@@ -32465,6 +32485,7 @@ const courseCatalog = {
     "robotics/via-points": "robotics",
     "robotics/motion-planning-problem": "robotics",
     "robotics/visibility-voronoi": "robotics",
+    "robotics/sampling-planners": "robotics",
     "robotics/potential-fields": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",

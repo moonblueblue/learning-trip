@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="관절이 여섯인 팔의 관절 각을 관절마다 100칸으로 나누면 칸이 몇 개가 되고, 칸을 다 보지 않고도 길을 찾을 수 있을까요?">
+<title>확률적 로드맵</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=13a1acac0cbd7410"></script>
+<script defer blocking="render" src="./sampling-planners.en.js?v=badda77f2b1fa051"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 운동 계획</p>
+    <h1>확률적 로드맵</h1>
+    <p>관절이 여섯인 팔의 관절 각을 관절마다 100칸으로 나누면 칸이 몇 개가 되고, 칸을 다 보지 않고도 길을 찾을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모든 칸을 보지 않고 길 찾기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모든 칸을 보지 않고 길 찾기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/sampling-planners.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 그물과 트리를 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "관절이 여섯인 팔의 관절 각을 관절마다 100칸으로 나누면 칸이 몇 개가 되고, 칸을 다 보지 않고도 길을 찾을 수 있을까요?",
+ "terms": [
+  {
+   "term": "표본 기반 계획",
+   "meaning": "형상을 뽑아 길을 찾는 방법",
+   "step": 7
+  },
+  {
+   "term": "확률적 로드맵",
+   "meaning": "충돌 없이 이어지는 표본의 재사용 가능한 그물",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여섯 관절",
+   "role": "문제",
+   "title": "팔의 형상이 몇 칸에 들어갈까요?",
+   "body": "관절 각마다 100칸을 둡니다. 첫 각을 하나 고를 때마다 둘째 각을 100가지로 고를 수 있습니다. 여섯 각을 모두 고르면 100을 여섯 번 곱해 1조 칸입니다. 한 칸에 백만분의 1초만 써도 11일이 넘습니다. 모든 칸을 들르지 않고도 부딪히지 않는 길을 찾을 수 있을까요?",
+   "takeaway": "둥근 관절마다 100을 한 번씩 곱하세요.",
+   "chips": [
+    [
+     "대상",
+     "여섯 관절"
+    ],
+    [
+     "조건",
+     "100^6 = 10^12"
+    ],
+    [
+     "확인",
+     "칸당 1μs → 약 12일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "revolute",
+       "revolute",
+       "revolute",
+       "revolute",
+       "revolute"
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "armArea": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "관절 6개 · 각각 100칸 · 1조 칸",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "100을 여섯 번 곱하면 1조 칸이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무작위 뽑기",
+   "role": "해 보기",
+   "title": "각 여섯 개를 한꺼번에 뽑습니다",
+   "body": "원판 하나가 여섯 관절의 각을 묶은 형상 하나입니다. 형상 공간에서 무작위로 네 번 뽑아 A부터 D까지 놓았습니다. 원판의 배치는 연결 관계를 보기 위한 것입니다.",
+   "takeaway": "관절 수와 뽑은 원판 수를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "무작위 뽑기"
+    ],
+    [
+     "조건",
+     "각 6개씩"
+    ],
+    [
+     "확인",
+     "4개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "C",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "무작위 형상 4개",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "원판 네 개가 서로 다른 형상이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "부딪힘 검사",
+   "role": "해 보기",
+   "title": "부딪히는 형상을 버립니다",
+   "body": "각 형상으로 팔을 놓았을 때 장애물에 닿는지 검사합니다. C만 부딪혀 버립니다. 남은 형상 사이를 움직일 때도 안전한지는 아직 모릅니다.",
+   "takeaway": "C의 표시를 다른 세 원판과 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "부딪힘 검사"
+    ],
+    [
+     "조건",
+     "4 − 1"
+    ],
+    [
+     "확인",
+     "3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-x",
+      "name": "C 부딪힘",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "dropped"
+     },
+     "d": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "부딪힘 검사 · 3개 남김",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "C를 빼면 세 형상이 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이웃 잇기",
+   "role": "해 보기",
+   "title": "가까운 형상 사이도 검사합니다",
+   "body": "가까운 A와 B 사이에서 각을 조금씩 바꿔도 부딪히지 않아 잇습니다. B와 D도 잇습니다. C를 치우고 다시 뽑은 E도 D까지 안전해 잇습니다. 이렇게 미리 만든 길 그물이 확률적 로드맵입니다. 영어 이름의 머리글자를 따서 PRM이라고 씁니다. 장애물이 그대로라면 A에서 D로 갈 때 쓴 그물로 B에서 D로도 갑니다.",
+   "takeaway": "새 E가 어디에 이어졌는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "이웃 잇기"
+    ],
+    [
+     "조건",
+     "가까운 이웃"
+    ],
+    [
+     "확인",
+     "충돌 없는 선 셋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "check",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "새 E",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "확률적 로드맵 · PRM · 재사용",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "A와 B, B와 D를 검사해 이은 그물을 다시 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 가지",
+   "role": "해 보기",
+   "title": "이번에는 출발에서 자랍니다",
+   "body": "오른쪽은 한 번 쓰는 트리입니다. 무작위로 형상을 뽑고 출발에서 그쪽으로 짧게 뻗습니다. 부딪히지 않아 첫 가지를 남깁니다. 무작위로 빠르게 퍼지는 트리를 영어 줄임말로 RRT라고 합니다.",
+   "takeaway": "오른쪽에서 출발과 1을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "첫 가지"
+    ],
+    [
+     "조건",
+     "무작위 방향"
+    ],
+    [
+     "확인",
+     "RRT 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "check",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "새 E",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "확률적 로드맵 · PRM · 재사용",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "node",
+      "icon": "bot",
+      "name": "출발",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "s": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "1 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "q": {
+      "type": "zone",
+      "around": [
+       "r",
+       "s"
+      ],
+      "name": "RRT · 무작위 방향",
+      "clear": "all",
+      "room": 7,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "출발에 짧은 가지 하나가 붙었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째 가지",
+   "role": "해 보기",
+   "title": "새로 뽑은 쪽으로 뻗습니다",
+   "body": "다시 무작위로 뽑습니다. 트리에서 가장 가까운 형상을 고르면 이번에도 출발입니다. 새 방향으로 조금 뻗고 부딪히지 않을 때만 붙입니다.",
+   "takeaway": "출발에서 갈라지는 두 가지를 세어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "둘째 가지"
+    ],
+    [
+     "조건",
+     "다시 뽑기"
+    ],
+    [
+     "확인",
+     "RRT 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "check",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "새 E",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "확률적 로드맵 · PRM · 재사용",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "node",
+      "icon": "bot",
+      "name": "출발",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "s": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "1 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "t": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "2 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "q": {
+      "type": "zone",
+      "around": [
+       "r",
+       "s",
+       "t"
+      ],
+      "name": "RRT · 가지 둘",
+      "clear": "all",
+      "room": 7,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "출발에서 갈라지는 가지가 둘이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 방법",
+   "role": "답",
+   "title": "모든 칸을 살피지 않아도 됩니다",
+   "body": "세 번째로 뽑은 쪽에는 1이 더 가까워 그곳에서 뻗어 목표에 닿았습니다. 이처럼 형상을 뽑아 길을 찾는 갈래를 표본 기반 계획이라고 합니다. 왼쪽 PRM은 그물을 다시 쓰고 오른쪽 RRT는 이번 출발에서 자란 트리를 한 번 씁니다.",
+   "takeaway": "오른쪽에서 목표까지 짧은 가지를 거슬러 보세요.",
+   "chips": [
+    [
+     "대상",
+     "두 방법"
+    ],
+    [
+     "조건",
+     "PRM ABD와 BD"
+    ],
+    [
+     "확인",
+     "RRT 한 번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "check",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "새 E",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "확률적 로드맵 · PRM · 재사용",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "node",
+      "icon": "bot",
+      "name": "출발",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "s": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "1 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "t": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "2 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "u": {
+      "type": "node",
+      "icon": "flag",
+      "name": "3 목표",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "q": {
+      "type": "zone",
+      "around": [
+       "r",
+       "s",
+       "t",
+       "u"
+      ],
+      "name": "표본 기반 계획 · PRM과 RRT",
+      "clear": "all",
+      "room": 7,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "relation": true
+     },
+     "su": {
+      "from": "s",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표본으로 만든 그물과 트리로 길을 찾는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "9.1 완전성",
+   "role": "사례",
+   "title": "찾지 못하면 길이 없을까요?",
+   "body": "똑같은 문제에서 세 번째로 다른 형상을 뽑으면 가지 끝이 목표에 못 미칠 수 있습니다. 9.1의 완전성은 길이 없을 때도 없다고 답해야 합니다. 유한한 횟수로 못 찾았다는 사실은 그런 답의 근거가 되지 못합니다.",
+   "takeaway": "앞의 목표 표시와 이번 끝을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "9.1 완전성"
+    ],
+    [
+     "조건",
+     "길 없으면 없음 판정"
+    ],
+    [
+     "확인",
+     "3회 미발견 ≠ 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "check",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "새 E",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "확률적 로드맵 · PRM · 재사용",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "node",
+      "icon": "bot",
+      "name": "출발",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "s": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "1 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "t": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "2 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "u": {
+      "type": "node",
+      "icon": "search",
+      "name": "미발견",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "dropped"
+     },
+     "q": {
+      "type": "zone",
+      "around": [
+       "r",
+       "s",
+       "t",
+       "u"
+      ],
+      "name": "표본 기반 계획 · PRM과 RRT",
+      "clear": "all",
+      "room": 7,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "relation": true
+     },
+     "su": {
+      "from": "s",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "미발견은 길이 없다는 증명이 아니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 있음",
+   "role": "정리",
+   "title": "더 뽑으면 성공할 가능성이 커집니다",
+   "body": "장애물과 여유를 둔 길이 있고 필요한 곳이 뽑힐 가능성이 있다면 표본을 늘릴수록 길을 찾을 확률이 1에 다가갑니다. 정해진 횟수 안에 반드시 성공한다는 뜻은 아닙니다. 여섯 관절의 1조 칸을 다 보는 대신 필요한 연결을 찾아가는 방법입니다.",
+   "takeaway": "왼쪽 그물과 오른쪽의 새 표시를 함께 보세요.",
+   "chips": [
+    [
+     "대상",
+     "길 있음"
+    ],
+    [
+     "조건",
+     "표본 3 → 30 → …"
+    ],
+    [
+     "확인",
+     "성공 확률 → 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "check",
+      "name": "A",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "check",
+      "name": "B",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "check",
+      "name": "새 E",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "icon": "check",
+      "name": "D",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "name": "확률적 로드맵 · PRM · 재사용",
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     },
+     "r": {
+      "type": "node",
+      "icon": "bot",
+      "name": "출발",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "s": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "1 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "t": {
+      "type": "node",
+      "icon": "arrow-right",
+      "name": "2 짧게",
+      "nameSide": "below",
+      "nameGap": 27
+     },
+     "u": {
+      "type": "node",
+      "icon": "flag",
+      "name": "발견",
+      "nameSide": "below",
+      "nameGap": 27,
+      "state": "marked"
+     },
+     "q": {
+      "type": "zone",
+      "around": [
+       "r",
+       "s",
+       "t",
+       "u"
+      ],
+      "name": "표본 기반 계획 · PRM과 RRT",
+      "clear": "all",
+      "room": 7,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "relation": true
+     },
+     "rt": {
+      "from": "r",
+      "to": "t",
+      "relation": true
+     },
+     "su": {
+      "from": "s",
+      "to": "u",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "100의 6제곱은 1조다. 표본으로 길을 찾을 수 있지만 실패로 길이 없다고 판정할 수 없다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "robot-arm", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-14, -7], "b": [-7, -7], "c": [-14, 0], "d": [-7, 0], "r": [0.8, 7.8], "s": [7.8, 7.8], "t": [0.8, 14.8], "u": [7.8, 14.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.78});
+</script>
+</body>
+</html>
