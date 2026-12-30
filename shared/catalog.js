@@ -8303,6 +8303,19 @@ const courseCatalog = {
               "ref": "reinforcement-learning/generalized-policy-iteration"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "보상 설계·안전·묶음 행동",
+          "titleEn": "Rewards, safety, options",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "reinforcement-learning/hierarchical-rl"
+            }
+          ]
         }
       ]
     },
@@ -29182,6 +29195,20 @@ const courseCatalog = {
             "algorithms/greedy"
           ],
           "page": "reinforcement-learning/generalized-policy-iteration.html"
+        },
+        {
+          "id": "hierarchical-rl",
+          "title": "계층적 강화 학습",
+          "titleEn": "Hierarchical reinforcement learning",
+          "question": "'부엌에 가서 컵을 가져오기'를 한 걸음씩의 행동으로만 배우면 에피소드가 수천 걸음이 되는데, '문까지 가기' 같은 묶음 행동을 행동 하나처럼 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/hierarchical-planning",
+            "reinforcement-learning/delayed-reward",
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/episodes-returns"
+          ],
+          "page": "reinforcement-learning/hierarchical-rl.html"
         }
       ]
     },
@@ -31043,6 +31070,7 @@ const courseCatalog = {
     "reinforcement-learning/policy-evaluation-improvement": "reinforcement-learning",
     "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
     "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
+    "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
