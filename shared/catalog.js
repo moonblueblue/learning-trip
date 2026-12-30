@@ -8794,6 +8794,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "nlp-language-models/ngram-counting"
+            },
+            {
+              "id": "11",
+              "ref": "nlp-language-models/ngram-smoothing"
             }
           ]
         },
@@ -8805,31 +8809,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8842,11 +8846,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8859,7 +8863,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31791,6 +31795,20 @@ const courseCatalog = {
           "page": "nlp-language-models/bpe-train-decode.html"
         },
         {
+          "id": "ngram-smoothing",
+          "title": "백오프 평활",
+          "titleEn": "Backoff",
+          "question": "세 문장으로 센 바이그램 모델이 그럴듯한 '너는 빵을 먹었다'에 확률 0 을 준다면, 모든 셈에 1 을 더하는 것과 짧은 묶음의 확률을 섞는 것 가운데 어느 쪽이 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ngram-counting",
+            "machine-learning/naive-bayes-counts",
+            "machine-learning/validation-set",
+            "machine-learning/hyperparameters"
+          ],
+          "page": "nlp-language-models/ngram-smoothing.html"
+        },
+        {
           "id": "utf8-byte-fallback",
           "title": "바이트 수준 토큰화",
           "titleEn": "Byte-level tokenizing",
@@ -34804,6 +34822,7 @@ const courseCatalog = {
     "nlp-language-models/bpe-train-decode": "nlp-language-models",
     "nlp-language-models/utf8-byte-fallback": "nlp-language-models",
     "nlp-language-models/ngram-counting": "nlp-language-models",
+    "nlp-language-models/ngram-smoothing": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
