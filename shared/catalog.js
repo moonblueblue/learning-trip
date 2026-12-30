@@ -8553,6 +8553,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "computer-vision/smoothing-filters"
+            },
+            {
+              "id": "15",
+              "ref": "computer-vision/sharpening"
             }
           ]
         }
@@ -8782,6 +8786,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "시간차 학습",
+          "titleEn": "TD learning",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "25",
+              "ref": "reinforcement-learning/temporal-difference-bootstrap"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "보상 설계·안전·묶음 행동",
           "titleEn": "Rewards, safety, options",
@@ -8789,7 +8806,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8802,11 +8819,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             }
           ]
@@ -30675,6 +30692,18 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "computer-vision/smoothing-filters.html"
+        },
+        {
+          "id": "sharpening",
+          "title": "날카롭게 하기",
+          "titleEn": "Sharpening",
+          "question": "초점이 조금 나간 사진에서 4.2 의 흐린 사진을 빼 원래 사진에 더하면, 테두리와 잡음은 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/smoothing-filters",
+            "deep-learning/convolution"
+          ],
+          "page": "computer-vision/sharpening.html"
         }
       ]
     },
@@ -31232,6 +31261,22 @@ const courseCatalog = {
             "ai-search-reasoning/monte-carlo-tree-iteration"
           ],
           "page": "reinforcement-learning/monte-carlo-episode-return.html"
+        },
+        {
+          "id": "temporal-difference-bootstrap",
+          "title": "시간차 오차",
+          "titleEn": "TD error",
+          "question": "퇴근하며 '집까지 30분'이라 짐작했는데 5분 뒤 차에 타니 비가 와서 '앞으로 35분'으로 바뀌었다면, 집에 닿기 전에 처음 짐작을 고쳐도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/incremental-update",
+            "reinforcement-learning/bellman-expectation",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/reward-discount-return",
+            "reinforcement-learning/policy-value-model"
+          ],
+          "page": "reinforcement-learning/temporal-difference-bootstrap.html"
         },
         {
           "id": "policy-success-collision-seeds",
@@ -33571,6 +33616,7 @@ const courseCatalog = {
     "computer-vision/sensor-color-channels": "computer-vision",
     "computer-vision/point-operations-histogram": "computer-vision",
     "computer-vision/smoothing-filters": "computer-vision",
+    "computer-vision/sharpening": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
@@ -33608,6 +33654,7 @@ const courseCatalog = {
     "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
     "reinforcement-learning/monte-carlo-episode-return": "reinforcement-learning",
     "reinforcement-learning/mc-control-exploration": "reinforcement-learning",
+    "reinforcement-learning/temporal-difference-bootstrap": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
