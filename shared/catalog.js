@@ -7067,6 +7067,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "신뢰성 공학",
+          "titleEn": "Reliability",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "56",
+              "ref": "devops/toil"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "측정과 졸업 과제",
           "titleEn": "Measuring",
@@ -7074,15 +7087,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/throughput"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/instability"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26105,6 +26118,20 @@ const courseCatalog = {
             "software-engineering/team-decisions"
           ],
           "page": "devops/learning-culture.html"
+        },
+        {
+          "id": "toil",
+          "title": "수고 줄이기",
+          "titleEn": "Reducing toil",
+          "question": "매주 서버 30대의 인증서를 손으로 갈아 끼우는 일은, 서비스가 서버 300대로 커지면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/alert-fatigue",
+            "devops/sre",
+            "security/certificates",
+            "math/asymptotic"
+          ],
+          "page": "devops/toil.html"
         }
       ]
     },
@@ -30802,6 +30829,7 @@ const courseCatalog = {
     "devops/blameless": "devops",
     "devops/root-causes": "devops",
     "devops/learning-culture": "devops",
+    "devops/toil": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
