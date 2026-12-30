@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="5.1 의 표에 '의'처럼 어디에나 함께 나오는 낱말 칸을 더했더니 국밥과 파일의 코사인 유사도가 0.02 에서 0.96 으로 뛰었다면, 표의 수를 어떻게 바꿔야 할까요?">
+<title>점별 상호 정보량</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a9872862212f7c1c"></script>
+<script defer blocking="render" src="./ppmi-cosine.en.js?v=4aff96f67003c755"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 낱말의 뜻을 벡터로</p>
+    <h1>점별 상호 정보량</h1>
+    <p>5.1 의 표에 '의'처럼 어디에나 함께 나오는 낱말 칸을 더했더니 국밥과 파일의 코사인 유사도가 0.02 에서 0.96 으로 뛰었다면, 표의 수를 어떻게 바꿔야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">흔한 말의 무게 덜기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">흔한 말의 무게 덜기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/ppmi-cosine.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 횟수는 이야기 속 말뭉치의 값이고 확률, PMI, 유사도는 데이터 파일에서 셈해 맞췄다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "5.1 의 표에 '의'처럼 어디에나 함께 나오는 낱말 칸을 더했더니 국밥과 파일의 코사인 유사도가 0.02 에서 0.96 으로 뛰었다면, 표의 수를 어떻게 바꿔야 할까요?",
+ "terms": [
+  {
+   "term": "점별 상호 정보량",
+   "meaning": "두 낱말이 함께 나온 확률을 독립일 때의 확률(각자 확률의 곱)로 나눈 비의 log₂로, 우연보다 얼마나 자주 함께 나오는지를 잰다",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흔한 말 넣기",
+   "role": "문제",
+   "title": "의 칸 하나로 국밥과 파일이 닮아 보입니다",
+   "body": "앞 레슨의 표에서 국밥과 파일 줄을 꺼내, 어디에나 나오는 말인 의 칸을 더했습니다. 국밥은 200번, 파일은 210번입니다. 0.02이던 코사인 유사도가 0.96으로 뛰었습니다.",
+   "takeaway": "두 줄에서 함께 큰 칸이 어디인지 찾아보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "횟수"
+    ],
+    [
+     "의 칸",
+     "200"
+    ],
+    [
+     "국밥–파일",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "value": "30"
+        },
+        {
+         "value": "20"
+        },
+        {
+         "value": "2"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "sky",
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "30"
+        },
+        {
+         "value": "40"
+        },
+        {
+         "colour": "sky",
+         "value": "210"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "횟수",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "국밥과 코사인 유사도",
+      "cells": [
+       [
+        {
+         "value": "0.02"
+        },
+        {
+         "colour": "sky",
+         "value": "0.96"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "파일"
+      ],
+      "colLabels": [
+       "의 빼고",
+       "의 넣고"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "at": "r2",
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "0.96",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "국밥과 파일 줄에서 의 칸만 200과 210으로 함께 크고, 코사인 유사도는 0.02에서 0.96이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "우연의 몫",
+   "role": "해 보기",
+   "title": "우연히 만날 확률은 두 확률의 곱입니다",
+   "body": "찌개와 막걸리까지 네 줄의 횟수를 모두 더하면 964입니다. 국밥 줄은 253이라 26.2%, 맛있다 칸은 75라 7.78%입니다. 둘이 독립이라면 곱인 2.04%만 함께 나옵니다.",
+   "takeaway": "오른쪽 판의 앞 두 칸을 곱하면 셋째 칸이 되는지 보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "횟수"
+    ],
+    [
+     "의 칸",
+     "200"
+    ],
+    [
+     "국밥–파일",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "30"
+        },
+        {
+         "value": "20"
+        },
+        {
+         "value": "2"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "30"
+        },
+        {
+         "value": "40"
+        },
+        {
+         "value": "210"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "횟수",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "우연히 만날 확률",
+      "cells": [
+       [
+        {
+         "value": "26.2"
+        },
+        {
+         "value": "7.78"
+        },
+        {
+         "colour": "sky",
+         "value": "2.04"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "확률 %"
+      ],
+      "colLabels": [
+       "국밥",
+       "맛있다",
+       "우연"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "reveal": true,
+      "at": "r3"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "253 · 75",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-2"
+     }
+    },
+    "memo": {
+     "title": "전체 964번 가운데",
+     "lines": [
+      "국밥 253번 = 26.2%",
+      "맛있다 75번 = 7.78%",
+      "26.2% × 7.78% = 2.04%"
+     ]
+    }
+   },
+   "description": "오른쪽 판에 국밥 26.2, 맛있다 7.78, 둘의 곱인 우연 2.04가 나란하다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비로 바꾸기",
+   "role": "해 보기",
+   "title": "우연보다 몇 배인지를 log₂로 적습니다",
+   "body": "국밥과 맛있다는 실제로 30번, 3.11% 함께 나왔습니다. 우연의 2.04%로 나누면 1.52배입니다. 이 비의 log₂인 0.61을 점별 상호 정보량이라 하고 PMI로 줄여 씁니다. 0이면 딱 우연만큼입니다.",
+   "takeaway": "0.61이 어느 두 확률에서 나왔는지 짚어 보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "횟수"
+    ],
+    [
+     "의 칸",
+     "200"
+    ],
+    [
+     "국밥–파일",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "30"
+        },
+        {
+         "value": "20"
+        },
+        {
+         "value": "2"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "30"
+        },
+        {
+         "value": "40"
+        },
+        {
+         "value": "210"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "횟수",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "점별 상호 정보량",
+      "cells": [
+       [
+        {
+         "value": "3.11"
+        },
+        {
+         "value": "2.04"
+        },
+        {
+         "colour": "sky",
+         "value": "0.61"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "맛있다"
+      ],
+      "colLabels": [
+       "함께 %",
+       "우연 %",
+       "log2"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "tone": "teal",
+      "at": "r3"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "30",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-2"
+     }
+    },
+    "memo": {
+     "title": "함께 ÷ 우연",
+     "lines": [
+      "3.11% ÷ 2.04% = 1.52",
+      "log2 1.52 = 0.61"
+     ]
+    }
+   },
+   "description": "맛있다 칸의 30이 함께 3.11이 되고 우연 2.04와 견준 log2 칸에 0.61이 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "의도 재기",
+   "role": "해 보기",
+   "title": "큰 200도 우연만큼이면 거의 0입니다",
+   "body": "국밥과 의는 200번이나 함께 나왔습니다. 하지만 의는 어디에나 나와 76.8%나 되니 우연이라도 20.1%가 함께 나옵니다. 실제는 20.7%로 비가 1.03뿐이라 PMI는 0.04입니다.",
+   "takeaway": "횟수가 큰 쪽과 log2 값이 큰 쪽이 같은지 견주세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "횟수"
+    ],
+    [
+     "의 칸",
+     "200"
+    ],
+    [
+     "국밥–파일",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "30"
+        },
+        {
+         "value": "20"
+        },
+        {
+         "value": "2"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "1"
+        },
+        {
+         "colour": "sky",
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "30"
+        },
+        {
+         "value": "40"
+        },
+        {
+         "value": "210"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "횟수",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "점별 상호 정보량",
+      "cells": [
+       [
+        {
+         "value": "0.61"
+        },
+        {
+         "colour": "sky",
+         "value": "0.04"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "log2"
+      ],
+      "colLabels": [
+       "맛있다",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ],
+      "tone": "teal",
+      "at": "r2"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "200",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-1"
+     }
+    },
+    "memo": {
+     "title": "국밥 × 의 = 우연",
+     "lines": [
+      "26.2% × 76.8% = 20.1%",
+      "20.7% ÷ 20.1% = 1.03",
+      "log2 1.03 = 0.04"
+     ]
+    }
+   },
+   "description": "국밥 줄의 파란 두 칸이 오른쪽 판에서 나란하다. 맛있다는 30번에 0.61, 의는 200번에 0.04다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "음수는 0으로",
+   "role": "해 보기",
+   "title": "우연보다 드문 칸은 0으로 바꿉니다",
+   "body": "한 줄을 모두 바꾸면 우연보다 드물게 만난 칸은 음수가 됩니다. 이런 음수는 적은 횟수로 재어 믿기 어려우므로 0으로 바꿉니다. 한 번도 만나지 않은 0번 칸도 0으로 둡니다. 이렇게 고친 값을 PPMI라고 합니다.",
+   "takeaway": "국밥 줄의 분홍 두 칸이 오른쪽 판에서 무엇으로 바뀌는지 보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "PMI"
+    ],
+    [
+     "의 칸",
+     "0.04"
+    ],
+    [
+     "국밥–파일",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "value": "0.61"
+        },
+        {
+         "value": "0.61"
+        },
+        {
+         "colour": "pink",
+         "value": "−1.88"
+        },
+        {
+         "value": "0번"
+        },
+        {
+         "colour": "pink",
+         "value": "−3.43"
+        },
+        {
+         "value": "0.04"
+        }
+       ],
+       [
+        {
+         "value": "0번"
+        },
+        {
+         "value": "0번"
+        },
+        {
+         "value": "0번"
+        },
+        {
+         "value": "1.78"
+        },
+        {
+         "value": "1.75"
+        },
+        {
+         "colour": "pink",
+         "value": "−0.03"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "점별 상호 정보량",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "PPMI",
+      "cells": [
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0.04"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥"
+      ],
+      "colLabels": [
+       "마시다",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "음수는 0",
+      "reveal": true,
+      "at": "r3"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "0 · 0 · 0.04",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "국밥 줄이 0.61, 0.61, −1.88, 0번, −3.43, 0.04가 되고 음수인 마시다와 저장이 오른쪽 판에서 0으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 견주기",
+   "role": "답",
+   "title": "고친 표에서는 국밥과 파일이 남남입니다",
+   "body": "파일 줄도 PPMI로 바꾸었습니다. 국밥은 맛있다와 끓이다, 파일은 데이터와 저장이 큽니다. 함께 큰 칸이 없어 코사인 유사도가 0.96에서 0.00으로 돌아왔습니다.",
+   "takeaway": "두 줄의 파란 칸이 겹치는지, 의 칸은 얼마인지 보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "PPMI"
+    ],
+    [
+     "의 칸",
+     "0.04"
+    ],
+    [
+     "국밥–파일",
+     "0.00"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0.61"
+        },
+        {
+         "colour": "sky",
+         "value": "0.61"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0.04"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "sky",
+         "value": "1.78"
+        },
+        {
+         "colour": "sky",
+         "value": "1.75"
+        },
+        {
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "점별 상호 정보량 · 음수는 0",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "국밥과 코사인 유사도",
+      "cells": [
+       [
+        {
+         "value": "0.96"
+        },
+        {
+         "colour": "sky",
+         "value": "0.00"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "파일"
+      ],
+      "colLabels": [
+       "횟수로",
+       "PPMI로"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ],
+      "at": "r2"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "0.00",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "국밥의 파란 칸은 앞의 둘, 파일은 데이터와 저장이고 의는 0.04와 0이다. 코사인 유사도는 0.00이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뜻이 가까운 말",
+   "role": "사례",
+   "title": "뜻이 가까운 낱말은 그대로 가깝습니다",
+   "body": "같은 표에서 찌개와 막걸리도 견줍니다. 찌개는 국밥처럼 맛있다와 끓이다가 커서 0.90입니다. 막걸리는 마시다가 가장 커서 0.13입니다. 흔한 말만 걷히고 뜻의 가까움은 남았습니다.",
+   "takeaway": "국밥의 파란 칸과 겹치는 칸이 찌개와 막걸리에 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "PPMI"
+    ],
+    [
+     "의 칸",
+     "0.04"
+    ],
+    [
+     "국밥–파일",
+     "0.00"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0.61"
+        },
+        {
+         "colour": "sky",
+         "value": "0.61"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0.04"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0.45"
+        },
+        {
+         "colour": "sky",
+         "value": "1.29"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "sky",
+         "value": "0.40"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "sky",
+         "value": "2.14"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "찌개",
+       "막걸리"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "점별 상호 정보량 · 음수는 0",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "국밥과 코사인 유사도",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0.90"
+        },
+        {
+         "value": "0.00"
+        },
+        {
+         "value": "0.13"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "PPMI로"
+      ],
+      "colLabels": [
+       "찌개",
+       "파일",
+       "막걸리"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "reveal": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "at": "r3"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "0.90 · 0.13",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-2"
+     }
+    },
+    "memo": null
+   },
+   "description": "찌개는 파란 칸 둘이 국밥과 겹쳐 0.90, 막걸리는 하나만 겹쳐 0.13, 파일은 0.00이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "드문 짝 재기",
+   "role": "사례",
+   "title": "한 번 만난 드문 짝이 지나치게 커집니다",
+   "body": "곰탕과 뽀얗다가 말뭉치에 딱 한 번, 함께 나왔다고 합시다. 우연히 만날 확률이 아주 작아 값이 9.91까지 뜁니다. 30번 만난 국밥과 맛있다의 0.61보다 큽니다. 그래서 실제로는 너무 드문 낱말을 빼고 셉니다.",
+   "takeaway": "파란 칸의 횟수와 오른쪽 log2 값의 크기 순서를 견주세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "횟수"
+    ],
+    [
+     "의 칸",
+     "200"
+    ],
+    [
+     "국밥–파일",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "30"
+        },
+        {
+         "value": "20"
+        },
+        {
+         "value": "2"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "sky",
+         "value": "1"
+        },
+        {
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "곰탕"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "뽀얗다",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "횟수",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "점별 상호 정보량",
+      "cells": [
+       [
+        {
+         "value": "0.61"
+        },
+        {
+         "colour": "sky",
+         "value": "9.91"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "log2"
+      ],
+      "colLabels": [
+       "30번 짝",
+       "1번 짝"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ],
+      "tone": "teal",
+      "at": "r2"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "1",
+       "tone": "green"
+      },
+      "phase": 0,
+      "fromPart": "col-gap-4",
+      "toPart": "col-1"
+     }
+    },
+    "memo": "1번뿐인데 9.91"
+   },
+   "description": "국밥–맛있다는 30번에 0.61, 곰탕–뽀얗다는 1번에 9.91이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 보기",
+   "role": "정리",
+   "title": "횟수를 우연과 견준 값으로 바꿉니다",
+   "body": "처음 질문의 답입니다. 칸마다 횟수 대신 점별 상호 정보량을 적고 음수를 0으로 바꾸면 의 칸이 거의 0이 됩니다. 그러면 국밥과 파일은 다시 멀어집니다. 드문 짝만 조심하면 됩니다.",
+   "takeaway": "의 칸의 값과 오른쪽 판의 두 유사도를 이어 보세요.",
+   "chips": [
+    [
+     "칸의 값",
+     "PPMI"
+    ],
+    [
+     "의 칸",
+     "0.04"
+    ],
+    [
+     "국밥–파일",
+     "0.00"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-grid",
+      "name": "동시 출현 행렬",
+      "cells": [
+       [
+        {
+         "colour": "sky",
+         "value": "0.61"
+        },
+        {
+         "colour": "sky",
+         "value": "0.61"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0.04"
+        }
+       ],
+       [
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "value": "0"
+        },
+        {
+         "colour": "sky",
+         "value": "1.78"
+        },
+        {
+         "colour": "sky",
+         "value": "1.75"
+        },
+        {
+         "value": "0"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "국밥",
+       "파일"
+      ],
+      "colLabels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "의"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "sub": "점별 상호 정보량 · 음수는 0",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "국밥과 코사인 유사도",
+      "cells": [
+       [
+        {
+         "value": "0.96"
+        },
+        {
+         "colour": "sky",
+         "value": "0.00"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "파일"
+      ],
+      "colLabels": [
+       "횟수로",
+       "PPMI로"
+      ],
+      "wider": true,
+      "labelGap": 14,
+      "at": "r2"
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true,
+      "fromPart": "col-gap-4",
+      "toPart": "col-1"
+     }
+    },
+    "memo": "흔한 말은 0 가까이, 뜻은 그대로"
+   },
+   "description": "의 칸이 0.04와 0으로 작아진 두 줄이 횟수로 0.96, PPMI로 0.00이 적힌 판과 이어진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "r2": [5.85, 19.6], "r3": [3.9, 19.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

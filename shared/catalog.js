@@ -8422,6 +8422,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "nlp-language-models/distributional-hypothesis"
+            },
+            {
+              "id": "10",
+              "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
         },
@@ -8433,11 +8437,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -29890,6 +29894,20 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "nlp-language-models/constituency-cky.html"
+        },
+        {
+          "id": "ppmi-cosine",
+          "title": "점별 상호 정보량",
+          "titleEn": "Pointwise mutual information",
+          "question": "5.1 의 표에 '의'처럼 어디에나 함께 나오는 낱말 칸을 더했더니 국밥과 파일의 코사인 유사도가 0.02 에서 0.96 으로 뛰었다면, 표의 수를 어떻게 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/distributional-hypothesis",
+            "machine-learning/curse-of-dimensionality",
+            "math/independence",
+            "deep-learning/entropy"
+          ],
+          "page": "nlp-language-models/ppmi-cosine.html"
         }
       ]
     },
@@ -32289,6 +32307,7 @@ const courseCatalog = {
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
+    "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
