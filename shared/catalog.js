@@ -8838,6 +8838,10 @@ const courseCatalog = {
             },
             {
               "id": "45",
+              "ref": "computer-vision/occlusion-object-tracks"
+            },
+            {
+              "id": "46",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8850,19 +8854,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/monocular-depth"
             }
           ]
@@ -8875,11 +8879,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/face-recognition-surveillance"
             }
           ]
@@ -32136,6 +32140,23 @@ const courseCatalog = {
           "page": "computer-vision/nonmaximum-suppression.html"
         },
         {
+          "id": "occlusion-object-tracks",
+          "title": "객체 추적",
+          "titleEn": "Object tracking",
+          "question": "횡단보도 동영상에서 장마다 사람 상자를 검출했다면, 앞 장의 '사람 3번'이 이번 장의 어느 상자인지 어떻게 이어 붙이고, 버스에 2초 동안 가렸다 나온 사람은 어떻게 같은 번호로 다시 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/intersection-over-union",
+            "computer-vision/bounding-box",
+            "computer-vision/nonmaximum-suppression",
+            "math/bipartite-matching",
+            "ai-search-reasoning/kalman-filter",
+            "deep-learning/embedding-space",
+            "deep-learning/embedding-layer"
+          ],
+          "page": "computer-vision/occlusion-object-tracks.html"
+        },
+        {
           "id": "face-recognition-surveillance",
           "title": "안면 인식",
           "titleEn": "Face recognition",
@@ -35777,6 +35798,7 @@ const courseCatalog = {
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
+    "computer-vision/occlusion-object-tracks": "computer-vision",
     "computer-vision/action-recognition": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
     "computer-vision/epipolar-block-matching": "computer-vision",
