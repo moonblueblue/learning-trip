@@ -8769,14 +8769,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "30",
-              "ref": "computer-vision/hog-features"
+              "ref": "computer-vision/template-matching"
             },
             {
               "id": "31",
-              "ref": "computer-vision/handcrafted-vs-learned"
+              "ref": "computer-vision/hog-features"
             },
             {
               "id": "32",
+              "ref": "computer-vision/handcrafted-vs-learned"
+            },
+            {
+              "id": "33",
               "ref": "computer-vision/bounding-box"
             }
           ]
@@ -8789,7 +8793,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "computer-vision/optical-flow"
             }
           ]
@@ -31806,6 +31810,21 @@ const courseCatalog = {
           "page": "computer-vision/contours-shape.html"
         },
         {
+          "id": "template-matching",
+          "title": "템플릿 맞추기",
+          "titleEn": "Template matching",
+          "question": "공장 계기판 사진(640 × 480)에서 '경고' 표시 그림(20 × 20)이 어디 있는지 찾으려면, 그 그림을 사진 위로 옮겨 가며 무엇을 재면 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/contours-shape",
+            "math/dot-product",
+            "machine-learning/linear-regression",
+            "machine-learning/multiclass-softmax",
+            "deep-learning/pixel-distance"
+          ],
+          "page": "computer-vision/template-matching.html"
+        },
+        {
           "id": "optical-flow",
           "title": "광류",
           "titleEn": "Optical flow",
@@ -35293,6 +35312,7 @@ const courseCatalog = {
     "computer-vision/connected-components": "computer-vision",
     "computer-vision/contours-shape": "computer-vision",
     "computer-vision/region-growing": "computer-vision",
+    "computer-vision/template-matching": "computer-vision",
     "computer-vision/hog-features": "computer-vision",
     "computer-vision/handcrafted-vs-learned": "computer-vision",
     "computer-vision/bounding-box": "computer-vision",
