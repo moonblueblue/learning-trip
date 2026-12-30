@@ -8348,6 +8348,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "deep-learning/dropout"
+            },
+            {
+              "id": "14",
+              "ref": "deep-learning/data-augmentation"
             }
           ]
         }
@@ -29901,6 +29905,21 @@ const courseCatalog = {
             "machine-learning/fit-diagnosis"
           ],
           "page": "deep-learning/depth-advantage.html"
+        },
+        {
+          "id": "data-augmentation",
+          "title": "데이터 증강",
+          "titleEn": "Data augmentation",
+          "question": "손글씨 숫자 사진이 1,000장뿐일 때, 사진을 조금 돌리고 옮기고 밝기를 바꾼 사진을 학습에 더하면 무엇을 얻고 무엇을 조심해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/layer-matrix",
+            "machine-learning/holdout-test",
+            "machine-learning/validation-set",
+            "machine-learning/examples-features-labels",
+            "machine-learning/future-leakage"
+          ],
+          "page": "deep-learning/data-augmentation.html"
         }
       ]
     },
@@ -32683,6 +32702,7 @@ const courseCatalog = {
     "deep-learning/entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
+    "deep-learning/data-augmentation": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
