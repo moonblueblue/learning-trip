@@ -9382,6 +9382,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "robotics/motors-gears"
+            },
+            {
+              "id": "8",
+              "ref": "robotics/body-sensors"
             }
           ]
         },
@@ -9393,35 +9397,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "robotics/configuration-dof"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "robotics/joints-dof-count"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "robotics/configuration-space"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "robotics/workspace-redundancy"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "robotics/rigid-body-pose"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "robotics/frame-chain"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "robotics/angular-velocity"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "robotics/rotation-representations"
             }
           ]
@@ -9434,27 +9438,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "robotics/forward-kinematics"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "robotics/inverse-kinematics"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "robotics/numerical-inverse-kinematics"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "robotics/open-closed-chains"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "robotics/jacobian"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "robotics/singular-configurations"
             }
           ]
@@ -9467,31 +9471,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "robotics/friction"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "robotics/path-time-scaling"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "robotics/trapezoidal-profile"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "robotics/via-points"
             }
           ]
@@ -9504,23 +9508,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "robotics/motion-planning-problem"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "robotics/visibility-voronoi"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "robotics/sampling-planners"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "robotics/potential-fields"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "robotics/trajectory-optimization"
             }
           ]
@@ -33877,6 +33881,19 @@ const courseCatalog = {
             "ai-intro/agents"
           ],
           "page": "robotics/range-sensors.html"
+        },
+        {
+          "id": "body-sensors",
+          "title": "관성·힘 센서",
+          "titleEn": "Body sensors",
+          "question": "눈을 감고도 자기 팔이 어디 있는지 아는 사람처럼, 로봇은 자기 관절이 몇 도 돌았는지와 몸이 얼마나 기울었는지를 무엇으로 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/range-sensors",
+            "robotics/motors-gears",
+            "robotics/why-robots-struggle"
+          ],
+          "page": "robotics/body-sensors.html"
         }
       ]
     },
@@ -35973,6 +35990,7 @@ const courseCatalog = {
     "robotics/robot-bodies": "robotics",
     "robotics/range-sensors": "robotics",
     "robotics/motors-gears": "robotics",
+    "robotics/body-sensors": "robotics",
     "robotics/configuration-dof": "robotics",
     "robotics/joints-dof-count": "robotics",
     "robotics/configuration-space": "robotics",
