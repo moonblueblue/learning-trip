@@ -6764,6 +6764,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "kubernetes/service-accounts"
+            },
+            {
+              "id": "60",
+              "ref": "kubernetes/pod-security"
             }
           ]
         }
@@ -25290,6 +25294,23 @@ const courseCatalog = {
           "page": "kubernetes/vpa.html"
         },
         {
+          "id": "pod-security",
+          "title": "위험한 파드를 문 앞에서 돌려보내기",
+          "titleEn": "Turning a risky pod away at the door",
+          "question": "컨테이너 안에서 root 로 돌고 워커 노드의 / 를 붙여 쓰는 파드를, 클러스터에 아예 들이지 않으려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-access",
+            "kubernetes/pod-volumes",
+            "security/privilege-escalation",
+            "linux/service-privileges",
+            "os/sandbox",
+            "linux/mac-policies",
+            "os/users"
+          ],
+          "page": "kubernetes/pod-security.html"
+        },
+        {
           "id": "service-accounts",
           "title": "프로그램이 쓰는 계정",
           "titleEn": "An account for programs",
@@ -30820,6 +30841,7 @@ const courseCatalog = {
     "kubernetes/api-access": "kubernetes",
     "kubernetes/rbac": "kubernetes",
     "kubernetes/service-accounts": "kubernetes",
+    "kubernetes/pod-security": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
