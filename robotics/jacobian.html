@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="(30°, 60°) 형상의 두 관절 팔에서 첫 관절만 1초에 1 rad 로 돌리면 손끝은 어느 쪽으로 얼마나 빨리 움직이고, 둘째 관절만 돌리면 어떨까요?">
+<title>야코비안 행렬</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f23eee46c4b3ba1a"></script>
+<script defer blocking="render" src="./jacobian.en.js?v=8512f7845fdd1c9f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 관절 속도와 손끝 속도·힘: 야코비안 행렬</p>
+    <h1>야코비안 행렬</h1>
+    <p>(30°, 60°) 형상의 두 관절 팔에서 첫 관절만 1초에 1 rad 로 돌리면 손끝은 어느 쪽으로 얼마나 빨리 움직이고, 둘째 관절만 돌리면 어떨까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 관절과 손끝 속도</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 관절과 손끝 속도</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/jacobian.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 왼쪽과 위쪽을 구분한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "(30°, 60°) 형상의 두 관절 팔에서 첫 관절만 1초에 1 rad 로 돌리면 손끝은 어느 쪽으로 얼마나 빨리 움직이고, 둘째 관절만 돌리면 어떨까요?",
+ "terms": [
+  {
+   "term": "야코비안 행렬",
+   "meaning": "손끝 자리를 관절 각으로 편미분한 표",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 관절",
+   "role": "문제",
+   "title": "어느 관절을 돌릴까요?",
+   "body": "5.1의 팔에서 두 각을 30°와 60°로 둡니다. 이 순간에 한 관절씩 반시계 방향으로 1 rad/s로 돌려 봅시다. 화면은 손끝의 자리가 아니라 속도를 그립니다. 오른쪽과 위가 각각 가로와 세로의 양의 방향입니다.",
+   "takeaway": "표의 손끝 자리와 화면 축의 단위를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "두 관절"
+    ],
+    [
+     "조건",
+     "(30°, 60°)"
+    ],
+    [
+     "확인",
+     "각각 1 rad/s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "손끝 자리",
+      "rows": [
+       "5.1 · (30°, 60°)",
+       "x = 0.433 m",
+       "y = 0.55 m",
+       "첫 길이 0.5 m",
+       "둘째 길이 0.3 m"
+      ],
+      "w": 162,
+      "rowMarked": [
+       0
+      ],
+      "icon": "table"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "손끝 속도?",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "name": "기준",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "mark": "circle",
+         "tone": "sky"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "기준 · 30°, 60°"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 형상에서 두 관절의 영향을 비교한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫째만",
+   "role": "해 보기",
+   "title": "받침을 중심으로 돕니다",
+   "body": "첫 각만 바꾸면 팔 전체가 받침 주위를 돕니다. 반시계 회전에서 반지름 (x, y)를 직각으로 돌린 (−y, x)가 각속도 1 rad/s일 때의 속도입니다. 손끝은 왼쪽 위로 움직입니다. 속도의 크기는 약 0.7 m/s입니다.",
+   "takeaway": "청록 선 끝의 두 성분을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "첫째만"
+    ],
+    [
+     "조건",
+     "(1, 0) rad/s"
+    ],
+    [
+     "확인",
+     "(−y, x)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "손끝 자리",
+      "rows": [
+       "5.1 · (30°, 60°)",
+       "x = 0.433 m",
+       "y = 0.55 m",
+       "첫 길이 0.5 m",
+       "둘째 길이 0.3 m"
+      ],
+      "w": 162,
+      "rowMarked": [
+       0
+      ],
+      "icon": "table"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "(−0.55, 0.433) m/s",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "첫째",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.55,
+           0.433
+          ]
+         ],
+         "tone": "teal",
+         "dash": "",
+         "marks": [
+          -0.55
+         ],
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "∂(x,y)/∂θ1 = (−y,x)"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫째만 돌리면 (−0.55, 0.433) m/s다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째만",
+   "role": "해 보기",
+   "title": "팔꿈치가 중심이 됩니다",
+   "body": "둘째 관절에서 손끝까지는 위로 0.3 m입니다. 반지름 (0, 0.3)을 같은 쪽으로 직각만큼 돌리면 (−0.3, 0)입니다. 같은 각속도라도 반지름이 짧아 손끝은 더 느리게 움직입니다.",
+   "takeaway": "주황 선의 세로 성분을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "둘째만"
+    ],
+    [
+     "조건",
+     "(0, 1) rad/s"
+    ],
+    [
+     "확인",
+     "(0,0.3) → (−0.3,0)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "손끝 자리",
+      "rows": [
+       "5.1 · (30°, 60°)",
+       "x = 0.433 m",
+       "y = 0.55 m",
+       "첫 길이 0.5 m",
+       "둘째 길이 0.3 m"
+      ],
+      "w": 162,
+      "rowMarked": [
+       0
+      ],
+      "icon": "table"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "(−0.3, 0) m/s",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "둘째",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.3,
+           0
+          ]
+         ],
+         "tone": "amber",
+         "dash": "",
+         "marks": [
+          -0.3
+         ],
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "∂(x,y)/∂θ2 = (−0.3,0)"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째만 돌리면 왼쪽으로 0.3 m/s다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 다",
+   "role": "해 보기",
+   "title": "두 효과를 성분별로 더합니다",
+   "body": "두 관절을 함께 돌리면 첫째가 만든 가로 속도 −0.55에 둘째의 −0.3을 더합니다. 둘째의 세로 성분은 0이라서 세로 속도는 첫째만 돌릴 때와 같습니다. 이 계산은 지금 형상에서의 순간 속도입니다.",
+   "takeaway": "초록 선 끝이 첫째만 돌릴 때보다 왼쪽인지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "둘 다"
+    ],
+    [
+     "조건",
+     "(1, 1) rad/s"
+    ],
+    [
+     "확인",
+     "−0.55 − 0.3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "손끝 자리",
+      "rows": [
+       "5.1 · (30°, 60°)",
+       "x = 0.433 m",
+       "y = 0.55 m",
+       "첫 길이 0.5 m",
+       "둘째 길이 0.3 m"
+      ],
+      "w": 162,
+      "rowMarked": [
+       0
+      ],
+      "icon": "table"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "(−0.85, 0.433) m/s",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "둘 다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.85,
+           0.433
+          ]
+         ],
+         "tone": "green",
+         "dash": "",
+         "marks": [
+          -0.85
+         ],
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "기준 · 30°, 60°"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "둘 다 돌리면 (−0.85, 0.433) m/s다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 열",
+   "role": "답",
+   "title": "관절마다 한 열을 씁니다",
+   "body": "손끝 자리를 한 관절 각으로 편미분하면 그 관절만 단위 각속도로 돌린 결과가 됩니다. 이를 열로 모은 표가 야코비안 행렬 J입니다. 두 각을 모은 θ와 손끝 위치 x 위의 점은 시간에 대한 변화율입니다. 행렬 곱 ẋ = Jθ̇에서 각 열에 그 관절의 각속도를 곱해 더합니다.",
+   "takeaway": "표의 첫 열과 둘째 열을 위아래로 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "두 열"
+    ],
+    [
+     "조건",
+     "J = ∂x/∂θ"
+    ],
+    [
+     "확인",
+     "손끝 속도=J×각속도"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "야코비안 행렬",
+      "nameSide": "below",
+      "sub": "J (30°, 60°)",
+      "icon": "table",
+      "cells": [
+       [
+        {
+         "value": "−0.55",
+         "colour": "green"
+        },
+        {
+         "value": "−0.3",
+         "colour": null
+        }
+       ],
+       [
+        {
+         "value": "0.433",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": null
+        }
+       ]
+      ]
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "(−0.85, 0.433) m/s",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "둘 다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.85,
+           0.433
+          ]
+         ],
+         "tone": "green",
+         "dash": "",
+         "marks": [
+          -0.85
+         ],
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "기준 · 30°, 60°"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 편미분 열에 각속도를 곱해 더한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표의 형상",
+   "role": "사례",
+   "title": "각이 바뀌면 표도 바뀝니다",
+   "body": "화면은 앞의 속도를 남겨 두고 왼쪽 표만 바꿉니다. 첫 각 0°와 둘째 각 90°에서는 손끝이 (0.5, 0.3) m입니다. 첫 열은 (−0.3, 0.5)로 바뀝니다. 마지막 부분은 여전히 위로 뻗어 둘째 열은 같습니다.",
+   "takeaway": "표의 두 열 중 첫 열에서 달라진 값을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "표의 형상"
+    ],
+    [
+     "조건",
+     "(0°, 90°)"
+    ],
+    [
+     "확인",
+     "첫 열 변화"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "야코비안 행렬",
+      "nameSide": "below",
+      "sub": "J (0°, 90°)",
+      "icon": "table",
+      "cells": [
+       [
+        {
+         "value": "−0.3",
+         "colour": "orange"
+        },
+        {
+         "value": "−0.3",
+         "colour": null
+        }
+       ],
+       [
+        {
+         "value": "0.5",
+         "colour": "orange"
+        },
+        {
+         "value": "0",
+         "colour": null
+        }
+       ]
+      ]
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "(−0.85, 0.433) m/s",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "둘 다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.85,
+           0.433
+          ]
+         ],
+         "tone": "green",
+         "dash": "",
+         "marks": [
+          -0.85
+         ],
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "기준 · 30°, 60°"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "형상이 달라지면 J도 달라질 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "+(1.75°,38.31°)",
+   "role": "사례",
+   "title": "목표까지의 차이에서 각을 고칩니다",
+   "body": "5단계의 표를 다시 봅니다. 5.3처럼 (20°, 40°)에서 시작합니다. 매번 현재 각으로 J를 다시 만들고 J에 각 보정량을 곱하면 목표와 손끝의 차이가 되도록 풉니다. 그 보정량을 더하는 뉴턴-랩슨 방법으로 세 번 만에 거리가 약 0.00009 m가 됩니다. 위쪽은 첫 보정이고 왼쪽 표는 목표 형상의 값입니다.",
+   "takeaway": "화면의 시작 거리에서 아래 두 거리를 거쳐 위쪽 마지막 값까지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "+(1.75°,38.31°)"
+    ],
+    [
+     "조건",
+     "J × 각 보정 = 차이"
+    ],
+    [
+     "확인",
+     "3번 · 0.00009 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "야코비안 행렬",
+      "nameSide": "below",
+      "sub": "J (30°, 60°)",
+      "icon": "table",
+      "cells": [
+       [
+        {
+         "value": "−0.55",
+         "colour": "green"
+        },
+        {
+         "value": "−0.3",
+         "colour": null
+        }
+       ],
+       [
+        {
+         "value": "0.433",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": null
+        }
+       ]
+      ]
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "0.0725 → 0.0064 m",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "횟수",
+        "min": -0.2,
+        "max": 3.25,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "손끝과 목표 (m)",
+        "min": -0.03,
+        "max": 0.25,
+        "ticks": [
+         0,
+         0.2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "5.3 · 0.2216 m",
+         "points": [
+          [
+           0,
+           0.2216
+          ],
+          [
+           1,
+           0.0725
+          ],
+          [
+           2,
+           0.0064
+          ],
+          [
+           3,
+           9e-05
+          ]
+         ],
+         "tone": "teal",
+         "dash": "",
+         "marks": true,
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": false,
+       "title": "뉴턴-랩슨 · MR 6.2"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "J를 거꾸로 써서 각을 세 번 고친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "속도 비교",
+   "role": "정리",
+   "title": "두 열을 같은 축에서 읽습니다",
+   "body": "처음 형상으로 돌아갑니다. 첫째만 돌리면 첫 열, 둘째만 돌리면 둘째 열이 손끝 속도입니다. 둘 다 1 rad/s로 돌릴 때의 점은 두 열의 합입니다.",
+   "takeaway": "첫째와 둘 다의 점 높이가 같은지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "속도 비교"
+    ],
+    [
+     "조건",
+     "(30°, 60°)"
+    ],
+    [
+     "확인",
+     "각각 1 rad/s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "기준 두 관절 팔",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "야코비안 행렬",
+      "nameSide": "below",
+      "sub": "J (30°, 60°)",
+      "icon": "table",
+      "cells": [
+       [
+        {
+         "value": "−0.55",
+         "colour": "green"
+        },
+        {
+         "value": "−0.3",
+         "colour": null
+        }
+       ],
+       [
+        {
+         "value": "0.433",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": null
+        }
+       ]
+      ]
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "손끝 속도 · J × 각속도",
+      "w": 408,
+      "h": 176,
+      "plot": {
+       "x": {
+        "name": "x (m/s)",
+        "min": -1,
+        "max": 0.12,
+        "ticks": [
+         -0.85,
+         -0.3,
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m/s)",
+        "min": -0.1,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.433
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "첫째",
+         "kind": "scatter",
+         "points": [
+          [
+           -0.55,
+           0.433
+          ]
+         ],
+         "tone": "teal",
+         "mark": "circle"
+        },
+        {
+         "name": "둘째",
+         "kind": "scatter",
+         "points": [
+          [
+           -0.3,
+           0
+          ]
+         ],
+         "tone": "amber",
+         "mark": "circle"
+        },
+        {
+         "name": "둘 다",
+         "kind": "scatter",
+         "points": [
+          [
+           -0.85,
+           0.433
+          ]
+         ],
+         "tone": "green",
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "기준 · 30°, 60°"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from"
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "각각 1 rad/s일 때 첫째는 (−0.55, 0.433), 둘째는 (−0.3, 0), 둘 다는 (−0.85, 0.433) m/s다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["robot-arm", "screen", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [19, 0], "b": [0, -21.6], "s": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.707});
+</script>
+</body>
+</html>
