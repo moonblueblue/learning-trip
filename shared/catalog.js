@@ -9235,6 +9235,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "reinforcement-learning/mountain-car-control"
+            },
+            {
+              "id": "40",
+              "ref": "reinforcement-learning/deadly-triad"
             }
           ]
         },
@@ -9246,7 +9250,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9259,15 +9263,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -33102,6 +33106,22 @@ const courseCatalog = {
             "reinforcement-learning/explore-exploit"
           ],
           "page": "reinforcement-learning/wrong-model.html"
+        },
+        {
+          "id": "deadly-triad",
+          "title": "치명적 삼중",
+          "titleEn": "Deadly triad",
+          "question": "함수 근사와 부트스트래핑과 오프폴리시 학습 가운데 둘만 쓸 때는 괜찮던 학습이 셋을 함께 쓰면 값이 끝없이 커질 수 있다면, 그 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/why-function-approximation",
+            "reinforcement-learning/semi-gradient-features",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/mc-control-exploration",
+            "reinforcement-learning/monte-carlo-episode-return"
+          ],
+          "page": "reinforcement-learning/deadly-triad.html"
         }
       ]
     },
@@ -35628,6 +35648,7 @@ const courseCatalog = {
     "reinforcement-learning/why-function-approximation": "reinforcement-learning",
     "reinforcement-learning/semi-gradient-features": "reinforcement-learning",
     "reinforcement-learning/mountain-car-control": "reinforcement-learning",
+    "reinforcement-learning/deadly-triad": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
