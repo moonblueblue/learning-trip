@@ -8576,6 +8576,10 @@ const courseCatalog = {
             },
             {
               "id": "42",
+              "ref": "deep-learning/domain-adaptation"
+            },
+            {
+              "id": "43",
               "ref": "deep-learning/multitask-learning"
             }
           ]
@@ -31164,6 +31168,21 @@ const courseCatalog = {
           "page": "deep-learning/pretrained-vision-transfer.html"
         },
         {
+          "id": "domain-adaptation",
+          "title": "도메인 적응",
+          "titleEn": "Domain adaptation",
+          "question": "낮 조명 아래 찍은 부품 사진으로 학습한 불량 검사 신경망을 밤 조명 아래 찍은 사진에 쓰려는데 밤 사진에는 정답이 붙어 있지 않다면, 무엇을 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/data-augmentation",
+            "machine-learning/demand-distribution-shift",
+            "machine-learning/holdout-test",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "deep-learning/domain-adaptation.html"
+        },
+        {
           "id": "multitask-learning",
           "title": "다중 과제 학습",
           "titleEn": "Multitask learning",
@@ -34804,6 +34823,7 @@ const courseCatalog = {
     "deep-learning/sequence-models": "deep-learning",
     "deep-learning/rnn-hidden-state": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
+    "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
