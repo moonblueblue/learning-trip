@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DB 를 띄우고, 매일 백업하고, 판을 올리는 운영자의 일을 프로그램에게 맡기려면 어떻게 짤까요?">
+<title>운영 지식을 맡은 컨트롤러</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=60868a6a187d74f5"></script>
+<script defer blocking="render" src="./operator-pattern.en.js?v=30de48e6e489227a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 쿠버네티스 넓히기</p>
+    <h1>운영 지식을 맡은 컨트롤러</h1>
+    <p>DB 를 띄우고, 매일 백업하고, 판을 올리는 운영자의 일을 프로그램에게 맡기려면 어떻게 짤까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">DB 기록 하나와 컨트롤러가 하는 일</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">DB 기록 하나와 컨트롤러가 하는 일</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/operator-pattern.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 쿠버네티스 문서가 드는 SampleDB의 예를 따라, 사람이 하던 DB 운영을 컨트롤러가 어떻게 이어받는지 봅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "DB 를 띄우고, 매일 백업하고, 판을 올리는 운영자의 일을 프로그램에게 맡기려면 어떻게 짤까요?",
+ "terms": [
+  {
+   "term": "오퍼레이터 패턴",
+   "meaning": "사용자 정의 자원의 기록을 보는 컨트롤러에 사람이 하던 운영 지식을 담아, 설치·백업·판 올리기를 제어 루프로 하게 하는 방식",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사람이 하는 운영",
+   "role": "문제",
+   "title": "DB를 돌보는 일이 모두 한 사람 손에 있습니다",
+   "body": "주문 DB를 쓰려면 저장 공간을 잡고, 띄우고, 매일 2시에 백업하고, 판이 낡으면 올려야 합니다. 운영자는 이 일을 외우고 있다가 그때마다 손으로 합니다. 이 일을 프로그램에게 맡기려면 어떻게 짜야 할까요?",
+   "takeaway": "종이에 적힌 일이 모두 누구에게 이어지는지 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "사람이 봄"
+    ],
+    [
+     "한 일",
+     "손으로"
+    ],
+    [
+     "결과",
+     "DB 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "운영 지식",
+      "tabTone": "paper",
+      "icon": "notebook-text",
+      "rows": [
+       "없으면: 만들기",
+       "2시면: 백업",
+       "낡으면: 판 올리기",
+       "지우면: 스냅숏 먼저"
+      ],
+      "w": 173,
+      "rowGap": -4
+     },
+     "c": {
+      "type": "person",
+      "color": "indigo",
+      "label": "운영자",
+      "labelLift": 9
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "저장 공간 자리",
+      "nameSide": "left",
+      "tint": "dropped",
+      "tag": "아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "done": null,
+      "tint": "dropped",
+      "tag": "아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "초기 설정",
+       "안 함"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "gray"
+      }
+     }
+    },
+    "links": {
+     "k1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "k",
+      "to": "c"
+     },
+     "v1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "v"
+     },
+     "d1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "d"
+     },
+     "j1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "j"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 운영 지식이라는 종이가 있고 없으면: 만들기, 2시면: 백업, 낡으면: 판 올리기, 지우면: 스냅숏 먼저라고 적혀 있습니다. 종이가 가운데 운영자와 이어져 있고, 운영자에서 점선 셋이 저장 공간 자리, DB 파드, 잡으로 갑니다. 저장 공간 자리와 DB 파드는 회색 아직 없음, 잡은 초기 설정, 안 함입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지식 옮기기",
+   "role": "해 보기",
+   "title": "외우던 일을 컨트롤러의 코드로 옮깁니다",
+   "body": "종이의 네 줄은 모두 무엇이 어떠하면 무엇을 한다는 꼴입니다. 그래서 사람 자리에 컨트롤러를 세우고 네 줄을 코드로 적어 넣습니다. 이제 컨트롤러는 할 줄은 알지만, 어떤 DB를 돌볼지는 아직 모릅니다.",
+   "takeaway": "사람이 있던 자리에 무엇이 섰는지 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "아직"
+    ],
+    [
+     "한 일",
+     "코드로 옮김"
+    ],
+    [
+     "결과",
+     "DB 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "k": {
+      "type": "sheet",
+      "tab": "운영 지식",
+      "tabTone": "paper",
+      "icon": "notebook-text",
+      "rows": [
+       "없으면: 만들기",
+       "2시면: 백업",
+       "낡으면: 판 올리기",
+       "지우면: 스냅숏 먼저"
+      ],
+      "w": 173,
+      "rowGap": -4
+     },
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "할 줄 앎",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "저장 공간 자리",
+      "nameSide": "left",
+      "tint": "dropped",
+      "tag": "아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "done": null,
+      "tint": "dropped",
+      "tag": "아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "초기 설정",
+       "안 함"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "gray"
+      }
+     }
+    },
+    "links": {
+     "k1": {
+      "carry": {
+       "value": "코드",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "k",
+      "to": "c"
+     },
+     "v1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "v"
+     },
+     "d1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "d"
+     },
+     "j1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "j"
+     }
+    },
+    "memo": null
+   },
+   "description": "운영자가 있던 가운데에 컨트롤러가 서고, 운영 지식 종이에서 컨트롤러로 화살표가 가서 할 줄 앎이라고 뜹니다. 컨트롤러에서 나가는 길 셋은 모두 점선이고 끝의 세 자리는 비어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 적기",
+   "role": "해 보기",
+   "title": "DB 하나를 기록 하나로 적습니다",
+   "body": "사람은 이제 원하는 DB를 SampleDB라는 사용자 정의 자원의 기록 한 장으로 적기만 합니다. SampleDB는 쿠버네티스 문서가 드는 예입니다. 이렇게 운영 지식을 담은 컨트롤러가 기록을 보고 일하게 하는 방식을 오퍼레이터 패턴이라고 합니다.",
+   "takeaway": "기록이 닿은 뒤 컨트롤러 위의 글이 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "셋 없음"
+    ],
+    [
+     "한 일",
+     "아직"
+    ],
+    [
+     "결과",
+     "DB 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "셋 없음",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "저장 공간 자리",
+      "nameSide": "left",
+      "tint": "dropped",
+      "tag": "아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "done": null,
+      "tint": "dropped",
+      "tag": "아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "초기 설정",
+       "안 함"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "gray"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "SampleDB 기록",
+      "tabTone": "paper",
+      "icon": "customresource",
+      "rows": [
+       "이름: order",
+       "판: 1.0",
+       "백업: 매일 2시"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "c"
+      ],
+      "name": "오퍼레이터 패턴",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "v"
+     },
+     "d1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "d"
+     },
+     "j1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "j"
+     },
+     "r1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "order",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래 운영 지식이 있던 자리에 SampleDB 기록이 서고 이름: order, 판: 1.0, 백업: 매일 2시라고 적혀 있습니다. 기록에서 컨트롤러로 화살표가 가고 컨트롤러에 셋 없음이라고 뜹니다. 기록과 컨트롤러는 오퍼레이터 패턴이라는 테두리로 묶여 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "없는 것 만들기",
+   "role": "해 보기",
+   "title": "없는 것 셋을 만들어 기록에 맞춥니다",
+   "body": "컨트롤러는 기록과 실제를 견줘 없는 것을 만듭니다. 저장 공간은 영구 볼륨 요청으로 잡고, 신원이 고정된 파드 order-0은 StatefulSet으로 띄우고, 처음 한 번 할 설정은 잡으로 돌립니다. 이렇게 견주어 맞추는 한 바퀴를 reconcile이라고 합니다.",
+   "takeaway": "컨트롤러에서 갈라진 화살표 셋의 끝을 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "셋 없음"
+    ],
+    [
+     "한 일",
+     "셋 만듦"
+    ],
+    [
+     "결과",
+     "DB 뜸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "셋 만듦",
+      "tagTone": "amber",
+      "reveal": null
+     },
+     "v": {
+      "type": "card",
+      "name": "영구 볼륨 요청",
+      "nameSide": "left",
+      "value": "5Gi",
+      "w": 70,
+      "reveal": true
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드 order-0",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "done": true,
+      "tag": "떠 있음, 판 1.0",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "초기 설정",
+       "끝남"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "SampleDB 기록",
+      "tabTone": "paper",
+      "icon": "customresource",
+      "rows": [
+       "이름: order",
+       "판: 1.0",
+       "백업: 매일 2시"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "c"
+      ],
+      "name": "오퍼레이터 패턴",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v1": {
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "v"
+     },
+     "d1": {
+      "carry": {
+       "value": "StatefulSet",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "d"
+     },
+     "j1": {
+      "carry": {
+       "value": "설정",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "j"
+     },
+     "r1": {
+      "reference": true,
+      "from": "r",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "컨트롤러에 셋 만듦이라고 뜨고, 화살표 셋이 갈라져 갑니다. 저장 공간 자리에는 5Gi라고 적힌 영구 볼륨 요청이 서고, DB 파드 order-0은 초록 떠 있음, 판 1.0, 잡에는 초기 설정, 끝남이라고 적힙니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밤 2시",
+   "role": "답",
+   "title": "2시가 되면 백업도 알아서 합니다",
+   "body": "컨트롤러는 견주기를 멈추지 않습니다. 2시가 되면 백업할 때임을 알아채고 백업 잡을 만듭니다. 운영자가 외우고 있던 2시면 백업이라는 지식이 제어 루프 안에서 도는 것입니다.",
+   "takeaway": "4단계의 초기 설정과 같은 자리에 무엇이 생겼는지 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "2시"
+    ],
+    [
+     "한 일",
+     "백업 잡"
+    ],
+    [
+     "결과",
+     "백업됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "백업할 2시",
+      "tagTone": "amber",
+      "reveal": null
+     },
+     "v": {
+      "type": "card",
+      "name": "영구 볼륨 요청",
+      "nameSide": "left",
+      "value": "5Gi",
+      "w": 70,
+      "reveal": true
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드 order-0",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "done": true,
+      "tag": "떠 있음, 판 1.0",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "매일 백업",
+       "끝남"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "SampleDB 기록",
+      "tabTone": "paper",
+      "icon": "customresource",
+      "rows": [
+       "이름: order",
+       "판: 1.0",
+       "백업: 매일 2시"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "c"
+      ],
+      "name": "오퍼레이터 패턴",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v1": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "d1": {
+      "from": "c",
+      "to": "d",
+      "reference": true
+     },
+     "j1": {
+      "carry": {
+       "value": "백업",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "c",
+      "to": "j"
+     },
+     "r1": {
+      "reference": true,
+      "from": "r",
+      "to": "c"
+     }
+    },
+    "memo": null
+   },
+   "description": "컨트롤러에 백업할 2시라고 뜨고 잡으로 화살표가 가서 잡에 매일 백업, 끝남이라고 적힙니다. 기록과 컨트롤러는 오퍼레이터 패턴이라는 테두리 안에 있습니다. DB 파드는 초록 판 1.0 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판이 낡으면",
+   "role": "사례",
+   "title": "기록의 판만 고치면 DB의 판이 올라갑니다",
+   "body": "기록의 판을 1.1로 고쳐 적었습니다. 컨트롤러는 도는 DB가 1.0이라 낡은 것을 알아채고 판을 올리는 잡을 만듭니다. 그 잡이 DB를 1.1로 올립니다.",
+   "takeaway": "기록의 1.1이 어디를 거쳐 DB 파드에 닿는지 따라가 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "낡은 판"
+    ],
+    [
+     "한 일",
+     "판 올림 잡"
+    ],
+    [
+     "결과",
+     "판 1.1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "DB가 낡음",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "v": {
+      "type": "card",
+      "name": "영구 볼륨 요청",
+      "nameSide": "left",
+      "value": "5Gi",
+      "w": 70,
+      "reveal": true
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드 order-0",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "done": true,
+      "tag": "떠 있음, 판 1.1",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "판 올리기",
+       "끝남"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "SampleDB 기록",
+      "tabTone": "paper",
+      "icon": "customresource",
+      "rows": [
+       "이름: order",
+       "판: 1.1",
+       "백업: 매일 2시"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "amber"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "c"
+      ],
+      "name": "오퍼레이터 패턴",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v1": {
+      "from": "c",
+      "to": "v",
+      "reference": true
+     },
+     "j1": {
+      "carry": {
+       "value": "판 1.1",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "j"
+     },
+     "r1": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "1.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "jd": {
+      "via": [
+       [
+        15.9,
+        14.8
+       ]
+      ],
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "1.1",
+       "tone": "green"
+      },
+      "phase": 2,
+      "label": null,
+      "labelTone": null,
+      "from": "j",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "SampleDB 기록의 판이 1.1이 되고, 화살표가 기록에서 컨트롤러로, 잡으로, 다시 DB 파드로 이어집니다. 컨트롤러는 DB가 낡음, 잡은 판 올리기, 끝남, DB 파드는 초록 떠 있음, 판 1.1입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 지우기",
+   "role": "사례",
+   "title": "지우라고 하면 스냅숏부터 뜨고 치웁니다",
+   "body": "order 기록을 지우면 컨트롤러는 DB를 바로 치우지 않습니다. 먼저 스냅숏을 떠서 데이터를 남기고, 그다음 DB 파드와 영구 볼륨 요청을 치웁니다. 노련한 운영자가 지키던 차례가 코드에 들어 있기 때문입니다.",
+   "takeaway": "먼저와 그다음이 어디에 적혀 있는지 짝지어 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "지움"
+    ],
+    [
+     "한 일",
+     "스냅숏, 치움"
+    ],
+    [
+     "결과",
+     "남긴 사본"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "지워야 함",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "v": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "저장 공간 자리",
+      "nameSide": "left",
+      "tint": "dropped",
+      "tag": "그다음 치움",
+      "tagTone": "gray",
+      "reveal": [
+       "tint",
+       "tag"
+      ]
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드 order-0",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "tag": "그다음 치움",
+      "tagTone": "gray",
+      "reveal": [
+       "tint",
+       "tag"
+      ],
+      "tint": "dropped"
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "스냅숏",
+      "tabTone": "paper",
+      "icon": "camera",
+      "rows": [
+       "order 데이터",
+       "먼저 남김"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "SampleDB 기록",
+      "tabTone": "paper",
+      "icon": "customresource",
+      "rows": [
+       "이름: order",
+       "판: 1.1",
+       "지우는 중"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "red"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "c"
+      ],
+      "name": "오퍼레이터 패턴",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v1": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "치우기",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "j1": {
+      "carry": {
+       "value": "뜨기",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "j"
+     },
+     "r1": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "치우기",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "memo": null
+   },
+   "description": "SampleDB 기록에 붉은 지우는 중이 적혀 있고 화살표가 컨트롤러로 갑니다. 컨트롤러에서 화살표가 잡 자리에 선 스냅숏으로 먼저 가고, 그다음 DB 파드와 저장 공간 자리로 갑니다. 스냅숏에는 order 데이터, 먼저 남김이라고 적히고, DB 파드와 저장 공간 자리는 회색 그다음 치움이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 DB",
+   "role": "정리",
+   "title": "기록만 바꿔 적으면 같은 일을 되풀이합니다",
+   "body": "이번에는 회원 DB를 member라는 기록으로 적었습니다. 컨트롤러는 코드를 고치지 않고도 저장 공간과 DB와 초기 설정을 다시 만듭니다. 1단계에서 사람이 외워 하던 일이 오퍼레이터 패턴에서는 기록 한 장으로 시작됩니다.",
+   "takeaway": "1단계의 운영자 자리에서 이제 무엇이 나가는지 보세요.",
+   "chips": [
+    [
+     "알아챈 것",
+     "셋 없음"
+    ],
+    [
+     "한 일",
+     "셋 만듦"
+    ],
+    [
+     "결과",
+     "DB 뜸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "device",
+      "icon": "repeat",
+      "name": "컨트롤러",
+      "nameSide": "below",
+      "tag": "셋 만듦",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "v": {
+      "type": "card",
+      "name": "영구 볼륨 요청",
+      "nameSide": "left",
+      "value": "5Gi",
+      "w": 70,
+      "reveal": true
+     },
+     "d": {
+      "type": "device",
+      "icon": "box",
+      "name": "DB 파드 member-0",
+      "sub": "StatefulSet",
+      "nameSide": "right",
+      "tag": "떠 있음, 판 1.1",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "j": {
+      "type": "sheet",
+      "tab": "잡",
+      "tabTone": "paper",
+      "icon": "package-check",
+      "rows": [
+       "초기 설정",
+       "끝남"
+      ],
+      "w": 120,
+      "rowGap": -4,
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "SampleDB 기록",
+      "tabTone": "paper",
+      "icon": "customresource",
+      "rows": [
+       "이름: member",
+       "판: 1.1",
+       "백업: 매일 2시"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "r",
+       "c"
+      ],
+      "name": "오퍼레이터 패턴",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "v1": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "요청",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "j1": {
+      "carry": {
+       "value": "설정",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "j"
+     },
+     "r1": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "member",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "d1": {
+      "carry": {
+       "value": "StatefulSet",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "c",
+      "to": "d"
+     }
+    },
+    "memo": "사람은 기록, 나머지는 컨트롤러"
+   },
+   "description": "SampleDB 기록의 이름이 member가 되고 화살표가 컨트롤러로 갑니다. 컨트롤러에서 영구 볼륨 요청, DB 파드, 잡으로 화살표 셋이 갈라져 5Gi, 초록 떠 있음, 판 1.1, 초기 설정, 끝남이 됩니다. 테두리의 이름은 오퍼레이터 패턴입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, 0], "r": [0, -13], "k": [0, -14], "v": [-15.5, 0], "d": [0, 14.8], "j": [15.9, 0], "z": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
