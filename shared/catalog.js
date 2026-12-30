@@ -8364,6 +8364,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "deep-learning/data-augmentation"
+            },
+            {
+              "id": "16",
+              "ref": "deep-learning/adversarial-examples"
             }
           ]
         },
@@ -8375,7 +8379,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "deep-learning/why-convolution"
             }
           ]
@@ -30006,6 +30010,21 @@ const courseCatalog = {
           "page": "deep-learning/data-augmentation.html"
         },
         {
+          "id": "adversarial-examples",
+          "title": "적대적 예시와 적대적 학습",
+          "titleEn": "Adversarial examples and training",
+          "question": "사람 눈에는 똑같아 보이도록 픽셀마다 0.01 씩만 바꾼 사진에 신경망이 전혀 다른 답을 낸다면, 그 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/layer-matrix",
+            "deep-learning/data-augmentation",
+            "math/dot-product",
+            "computing-basics/media",
+            "ai-intro/future-and-safety"
+          ],
+          "page": "deep-learning/adversarial-examples.html"
+        },
+        {
           "id": "cross-entropy",
           "title": "교차 엔트로피와 KL 발산",
           "titleEn": "Cross-entropy and KL divergence",
@@ -32834,6 +32853,7 @@ const courseCatalog = {
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
+    "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
