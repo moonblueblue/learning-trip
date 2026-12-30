@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="기록 몇 줄만 바뀌어도 결정 트리 모양이 크게 달라진다면, 트리 100그루를 따로 학습해 투표하게 하면 어떻게 될까요?">
+<title>무작위 숲</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=21c1ba1e0b981cb2"></script>
+<script defer blocking="render" src="./random-forest.en.js?v=d746c0eb2b1ccee2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 결정 트리와 앙상블</p>
+    <h1>무작위 숲</h1>
+    <p>기록 몇 줄만 바뀌어도 결정 트리 모양이 크게 달라진다면, 트리 100그루를 따로 학습해 투표하게 하면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">트리 100그루의 예측</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">트리 100그루의 예측</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/random-forest.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 표 수와 뽑은 줄은 예시다. 마지막 세 단계의 막대는 수량을 예측하는 별도 사례다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "기록 몇 줄만 바뀌어도 결정 트리 모양이 크게 달라진다면, 트리 100그루를 따로 학습해 투표하게 하면 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "부트스트랩 표본",
+   "meaning": "되돌려 넣으며 원래 크기만큼 뽑은 표본",
+   "step": 2
+  },
+  {
+   "term": "배깅",
+   "meaning": "각 표본에서 따로 학습한 모델의 예측을 합치는 방법",
+   "step": 4
+  },
+  {
+   "term": "무작위 숲",
+   "meaning": "배깅에 질문마다 일부 특징을 뽑는 방법을 더한 트리 모음",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 그루",
+   "role": "문제",
+   "title": "기록 몇 줄이 바뀌면 첫 질문도 바뀝니다",
+   "body": "학습 세트에서 몇 줄을 바꿔 결정 트리를 다시 만들었습니다. 첫 질문이 달라져 같은 모터를 정상으로 보다가 고장으로 봅니다. 여러 트리가 투표하면 예측이 덜 흔들릴까요?",
+   "takeaway": "같은 모터에 대한 두 답을 비교하세요.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "train",
+      "icon": "book-open",
+      "tab": "학습 세트",
+      "rows": [
+       "기록 1,000줄",
+       "줄 1, 2, 3, 4…",
+       "각각 1/1,000",
+       "같은 확률로 뽑기"
+      ],
+      "w": 147,
+      "rowMarked": [
+       0,
+       3
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "예측 변화",
+      "icon": "table",
+      "rows": [
+       "결정 트리 한 그루",
+       "기록 몇 줄 변경",
+       "같은 모터 예측",
+       "정상 → 고장"
+      ],
+      "w": 154,
+      "rowMarked": [
+       1,
+       3
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기록 몇 줄이 달라지면 한 그루의 예측이 바뀔 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 넣기",
+   "role": "해 보기",
+   "title": "한 줄을 뽑을 때마다 다시 넣습니다",
+   "body": "1,000줄 중 한 줄을 같은 확률로 뽑아 적고 다시 넣습니다. 1,000번 반복해 원래와 같은 크기로 만든 기록 묶음을 부트스트랩 표본이라고 합니다. 한 줄이 한 번도 안 뽑힐 확률은 0.999를 1,000번 곱한 약 36.8%입니다.",
+   "takeaway": "2번 줄이 두 번 뽑혀도 서로 다른 줄로는 한 번만 셉니다.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "63.2%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "train",
+      "icon": "book-open",
+      "tab": "학습 세트",
+      "rows": [
+       "기록 1,000줄",
+       "줄 1, 2, 3, 4…",
+       "각각 1/1,000",
+       "같은 확률로 뽑기"
+      ],
+      "w": 147,
+      "rowMarked": [
+       0,
+       3
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "부트스트랩 표본",
+      "icon": "table",
+      "rows": [
+       "뽑고 다시 넣기",
+       "1,000번 → 1,000줄",
+       "처음 2, 2, 4, 1…",
+       "다른 줄 약 63.2%"
+      ],
+      "w": 154,
+      "rowMarked": [
+       0,
+       2
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서로 다른 줄은 평균 약 63.2%인 632줄이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따로",
+   "role": "해 보기",
+   "title": "표본마다 트리를 따로 학습합니다",
+   "body": "뽑기를 처음부터 다시 하면 같은 1,000줄에서도 다른 표본이 나옵니다. 표본 100개를 만들어 각각 결정 트리를 한 그루씩 학습합니다.",
+   "takeaway": "두 표본의 처음 네 줄 번호를 비교하세요.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "at": "train",
+      "icon": "book-open",
+      "tab": "학습 세트",
+      "rows": [
+       "기록 1,000줄",
+       "줄 1, 2, 3, 4…",
+       "각각 1/1,000",
+       "같은 확률로 뽑기"
+      ],
+      "w": 147,
+      "rowMarked": [
+       0,
+       3
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "부트스트랩 표본",
+      "icon": "table",
+      "rows": [
+       "가 · 2, 2, 4, 1…",
+       "나 · 3, 1, 3, 4…",
+       "표본마다 따로 학습",
+       "100표본 → 100그루"
+      ],
+      "w": 154,
+      "rowMarked": [
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표본 100개로 100그루를 학습한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "투표",
+   "role": "해 보기",
+   "title": "각 트리의 답을 한데 모으는 방법이 배깅입니다",
+   "body": "부트스트랩 표본마다 학습한 모델의 답을 합치는 방법을 배깅이라고 합니다. 그림의 두 원판은 100그루를 답에 따라 나눈 것입니다. 분류에서는 더 많은 답을 고르고 회귀에서는 수치를 평균냅니다.",
+   "takeaway": "양쪽의 표 수를 더하고 아래 결과와 비교하세요.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "60"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "부트스트랩 표본",
+      "sub": "2, 2, 4… 한 그루씩",
+      "icon": "git-fork",
+      "state": null,
+      "nameShift": -16
+     },
+     "a": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "결정 트리",
+      "sub": "고장 60표",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "결정 트리",
+      "sub": "정상 40표",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "v": {
+      "type": "node",
+      "icon": "check",
+      "name": "배깅 · 고장 다수",
+      "sub": "회귀는 평균",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "v"
+      ],
+      "name": "배깅 · 표본마다 학습한 100그루 투표",
+      "room": 21,
+      "tone": "amber",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true
+     },
+     "va": {
+      "from": "a",
+      "to": "v",
+      "relation": true
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true
+     },
+     "vb": {
+      "from": "b",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "60표가 40표보다 많아 고장으로 분류한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "후보",
+   "role": "해 보기",
+   "title": "질문을 고를 때마다 후보 특징도 뽑습니다",
+   "body": "어느 표본에서나 진동이 가장 좋은 질문이라면 트리들이 비슷해집니다. 질문을 고를 때마다 무작위로 뽑은 특징 일부만 후보로 줍니다. 예를 들어 한쪽에는 온도만 주면 진동을 고를 수 없습니다.",
+   "takeaway": "표본의 줄을 뽑는 일과 질문의 후보를 뽑는 일을 구분하세요.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "부트스트랩 표본",
+      "sub": "질문마다 특징 일부",
+      "icon": "check",
+      "state": "marked",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "결정 트리",
+      "sub": "고장 60표",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "결정 트리",
+      "sub": "정상 40표",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "v": {
+      "type": "node",
+      "icon": "check",
+      "name": "배깅 · 고장 다수",
+      "sub": "회귀는 평균",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "v"
+      ],
+      "name": "배깅 · 표본마다 학습한 100그루 투표",
+      "room": 21,
+      "tone": "amber",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true
+     },
+     "va": {
+      "from": "a",
+      "to": "v",
+      "relation": true
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true
+     },
+     "vb": {
+      "from": "b",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "후보를 다르게 주면 서로 다른 질문을 고를 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "숲",
+   "role": "답",
+   "title": "두 번의 무작위 선택으로 트리를 덜 닮게 합니다",
+   "body": "결정 트리의 배깅에 질문마다 특징 일부를 뽑는 방법을 더한 모델이 무작위 숲입니다. 같은 방향으로 틀리는 트리들만 모으면 평균을 내도 그 오차가 남기 쉽습니다.",
+   "takeaway": "구역 이름에서 배깅에 더한 일을 확인하세요.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "node",
+      "name": "부트스트랩 표본",
+      "sub": "질문마다 특징 일부",
+      "icon": "check",
+      "state": "marked",
+      "nameShift": -16
+     },
+     "a": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "결정 트리",
+      "sub": "고장 60표",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "결정 트리",
+      "sub": "정상 40표",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "v": {
+      "type": "node",
+      "icon": "check",
+      "name": "배깅 · 고장 다수",
+      "sub": "회귀는 평균",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "zone": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "v"
+      ],
+      "name": "무작위 숲 · 배깅 + 질문마다 특징 일부 → 덜 닮게",
+      "room": 21,
+      "tone": "teal",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true
+     },
+     "va": {
+      "from": "a",
+      "to": "v",
+      "relation": true
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true
+     },
+     "vb": {
+      "from": "b",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "무작위 숲은 매 질문의 특징 후보를 달리해 트리끼리 덜 닮게 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무관",
+   "role": "사례",
+   "title": "수량을 예측하는 트리 100그루를 봅니다",
+   "body": "회귀로 바꿔 하루 판매량을 예측합니다. 학습 기록을 바꿔 가며 재면 한 그루의 예측은 표준편차가 20개입니다. 서로 다른 트리의 예측이 무관하면 평균의 표준편차는 20을 100의 제곱근으로 나눈 값입니다.",
+   "takeaway": "가로축의 0은 상관 계수입니다.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "2.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 318,
+      "h": 173,
+      "facing": "viewer",
+      "plot": {
+       "title": "100그루 평균의 표준편차 · 덜 닮을수록 감소",
+       "x": {
+        "name": "상관",
+        "min": 0,
+        "max": 2,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "0",
+         "1": "0.3",
+         "2": "0.6"
+        }
+       },
+       "y": {
+        "name": "수량 예측 · 한 그루 20개",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           2.0
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "a": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "한 그루",
+      "sub": "표준편차 20개",
+      "nameSide": "left",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "배깅 · 100그루 평균",
+      "sub": "회귀 · 표준편차",
+      "nameSide": "right",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "v": {
+      "type": "node",
+      "icon": "check",
+      "name": "부트스트랩 표본",
+      "sub": "6.4 흔들리는 몫",
+      "nameSide": "below",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "reg": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "v"
+      ],
+      "name": "무작위 숲 · 배깅 + 질문마다 특징 일부 → 덜 닮게",
+      "room": 21,
+      "tone": "teal",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     },
+     "va": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     },
+     "vb": {
+      "from": "v",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상관 계수 0이면 100그루 평균의 표준편차는 2개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상관",
+   "role": "사례",
+   "title": "함께 흔들리는 몫은 남습니다",
+   "body": "모든 쌍의 상관 계수가 같다고 합시다. 한 그루의 분산 400에 그 계수를 곱한 몫은 남고 나머지만 100으로 나뉩니다. 0.3이면 120 + 280 ÷ 100 = 122.8입니다. 제곱근은 약 11.1입니다.",
+   "takeaway": "같은 100그루인데 두 막대 높이가 다릅니다.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "11.1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 318,
+      "h": 173,
+      "facing": "viewer",
+      "plot": {
+       "title": "100그루 평균의 표준편차 · 덜 닮을수록 감소",
+       "x": {
+        "name": "상관",
+        "min": 0,
+        "max": 2,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "0",
+         "1": "0.3",
+         "2": "0.6"
+        }
+       },
+       "y": {
+        "name": "수량 예측 · 한 그루 20개",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           2.0
+          ],
+          [
+           1,
+           11.1
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "a": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "한 그루",
+      "sub": "표준편차 20개",
+      "nameSide": "left",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "배깅 · 100그루 평균",
+      "sub": "회귀 · 표준편차",
+      "nameSide": "right",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "v": {
+      "type": "node",
+      "icon": "check",
+      "name": "부트스트랩 표본",
+      "sub": "6.4 흔들리는 몫",
+      "nameSide": "below",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "reg": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "v"
+      ],
+      "name": "무작위 숲 · 배깅 + 질문마다 특징 일부 → 덜 닮게",
+      "room": 21,
+      "tone": "teal",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     },
+     "va": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     },
+     "vb": {
+      "from": "v",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상관 계수 0.3이면 평균의 표준편차는 약 11.1개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "트리가 덜 닮을수록 평균이 덜 흔들립니다",
+   "body": "상관 계수가 0.6이면 분산은 240 + 160 ÷ 100 = 241.6입니다. 표준편차는 약 15.5개입니다. 같은 수를 모아도 함께 움직이는 정도가 작아야 6.4에서 본 학습 기록에 따라 흔들리는 몫을 더 줄입니다.",
+   "takeaway": "세 막대를 한 그루의 20개와 비교하세요.",
+   "chips": [
+    [
+     "줄 수",
+     "1,000"
+    ],
+    [
+     "트리",
+     "100"
+    ],
+    [
+     "관찰",
+     "15.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 318,
+      "h": 173,
+      "facing": "viewer",
+      "plot": {
+       "title": "100그루 평균의 표준편차 · 덜 닮을수록 감소",
+       "x": {
+        "name": "상관",
+        "min": 0,
+        "max": 2,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "0",
+         "1": "0.3",
+         "2": "0.6"
+        }
+       },
+       "y": {
+        "name": "수량 예측 · 한 그루 20개",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           2.0
+          ],
+          [
+           1,
+           11.1
+          ],
+          [
+           2,
+           15.5
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "a": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "한 그루",
+      "sub": "표준편차 20개",
+      "nameSide": "left",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "git-fork",
+      "name": "배깅 · 100그루 평균",
+      "sub": "회귀 · 표준편차",
+      "nameSide": "right",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "v": {
+      "type": "node",
+      "icon": "check",
+      "name": "부트스트랩 표본",
+      "sub": "6.4 흔들리는 몫",
+      "nameSide": "below",
+      "nameGap": 22,
+      "state": "marked"
+     },
+     "reg": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "v"
+      ],
+      "name": "무작위 숲 · 배깅 + 질문마다 특징 일부 → 덜 닮게",
+      "room": 21,
+      "tone": "teal",
+      "cut": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     },
+     "va": {
+      "from": "v",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "b",
+      "to": "s",
+      "relation": true
+     },
+     "vb": {
+      "from": "v",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "무작위 숲은 표본과 특징 후보를 달리한다. 트리끼리 덜 닮으면 평균의 분산이 더 작아진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "screen", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"train": [0, -22], "s": [0, 0], "a": [0, -11], "b": [11, 0], "v": [11, -11]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

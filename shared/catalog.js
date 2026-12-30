@@ -8069,6 +8069,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "machine-learning/decision-tree"
+            },
+            {
+              "id": "51",
+              "ref": "machine-learning/random-forest"
             }
           ]
         }
@@ -28769,6 +28773,23 @@ const courseCatalog = {
             "algorithms/binary-trees"
           ],
           "page": "machine-learning/decision-tree.html"
+        },
+        {
+          "id": "random-forest",
+          "title": "무작위 숲",
+          "titleEn": "Random forest",
+          "question": "기록 몇 줄만 바뀌어도 결정 트리 모양이 크게 달라진다면, 트리 100그루를 따로 학습해 투표하게 하면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/decision-tree",
+            "machine-learning/bias-variance",
+            "machine-learning/holdout-test",
+            "math/sampling-bias",
+            "math/variance",
+            "math/correlation",
+            "math/lln-clt"
+          ],
+          "page": "machine-learning/random-forest.html"
         }
       ]
     },
@@ -31263,6 +31284,7 @@ const courseCatalog = {
     "machine-learning/svm-margin": "machine-learning",
     "machine-learning/kernel-trick": "machine-learning",
     "machine-learning/decision-tree": "machine-learning",
+    "machine-learning/random-forest": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
