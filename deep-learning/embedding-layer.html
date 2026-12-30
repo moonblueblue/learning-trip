@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="온라인 서점의 책 5만 권을 신경망 입력으로 넣을 때, 원-핫 인코딩으로 5만 칸을 쓰는 것과 책마다 수 16개짜리 벡터를 두는 것은 무엇이 다를까요?">
+<title>임베딩 층</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bd9836e8a018635b"></script>
+<script defer blocking="render" src="./embedding-layer.en.js?v=7d2f6182c690aa9e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 임베딩</p>
+    <h1>임베딩 층</h1>
+    <p>온라인 서점의 책 5만 권을 신경망 입력으로 넣을 때, 원-핫 인코딩으로 5만 칸을 쓰는 것과 책마다 수 16개짜리 벡터를 두는 것은 무엇이 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">책 번호로 한 줄 읽기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">책 번호로 한 줄 읽기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/embedding-layer.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 둘째 줄을 고른다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "온라인 서점의 책 5만 권을 신경망 입력으로 넣을 때, 원-핫 인코딩으로 5만 칸을 쓰는 것과 책마다 수 16개짜리 벡터를 두는 것은 무엇이 다를까요?",
+ "terms": [
+  {
+   "term": "임베딩",
+   "meaning": "책 하나에 배정한 짧은 벡터",
+   "step": 5
+  },
+  {
+   "term": "임베딩 층",
+   "meaning": "번호로 벡터를 꺼내는 층",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서점 책 5만 권",
+   "role": "문제",
+   "title": "책 한 권에 몇 칸이 필요할까요?",
+   "body": "온라인 서점에서 책 한 권을 원-핫 인코딩으로 나타냅니다. 5만 칸 중 책 번호에 해당하는 한 칸만 1입니다. 첫 층 뉴런이 128개라면 가중치는 몇 개일까요? 그림에는 처음 세 칸과 행렬의 왼쪽 위만 보입니다.",
+   "takeaway": "책 2번에서 1인 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "서점 책 5만 권"
+    ],
+    [
+     "조건",
+     "50,000 × 128"
+    ],
+    [
+     "확인",
+     "가중치 몇 개?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "원-핫 인코딩",
+      "sub": "책 2번 · 앞 세 칸",
+      "icon": "toggle-left",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       1
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "가중치 행렬",
+      "sub": "50,000 × 128",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "곱의 결과",
+      "sub": "앞 세 수",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [],
+      "tone": "gray",
+      "cellW": 3.8,
+      "cellSize": 19
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 칸만 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "완전 연결층",
+   "role": "해 보기",
+   "title": "둘째 줄만 곱에 남습니다",
+   "body": "입력 한 칸마다 가중치 128개가 있어 총 640만 개입니다. 첫 열에서 입력과 가중치를 짝지으면 0과 1, 1과 4, 0과 7입니다. 보이지 않는 나머지 줄도 0을 곱합니다.",
+   "takeaway": "파란 줄 첫 수에만 1을 곱하세요.",
+   "chips": [
+    [
+     "대상",
+     "완전 연결층"
+    ],
+    [
+     "조건",
+     "뉴런 128개"
+    ],
+    [
+     "확인",
+     "6,400,000개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "원-핫 인코딩",
+      "sub": "책 2번 · 앞 세 칸",
+      "icon": "toggle-left",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       1
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "가중치 행렬 둘째 줄",
+      "sub": "50,000 × 128",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "sky"
+        },
+        {
+         "value": "8",
+         "colour": "sky"
+        },
+        {
+         "value": "5",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "곱의 결과",
+      "sub": "앞 세 수",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [],
+      "tone": "gray",
+      "cellW": 3.8,
+      "cellSize": 19
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가중치 640만 개 중 한 줄을 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "행렬 곱",
+   "role": "해 보기",
+   "title": "곱셈과 한 줄 선택은 같습니다",
+   "body": "첫 열의 곱을 더하면 0 더하기 4 더하기 0입니다. 다음 두 열도 둘째 줄의 8과 5만 남습니다. 이렇게 얻는 수 128개는 책 번호로 둘째 줄을 바로 읽은 결과와 같습니다.",
+   "takeaway": "파란 줄과 곱의 결과를 나란히 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "행렬 곱"
+    ],
+    [
+     "조건",
+     "0 + 4 + 0 = 4"
+    ],
+    [
+     "확인",
+     "둘째 줄 그대로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "name": "원-핫 인코딩",
+      "sub": "책 2번 · 앞 세 칸",
+      "icon": "toggle-left",
+      "nameSide": "below",
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       1
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "가중치 행렬 둘째 줄",
+      "sub": "50,000 × 128",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "sky"
+        },
+        {
+         "value": "8",
+         "colour": "sky"
+        },
+        {
+         "value": "5",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "곱의 결과",
+      "sub": "앞 세 수 4·8·5",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "4",
+       "8",
+       "5"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19,
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "4",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "곱하면 둘째 줄의 4와 8과 5가 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짧은 줄",
+   "role": "해 보기",
+   "title": "줄마다 수를 열여섯 개만 둡니다",
+   "body": "이번에는 책마다 16개씩 따로 학습할 행렬을 만듭니다. 책 번호로 한 줄을 읽으면 5만 칸을 펼칠 필요가 없습니다. 128개에서 일부를 잘라 온 것이 아니므로 첫 세 수도 달라집니다.",
+   "takeaway": "살구색 줄의 2와 5와 4를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "짧은 줄"
+    ],
+    [
+     "조건",
+     "50,000 × 16"
+    ],
+    [
+     "확인",
+     "800,000개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "book",
+      "name": "책 2번",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "가중치 행렬",
+      "sub": "50,000 × 16",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "skin"
+        },
+        {
+         "value": "5",
+         "colour": "skin"
+        },
+        {
+         "value": "4",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "꺼낸 줄",
+      "sub": "앞 세 수 2·5·4",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "5",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19,
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "5만 줄에 16개씩 총 80만 개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "임베딩",
+   "role": "답",
+   "title": "번호로 벡터를 꺼냅니다",
+   "body": "책을 나타내는 짧은 벡터를 임베딩이라고 합니다. 번호를 받아 그 줄을 꺼내는 부분이 임베딩 층입니다. 줄을 바로 읽으면 곱셈이 줄고 줄을 짧게 잡으면 가중치 수도 줄어듭니다.",
+   "takeaway": "점선 안의 둘째 줄과 오른쪽 세 수를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "임베딩"
+    ],
+    [
+     "조건",
+     "책 번호 2"
+    ],
+    [
+     "확인",
+     "16개 중 앞 3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "book",
+      "name": "책 2번",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "번호로 고른 줄",
+      "sub": "50,000 × 16",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "임베딩",
+      "sub": "앞 세 수 2·5·4",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "2",
+       "5",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "임베딩 층",
+      "around": [
+       "b"
+      ],
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "2번 책의 임베딩은 둘째 줄이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "역전파",
+   "role": "사례",
+   "title": "책을 나타내는 수도 배웁니다",
+   "body": "책 2번만 쓴 예시로 역전파를 합니다. 둘째 줄 첫 수의 기울기가 음수 1이고 학습률이 1이면 2에서 음수 1을 빼서 3이 됩니다. 이 예시에서는 다른 기울기는 모두 0입니다.",
+   "takeaway": "주황색 3과 앞 단계의 2를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "역전파"
+    ],
+    [
+     "조건",
+     "기울기 −1 · 학습률 1"
+    ],
+    [
+     "확인",
+     "2 − (−1) = 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "book",
+      "name": "책 2번",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "수정한 둘째 줄",
+      "sub": "50,000 × 16",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "orange"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "임베딩",
+      "sub": "앞 세 수 3·5·4",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "5",
+       "4"
+      ],
+      "marked": [
+       0
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "임베딩 층",
+      "around": [
+       "b"
+      ],
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "둘째 줄 첫 수가 2에서 3으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "특징 해싱",
+   "role": "사례",
+   "title": "두 책의 줄이 겹칠까요?",
+   "body": "특징 해싱으로 5만 칸을 16칸으로 줄이면 2번과 3번이 같은 칸에 들어갈 수 있습니다. 여기서는 책마다 줄을 따로 배정합니다. 2번의 첫 수를 3으로 고쳐도 3번은 여전히 7로 시작합니다.",
+   "takeaway": "둘째 줄의 3과 초록 셋째 줄의 7을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "특징 해싱"
+    ],
+    [
+     "조건",
+     "5만 칸에서 16칸"
+    ],
+    [
+     "확인",
+     "해싱 2·3 같은 칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "book",
+      "name": "책 3번",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "번호로 고른 줄",
+      "sub": "50,000 × 16",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "임베딩",
+      "sub": "앞 세 수 7·1·6",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "7",
+       "1",
+       "6"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "임베딩 층",
+      "around": [
+       "b"
+      ],
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "7",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "3번 책은 셋째 줄을 따로 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 비교",
+   "role": "정리",
+   "title": "곱셈과 가중치 수를 구분합니다",
+   "body": "원-핫 벡터로 곱해도 한 줄만 남습니다. 책 번호로 바로 꺼내고 그 줄의 길이를 16으로 정하면 가중치 수가 8분의 1이 됩니다. 두 수는 각각 첫 행렬만 센 것이며 다음 층은 제외했습니다.",
+   "takeaway": "2번 책에서 바뀐 첫 수를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "크기 비교"
+    ],
+    [
+     "조건",
+     "128개씩 640만"
+    ],
+    [
+     "확인",
+     "16개씩 80만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "book",
+      "name": "책 2번",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "번호로 고른 줄",
+      "sub": "50,000 × 16",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-row",
+      "name": "임베딩",
+      "sub": "앞 세 수 3·5·4",
+      "icon": "arrow-up-right",
+      "nameSide": "below",
+      "cells": [
+       "3",
+       "5",
+       "4"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "tone": "green",
+      "cellW": 3.8,
+      "cellSize": 19,
+      "reveal": [
+       0
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "임베딩 층",
+      "around": [
+       "b"
+      ],
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "id": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "out": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "5만 칸을 128개에 연결하면 640만 개이고 책마다 16개씩 학습하면 80만 개다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["book", "slots-grid", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -22.25], "b": [0, 0], "c": [17.4, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.76});
+</script>
+</body>
+</html>
