@@ -9566,6 +9566,19 @@ const courseCatalog = {
               "ref": "robotics/dead-reckoning"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "이동·잡기·짜임",
+          "titleEn": "Mobility, grasp & architecture",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "40",
+              "ref": "robotics/differential-drive"
+            }
+          ]
         }
       ]
     },
@@ -33978,6 +33991,21 @@ const courseCatalog = {
           "page": "robotics/statics.html"
         },
         {
+          "id": "differential-drive",
+          "title": "차동 구동",
+          "titleEn": "Differential drive",
+          "question": "두 바퀴 청소기가 왼쪽 바퀴를 0.4 m/s, 오른쪽을 0.6 m/s 로 돌리면 어디로 가고, 바로 옆으로 30 cm 비키려면 왜 그 자리에서 옆으로 갈 수 없을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/angular-velocity",
+            "robotics/configuration-dof",
+            "robotics/dead-reckoning",
+            "robotics/feedback-control",
+            "ai-search-reasoning/csp"
+          ],
+          "page": "robotics/differential-drive.html"
+        },
+        {
           "id": "pid-control",
           "title": "PID 제어",
           "titleEn": "PID",
@@ -36131,6 +36159,7 @@ const courseCatalog = {
     "robotics/pid-control": "robotics",
     "robotics/force-impedance-control": "robotics",
     "robotics/dead-reckoning": "robotics",
+    "robotics/differential-drive": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",

@@ -1,0 +1,2412 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 바퀴 청소기가 왼쪽 바퀴를 0.4 m/s, 오른쪽을 0.6 m/s 로 돌리면 어디로 가고, 바로 옆으로 30 cm 비키려면 왜 그 자리에서 옆으로 갈 수 없을까요?">
+<title>차동 구동</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f85f2eb409258bd2"></script>
+<script defer blocking="render" src="./differential-drive.en.js?v=697075fc6a69162e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 바퀴와 손: 이동 로봇과 잡기</p>
+    <h1>차동 구동</h1>
+    <p>두 바퀴 청소기가 왼쪽 바퀴를 0.4 m/s, 오른쪽을 0.6 m/s 로 돌리면 어디로 가고, 바로 옆으로 30 cm 비키려면 왜 그 자리에서 옆으로 갈 수 없을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 바퀴로 가고 돌기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 바퀴로 가고 돌기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/differential-drive.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 바퀴 사이 0.5 m, 휘어 간 반지름 0.5 m, 세 자세, 길 따라가기의 계수 2는 이 레슨이 만든 예다. 방향이 기울 때 v를 높이는 것은 계획한 길을 따라 늘 초속 0.5 m로 나아가게 하려는 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "두 바퀴 청소기가 왼쪽 바퀴를 0.4 m/s, 오른쪽을 0.6 m/s 로 돌리면 어디로 가고, 바로 옆으로 30 cm 비키려면 왜 그 자리에서 옆으로 갈 수 없을까요?",
+ "terms": [
+  {
+   "term": "차동 구동",
+   "meaning": "두 바퀴를 따로 굴려, 두 속도의 평균으로 앞뒤로 가고 차로 방향을 바꾸는 바퀴 짜임.",
+   "step": 4
+  },
+  {
+   "term": "비홀로노믹 제약 조건",
+   "meaning": "바퀴가 옆으로 안 미끄러지는 것처럼, 순간의 속도는 묶지만 갈 수 있는 자세는 묶지 않는 조건.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옆 30 cm",
+   "role": "문제",
+   "title": "두 바퀴로 옆에 갈 수 있을까요",
+   "body": "두 바퀴 청소기의 왼쪽 바퀴는 초속 0.4 m, 오른쪽은 0.6 m로 돕니다. 이대로 두면 어디로 갈까요? 또 바로 옆으로 30 cm 비켜야 한다면 그 자리에서 옆으로 갈 수 있을까요?",
+   "takeaway": "화면에서 지금 자리와 옆 30 cm 자리를 찾아보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "0.4 · 0.6"
+    ],
+    [
+     "움직임",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-vacuum",
+      "name": "로봇청소기",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "방바닥",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -0.5,
+        "max": 1.5,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.35,
+        "max": 0.65,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true,
+         "tag": "지금 자리"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           0.3
+          ]
+         ],
+         "tone": "amber",
+         "mark": "diamond",
+         "reveal": true,
+         "tag": "옆 30 cm ?"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "옆 30 cm",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "청소기가 옆 30 cm 자리로 바로 갈 수 있는지 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 속도",
+   "role": "해 보기",
+   "title": "두 바퀴가 같으면 곧게 갑니다",
+   "body": "두 바퀴가 모두 초속 0.5 m로 돌면 가운데도 초속 0.5 m로 갑니다. 앞으로 가는 속도 v는 두 바퀴 속도의 평균입니다. 속도 차가 없어 방향은 바뀌지 않습니다. 2초 뒤 1 m 앞에 있습니다.",
+   "takeaway": "두 바퀴에서 나온 화살표가 어디서 끝나는지 보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "0.5 · 0.5"
+    ],
+    [
+     "움직임",
+     "곧게"
+    ],
+    [
+     "결과",
+     "1 m 앞"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "왼 0.5 · 오른 0.5 m/s",
+       "v = (0.5 + 0.5) ÷ 2",
+       "= 0.5 m/s",
+       "2초 → 1 m"
+      ],
+      "w": 194,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "방바닥",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -0.5,
+        "max": 1.5,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.35,
+        "max": 0.65,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.09,
+           0.25
+          ],
+          [
+           0.09,
+           0.25
+          ],
+          [
+           0.0,
+           0.25
+          ],
+          [
+           0.0,
+           -0.25
+          ],
+          [
+           0.09,
+           -0.25
+          ],
+          [
+           -0.09,
+           -0.25
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "두 바퀴"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "2초 동안 간 길",
+         "arrow": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0.5 · 0.5",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 바퀴가 모두 0.5 m/s면 곧게 가서 2초 뒤 1 m 앞에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 속도",
+   "role": "해 보기",
+   "title": "속도가 다르면 원을 그립니다",
+   "body": "왼쪽 0.4, 오른쪽 0.6이면 v는 평균인 초속 0.5 m입니다. 도는 속도 ω는 두 속도의 차를 바퀴 사이 거리 b로 나눈 값입니다. b가 0.5 m라서 0.4 rad/s입니다. v를 ω로 나누면 원의 반지름 1.25 m가 나옵니다.",
+   "takeaway": "원의 가운데 높이와 노트의 반지름을 맞춰 보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "0.4 · 0.6"
+    ],
+    [
+     "움직임",
+     "원 돌기"
+    ],
+    [
+     "결과",
+     "반지름 1.25"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "v = (0.4 + 0.6) ÷ 2 = 0.5",
+       "ω = (0.6 − 0.4) ÷ 0.5",
+       "= 0.4 rad/s",
+       "반지름 0.5 ÷ 0.4 = 1.25"
+      ],
+      "w": 194,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "방바닥",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -2.2,
+        "max": 2.2,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.35,
+        "max": 2.65,
+        "ticks": [
+         0,
+         1.25,
+         2.5
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.09,
+           0.25
+          ],
+          [
+           0.09,
+           0.25
+          ],
+          [
+           0.0,
+           0.25
+          ],
+          [
+           0.0,
+           -0.25
+          ],
+          [
+           0.09,
+           -0.25
+          ],
+          [
+           -0.09,
+           -0.25
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "두 바퀴"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.025,
+           0.0002
+          ],
+          [
+           0.05,
+           0.001
+          ],
+          [
+           0.075,
+           0.0022
+          ],
+          [
+           0.0999,
+           0.004
+          ],
+          [
+           0.1248,
+           0.0062
+          ],
+          [
+           0.1496,
+           0.009
+          ],
+          [
+           0.1744,
+           0.0122
+          ],
+          [
+           0.1991,
+           0.016
+          ],
+          [
+           0.2238,
+           0.0202
+          ],
+          [
+           0.2483,
+           0.0249
+          ],
+          [
+           0.2728,
+           0.0301
+          ],
+          [
+           0.2971,
+           0.0358
+          ],
+          [
+           0.3214,
+           0.042
+          ],
+          [
+           0.3454,
+           0.0487
+          ],
+          [
+           0.3694,
+           0.0558
+          ],
+          [
+           0.3932,
+           0.0635
+          ],
+          [
+           0.4169,
+           0.0716
+          ],
+          [
+           0.4403,
+           0.0801
+          ],
+          [
+           0.4637,
+           0.0892
+          ],
+          [
+           0.4868,
+           0.0987
+          ],
+          [
+           0.5097,
+           0.1086
+          ],
+          [
+           0.5324,
+           0.1191
+          ],
+          [
+           0.5549,
+           0.1299
+          ],
+          [
+           0.5772,
+           0.1413
+          ],
+          [
+           0.5993,
+           0.153
+          ],
+          [
+           0.6211,
+           0.1652
+          ],
+          [
+           0.6427,
+           0.1779
+          ],
+          [
+           0.664,
+           0.1909
+          ],
+          [
+           0.685,
+           0.2044
+          ],
+          [
+           0.7058,
+           0.2183
+          ],
+          [
+           0.7263,
+           0.2327
+          ],
+          [
+           0.7465,
+           0.2474
+          ],
+          [
+           0.7664,
+           0.2625
+          ],
+          [
+           0.786,
+           0.278
+          ],
+          [
+           0.8053,
+           0.2939
+          ],
+          [
+           0.8242,
+           0.3102
+          ],
+          [
+           0.8429,
+           0.3269
+          ],
+          [
+           0.8612,
+           0.344
+          ],
+          [
+           0.8791,
+           0.3614
+          ],
+          [
+           0.8967,
+           0.3791
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "2초 동안 간 길",
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.8967,
+           0.3791
+          ],
+          [
+           1.0073,
+           0.5098
+          ],
+          [
+           1.099,
+           0.6544
+          ],
+          [
+           1.1701,
+           0.8102
+          ],
+          [
+           1.2192,
+           0.9742
+          ],
+          [
+           1.2454,
+           1.1434
+          ],
+          [
+           1.2483,
+           1.3146
+          ],
+          [
+           1.2278,
+           1.4846
+          ],
+          [
+           1.1842,
+           1.6501
+          ],
+          [
+           1.1184,
+           1.8082
+          ],
+          [
+           1.0317,
+           1.9558
+          ],
+          [
+           0.9255,
+           2.0902
+          ],
+          [
+           0.8021,
+           2.2088
+          ],
+          [
+           0.6635,
+           2.3094
+          ],
+          [
+           0.5125,
+           2.3901
+          ],
+          [
+           0.3519,
+           2.4494
+          ],
+          [
+           0.1847,
+           2.4863
+          ],
+          [
+           0.014,
+           2.4999
+          ],
+          [
+           -0.1569,
+           2.4901
+          ],
+          [
+           -0.3249,
+           2.457
+          ],
+          [
+           -0.4868,
+           2.4013
+          ],
+          [
+           -0.6395,
+           2.324
+          ],
+          [
+           -0.7803,
+           2.2265
+          ],
+          [
+           -0.9064,
+           2.1108
+          ],
+          [
+           -1.0155,
+           1.9788
+          ],
+          [
+           -1.1056,
+           1.8332
+          ],
+          [
+           -1.1749,
+           1.6766
+          ],
+          [
+           -1.2222,
+           1.5121
+          ],
+          [
+           -1.2466,
+           1.3426
+          ],
+          [
+           -1.2475,
+           1.1714
+          ],
+          [
+           -1.2251,
+           1.0017
+          ],
+          [
+           -1.1797,
+           0.8366
+          ],
+          [
+           -1.1121,
+           0.6793
+          ],
+          [
+           -1.0237,
+           0.5326
+          ],
+          [
+           -0.916,
+           0.3995
+          ],
+          [
+           -0.7912,
+           0.2823
+          ],
+          [
+           -0.6516,
+           0.1832
+          ],
+          [
+           -0.4997,
+           0.1042
+          ],
+          [
+           -0.3384,
+           0.0467
+          ],
+          [
+           -0.1708,
+           0.0117
+          ],
+          [
+           -0.0,
+           0.0
+          ]
+         ],
+         "tone": "sky",
+         "dash": "3 6",
+         "reveal": true,
+         "name": "그다음 길"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0.4 · 0.6",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "0.4와 0.6 m/s로 돌리면 0.5 m/s로 가며 0.4 rad/s로 돌아 반지름 1.25 m의 원을 그린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반대로 굴리기",
+   "role": "해 보기",
+   "title": "서로 반대로 굴리면 제자리에서 돕니다",
+   "body": "왼쪽은 뒤로 0.2, 오른쪽은 앞으로 0.2면 평균은 0이고 차는 0.4입니다. 그래서 가운데는 그대로 있고 초속 0.8 rad로 돕니다. 이렇게 두 바퀴를 따로 굴려 속도 차로 방향을 바꾸는 바퀴 짜임을 차동 구동이라고 합니다.",
+   "takeaway": "두 화살표가 어느 쪽으로 휘는지 보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "−0.2 · +0.2"
+    ],
+    [
+     "움직임",
+     "제자리 돌기"
+    ],
+    [
+     "결과",
+     "0.8 rad/s"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "v = (−0.2 + 0.2) ÷ 2 = 0",
+       "ω = (0.2 + 0.2) ÷ 0.5",
+       "= 0.8 rad/s",
+       "2초 → 약 92°"
+      ],
+      "w": 194,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "방바닥",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -0.6,
+        "max": 0.7,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.36,
+        "max": 0.36,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.09,
+           0.25
+          ],
+          [
+           0.09,
+           0.25
+          ],
+          [
+           0.0,
+           0.25
+          ],
+          [
+           0.0,
+           -0.25
+          ],
+          [
+           0.09,
+           -0.25
+          ],
+          [
+           -0.09,
+           -0.25
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "차동 구동"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.0,
+           -0.25
+          ],
+          [
+           0.0167,
+           -0.2494
+          ],
+          [
+           0.0332,
+           -0.2478
+          ],
+          [
+           0.0497,
+           -0.245
+          ],
+          [
+           0.0659,
+           -0.2412
+          ],
+          [
+           0.0818,
+           -0.2362
+          ],
+          [
+           0.0974,
+           -0.2303
+          ],
+          [
+           0.1125,
+           -0.2233
+          ],
+          [
+           0.1271,
+           -0.2153
+          ],
+          [
+           0.1412,
+           -0.2063
+          ],
+          [
+           0.1546,
+           -0.1965
+          ],
+          [
+           0.1673,
+           -0.1857
+          ],
+          [
+           0.1793,
+           -0.1742
+          ],
+          [
+           0.1905,
+           -0.1618
+          ],
+          [
+           0.2009,
+           -0.1488
+          ],
+          [
+           0.2104,
+           -0.1351
+          ],
+          [
+           0.2189,
+           -0.1208
+          ],
+          [
+           0.2265,
+           -0.1059
+          ],
+          [
+           0.233,
+           -0.0906
+          ],
+          [
+           0.2385,
+           -0.0749
+          ],
+          [
+           0.243,
+           -0.0588
+          ],
+          [
+           0.2464,
+           -0.0425
+          ],
+          [
+           0.2486,
+           -0.026
+          ],
+          [
+           0.2498,
+           -0.0094
+          ],
+          [
+           0.2499,
+           0.0073
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "2초 동안 간 길",
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.0,
+           0.25
+          ],
+          [
+           -0.0167,
+           0.2494
+          ],
+          [
+           -0.0332,
+           0.2478
+          ],
+          [
+           -0.0497,
+           0.245
+          ],
+          [
+           -0.0659,
+           0.2412
+          ],
+          [
+           -0.0818,
+           0.2362
+          ],
+          [
+           -0.0974,
+           0.2303
+          ],
+          [
+           -0.1125,
+           0.2233
+          ],
+          [
+           -0.1271,
+           0.2153
+          ],
+          [
+           -0.1412,
+           0.2063
+          ],
+          [
+           -0.1546,
+           0.1965
+          ],
+          [
+           -0.1673,
+           0.1857
+          ],
+          [
+           -0.1793,
+           0.1742
+          ],
+          [
+           -0.1905,
+           0.1618
+          ],
+          [
+           -0.2009,
+           0.1488
+          ],
+          [
+           -0.2104,
+           0.1351
+          ],
+          [
+           -0.2189,
+           0.1208
+          ],
+          [
+           -0.2265,
+           0.1059
+          ],
+          [
+           -0.233,
+           0.0906
+          ],
+          [
+           -0.2385,
+           0.0749
+          ],
+          [
+           -0.243,
+           0.0588
+          ],
+          [
+           -0.2464,
+           0.0425
+          ],
+          [
+           -0.2486,
+           0.026
+          ],
+          [
+           -0.2498,
+           0.0094
+          ],
+          [
+           -0.2499,
+           -0.0073
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "arrow": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "−0.2 · +0.2",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "−0.2와 +0.2 m/s로 돌리면 가운데는 그대로 있고 0.8 rad/s로 제자리에서 돈다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옆 속도",
+   "role": "해 보기",
+   "title": "옆으로 가는 속도는 늘 0입니다",
+   "body": "바퀴는 앞뒤로 구르지만 옆으로는 미끄러지지 않습니다. 앞에서 본 두 가지, 원 돌기와 제자리 돌기도 옆 속도는 0입니다. 이처럼 속도만 묶고 갈 수 있는 자세는 줄이지 않는 조건을 비홀로노믹 제약 조건이라고 합니다. 왜 자세는 줄지 않는지 다음에 봅니다.",
+   "takeaway": "옆으로 가기가 선 위에 있는지 보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "어떤 속도든"
+    ],
+    [
+     "움직임",
+     "옆으로 못 감"
+    ],
+    [
+     "결과",
+     "옆 속도 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "차동 구동 바퀴는",
+       "앞뒤로만 구름",
+       "→ 옆 속도 = 0",
+       "옆으로 바로 못 감 ✕"
+      ],
+      "w": 194,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "앞 속도 (m/s)",
+        "min": -0.6,
+        "max": 0.7,
+        "ticks": [
+         -0.5,
+         0,
+         0.5
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆 속도 (m/s)",
+        "min": -0.15,
+        "max": 0.45,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.55,
+           0
+          ],
+          [
+           0.65,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "비홀로노믹 제약 조건"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "green",
+         "mark": "round",
+         "reveal": true,
+         "name": "제자리 돎"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.5,
+           0
+          ]
+         ],
+         "tone": "green",
+         "mark": "square",
+         "reveal": true,
+         "name": "원을 돎"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           0.3
+          ]
+         ],
+         "tone": "red",
+         "mark": "diamond",
+         "reveal": true,
+         "tag": "옆으로 가기 ✕"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "옆 속도 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "할 수 있는 움직임은 모두 옆 속도 0인 선 위에 있고, 옆으로 가기는 선 밖이라 못 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "휘어서 가기",
+   "role": "답",
+   "title": "옆으로 못 가도 옆자리에는 갑니다",
+   "body": "앞으로 가며 왼쪽으로 휘었다가 오른쪽으로 되휘고, 곧게 뒤로 옵니다. 옆으로 미끄러진 적이 없는데 방향도 그대로 30 cm 옆에 섰습니다. 비홀로노믹 제약 조건은 순간의 속도만 막고 자세는 막지 않습니다.",
+   "takeaway": "출발에서 이어진 선을 따라 갔다가 점선으로 돌아오세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "다르게, 같게"
+    ],
+    [
+     "움직임",
+     "휘고 뒤로"
+    ],
+    [
+     "결과",
+     "옆 30 cm"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "비홀로노믹 제약 조건",
+       "옆 속도: 막힘 ✕",
+       "옆자리: 갈 수 있음 ✓",
+       "휘어 앞으로 → 뒤로"
+      ],
+      "w": 194,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -0.5,
+        "max": 1.5,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.35,
+        "max": 0.65,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.6241,
+           0.55
+          ],
+          [
+           0.8041,
+           0.55
+          ],
+          [
+           0.7141,
+           0.55
+          ],
+          [
+           0.7141,
+           0.05
+          ],
+          [
+           0.8041,
+           0.05
+          ],
+          [
+           0.6241,
+           0.05
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "차동 구동"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0199,
+           0.0004
+          ],
+          [
+           0.0397,
+           0.0016
+          ],
+          [
+           0.0595,
+           0.0036
+          ],
+          [
+           0.0792,
+           0.0063
+          ],
+          [
+           0.0988,
+           0.0099
+          ],
+          [
+           0.1182,
+           0.0142
+          ],
+          [
+           0.1374,
+           0.0193
+          ],
+          [
+           0.1564,
+           0.0251
+          ],
+          [
+           0.1752,
+           0.0317
+          ],
+          [
+           0.1936,
+           0.039
+          ],
+          [
+           0.2118,
+           0.0471
+          ],
+          [
+           0.2297,
+           0.0559
+          ],
+          [
+           0.2471,
+           0.0653
+          ],
+          [
+           0.2642,
+           0.0755
+          ],
+          [
+           0.2809,
+           0.0864
+          ],
+          [
+           0.2971,
+           0.0979
+          ],
+          [
+           0.3129,
+           0.11
+          ],
+          [
+           0.3281,
+           0.1227
+          ],
+          [
+           0.3429,
+           0.1361
+          ],
+          [
+           0.3571,
+           0.15
+          ],
+          [
+           0.3712,
+           0.1639
+          ],
+          [
+           0.386,
+           0.1773
+          ],
+          [
+           0.4012,
+           0.19
+          ],
+          [
+           0.417,
+           0.2021
+          ],
+          [
+           0.4332,
+           0.2136
+          ],
+          [
+           0.4499,
+           0.2245
+          ],
+          [
+           0.467,
+           0.2347
+          ],
+          [
+           0.4844,
+           0.2441
+          ],
+          [
+           0.5023,
+           0.2529
+          ],
+          [
+           0.5205,
+           0.261
+          ],
+          [
+           0.5389,
+           0.2683
+          ],
+          [
+           0.5577,
+           0.2749
+          ],
+          [
+           0.5767,
+           0.2807
+          ],
+          [
+           0.5959,
+           0.2858
+          ],
+          [
+           0.6153,
+           0.2901
+          ],
+          [
+           0.6349,
+           0.2937
+          ],
+          [
+           0.6546,
+           0.2964
+          ],
+          [
+           0.6744,
+           0.2984
+          ],
+          [
+           0.6942,
+           0.2996
+          ],
+          [
+           0.7141,
+           0.3
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "간 길"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.714142842854285,
+           0.3
+          ],
+          [
+           0.12,
+           0.3
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 4",
+         "reveal": true,
+         "arrow": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true,
+         "name": "출발"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0.3
+          ]
+         ],
+         "tone": "green",
+         "mark": "diamond",
+         "reveal": true,
+         "name": "도착"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "휘고 뒤로",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "0.4와 0.6 m/s면 반지름 1.25 m 원을 돌고, 바퀴가 옆으로 안 미끄러져 바로 옆으로는 못 가지만 휘어 갔다 뒤로 오면 옆 30 cm에 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 자세",
+   "role": "사례",
+   "title": "돌고 가고 돌면 어느 자세든 됩니다",
+   "body": "가려는 자리를 보고 제자리에서 돌고, 곧게 가고, 다시 돌면 됩니다. A, B, C는 자리도 방향도 다르지만 같은 방법으로 모두 닿습니다. 도는 각과 갈 거리만 바꾸면 다른 자세도 마찬가지입니다.",
+   "takeaway": "노트의 A, B, C를 화면의 세 바퀴 짝과 맞춰 보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "돌고 곧게"
+    ],
+    [
+     "움직임",
+     "돌고 가고 돌기"
+    ],
+    [
+     "결과",
+     "세 자세 ✓"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "비홀로노믹 제약 조건",
+       "A: 0° · 1 m · 0°",
+       "B: 53° · 1 m · −23°",
+       "C: 143° · 1 m · 0°",
+       "→ 자세는 안 막음 ✓"
+      ],
+      "w": 194,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "방바닥",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -1.4,
+        "max": 1.5,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.35,
+        "max": 1.15,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.91,
+           0.25
+          ],
+          [
+           1.09,
+           0.25
+          ],
+          [
+           1.0,
+           0.25
+          ],
+          [
+           1.0,
+           -0.25
+          ],
+          [
+           1.09,
+           -0.25
+          ],
+          [
+           0.91,
+           -0.25
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "차동 구동"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.3971,
+           0.9715
+          ],
+          [
+           0.5529,
+           1.0615
+          ],
+          [
+           0.475,
+           1.0165
+          ],
+          [
+           0.725,
+           0.5835
+          ],
+          [
+           0.8029,
+           0.6285
+          ],
+          [
+           0.6471,
+           0.5385
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -0.878,
+           0.346
+          ],
+          [
+           -1.022,
+           0.454
+          ],
+          [
+           -0.95,
+           0.4
+          ],
+          [
+           -0.65,
+           0.8
+          ],
+          [
+           -0.722,
+           0.854
+          ],
+          [
+           -0.578,
+           0.746
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "곧게 간 길"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.6,
+           0.8
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.8,
+           0.6
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           1,
+           0
+          ]
+         ],
+         "tone": "green",
+         "mark": "round",
+         "reveal": true,
+         "tag": "A"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.6,
+           0.8
+          ]
+         ],
+         "tone": "green",
+         "mark": "round",
+         "reveal": true,
+         "tag": "B"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           -0.8,
+           0.6
+          ]
+         ],
+         "tone": "green",
+         "mark": "round",
+         "reveal": true,
+         "tag": "C"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "A · B · C",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "제자리 돌기와 곧게 가기만으로 자리와 방향이 다른 세 자세에 모두 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길 따라가기",
+   "role": "사례",
+   "title": "어긋남을 재어 v와 ω를 고칩니다",
+   "body": "계획한 길에서 0.3 m 옆에 있습니다. 옆으로 벗어난 만큼 y와 방향이 틀린 만큼 θ를 계속 재어, 그만큼 반대로 돌게 ω를 고칩니다. 방향이 기울면 v도 조금 높입니다. 되먹임 제어로 4초 뒤 0.03 m까지 다가갑니다.",
+   "takeaway": "1초마다 막대가 점선에서 얼마나 내려가는지 보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "재서 고침"
+    ],
+    [
+     "움직임",
+     "어긋남 고침"
+    ],
+    [
+     "결과",
+     "0.3→0.03 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "옆 y · 방향 θ를 잼",
+       "v = 0.5 ÷ cos θ",
+       "ω = −2y − 2θ",
+       "→ 차동 구동 두 바퀴로",
+       "비홀로노믹 제약 조건",
+       "→ 휘어서만 다가감"
+      ],
+      "w": 194
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "길에서 벗어남",
+       "legend": "near",
+       "x": {
+        "name": "시간 (초)",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆 y (m)",
+        "min": 0,
+        "max": 0.36,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.6,
+           0.3
+          ],
+          [
+           4.4,
+           0.3
+          ]
+         ],
+         "tone": "amber",
+         "dash": "7 4",
+         "reveal": true,
+         "name": "안 고침"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.22
+          ],
+          [
+           2,
+           0.12
+          ],
+          [
+           3,
+           0.06
+          ],
+          [
+           4,
+           0.03
+          ]
+         ],
+         "name": "재서 고침",
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "v · ω",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "재서 고치면 어긋남이 0.3에서 0.22, 0.12, 0.06, 0.03 m로 줄고, 고치지 않으면 0.3 m 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "속도 차로 돌고, 옆자리는 돌아서 갑니다",
+   "body": "차동 구동은 두 바퀴 속도의 평균으로 가고 차로 돕니다. 비홀로노믹 제약 조건 때문에 바로 옆으로는 못 가지만 어느 자세로든 갈 수 있습니다. 주차할 때 차를 앞뒤로 움직여 옆 칸에 넣는 것도 같은 까닭입니다.",
+   "takeaway": "노트의 두 이름을 화면의 바퀴와 길에서 찾아보세요.",
+   "chips": [
+    [
+     "두 바퀴 속도",
+     "평균과 차"
+    ],
+    [
+     "움직임",
+     "가고 돌기"
+    ],
+    [
+     "결과",
+     "어느 자세든 ✓"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "차동 구동",
+       "→ 평균으로 가고 차로 돎",
+       "비홀로노믹 제약 조건",
+       "→ 옆 속도만 0"
+      ],
+      "w": 194
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -0.5,
+        "max": 1.5,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.35,
+        "max": 0.65,
+        "ticks": [
+         0,
+         0.3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.6241,
+           0.55
+          ],
+          [
+           0.8041,
+           0.55
+          ],
+          [
+           0.7141,
+           0.55
+          ],
+          [
+           0.7141,
+           0.05
+          ],
+          [
+           0.8041,
+           0.05
+          ],
+          [
+           0.6241,
+           0.05
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "차동 구동"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.0,
+           0.0
+          ],
+          [
+           0.0199,
+           0.0004
+          ],
+          [
+           0.0397,
+           0.0016
+          ],
+          [
+           0.0595,
+           0.0036
+          ],
+          [
+           0.0792,
+           0.0063
+          ],
+          [
+           0.0988,
+           0.0099
+          ],
+          [
+           0.1182,
+           0.0142
+          ],
+          [
+           0.1374,
+           0.0193
+          ],
+          [
+           0.1564,
+           0.0251
+          ],
+          [
+           0.1752,
+           0.0317
+          ],
+          [
+           0.1936,
+           0.039
+          ],
+          [
+           0.2118,
+           0.0471
+          ],
+          [
+           0.2297,
+           0.0559
+          ],
+          [
+           0.2471,
+           0.0653
+          ],
+          [
+           0.2642,
+           0.0755
+          ],
+          [
+           0.2809,
+           0.0864
+          ],
+          [
+           0.2971,
+           0.0979
+          ],
+          [
+           0.3129,
+           0.11
+          ],
+          [
+           0.3281,
+           0.1227
+          ],
+          [
+           0.3429,
+           0.1361
+          ],
+          [
+           0.3571,
+           0.15
+          ],
+          [
+           0.3712,
+           0.1639
+          ],
+          [
+           0.386,
+           0.1773
+          ],
+          [
+           0.4012,
+           0.19
+          ],
+          [
+           0.417,
+           0.2021
+          ],
+          [
+           0.4332,
+           0.2136
+          ],
+          [
+           0.4499,
+           0.2245
+          ],
+          [
+           0.467,
+           0.2347
+          ],
+          [
+           0.4844,
+           0.2441
+          ],
+          [
+           0.5023,
+           0.2529
+          ],
+          [
+           0.5205,
+           0.261
+          ],
+          [
+           0.5389,
+           0.2683
+          ],
+          [
+           0.5577,
+           0.2749
+          ],
+          [
+           0.5767,
+           0.2807
+          ],
+          [
+           0.5959,
+           0.2858
+          ],
+          [
+           0.6153,
+           0.2901
+          ],
+          [
+           0.6349,
+           0.2937
+          ],
+          [
+           0.6546,
+           0.2964
+          ],
+          [
+           0.6744,
+           0.2984
+          ],
+          [
+           0.6942,
+           0.2996
+          ],
+          [
+           0.7141,
+           0.3
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "간 길"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.714142842854285,
+           0.3
+          ],
+          [
+           0.12,
+           0.3
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 4",
+         "reveal": true,
+         "arrow": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true,
+         "name": "출발"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0.3
+          ]
+         ],
+         "tone": "green",
+         "mark": "diamond",
+         "reveal": true,
+         "name": "도착"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "두 이름",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "차동 구동은 평균으로 가고 차로 돌며, 바로 옆으로는 못 가도 어느 자세로든 돌아서 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["robot-vacuum", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 24.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
