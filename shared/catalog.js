@@ -8573,6 +8573,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "deep-learning/pretrained-vision-transfer"
+            },
+            {
+              "id": "42",
+              "ref": "deep-learning/multitask-learning"
             }
           ]
         }
@@ -31158,6 +31162,20 @@ const courseCatalog = {
             "machine-learning/imbalanced-data"
           ],
           "page": "deep-learning/pretrained-vision-transfer.html"
+        },
+        {
+          "id": "multitask-learning",
+          "title": "다중 과제 학습",
+          "titleEn": "Multitask learning",
+          "question": "부품 사진 신경망이 '불량인가'만 배울 때와, 같은 앞쪽 층으로 '어느 부품인가'·'어느 기계에서 나왔나'까지 함께 배울 때, 불량 판정은 어느 쪽이 더 나을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/output-layer",
+            "deep-learning/cross-entropy",
+            "machine-learning/hyperparameters"
+          ],
+          "page": "deep-learning/multitask-learning.html"
         }
       ]
     },
@@ -34786,6 +34804,7 @@ const courseCatalog = {
     "deep-learning/sequence-models": "deep-learning",
     "deep-learning/rnn-hidden-state": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
+    "deep-learning/multitask-learning": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
