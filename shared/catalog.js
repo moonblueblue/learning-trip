@@ -7096,6 +7096,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "devops/chaos-engineering"
+            },
+            {
+              "id": "60",
+              "ref": "devops/readiness-review"
             }
           ]
         },
@@ -7107,15 +7111,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/throughput"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/instability"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26305,6 +26309,23 @@ const courseCatalog = {
             "math/experiments"
           ],
           "page": "devops/chaos-engineering.html"
+        },
+        {
+          "id": "readiness-review",
+          "title": "운영 준비 검토",
+          "titleEn": "Readiness review",
+          "question": "새 '단체 주문' 기능을 공개하기 전, 손님이 몰려도 버틸지 무엇을 점검표로 확인해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/chaos-engineering",
+            "devops/staged-rollout",
+            "devops/hide-unfinished",
+            "devops/slo",
+            "devops/on-call",
+            "software-engineering/performance-testing",
+            "server-cloud/capacity"
+          ],
+          "page": "devops/readiness-review.html"
         }
       ]
     },
@@ -31158,6 +31179,7 @@ const courseCatalog = {
     "devops/overload-ops": "devops",
     "devops/restore-drills": "devops",
     "devops/chaos-engineering": "devops",
+    "devops/readiness-review": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
