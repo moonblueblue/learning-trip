@@ -8877,6 +8877,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "computer-vision/camera-time-split"
+            },
+            {
+              "id": "51",
+              "ref": "computer-vision/face-recognition-surveillance"
             }
           ]
         }
@@ -32132,6 +32136,24 @@ const courseCatalog = {
           "page": "computer-vision/nonmaximum-suppression.html"
         },
         {
+          "id": "face-recognition-surveillance",
+          "title": "안면 인식",
+          "titleEn": "Face recognition",
+          "question": "회사 출입문 카메라가 얼굴로 직원 1,000명 가운데 누구인지 찾아 문을 여는 것과, 휴대폰이 주인 한 사람인지만 확인하는 것은 남에게 잘못 열어 줄 확률이 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/where-vision",
+            "computer-vision/bounding-box",
+            "deep-learning/embedding-space",
+            "machine-learning/curse-of-dimensionality",
+            "math/independence",
+            "computing-basics/personal-data",
+            "computing-basics/authentication",
+            "deep-learning/embedding-layer"
+          ],
+          "page": "computer-vision/face-recognition-surveillance.html"
+        },
+        {
           "id": "monocular-depth",
           "title": "사진 한 장의 깊이",
           "titleEn": "Monocular depth",
@@ -35761,6 +35783,7 @@ const courseCatalog = {
     "computer-vision/structure-from-motion": "computer-vision",
     "computer-vision/monocular-depth": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
+    "computer-vision/face-recognition-surveillance": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
