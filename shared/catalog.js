@@ -8966,6 +8966,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "ai-systems/experiment-tracking"
+            },
+            {
+              "id": "8",
+              "ref": "ai-systems/model-registry"
             }
           ]
         }
@@ -31481,6 +31485,19 @@ const courseCatalog = {
             "machine-learning/future-leakage"
           ],
           "page": "ai-systems/point-in-time-join.html"
+        },
+        {
+          "id": "model-registry",
+          "title": "모델 레지스트리",
+          "titleEn": "Model registry",
+          "question": "판매 모델의 판이 37개나 쌓였는데, 오늘 밤 가게 앱이 불러 갈 모델은 어느 것이고 그것이 어떤 데이터로 만들어졌는지 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/experiment-tracking",
+            "database/audit-lineage",
+            "software-engineering/software-lifecycle"
+          ],
+          "page": "ai-systems/model-registry.html"
         }
       ]
     },
@@ -33166,6 +33183,7 @@ const courseCatalog = {
     "ai-systems/feature-store": "ai-systems",
     "ai-systems/point-in-time-join": "ai-systems",
     "ai-systems/natural-labels": "ai-systems",
-    "ai-systems/experiment-tracking": "ai-systems"
+    "ai-systems/experiment-tracking": "ai-systems",
+    "ai-systems/model-registry": "ai-systems"
   }
 };
