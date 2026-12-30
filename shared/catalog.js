@@ -8125,6 +8125,19 @@ const courseCatalog = {
               "ref": "machine-learning/hierarchical-clustering"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "시계열 예측",
+          "titleEn": "Time series",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "55",
+              "ref": "machine-learning/time-series-patterns"
+            }
+          ]
         }
       ]
     },
@@ -29017,6 +29030,19 @@ const courseCatalog = {
             "math/trees-math"
           ],
           "page": "machine-learning/hierarchical-clustering.html"
+        },
+        {
+          "id": "time-series-patterns",
+          "title": "시계열의 추세와 계절성",
+          "titleEn": "Trend and seasonality",
+          "question": "아이스크림 가게의 2년 치 하루 판매를 날짜 순서대로 그리면, 들쭉날쭉한 선 속에 어떤 되풀이와 흐름이 보일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/ml-workflow",
+            "machine-learning/examples-features-labels",
+            "machine-learning/explore-data"
+          ],
+          "page": "machine-learning/time-series-patterns.html"
         }
       ]
     },
@@ -31653,6 +31679,7 @@ const courseCatalog = {
     "machine-learning/k-means": "machine-learning",
     "machine-learning/mixture-em": "machine-learning",
     "machine-learning/hierarchical-clustering": "machine-learning",
+    "machine-learning/time-series-patterns": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
