@@ -7084,6 +7084,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "devops/overload-ops"
+            },
+            {
+              "id": "58",
+              "ref": "devops/restore-drills"
             }
           ]
         },
@@ -7095,15 +7099,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/throughput"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/instability"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -8394,10 +8398,14 @@ const courseCatalog = {
             },
             {
               "id": "12",
-              "ref": "robotics/angular-velocity"
+              "ref": "robotics/frame-chain"
             },
             {
               "id": "13",
+              "ref": "robotics/angular-velocity"
+            },
+            {
+              "id": "14",
               "ref": "robotics/rotation-representations"
             }
           ]
@@ -8410,19 +8418,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "robotics/friction"
             }
           ]
@@ -26185,6 +26193,21 @@ const courseCatalog = {
             "kubernetes/hpa"
           ],
           "page": "devops/overload-ops.html"
+        },
+        {
+          "id": "restore-drills",
+          "title": "복구 훈련",
+          "titleEn": "Restore drills",
+          "question": "지난 분기 복원 연습에서 주문 DB 를 되살리는 데 2시간이 걸렸다면, 오늘 사고에서 되살릴까 기다릴까를 무엇으로 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/postmortem",
+            "storage/rpo-rto",
+            "storage/restore-test",
+            "server-cloud/disaster-recovery",
+            "server-cloud/regions-zones"
+          ],
+          "page": "devops/restore-drills.html"
         }
       ]
     },
@@ -29479,6 +29502,21 @@ const courseCatalog = {
             "robotics/motors-gears"
           ],
           "page": "robotics/friction.html"
+        },
+        {
+          "id": "frame-chain",
+          "title": "동차 변환 행렬",
+          "titleEn": "Homogeneous transformation matrix",
+          "question": "로봇 머리의 카메라가 '앞으로 0.5 m, 왼쪽으로 0.1 m' 에서 컵을 봤다면, 방 지도에서 컵은 어디에 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/rigid-body-pose",
+            "math/rotation-translation",
+            "math/matrices",
+            "computer-vision/camera-matrix",
+            "computer-vision/calibration-distortion"
+          ],
+          "page": "robotics/frame-chain.html"
         }
       ]
     },
@@ -30899,6 +30937,7 @@ const courseCatalog = {
     "devops/learning-culture": "devops",
     "devops/toil": "devops",
     "devops/overload-ops": "devops",
+    "devops/restore-drills": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
@@ -31124,6 +31163,7 @@ const courseCatalog = {
     "robotics/configuration-space": "robotics",
     "robotics/workspace-redundancy": "robotics",
     "robotics/rigid-body-pose": "robotics",
+    "robotics/frame-chain": "robotics",
     "robotics/angular-velocity": "robotics",
     "robotics/rotation-representations": "robotics",
     "robotics/mass-acceleration": "robotics",
