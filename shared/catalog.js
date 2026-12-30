@@ -6842,6 +6842,10 @@ const courseCatalog = {
             {
               "id": "74",
               "ref": "kubernetes/admission-webhooks"
+            },
+            {
+              "id": "75",
+              "ref": "kubernetes/capstone-design"
             }
           ]
         }
@@ -26258,6 +26262,32 @@ const courseCatalog = {
             "network/ack-retransmit"
           ],
           "page": "kubernetes/admission-webhooks.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "클러스터 설계 과제",
+          "titleEn": "Cluster design project",
+          "question": "배달 앱의 주문·결제·DB 를 한 클러스터에 올리는 설계서가 '가용 영역 하나가 꺼져도 주문 접수', '판을 바꾸는 동안 실패한 주문 0', '결제 팀 밖에서는 결제 Secret 을 못 읽음'을 비롯한 점검표 열 줄을 모두 통과할까요?",
+          "format": "과제",
+          "requires": [
+            "kubernetes/tags-digests",
+            "kubernetes/probes",
+            "kubernetes/rolling-update",
+            "kubernetes/services",
+            "kubernetes/ingress",
+            "kubernetes/network-policies",
+            "kubernetes/storage-classes",
+            "kubernetes/statefulset",
+            "kubernetes/resource-requests",
+            "kubernetes/resource-limits",
+            "kubernetes/qos-classes",
+            "kubernetes/topology-spread",
+            "kubernetes/rbac",
+            "kubernetes/service-accounts",
+            "kubernetes/pod-security",
+            "kubernetes/drain-disruptions"
+          ],
+          "page": "kubernetes/capstone-design.html"
         }
       ]
     },
@@ -33564,6 +33594,7 @@ const courseCatalog = {
     "kubernetes/ha-control-plane": "kubernetes",
     "kubernetes/custom-resources": "kubernetes",
     "kubernetes/admission-webhooks": "kubernetes",
+    "kubernetes/capstone-design": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
