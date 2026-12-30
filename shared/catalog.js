@@ -6827,6 +6827,19 @@ const courseCatalog = {
               "ref": "kubernetes/ha-control-plane"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "넓히기와 졸업 과제",
+          "titleEn": "Extending",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "73",
+              "ref": "kubernetes/admission-webhooks"
+            }
+          ]
         }
       ]
     },
@@ -26125,6 +26138,21 @@ const courseCatalog = {
             "security/certificates"
           ],
           "page": "kubernetes/upgrades.html"
+        },
+        {
+          "id": "admission-webhooks",
+          "title": "어드미션 웹훅",
+          "titleEn": "Admission webhook",
+          "question": "'team' 레이블이 없는 파드는 거절하고 모든 파드에 로그 사이드카를 저절로 끼워 넣으려면, API 서버의 어느 단계에 무엇을 붙여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-access",
+            "kubernetes/labels-selectors",
+            "kubernetes/init-sidecar",
+            "network/safe-idempotent",
+            "network/ack-retransmit"
+          ],
+          "page": "kubernetes/admission-webhooks.html"
         }
       ]
     },
@@ -33175,6 +33203,7 @@ const courseCatalog = {
     "kubernetes/upgrades": "kubernetes",
     "kubernetes/etcd-backup": "kubernetes",
     "kubernetes/ha-control-plane": "kubernetes",
+    "kubernetes/admission-webhooks": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
