@@ -8868,6 +8868,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "computer-vision/monocular-depth"
+            },
+            {
+              "id": "51",
+              "ref": "computer-vision/point-clouds-voxels"
             }
           ]
         },
@@ -8879,19 +8883,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/demographic-error-rates"
             }
           ]
@@ -32263,6 +32267,19 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "computer-vision/demographic-error-rates.html"
+        },
+        {
+          "id": "point-clouds-voxels",
+          "title": "점구름과 복셀",
+          "titleEn": "Point clouds and voxels",
+          "question": "14.1~14.4 의 방법으로 되찾은 방이나 성당의 3D 모양을 컴퓨터에 담아 두려면, 어떤 꼴로 적을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/monocular-depth",
+            "computer-vision/stereo-depth-cues",
+            "computer-vision/structure-from-motion"
+          ],
+          "page": "computer-vision/point-clouds-voxels.html"
         }
       ]
     },
@@ -35851,6 +35868,7 @@ const courseCatalog = {
     "computer-vision/epipolar-block-matching": "computer-vision",
     "computer-vision/structure-from-motion": "computer-vision",
     "computer-vision/monocular-depth": "computer-vision",
+    "computer-vision/point-clouds-voxels": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "computer-vision/lighting-pair-first-failure": "computer-vision",
     "computer-vision/face-recognition-surveillance": "computer-vision",
