@@ -9555,6 +9555,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "robotics/force-impedance-control"
+            },
+            {
+              "id": "40",
+              "ref": "robotics/control-period-latency"
             }
           ]
         },
@@ -9566,7 +9570,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "robotics/dead-reckoning"
             }
           ]
@@ -9579,7 +9583,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "robotics/differential-drive"
             }
           ]
@@ -33995,6 +33999,22 @@ const courseCatalog = {
           "page": "robotics/statics.html"
         },
         {
+          "id": "control-period-latency",
+          "title": "제어 주기",
+          "titleEn": "Control period",
+          "question": "1초에 1 m 를 달리는 로봇이 50 ms 늦게 온 카메라 영상으로 판단한다면, 얼마나 지난 바깥을 보는 걸까요? 관절 제어와 길 계획은 이런 늦음을 똑같이 견딜까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/sense-plan-act",
+            "robotics/feedback-control",
+            "os/realtime",
+            "os/os-kinds",
+            "computer-architecture/latency-numbers",
+            "computing-basics/units"
+          ],
+          "page": "robotics/control-period-latency.html"
+        },
+        {
           "id": "differential-drive",
           "title": "차동 구동",
           "titleEn": "Differential drive",
@@ -36178,6 +36198,7 @@ const courseCatalog = {
     "robotics/pid-control": "robotics",
     "robotics/feedforward-computed-torque": "robotics",
     "robotics/force-impedance-control": "robotics",
+    "robotics/control-period-latency": "robotics",
     "robotics/dead-reckoning": "robotics",
     "robotics/differential-drive": "robotics",
     "llm-agents/inverted-index": "llm-agents",
