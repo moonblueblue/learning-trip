@@ -8192,6 +8192,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "machine-learning/rolling-origin-validation"
+            },
+            {
+              "id": "64",
+              "ref": "machine-learning/smoothing-arima"
             }
           ]
         },
@@ -8203,35 +8207,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "machine-learning/sliced-evaluation"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "machine-learning/fairness-metrics"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "machine-learning/counterfactual-fairness"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "machine-learning/training-data-rights"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "machine-learning/explain-decision"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "machine-learning/static-dynamic-training"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "machine-learning/demand-distribution-shift"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "machine-learning/seeds-repeated-runs"
             }
           ]
@@ -8297,6 +8301,10 @@ const courseCatalog = {
             },
             {
               "id": "10",
+              "ref": "deep-learning/output-layer"
+            },
+            {
+              "id": "11",
               "ref": "deep-learning/entropy"
             }
           ]
@@ -8309,7 +8317,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -29544,6 +29552,21 @@ const courseCatalog = {
           "page": "machine-learning/rolling-origin-validation.html"
         },
         {
+          "id": "smoothing-arima",
+          "title": "지수 평활과 ARIMA",
+          "titleEn": "Exponential smoothing and ARIMA",
+          "question": "최근 날에 더 큰 무게를 주는 평균으로 예측하는 방법과, '오늘 − 7일 전'처럼 빼서 줄을 평평하게 만든 뒤 예측하는 방법은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/seasonal-autocorrelation",
+            "machine-learning/time-series-patterns",
+            "machine-learning/moving-average-smoothing",
+            "math/sums",
+            "ai-search-reasoning/state-estimation"
+          ],
+          "page": "machine-learning/smoothing-arima.html"
+        },
+        {
           "id": "seeds-repeated-runs",
           "title": "난수 시드와 반복 실험",
           "titleEn": "Random seeds and repeated runs",
@@ -29718,6 +29741,24 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "deep-learning/layer-matrix.html"
+        },
+        {
+          "id": "output-layer",
+          "title": "출력층과 로짓",
+          "titleEn": "Output layer and logits",
+          "question": "손글씨 숫자 신경망의 마지막 층이 '0'~'9' 갈래마다 점수 하나씩 10개를 낸다면 이를 어떻게 확률로 바꾸고, 같은 신경망으로 '내일 판매 개수'를 맞히려면 마지막 층을 어떻게 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/layer-matrix",
+            "deep-learning/activation-neuron",
+            "machine-learning/multiclass-softmax",
+            "machine-learning/logistic-log-loss",
+            "machine-learning/squared-error",
+            "machine-learning/feature-scaling",
+            "machine-learning/categorical-encoding",
+            "computing-basics/media"
+          ],
+          "page": "deep-learning/output-layer.html"
         },
         {
           "id": "depth-advantage",
@@ -32454,6 +32495,7 @@ const courseCatalog = {
     "machine-learning/seasonal-naive-demand": "machine-learning",
     "machine-learning/lag-rolling-features": "machine-learning",
     "machine-learning/rolling-origin-validation": "machine-learning",
+    "machine-learning/smoothing-arima": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
     "machine-learning/counterfactual-fairness": "machine-learning",
@@ -32471,6 +32513,7 @@ const courseCatalog = {
     "deep-learning/activation-neuron": "deep-learning",
     "deep-learning/layer-matrix": "deep-learning",
     "deep-learning/depth-advantage": "deep-learning",
+    "deep-learning/output-layer": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
