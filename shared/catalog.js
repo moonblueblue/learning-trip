@@ -8850,6 +8850,19 @@ const courseCatalog = {
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "책임과 졸업 과제",
+          "titleEn": "Responsible",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "46",
+              "ref": "computer-vision/camera-time-split"
+            }
+          ]
         }
       ]
     },
@@ -32017,6 +32030,21 @@ const courseCatalog = {
           "page": "computer-vision/video-compression.html"
         },
         {
+          "id": "camera-time-split",
+          "title": "카메라·날짜로 나누기",
+          "titleEn": "Splitting by camera and date",
+          "question": "공장 카메라 A 로 사흘 동안 1초마다 찍은 사진을 무작위로 섞어 학습 세트와 시험 세트로 나눴더니 시험 정확도가 99% 였는데, 새로 단 카메라 B 에서는 85% 였다면 무엇이 잘못됐을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/future-leakage",
+            "machine-learning/holdout-test",
+            "machine-learning/demand-distribution-shift",
+            "deep-learning/domain-adaptation",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "computer-vision/camera-time-split.html"
+        },
+        {
           "id": "camera-motion-optical-flow",
           "title": "배경 차감",
           "titleEn": "Background subtraction",
@@ -35655,6 +35683,7 @@ const courseCatalog = {
     "computer-vision/video-compression": "computer-vision",
     "computer-vision/action-recognition": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
+    "computer-vision/camera-time-split": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
