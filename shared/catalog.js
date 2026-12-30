@@ -9176,6 +9176,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "ai-systems/silent-failures"
+            },
+            {
+              "id": "13",
+              "ref": "ai-systems/detect-shift"
             }
           ]
         }
@@ -32299,6 +32303,26 @@ const courseCatalog = {
             "ai-systems/ml-system-tests"
           ],
           "page": "ai-systems/silent-failures.html"
+        },
+        {
+          "id": "detect-shift",
+          "title": "분포 변화 찾기",
+          "titleEn": "Detecting shifts",
+          "question": "지난달 학습 세트에서 기온 평균이 18 ℃ 였는데 이번 주 요청에서는 27 ℃ 라면, 분포가 '바뀌었다'고 언제 판정하고 무엇과 견줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/silent-failures",
+            "math/histograms",
+            "math/hypothesis-tests",
+            "math/variance",
+            "math/confidence-intervals",
+            "machine-learning/demand-distribution-shift",
+            "machine-learning/time-series-patterns",
+            "ai-systems/batch-vs-online",
+            "machine-learning/squared-error",
+            "machine-learning/holdout-test"
+          ],
+          "page": "ai-systems/detect-shift.html"
         }
       ]
     },
@@ -34023,6 +34047,7 @@ const courseCatalog = {
     "ai-systems/training-pipeline": "ai-systems",
     "ai-systems/ml-system-tests": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
-    "ai-systems/silent-failures": "ai-systems"
+    "ai-systems/silent-failures": "ai-systems",
+    "ai-systems/detect-shift": "ai-systems"
   }
 };
