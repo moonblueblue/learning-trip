@@ -9236,18 +9236,22 @@ const courseCatalog = {
             },
             {
               "id": "3",
-              "ref": "ai-systems/data-sources-flows"
+              "ref": "ai-systems/first-and-last"
             },
             {
               "id": "4",
-              "ref": "ai-systems/feature-store"
+              "ref": "ai-systems/data-sources-flows"
             },
             {
               "id": "5",
-              "ref": "ai-systems/point-in-time-join"
+              "ref": "ai-systems/feature-store"
             },
             {
               "id": "6",
+              "ref": "ai-systems/point-in-time-join"
+            },
+            {
+              "id": "7",
               "ref": "ai-systems/natural-labels"
             }
           ]
@@ -9260,19 +9264,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "ai-systems/experiment-tracking"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "ai-systems/model-registry"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "ai-systems/training-pipeline"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "ai-systems/ml-system-tests"
             }
           ]
@@ -9285,7 +9289,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9298,23 +9302,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -32842,6 +32846,20 @@ const courseCatalog = {
             "machine-learning/squared-error"
           ],
           "page": "ai-systems/what-to-watch.html"
+        },
+        {
+          "id": "first-and-last",
+          "title": "처음과 끝",
+          "titleEn": "First and last",
+          "question": "대화형 AI 앱에 질문하면 첫 글자는 0.5초 만에 뜨는데 마지막 글자는 10초 뒤에 나온다면, 이 앱은 빠른 걸까요, 느린 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/sequence-models",
+            "nlp-language-models/language-model",
+            "nlp-language-models/corpus-vocabulary",
+            "ai-systems/two-requests"
+          ],
+          "page": "ai-systems/first-and-last.html"
         }
       ]
     },
@@ -34579,6 +34597,7 @@ const courseCatalog = {
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
+    "ai-systems/first-and-last": "ai-systems",
     "ai-systems/data-sources-flows": "ai-systems",
     "ai-systems/feature-store": "ai-systems",
     "ai-systems/point-in-time-join": "ai-systems",
