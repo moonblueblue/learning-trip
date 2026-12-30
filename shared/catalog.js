@@ -8452,14 +8452,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "21",
-              "ref": "deep-learning/dropout"
+              "ref": "deep-learning/vanishing-exploding"
             },
             {
               "id": "22",
-              "ref": "deep-learning/data-augmentation"
+              "ref": "deep-learning/dropout"
             },
             {
               "id": "23",
+              "ref": "deep-learning/data-augmentation"
+            },
+            {
+              "id": "24",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8472,7 +8476,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8485,27 +8489,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8893,6 +8897,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
+            },
+            {
+              "id": "32",
+              "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
         }
@@ -30777,6 +30785,22 @@ const courseCatalog = {
             "machine-learning/minibatch-epoch"
           ],
           "page": "deep-learning/lr-schedule.html"
+        },
+        {
+          "id": "vanishing-exploding",
+          "title": "기울기 소실과 폭주",
+          "titleEn": "Vanishing and exploding gradients",
+          "question": "시그모이드 함수 뉴런을 20층 쌓았더니 출력층 가까운 가중치는 잘 바뀌는데 입력층 가까운 가중치는 거의 그대로라면, 무엇이 기울기를 막았을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/chain-rule-backprop",
+            "deep-learning/activation-neuron",
+            "deep-learning/output-layer",
+            "machine-learning/clipping",
+            "math/partial-gradient",
+            "math/vectors"
+          ],
+          "page": "deep-learning/vanishing-exploding.html"
         }
       ]
     },
@@ -31688,6 +31712,23 @@ const courseCatalog = {
             "ai-search-reasoning/sampling-inference"
           ],
           "page": "reinforcement-learning/importance-sampling.html"
+        },
+        {
+          "id": "off-policy-evaluation",
+          "title": "오프폴리시 정책 평가",
+          "titleEn": "Off-policy evaluation",
+          "question": "광고 문구를 고르는 사이트가 지금 쓰는 정책이 남긴 방문 기록만 들고, 새 정책을 사용자에게 내보내기 전에 그 성적을 미리 잴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/contextual-bandit",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/importance-sampling",
+            "reinforcement-learning/iterative-policy-evaluation",
+            "reinforcement-learning/policy-success-collision-seeds",
+            "reinforcement-learning/mdp-dynamics",
+            "math/confidence-intervals"
+          ],
+          "page": "reinforcement-learning/off-policy-evaluation.html"
         }
       ]
     },
@@ -34017,6 +34058,7 @@ const courseCatalog = {
     "deep-learning/adam": "deep-learning",
     "deep-learning/lr-schedule": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
+    "deep-learning/vanishing-exploding": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
@@ -34089,6 +34131,7 @@ const courseCatalog = {
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
+    "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
