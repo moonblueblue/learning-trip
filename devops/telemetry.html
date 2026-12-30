@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="주문 서비스가 내보내는 '1분 동안의 오류 수', '오류 한 줄의 기록', '요청 하나가 거친 길'은 각각 어떤 질문에 답할까요?">
+<title>원격 측정</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2496294d7d27f0d9"></script>
+<script defer blocking="render" src="./telemetry.en.js?v=c1c28bb8768f740b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 원격 측정과 관측 가능성</p>
+    <h1>원격 측정</h1>
+    <p>주문 서비스가 내보내는 '1분 동안의 오류 수', '오류 한 줄의 기록', '요청 하나가 거친 길'은 각각 어떤 질문에 답할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">7번 주문의 결제 실패</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">7번 주문의 결제 실패</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/devops/telemetry.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 분당 수치는 전체 주문 기준입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "주문 서비스가 내보내는 '1분 동안의 오류 수', '오류 한 줄의 기록', '요청 하나가 거친 길'은 각각 어떤 질문에 답할까요?",
+ "terms": [
+  {
+   "term": "원격 측정",
+   "meaning": "시스템이 내보낸 데이터를 밖에서 모으는 일",
+   "step": 5
+  },
+  {
+   "term": "계측",
+   "meaning": "데이터를 내도록 코드에 동작을 넣는 일",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 질문",
+   "role": "문제",
+   "title": "한 번의 실패로 빈도까지 알까요?",
+   "body": "7번 주문의 결제가 실패했습니다. 다른 주문도 자주 실패했는지, 그때 무슨 문구가 남았는지, 어디서 오래 기다렸는지 궁금합니다. 같은 결제 실패를 세 가지 기록으로 살펴봅니다.",
+   "takeaway": "7번 요청과 오른쪽 세 질문을 보세요.",
+   "chips": [
+    [
+     "조건",
+     "7번 주문"
+    ],
+    [
+     "관찰",
+     "결제 실패"
+    ],
+    [
+     "결과",
+     "세 질문"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "주문 코드",
+      "rows": [
+       "요청 7번",
+       "주문 받기",
+       "결제 기다리기",
+       "결제 실패"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 실패 기록",
+      "rows": [
+       "결제 실패",
+       "얼마나 자주?",
+       "무엇이 찍혔나?",
+       "어디서 지체?"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 실패에도 질문은 셋이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈도",
+   "role": "해 보기",
+   "title": "1분씩 끊어 실패를 셉니다",
+   "body": "주문 전체에서 1분 동안 결제가 실패한 횟수를 셉니다. 12시에는 1건, 다음 분에는 4건입니다. 시간에 따라 모은 수치인 메트릭으로 빈도를 알지만 네 건 각각의 문구는 알 수 없습니다.",
+   "takeaway": "같은 길이의 두 구간을 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "결제 실패"
+    ],
+    [
+     "관찰",
+     "얼마나 자주?"
+    ],
+    [
+     "결과",
+     "1건에서 4건"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "주문 코드",
+      "rows": [
+       "요청 7번",
+       "주문 받기",
+       "결제 기다리기",
+       "결제 실패"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 실패 기록",
+      "rows": [
+       "메트릭 · 1분씩",
+       "12:00 실패 1건",
+       "12:01 실패 4건",
+       "전체 주문에서 셈"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "메트릭은 얼마나 자주인지 보여 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사건",
+   "role": "해 보기",
+   "title": "한 줄에서 시각과 사건을 읽습니다",
+   "body": "네 건 중 7번 주문의 로그 한 줄에는 12시 1분 8초에 결제 응답 대기 시간이 초과됐다고 찍혔습니다. 이 한 줄에는 다른 세 건의 사정이나 전체 경로가 없습니다.",
+   "takeaway": "한 줄에 붙은 시각과 내용을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "결제 실패"
+    ],
+    [
+     "관찰",
+     "무엇이 찍혔나?"
+    ],
+    [
+     "결과",
+     "시간 초과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "주문 코드",
+      "rows": [
+       "요청 7번",
+       "주문 받기",
+       "결제 기다리기",
+       "결제 실패"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 실패 기록",
+      "rows": [
+       "로그 · 7번 결제",
+       "12:01:08 시간 초과",
+       "시각과 사건 한 줄",
+       "4건 중 한 건"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "로그는 무엇이 찍혔는지 보여 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경로",
+   "role": "답",
+   "title": "한 요청에서 오래 걸린 구간을 찾습니다",
+   "body": "7번 요청이 지나간 순서와 각 구간의 시간을 잇는 추적을 봅니다. 주문 처리 20밀리초 뒤 결제를 980밀리초 기다렸습니다. 이 예에서 두 구간은 겹치지 않아 총 1초입니다. 결제가 늦은 원인은 더 조사해야 합니다.",
+   "takeaway": "7번의 경로와 구간별 시간을 보세요.",
+   "chips": [
+    [
+     "조건",
+     "결제 실패"
+    ],
+    [
+     "관찰",
+     "어디서 지체?"
+    ],
+    [
+     "결과",
+     "결제 대기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "주문 코드",
+      "rows": [
+       "요청 7번",
+       "주문 받기",
+       "결제 기다리기",
+       "결제 실패"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "결제 실패 기록",
+      "rows": [
+       "추적 · 요청 7번",
+       "주문 → 결제 실패",
+       "주문 20ms",
+       "결제 대기 980ms"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "추적은 어디서 시간을 썼는지 보여 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수집",
+   "role": "사례",
+   "title": "세 갈래를 서비스 밖에서 모읍니다",
+   "body": "프로그램이 내보낸 데이터를 시스템 밖에서 모아 동작을 살피는 일을 원격 측정이라고 합니다. 분당 실패 수는 전체 주문에서, 한 줄과 경로는 7번에서 얻었습니다. 질문에 맞는 갈래부터 읽습니다.",
+   "takeaway": "세 질문과 기록을 한 표에서 짝지으세요.",
+   "chips": [
+    [
+     "조건",
+     "시스템 밖"
+    ],
+    [
+     "관찰",
+     "보내서 모음"
+    ],
+    [
+     "결과",
+     "원격 측정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "주문 코드",
+      "rows": [
+       "요청 7번",
+       "주문 받기",
+       "결제 기다리기",
+       "결제 실패"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원격 측정",
+      "rows": [
+       [
+        "메트릭 빈도",
+        "로그 사건",
+        "추적 위치"
+       ],
+       [
+        "4건/분",
+        "초과",
+        "결제"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "밖에 모은 세 기록이 다른 질문에 답한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "코드",
+   "role": "사례",
+   "title": "기록을 내도록 코드를 준비합니다",
+   "body": "실패할 때 수를 올리고 시각과 사건을 남기며 구간마다 시간을 재도록 코드에 넣는 일을 계측이라고 합니다. 코드를 이렇게 준비해야 밖에서 필요한 자료를 받을 수 있습니다. 라이브러리가 자동으로 넣기도 합니다.",
+   "takeaway": "코드에 넣는 일과 밖에서 모으는 일을 구별하세요.",
+   "chips": [
+    [
+     "조건",
+     "밖에서 수집"
+    ],
+    [
+     "관찰",
+     "코드에 추가"
+    ],
+    [
+     "결과",
+     "계측"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "계측",
+      "rows": [
+       "코드에 추가",
+       "실패 횟수 더하기",
+       "시각과 사건 기록",
+       "구간 시간 재기"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원격 측정",
+      "rows": [
+       [
+        "메트릭 빈도",
+        "로그 사건",
+        "추적 위치"
+       ],
+       [
+        "4건/분",
+        "초과",
+        "결제"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "계측은 데이터를 내도록 준비하는 일이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "중복",
+   "role": "사례",
+   "title": "받는 도구를 바꾸면 어디를 고칠까요?",
+   "body": "도구마다 전용 코드를 넣으면 같은 결제 실패를 여러 형식으로 내보내야 합니다. 새 도구가 필요할 때 주문 코드를 다시 고치는 비용이 듭니다.",
+   "takeaway": "두 도구에 맞춰 따로 쓰는 부분을 보세요.",
+   "chips": [
+    [
+     "조건",
+     "같은 실패"
+    ],
+    [
+     "관찰",
+     "두 형식"
+    ],
+    [
+     "결과",
+     "중복 작업"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "계측",
+      "rows": [
+       "코드에 추가",
+       "실패 횟수 더하기",
+       "시각과 사건 기록",
+       "구간 시간 재기"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원격 측정",
+      "rows": [
+       "도구마다 따로",
+       "가 전용 코드",
+       "나 전용 코드",
+       "교체 때 코드 수정"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "도구별 코드는 변경을 늘린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표준",
+   "role": "사례",
+   "title": "공통 규격으로 수집기에 보냅니다",
+   "body": "OpenTelemetry를 줄여 OTel이라고 합니다. 이 공통 체계로 계측한 뒤 전송 규약 OTLP로 수집기인 Collector에 보낼 수 있습니다. 수집기는 데이터를 받아 필요한 처리를 하고 여러 분석 도구에 전달합니다.",
+   "takeaway": "한 경로가 두 도구로 갈라지는 곳을 보세요.",
+   "chips": [
+    [
+     "조건",
+     "한 표준"
+    ],
+    [
+     "관찰",
+     "수집기"
+    ],
+    [
+     "결과",
+     "여러 도구"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "계측",
+      "rows": [
+       "코드에 추가",
+       "실패 횟수 더하기",
+       "시각과 사건 기록",
+       "구간 시간 재기"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원격 측정",
+      "rows": [
+       "OTel 공통 표준",
+       "OTLP로 전송",
+       "수집기 Collector",
+       "두 도구로 전달"
+      ],
+      "w": 166,
+      "rowGap": 0,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "공통 계측과 수집기로 중복을 줄인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "결제 실패에 맞는 기록을 고릅니다",
+   "body": "계측으로 데이터를 만들고 원격 측정으로 밖에서 모읍니다. 결제 실패 빈도는 메트릭, 기록된 사건은 로그, 7번 주문이 시간을 쓴 구간은 추적에서 찾습니다.",
+   "takeaway": "수치와 한 줄과 구간을 다시 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "빈도"
+    ],
+    [
+     "관찰",
+     "사건"
+    ],
+    [
+     "결과",
+     "경로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "code",
+      "tab": "계측",
+      "rows": [
+       "코드에 추가",
+       "실패 횟수 더하기",
+       "시각과 사건 기록",
+       "구간 시간 재기"
+      ],
+      "w": 166,
+      "rowGap": 0
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "원격 측정",
+      "rows": [
+       [
+        "메트릭 빈도",
+        "로그 사건",
+        "추적 위치"
+       ],
+       [
+        "4건/분",
+        "초과",
+        "결제"
+       ]
+      ]
+     }
+    },
+    "links": {
+     "cmp": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빈도와 사건과 경로를 구별한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 26]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.64});
+</script>
+</body>
+</html>
