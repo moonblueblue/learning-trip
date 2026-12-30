@@ -8407,14 +8407,22 @@ const courseCatalog = {
             },
             {
               "id": "16",
-              "ref": "deep-learning/momentum"
+              "ref": "deep-learning/gradient-check-autodiff"
             },
             {
               "id": "17",
-              "ref": "deep-learning/adam"
+              "ref": "deep-learning/momentum"
             },
             {
               "id": "18",
+              "ref": "deep-learning/adam"
+            },
+            {
+              "id": "19",
+              "ref": "deep-learning/lr-schedule"
+            },
+            {
+              "id": "20",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8427,15 +8435,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "21",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "20",
+              "id": "22",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "21",
+              "id": "23",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8448,7 +8456,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "24",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8461,23 +8469,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "25",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "24",
+              "id": "26",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "25",
+              "id": "27",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "26",
+              "id": "28",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "27",
+              "id": "29",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -30584,6 +30592,21 @@ const courseCatalog = {
           "page": "deep-learning/chain-rule-backprop.html"
         },
         {
+          "id": "gradient-check-autodiff",
+          "title": "자동 미분",
+          "titleEn": "Automatic differentiation",
+          "question": "가중치가 10만 개인 신경망의 기울기 벡터를 사람이 식을 풀지 않고 프로그램이 셈하게 하려면, 그리고 그 셈이 맞는지 어떻게 확인할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/chain-rule-backprop",
+            "deep-learning/computation-graph",
+            "deep-learning/training-step",
+            "math/rate-of-change",
+            "programming/libraries"
+          ],
+          "page": "deep-learning/gradient-check-autodiff.html"
+        },
+        {
           "id": "learned-filters",
           "title": "배운 합성곱 필터",
           "titleEn": "Learned filters",
@@ -30612,6 +30635,19 @@ const courseCatalog = {
             "machine-learning/hyperparameters"
           ],
           "page": "deep-learning/adam.html"
+        },
+        {
+          "id": "lr-schedule",
+          "title": "학습률 일정과 워밍업",
+          "titleEn": "Learning rate schedule and warmup",
+          "question": "학습 1만 걸음 내내 학습률을 0.001 로 두는 것과, 처음 500걸음은 0 에서 0.001 까지 천천히 올렸다가 그 뒤로 0 까지 줄이는 것은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/adam",
+            "machine-learning/learning-rate",
+            "machine-learning/minibatch-epoch"
+          ],
+          "page": "deep-learning/lr-schedule.html"
         }
       ]
     },
@@ -33777,8 +33813,10 @@ const courseCatalog = {
     "deep-learning/training-step": "deep-learning",
     "deep-learning/computation-graph": "deep-learning",
     "deep-learning/chain-rule-backprop": "deep-learning",
+    "deep-learning/gradient-check-autodiff": "deep-learning",
     "deep-learning/momentum": "deep-learning",
     "deep-learning/adam": "deep-learning",
+    "deep-learning/lr-schedule": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
