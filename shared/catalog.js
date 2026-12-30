@@ -9593,6 +9593,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "robotics/friction-cone-grip"
+            },
+            {
+              "id": "45",
+              "ref": "robotics/reactive-subsumption"
             }
           ]
         }
@@ -34113,6 +34117,20 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/friction-cone-grip.html"
+        },
+        {
+          "id": "reactive-subsumption",
+          "title": "포섭 구조",
+          "titleEn": "Subsumption",
+          "question": "벽에 닿으면 바로 도는 규칙만 가진 청소기와, 지도를 놓고 계획부터 세우는 청소기를 하나로 합치려면 어느 부분이 무엇을 맡아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/sense-plan-act",
+            "robotics/control-period-latency",
+            "robotics/motion-planning-problem",
+            "ai-intro/goal-based"
+          ],
+          "page": "robotics/reactive-subsumption.html"
         }
       ]
     },
@@ -36262,6 +36280,7 @@ const courseCatalog = {
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
     "robotics/friction-cone-grip": "robotics",
+    "robotics/reactive-subsumption": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
