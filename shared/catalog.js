@@ -8638,6 +8638,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "computer-vision/downsample-pyramid"
+            },
+            {
+              "id": "18",
+              "ref": "computer-vision/resize-padding-coordinates"
             }
           ]
         }
@@ -31145,6 +31149,19 @@ const courseCatalog = {
             "computing-basics/sound"
           ],
           "page": "computer-vision/downsample-pyramid.html"
+        },
+        {
+          "id": "resize-padding-coordinates",
+          "title": "크기와 좌표",
+          "titleEn": "Size and coordinates",
+          "question": "1,280 × 720 사진을 640 × 640 칸만 받는 신경망에 넣으려고 줄이고 위아래에 빈칸으로 패딩했다면, 사진 속 차를 둘러싼 네모의 좌표는 어떻게 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/downsample-pyramid",
+            "deep-learning/padding-stride",
+            "math/rotation-translation"
+          ],
+          "page": "computer-vision/resize-padding-coordinates.html"
         }
       ]
     },
@@ -34297,6 +34314,7 @@ const courseCatalog = {
     "computer-vision/sharpening": "computer-vision",
     "computer-vision/spatial-frequency": "computer-vision",
     "computer-vision/downsample-pyramid": "computer-vision",
+    "computer-vision/resize-padding-coordinates": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",

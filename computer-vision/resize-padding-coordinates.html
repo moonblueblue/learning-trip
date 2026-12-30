@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1,280 × 720 사진을 640 × 640 칸만 받는 신경망에 넣으려고 줄이고 위아래에 빈칸으로 패딩했다면, 사진 속 차를 둘러싼 네모의 좌표는 어떻게 바꿔야 할까요?">
+<title>크기와 좌표</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0e57f85db9bad9ad"></script>
+<script defer blocking="render" src="./resize-padding-coordinates.en.js?v=c064940fad8b306b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 사진을 옮기고 펴고 바꾸기: 기하 변환과 데이터 증강</p>
+    <h1>크기와 좌표</h1>
+    <p>1,280 × 720 사진을 640 × 640 칸만 받는 신경망에 넣으려고 줄이고 위아래에 빈칸으로 패딩했다면, 사진 속 차를 둘러싼 네모의 좌표는 어떻게 바꿔야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주차장 사진</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주차장 사진</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/resize-padding-coordinates.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 판의 수는 좌표나 길이이며 칸 넓이는 실제 크기를 나타내지 않습니다. 8단계는 다른 배율의 예입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "1,280 × 720 사진을 640 × 640 칸만 받는 신경망에 넣으려고 줄이고 위아래에 빈칸으로 패딩했다면, 사진 속 차를 둘러싼 네모의 좌표는 어떻게 바꿔야 할까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사진과 네모",
+   "role": "문제",
+   "title": "차를 둘러싼 네모는 어디로 갈까요?",
+   "body": "주차장 사진의 왼쪽 위에서 오른쪽으로 x를, 아래로 y를 잽니다. 차를 둘러싼 네모의 왼쪽 위가 (400, 300)이고 오른쪽 아래가 (600, 420)입니다. 가로 1280칸, 세로 720칸인 사진을 신경망이 받는 정사각형에 넣으면 두 점은 어디로 갈까요?",
+   "takeaway": "칸 판에서 윗줄과 아랫줄을 각각 한 점으로 읽으세요.",
+   "chips": [
+    [
+     "가로",
+     "1280"
+    ],
+    [
+     "세로",
+     "720"
+    ],
+    [
+     "확인",
+     "원본"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "400",
+         "colour": "orange"
+        },
+        {
+         "value": "300",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "600",
+         "colour": "orange"
+        },
+        {
+         "value": "420",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "원본 차 네모",
+      "sub": "왼쪽 위와 오른쪽 아래",
+      "nameSide": "below",
+      "colLabels": [
+       "x",
+       "y"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "왼쪽 위 기준"
+   },
+   "description": "차 네모의 두 점과 원본 1280 × 720, 신경망 입력 640 × 640이 주어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "절반",
+   "role": "해 보기",
+   "title": "긴 쪽부터 640칸에 맞춥니다",
+   "body": "가로를 1280칸에서 640칸으로 줄이면 배율은 640 ÷ 1280으로 0.5입니다. 차의 모양을 지키려고 세로에도 같은 배율을 씁니다. 사진의 세로는 720 × 0.5로 360칸이 됩니다.",
+   "takeaway": "두 줄의 가로와 세로가 모두 절반인지 확인하세요.",
+   "chips": [
+    [
+     "가로",
+     "640"
+    ],
+    [
+     "세로",
+     "360"
+    ],
+    [
+     "확인",
+     "× 0.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "1280",
+         "colour": "orange"
+        },
+        {
+         "value": "720",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "640",
+         "colour": "green"
+        },
+        {
+         "value": "360",
+         "colour": "green"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "원본과 절반",
+      "sub": "긴 쪽 640 ÷ 1280 = 0.5",
+      "nameSide": "below",
+      "colLabels": [
+       "폭",
+       "높이"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "두 방향 모두 절반"
+   },
+   "description": "가로와 세로에 0.5를 곱해 640 × 360을 얻는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈칸",
+   "role": "해 보기",
+   "title": "남은 280칸을 위아래로 나눕니다",
+   "body": "신경망이 받는 세로 640칸에서 사진의 360칸을 빼면 280칸이 남습니다. 가운데에 사진을 놓고 위아래에 140칸씩 패딩합니다. 위에 넣은 빈칸만큼 사진의 모든 점이 아래로 밀립니다.",
+   "takeaway": "가운데 사진과 위아래 빈칸의 수를 더하세요.",
+   "chips": [
+    [
+     "가로",
+     "640"
+    ],
+    [
+     "세로",
+     "640"
+    ],
+    [
+     "확인",
+     "+140"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "140",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "360",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "140",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "위·사진·아래",
+      "sub": "(640 − 360) ÷ 2 = 140",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "줄 수를 적은 판"
+   },
+   "description": "위 140칸, 사진 360칸, 아래 140칸을 더해 640칸이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가로 좌표",
+   "role": "해 보기",
+   "title": "가로에는 빈칸이 없습니다",
+   "body": "차 네모의 두 점으로 돌아갑니다. 왼쪽에 붙인 빈칸이 없으니 x에 0.5만 곱합니다. 왼쪽 끝 400은 200으로, 오른쪽 끝 600은 300으로 옮겨집니다.",
+   "takeaway": "한 줄씩 원래 x와 새 x를 비교하세요.",
+   "chips": [
+    [
+     "가로",
+     "640"
+    ],
+    [
+     "세로",
+     "640"
+    ],
+    [
+     "확인",
+     "x × 0.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "400",
+         "colour": "orange"
+        },
+        {
+         "value": "200",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "600",
+         "colour": "orange"
+        },
+        {
+         "value": "300",
+         "colour": "green"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "가로 두 끝",
+      "sub": "x × 0.5",
+      "nameSide": "below",
+      "colLabels": [
+       "x",
+       "새"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "가로 좌표만"
+   },
+   "description": "두 점의 x는 400에서 200으로, 600에서 300으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세로 좌표",
+   "role": "해 보기",
+   "title": "세로는 줄인 다음 140칸을 더합니다",
+   "body": "위쪽 끝의 y는 300 × 0.5로 150입니다. 여기에 위쪽 패딩 140을 더하면 290입니다. 아래쪽 끝도 420을 절반으로 줄여 210을 얻고 140을 더해 350이 됩니다.",
+   "takeaway": "가운데 열에서 마지막 열로 갈 때 늘어난 값을 찾으세요.",
+   "chips": [
+    [
+     "가로",
+     "640"
+    ],
+    [
+     "세로",
+     "640"
+    ],
+    [
+     "확인",
+     "y × 0.5 + 140"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "300",
+         "colour": "orange"
+        },
+        {
+         "value": "150",
+         "colour": "sky"
+        },
+        {
+         "value": "290",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "420",
+         "colour": "orange"
+        },
+        {
+         "value": "210",
+         "colour": "sky"
+        },
+        {
+         "value": "350",
+         "colour": "green"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "세로 두 끝",
+      "sub": "y × 0.5 + 140",
+      "nameSide": "below",
+      "colLabels": [
+       "y",
+       "",
+       "새 y"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "세로 좌표만"
+   },
+   "description": "두 y는 절반인 150과 210을 거쳐 290과 350이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 네모",
+   "role": "답",
+   "title": "두 열을 합치면 새 네모가 나옵니다",
+   "body": "윗줄의 x와 y를 짝지으면 왼쪽 위는 (200, 290)입니다. 아랫줄은 오른쪽 아래 (300, 350)입니다. 두 점의 차이를 구하면 가로 100칸, 세로 60칸입니다. 원래 네모의 200칸과 120칸이 모두 절반이 됐습니다.",
+   "takeaway": "두 점을 읽고 가로 길이와 세로 길이를 확인하세요.",
+   "chips": [
+    [
+     "가로",
+     "640"
+    ],
+    [
+     "세로",
+     "640"
+    ],
+    [
+     "확인",
+     "완성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "200",
+         "colour": "green"
+        },
+        {
+         "value": "290",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "300",
+         "colour": "green"
+        },
+        {
+         "value": "350",
+         "colour": "green"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "새 차 네모",
+      "sub": "x × 0.5, y × 0.5 + 140",
+      "nameSide": "below",
+      "colLabels": [
+       "x",
+       "y"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "크기 100 × 60"
+   },
+   "description": "새 차 네모는 (200, 290)에서 (300, 350)까지다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거꾸로",
+   "role": "사례",
+   "title": "신경망이 낸 점을 원본으로 돌립니다",
+   "body": "신경망이 낸 네모를 원본 사진에 표시하려면 마지막에 더한 값부터 뺍니다. x는 0.5로 나누고 y는 140을 뺀 뒤 0.5로 나눕니다. 윗줄에서 (290 − 140) ÷ 0.5를 계산하면 원래 y인 300이 나옵니다.",
+   "takeaway": "아랫줄도 같은 순서로 되돌려 보세요.",
+   "chips": [
+    [
+     "가로",
+     "1280"
+    ],
+    [
+     "세로",
+     "720"
+    ],
+    [
+     "확인",
+     "복원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "400",
+         "colour": "orange"
+        },
+        {
+         "value": "300",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "600",
+         "colour": "orange"
+        },
+        {
+         "value": "420",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "복원한 두 점",
+      "sub": "x ÷ 0.5, (y − 140) ÷ 0.5",
+      "nameSide": "below",
+      "colLabels": [
+       "x",
+       "y"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "원본으로 복귀"
+   },
+   "description": "140을 먼저 빼고 배율을 되돌리면 (400, 300)과 (600, 420)이 복원된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸 사이",
+   "role": "사례",
+   "title": "새 칸에서 원래 자리를 거꾸로 찾습니다",
+   "body": "사진을 줄이거나 늘릴 때도 새 칸마다 원래 자리를 찾습니다. 다른 배율에서 (10.5, 20.25)가 나왔다고 합시다. 좌우는 반씩, 위아래는 0.75와 0.25로 나눕니다. 위 두 칸에는 각각 0.5 × 0.75, 아래 두 칸에는 각각 0.5 × 0.25를 곱해 네 칸의 값을 더합니다. OpenCV에서는 INTER_LINEAR를 씁니다.",
+   "takeaway": "가까운 윗줄이 더 무거운지, 네 무게의 합이 1인지 보세요.",
+   "chips": [
+    [
+     "가로",
+     "—"
+    ],
+    [
+     "세로",
+     "—"
+    ],
+    [
+     "확인",
+     "무게"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "0.375",
+         "colour": "green"
+        },
+        {
+         "value": "0.375",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.125",
+         "colour": "sky"
+        },
+        {
+         "value": "0.125",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "새 칸마다 역산한 이웃 무게",
+      "sub": "(10.5, 20.25) INTER_LINEAR",
+      "nameSide": "below",
+      "colLabels": [
+       "10",
+       "11"
+      ],
+      "rowLabels": [
+       "20",
+       "21"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "네 값에 무게를 곱해 더함"
+   },
+   "description": "이웃 네 칸의 무게는 윗줄 0.375씩, 아랫줄 0.125씩이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모양 확인",
+   "role": "정리",
+   "title": "방향마다 배율을 달리하면 모양이 바뀝니다",
+   "body": "원본을 곧장 640 × 640으로 맞추면 차 네모의 가로는 100칸인데 세로는 약 107칸이 됩니다. 원래보다 가로가 눌려 보입니다. 반대로 사진을 640 × 180에 맞추면 네모의 높이가 원래의 4분의 1인 30칸이 되어 차가 납작해집니다. 신경망이 달라진 모양을 배우지 않도록 같은 배율로 줄이고 패딩합니다.",
+   "takeaway": "가로가 같은 세 네모에서 세로가 달라진 까닭을 짚어 보세요.",
+   "chips": [
+    [
+     "가로",
+     "640"
+    ],
+    [
+     "세로",
+     "640"
+    ],
+    [
+     "확인",
+     "비교"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "100",
+         "colour": "green"
+        },
+        {
+         "value": "60",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "100",
+         "colour": "orange"
+        },
+        {
+         "value": "107",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "100",
+         "colour": "sky"
+        },
+        {
+         "value": "30",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "wider": true,
+      "name": "배율을 따로 쓴 두 예와 패딩",
+      "sub": "신경망이 변한 모양을 배움",
+      "nameSide": "below",
+      "colLabels": [
+       "폭",
+       "높이"
+      ],
+      "rowLabels": [
+       "패딩",
+       "640×640",
+       "640×180"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실행 기록",
+      "icon": "file-text",
+      "rows": [
+       "사진 1280 × 720",
+       "신경망 640 × 640",
+       "위아래 패딩",
+       "차 네모 좌표 ?"
+      ],
+      "w": 175,
+      "rowGap": 3,
+      "rowMarked": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "640×180에 맞추면 납작"
+   },
+   "description": "패딩하면 100 × 60, 따로 맞추면 약 100 × 107로 모양이 다르다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 21.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
