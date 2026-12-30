@@ -6894,6 +6894,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "devops/ab-tests"
+            },
+            {
+              "id": "10",
+              "ref": "devops/capstone-incident"
             }
           ]
         },
@@ -6905,35 +6909,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "devops/branch-metrics"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "devops/release-branches"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "devops/everything-in-vcs"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "devops/contribution-flows"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "devops/ci-server"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "devops/broken-build"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "devops/deployment-pipeline"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "devops/hide-unfinished"
             }
           ]
@@ -6946,15 +6950,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "devops/artifacts"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "devops/promote-once"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "devops/vuln-response"
             }
           ]
@@ -6967,43 +6971,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "devops/cd-vs-deploy"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "devops/prod-like"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "devops/deploy-automation"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "devops/change-approval"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "devops/parallel-change"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "devops/staged-rollout"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "devops/canary"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "devops/blue-green"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "devops/dark-launch"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "devops/roll-back-or-forward"
             }
           ]
@@ -7016,19 +7020,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "devops/config-changes"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "devops/iac-review"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "devops/gitops"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "devops/secrets"
             }
           ]
@@ -7041,39 +7045,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "devops/monitoring"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "devops/black-white-box"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "devops/golden-signals"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "devops/latency-distributions"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "devops/telemetry"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/distributed-tracing"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/context-propagation"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/structured-logs"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/observability"
             }
           ]
@@ -7086,35 +7090,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/sli"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/slo"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/error-budget"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/alerts"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/on-call"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7127,43 +7131,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/incidents"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/command-post"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/narrow-down"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/postmortem"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/blameless"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/root-causes"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7176,23 +7180,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/toil"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7205,23 +7209,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "devops/throughput"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "devops/instability"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "devops/metric-pitfalls"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "devops/platform"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "devops/well-being"
             }
           ]
@@ -27242,6 +27246,28 @@ const courseCatalog = {
             "devops/cd-vs-deploy"
           ],
           "page": "devops/well-being.html"
+        },
+        {
+          "id": "capstone-incident",
+          "title": "사고 대응 과제",
+          "titleEn": "Incident response exercise",
+          "question": "그 변경이 손님 30% 까지 넓어진 뒤 결제 실패가 늘기 시작했다면, 경보부터 포스트모템까지 무엇이 저절로 일어나고 사람은 무엇을 판정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/staged-rollout",
+            "devops/roll-back-or-forward",
+            "devops/distributed-tracing",
+            "devops/slo-alerts",
+            "devops/on-call",
+            "devops/incidents",
+            "devops/incident-roles",
+            "devops/command-post",
+            "devops/mitigate-first",
+            "devops/narrow-down",
+            "devops/postmortem",
+            "devops/blameless"
+          ],
+          "page": "devops/capstone-incident.html"
         }
       ]
     },
@@ -33391,6 +33417,7 @@ const courseCatalog = {
     "devops/visual-wip": "devops",
     "devops/split-small": "devops",
     "devops/ab-tests": "devops",
+    "devops/capstone-incident": "devops",
     "devops/branch-metrics": "devops",
     "devops/release-branches": "devops",
     "devops/everything-in-vcs": "devops",
