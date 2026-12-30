@@ -9061,6 +9061,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "reinforcement-learning/lambda-return"
+            },
+            {
+              "id": "33",
+              "ref": "reinforcement-learning/eligibility-traces"
             }
           ]
         },
@@ -9072,7 +9076,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9085,15 +9089,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32459,6 +32463,19 @@ const courseCatalog = {
             "math/sums"
           ],
           "page": "reinforcement-learning/lambda-return.html"
+        },
+        {
+          "id": "eligibility-traces",
+          "title": "적격 흔적",
+          "titleEn": "Eligibility trace",
+          "question": "열쇠를 줍고 문 세 개를 지나 보물에 닿아 +1 을 받았다면, 그 순간 지나온 상태들에게 공을 얼마씩 나눠 주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/lambda-return",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/delayed-reward"
+          ],
+          "page": "reinforcement-learning/eligibility-traces.html"
         }
       ]
     },
@@ -34955,6 +34972,7 @@ const courseCatalog = {
     "reinforcement-learning/maximization-bias-double": "reinforcement-learning",
     "reinforcement-learning/n-step-td": "reinforcement-learning",
     "reinforcement-learning/lambda-return": "reinforcement-learning",
+    "reinforcement-learning/eligibility-traces": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
