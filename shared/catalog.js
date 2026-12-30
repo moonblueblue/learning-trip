@@ -8941,6 +8941,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "ai-systems/point-in-time-join"
+            },
+            {
+              "id": "6",
+              "ref": "ai-systems/natural-labels"
             }
           ]
         },
@@ -8952,7 +8956,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "ai-systems/experiment-tracking"
             }
           ]
@@ -31404,6 +31408,21 @@ const courseCatalog = {
           "page": "ai-systems/feature-store.html"
         },
         {
+          "id": "natural-labels",
+          "title": "자연 정답과 정답 지연",
+          "titleEn": "Natural labels and label delay",
+          "question": "판매 예측은 다음 날이면 맞았는지 알지만 '이 손님이 한 달 안에 떠날까' 예측은 한 달이 지나야 알 수 있다면, 두 모델은 고칠 데이터를 얼마나 빨리 얻을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/examples-features-labels",
+            "machine-learning/label-sources",
+            "ai-systems/feature-store",
+            "software-engineering/debugging",
+            "database/joins"
+          ],
+          "page": "ai-systems/natural-labels.html"
+        },
+        {
           "id": "point-in-time-join",
           "title": "시점 조인",
           "titleEn": "Point-in-time join",
@@ -33097,6 +33116,7 @@ const courseCatalog = {
     "ai-systems/data-sources-flows": "ai-systems",
     "ai-systems/feature-store": "ai-systems",
     "ai-systems/point-in-time-join": "ai-systems",
+    "ai-systems/natural-labels": "ai-systems",
     "ai-systems/experiment-tracking": "ai-systems"
   }
 };
