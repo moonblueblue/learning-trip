@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="실제로는 '맑음 90%, 비 10%'인 도시에 예보 모델이 늘 '50%, 50%'라고 말한다면, 이 모델이 얼마나 빗나갔는지를 3.2 의 값으로 어떻게 잴까요?">
+<title>교차 엔트로피와 KL 발산</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=af3aa906abab91e2"></script>
+<script defer blocking="render" src="./cross-entropy.en.js?v=c7957aec4815bebd"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 출력층과 손실</p>
+    <h1>교차 엔트로피와 KL 발산</h1>
+    <p>실제로는 '맑음 90%, 비 10%'인 도시에 예보 모델이 늘 '50%, 50%'라고 말한다면, 이 모델이 얼마나 빗나갔는지를 3.2 의 값으로 어떻게 잴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">실제 날씨와 빗나간 예보</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">실제 날씨와 빗나간 예보</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/cross-entropy.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 비트 값은 소수 셋째 자리에서 반올림했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "실제로는 '맑음 90%, 비 10%'인 도시에 예보 모델이 늘 '50%, 50%'라고 말한다면, 이 모델이 얼마나 빗나갔는지를 3.2 의 값으로 어떻게 잴까요?",
+ "terms": [
+  {
+   "term": "교차 엔트로피",
+   "meaning": "실제 분포에서 나온 일을 모델의 확률로 잰 정보량의 평균으로, 모델이 실제에 다가갈수록 줄어 엔트로피에서 멈춘다",
+   "step": 2
+  },
+  {
+   "term": "KL 발산",
+   "meaning": "모델의 분포가 실제 분포에서 얼마나 벗어났는지를 교차 엔트로피에서 실제의 엔트로피를 뺀 값으로 재는 것으로, 두 분포가 같을 때만 0이다",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빗나간 예보",
+   "role": "문제",
+   "title": "반반 예보는 얼마나 빗나갔을까요",
+   "body": "어느 도시의 날씨는 실제로 맑음 90%, 비 10%이고, 앞 레슨에서 셈한 엔트로피는 0.469비트입니다. 그런데 예보 모델은 늘 50%, 50%라고 말합니다. 이 모델이 빗나간 크기를 어떻게 잴까요?",
+   "takeaway": "실제 날씨와 예보 모델의 확률을 견주어 보세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "50 : 50"
+    ],
+    [
+     "모델로 잰 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "이 예보의 값은?",
+       "x": {
+        "name": "예보",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0
+        ],
+        "labels": {
+         "0": "50 : 50"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "name": "엔트로피",
+         "kind": "line",
+         "points": [
+          [
+           -0.5,
+           0.469
+          ],
+          [
+           2.5,
+           0.469
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "reference": true
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "waiting": true,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 날씨 90 : 10과 예보 모델 50 : 50 카드가 있다. 화면에는 엔트로피 0.469의 점선만 있고 예보의 자리는 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모델로 재기",
+   "role": "해 보기",
+   "title": "실제 날씨를 모델의 확률로 놀라워합니다",
+   "body": "날씨는 실제대로 90%와 10%로 나오지만, 놀라움은 모델의 확률로 잽니다. 모델에게는 맑음도 비도 1비트라 평균이 1비트입니다. 이 평균을 교차 엔트로피라고 합니다.",
+   "takeaway": "막대가 엔트로피 점선보다 얼마나 높은지 보세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "50 : 50"
+    ],
+    [
+     "모델로 잰 값",
+     "1비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피",
+       "x": {
+        "name": "예보",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0
+        ],
+        "labels": {
+         "0": "50 : 50"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1",
+         "reveal": true
+        },
+        {
+         "name": "엔트로피",
+         "kind": "line",
+         "points": [
+          [
+           -0.5,
+           0.469
+          ],
+          [
+           2.5,
+           0.469
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "0.9 · 0.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "1",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "실제 확률 × 모델의 정보량",
+     "lines": [
+      "0.9 × 1 + 0.1 × 1 = 1"
+     ]
+    }
+   },
+   "description": "실제 확률 0.9와 0.1이 예보 모델로 가고, 모델의 정보량을 평균한 1이 화면으로 가서 막대가 점선 위로 솟는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예보 고치기",
+   "role": "해 보기",
+   "title": "실제에 다가가자 값이 줄었습니다",
+   "body": "모델이 맑음 80%, 비 20%로 예보를 고쳤습니다. 자주 오는 맑음에 덜 놀라게 되어 평균이 0.522비트로 줄었습니다.",
+   "takeaway": "새 막대와 점선 사이가 얼마나 좁아졌는지 보세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "80 : 20"
+    ],
+    [
+     "모델로 잰 값",
+     "0.522비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "80 : 20",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피",
+       "x": {
+        "name": "예보",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "50 : 50",
+         "1": "80 : 20"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1"
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           1,
+           0.522
+          ]
+         ],
+         "label": "0.522",
+         "reveal": true
+        },
+        {
+         "name": "엔트로피",
+         "kind": "line",
+         "points": [
+          [
+           -0.5,
+           0.469
+          ],
+          [
+           2.5,
+           0.469
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "0.9 · 0.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "0.522",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "실제 확률 × 모델의 정보량",
+     "lines": [
+      "0.9 × 0.322 + 0.1 × 2.322",
+      "= 0.522"
+     ]
+    }
+   },
+   "description": "예보 모델이 80 : 20으로 바뀌고 0.522가 화면으로 가서 앞 막대의 절반쯤 되는 막대가 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "똑같이 맞추기",
+   "role": "해 보기",
+   "title": "실제와 같아지면 엔트로피에서 멈춥니다",
+   "body": "모델의 예보가 실제와 똑같은 90%, 10%가 되었습니다. 값은 0.469비트로, 실제 날씨의 엔트로피와 같습니다. 날씨 자체가 불확실해서 여기서 더 줄지 않습니다.",
+   "takeaway": "셋째 막대의 꼭대기와 점선이 만나는지 보세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "90 : 10"
+    ],
+    [
+     "모델로 잰 값",
+     "0.469비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피",
+       "x": {
+        "name": "예보",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "50 : 50",
+         "1": "80 : 20",
+         "2": "90 : 10"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "label": "1"
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           1,
+           0.522
+          ]
+         ],
+         "label": "0.522"
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           2,
+           0.469
+          ]
+         ],
+         "label": "0.469",
+         "reveal": true
+        },
+        {
+         "name": "엔트로피",
+         "kind": "line",
+         "points": [
+          [
+           -0.5,
+           0.469
+          ],
+          [
+           2.5,
+           0.469
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "0.9 · 0.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "0.469",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "실제 확률 × 모델의 정보량",
+     "lines": [
+      "0.9 × 0.152 + 0.1 × 3.322",
+      "= 0.469"
+     ]
+    }
+   },
+   "description": "예보 모델이 90 : 10으로 실제와 같아지고 0.469가 화면으로 가서 막대가 엔트로피 점선에 딱 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "넘친 만큼 재기",
+   "role": "답",
+   "title": "반반 예보는 0.531비트만큼 빗나갔습니다",
+   "body": "막대마다 엔트로피를 빼면 모델이 빗나간 만큼만 남습니다. 이 차이를 KL 발산이라고 하고, KL은 쿨백과 라이블러라는 두 사람 이름의 머리글자입니다. 반반 예보는 0.531비트, 80 : 20은 0.053비트, 실제와 같으면 0입니다.",
+   "takeaway": "살구색 부분의 높이를 세 예보에서 견주세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "50 : 50"
+    ],
+    [
+     "모델로 잰 값",
+     "1비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피",
+       "x": {
+        "name": "예보",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "50 : 50",
+         "1": "80 : 20",
+         "2": "90 : 10"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "name": "엔트로피",
+         "points": [
+          [
+           0,
+           0.469
+          ],
+          [
+           1,
+           0.469
+          ],
+          [
+           2,
+           0.469
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "floor": 0.469,
+         "points": [
+          [
+           0,
+           0.531
+          ]
+         ],
+         "label": "0.531",
+         "name": "KL 발산",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "floor": 0.469,
+         "points": [
+          [
+           1,
+           0.053
+          ]
+         ],
+         "label": "0.053",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "floor": 0.469,
+         "points": [
+          [
+           2,
+           0
+          ]
+         ],
+         "label": "0",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "reference": true
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "0.531",
+       "tone": "green"
+      },
+      "phase": 0,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "반반 예보",
+     "lines": [
+      "1 − 0.469 = 0.531"
+     ]
+    }
+   },
+   "description": "세 막대가 0.469 높이에서 나뉘어 아래의 하늘 부분은 모두 엔트로피이고, 위로 넘친 살구 부분은 0.531, 0.053, 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모든 예보 견주기",
+   "role": "사례",
+   "title": "어떤 예보도 엔트로피 아래로 못 내려갑니다",
+   "body": "비 확률을 0.01부터 0.7까지 바꾸며 교차 엔트로피를 그렸습니다. 실제와 같은 0.1에서 가장 낮고, 어느 쪽으로 멀어져도 커집니다. 곡선과 점선 사이가 KL 발산입니다.",
+   "takeaway": "곡선이 점선에 닿는 곳이 어디인지 보세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "비 1~70%"
+    ],
+    [
+     "모델로 잰 값",
+     "0.469~1.6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "1~70%",
+      "caption": "비 확률",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피",
+       "x": {
+        "name": "비 확률",
+        "min": 0,
+        "max": 0.72,
+        "ticks": [
+         0.1,
+         0.2,
+         0.5
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.75,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "points": [
+          [
+           0.01,
+           0.6774
+          ],
+          [
+           0.02,
+           0.5906
+          ],
+          [
+           0.03,
+           0.5454
+          ],
+          [
+           0.04,
+           0.5174
+          ],
+          [
+           0.06,
+           0.4862
+          ],
+          [
+           0.08,
+           0.4727
+          ],
+          [
+           0.1,
+           0.469
+          ],
+          [
+           0.13,
+           0.4752
+          ],
+          [
+           0.16,
+           0.4908
+          ],
+          [
+           0.19,
+           0.5132
+          ],
+          [
+           0.22,
+           0.5411
+          ],
+          [
+           0.25,
+           0.5735
+          ],
+          [
+           0.28,
+           0.6102
+          ],
+          [
+           0.31,
+           0.6508
+          ],
+          [
+           0.34,
+           0.6952
+          ],
+          [
+           0.37,
+           0.7434
+          ],
+          [
+           0.4,
+           0.7955
+          ],
+          [
+           0.43,
+           0.8516
+          ],
+          [
+           0.46,
+           0.9121
+          ],
+          [
+           0.49,
+           0.9772
+          ],
+          [
+           0.52,
+           1.0473
+          ],
+          [
+           0.55,
+           1.1231
+          ],
+          [
+           0.58,
+           1.205
+          ],
+          [
+           0.61,
+           1.2939
+          ],
+          [
+           0.64,
+           1.3909
+          ],
+          [
+           0.67,
+           1.4973
+          ],
+          [
+           0.7,
+           1.6147
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.5,
+           1
+          ],
+          [
+           0.2,
+           0.522
+          ],
+          [
+           0.1,
+           0.469
+          ]
+         ],
+         "tone": "amber",
+         "mark": "diamond",
+         "reveal": true
+        },
+        {
+         "name": "엔트로피",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0.469
+          ],
+          [
+           0.72,
+           0.469
+          ]
+         ],
+         "tone": "sky",
+         "dash": "7 5"
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 0.469,
+         "to": 1,
+         "at": 0.5,
+         "text": "KL 발산",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "0.9 · 0.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "세 예보",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": "가장 낮은 곳 = 엔트로피"
+   },
+   "description": "예보 모델이 비 확률을 바꾸어 보내고, 화면의 곡선은 비 확률 0.1에서 엔트로피 점선에 닿은 뒤 양쪽으로 높아진다. 0.5에서는 점선보다 0.531 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "숫자 답 재기",
+   "role": "사례",
+   "title": "정답 갈래의 확률만 값에 남습니다",
+   "body": "앞 레슨의 숫자 신경망에서 정답이 숫자 0이면 실제 분포는 원-핫 벡터 1, 0, 0입니다. 0을 곱한 갈래는 사라지고 정답 갈래의 0.602비트만 남습니다. 정답이 확실해 엔트로피가 0이니 KL 발산과도 같습니다.",
+   "takeaway": "세 막대 가운데 어느 숫자만 솟았는지 보세요.",
+   "chips": [
+    [
+     "실제",
+     "1 : 0 : 0"
+    ],
+    [
+     "모델",
+     ".659 정답"
+    ],
+    [
+     "모델로 잰 값",
+     "0.602비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "정답: 숫자 0",
+      "tabTone": "paper",
+      "icon": "circle-dot",
+      "value": "1",
+      "caption": "1과 2는 0 · 0",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "출력층: 숫자 0",
+      "tabTone": "paper",
+      "icon": "layers",
+      "value": "0.659",
+      "caption": "1과 2는 0.242 · 0.099",
+      "w": 156
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피 = KL 발산",
+       "x": {
+        "name": "숫자",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "정답 확률 × 정보량 (비트)",
+        "min": 0,
+        "max": 0.85,
+        "ticks": [
+         0,
+         0.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           0.602
+          ]
+         ],
+         "label": "0.602",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           1,
+           0
+          ]
+         ],
+         "label": "0",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "points": [
+          [
+           2,
+           0
+          ]
+         ],
+         "label": "0",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "1 · 0 · 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "0.602",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "정답 확률 × 모델의 정보량",
+     "lines": [
+      "1 × 0.602",
+      "+ 0 × 2.047 + 0 × 3.336",
+      "= 0.602"
+     ]
+    }
+   },
+   "description": "정답 분포 1 : 0 : 0이 출력층의 확률로 가고, 화면에는 숫자 0의 막대만 0.602로 서며 1과 2는 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 갈래로 묶기",
+   "role": "사례",
+   "title": "두 갈래면 로그 손실과 같은 셈입니다",
+   "body": "숫자 0과 나머지, 두 갈래로 묶어도 정답의 확률은 0.659입니다. 학습에서는 log의 밑을 2 대신 e로 쓰는데, 1비트가 약 0.693이 되어 0.602비트는 0.417입니다. 이 점은 머신러닝에서 배운 두 갈래 로그 손실의 곡선 위에 있습니다.",
+   "takeaway": "정답 확률 0.659 위의 점이 로그 손실 곡선에 놓이는지 보세요.",
+   "chips": [
+    [
+     "실제",
+     "1 : 0"
+    ],
+    [
+     "모델",
+     ".659 정답"
+    ],
+    [
+     "모델로 잰 값",
+     "0.602비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "정답: 숫자 0",
+      "tabTone": "paper",
+      "icon": "circle-dot",
+      "value": "1",
+      "caption": "나머지는 0",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "출력층: 숫자 0",
+      "tabTone": "paper",
+      "icon": "layers",
+      "value": "0.659",
+      "caption": "나머지는 0.341",
+      "w": 156
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "두 갈래 로그 손실",
+       "x": {
+        "name": "정답 확률",
+        "min": 0.38,
+        "max": 0.82,
+        "ticks": [
+         0.5,
+         0.659
+        ],
+        "labels": {
+         "0.5": "0.5",
+         "0.659": "0.659"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "교차 엔트로피 = KL 발산 (밑 e)",
+        "min": 0,
+        "max": 0.95,
+        "ticks": [
+         0.417,
+         0.693
+        ],
+        "labels": {
+         "0.417": "0.417",
+         "0.693": "1비트 = 0.693"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "points": [
+          [
+           0.41,
+           0.8916
+          ],
+          [
+           0.43,
+           0.844
+          ],
+          [
+           0.45,
+           0.7985
+          ],
+          [
+           0.47,
+           0.755
+          ],
+          [
+           0.49,
+           0.7133
+          ],
+          [
+           0.51,
+           0.6733
+          ],
+          [
+           0.53,
+           0.6349
+          ],
+          [
+           0.55,
+           0.5978
+          ],
+          [
+           0.57,
+           0.5621
+          ],
+          [
+           0.59,
+           0.5276
+          ],
+          [
+           0.61,
+           0.4943
+          ],
+          [
+           0.63,
+           0.462
+          ],
+          [
+           0.65,
+           0.4308
+          ],
+          [
+           0.67,
+           0.4005
+          ],
+          [
+           0.69,
+           0.3711
+          ],
+          [
+           0.71,
+           0.3425
+          ],
+          [
+           0.73,
+           0.3147
+          ],
+          [
+           0.75,
+           0.2877
+          ],
+          [
+           0.77,
+           0.2614
+          ],
+          [
+           0.79,
+           0.2357
+          ],
+          [
+           0.81,
+           0.2107
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.5,
+           0.693
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "drop": "both"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.659,
+           0.417
+          ]
+         ],
+         "tone": "amber",
+         "mark": "diamond",
+         "drop": "both",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "carry": {
+       "value": "1 · 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "0.417",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "두 갈래 (밑 e)",
+     "lines": [
+      "1 × 0.417 + 0 × 1.076 = 0.417",
+      "0.602비트 × 0.693 = 0.417"
+     ]
+    }
+   },
+   "description": "카드가 숫자 0과 나머지의 두 갈래로 묶이고, 화면은 두 갈래 로그 손실 곡선으로 바뀐다. 정답 확률 0.659의 0.417이 곡선 위에 찍히고, 0.5의 점 1비트는 0.693이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 견주기",
+   "role": "정리",
+   "title": "실제의 놀라움에 빗나간 만큼을 더한 값입니다",
+   "body": "처음 질문의 답입니다. 모델의 확률로 실제 날씨를 놀라워한 평균은 1비트이고, 실제 엔트로피 0.469비트를 빼면 0.531비트가 빗나간 크기입니다. 모델이 실제에 다가갈수록 이 부분이 줄어 0이 됩니다.",
+   "takeaway": "막대마다 엔트로피와 그 위로 넘친 부분을 나누어 읽어 보세요.",
+   "chips": [
+    [
+     "실제",
+     "90 : 10"
+    ],
+    [
+     "모델",
+     "50 : 50"
+    ],
+    [
+     "모델로 잰 값",
+     "1비트"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "card",
+      "tab": "실제 날씨",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "90 : 10",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "q": {
+      "type": "card",
+      "tab": "예보 모델",
+      "tabTone": "paper",
+      "icon": "cloud-sun",
+      "value": "50 : 50",
+      "caption": "맑음 : 비",
+      "w": 108
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 366,
+      "h": 182,
+      "plot": {
+       "legend": "near",
+       "title": "교차 엔트로피",
+       "x": {
+        "name": "예보",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "50 : 50",
+         "1": "80 : 20",
+         "2": "90 : 10"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정보량의 평균 (비트)",
+        "min": 0,
+        "max": 1.35,
+        "ticks": [
+         0,
+         0.469,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "name": "엔트로피",
+         "points": [
+          [
+           0,
+           0.469
+          ],
+          [
+           1,
+           0.469
+          ],
+          [
+           2,
+           0.469
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "floor": 0.469,
+         "points": [
+          [
+           0,
+           0.531
+          ]
+         ],
+         "label": "0.531",
+         "name": "KL 발산"
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "floor": 0.469,
+         "points": [
+          [
+           1,
+           0.053
+          ]
+         ],
+         "label": "0.053"
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "floor": 0.469,
+         "points": [
+          [
+           2,
+           0
+          ]
+         ],
+         "label": "0"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pq": {
+      "from": "p",
+      "to": "q",
+      "reference": true
+     },
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true,
+      "via": [
+       [
+        17,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": "엔트로피 + KL 발산 = 교차 엔트로피"
+   },
+   "description": "50 : 50 막대는 엔트로피 0.469 위로 0.531이 넘쳤고, 80 : 20은 0.053, 90 : 10은 0이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [0, 0], "p": [0, -12.8], "q": [17, -12.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
