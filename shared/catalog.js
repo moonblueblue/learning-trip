@@ -6809,6 +6809,10 @@ const courseCatalog = {
             {
               "id": "68",
               "ref": "kubernetes/troubleshoot-nodes"
+            },
+            {
+              "id": "69",
+              "ref": "kubernetes/drain-disruptions"
             }
           ]
         }
@@ -25901,6 +25905,22 @@ const courseCatalog = {
             "parallel-distributed/unreliable-network"
           ],
           "page": "kubernetes/troubleshoot-nodes.html"
+        },
+        {
+          "id": "drain-disruptions",
+          "title": "비우는 동안 지키는 약속",
+          "titleEn": "The promise kept while emptying",
+          "question": "워커 노드 세 대를 한 대씩 정비하려고 비우는 동안, 결제 파드가 늘 두 개 이상 떠 있게 하려면 무엇을 약속해 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/priority-preemption",
+            "kubernetes/node-pressure-eviction",
+            "kubernetes/daemonset",
+            "kubernetes/replicas",
+            "computer-architecture/faults",
+            "parallel-distributed/unreliable-network"
+          ],
+          "page": "kubernetes/drain-disruptions.html"
         }
       ]
     },
@@ -32590,6 +32610,7 @@ const courseCatalog = {
     "kubernetes/debug-containers": "kubernetes",
     "kubernetes/troubleshoot-502": "kubernetes",
     "kubernetes/troubleshoot-nodes": "kubernetes",
+    "kubernetes/drain-disruptions": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
