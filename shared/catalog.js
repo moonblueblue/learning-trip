@@ -8851,6 +8851,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "ai-systems/two-requests"
+            },
+            {
+              "id": "3",
+              "ref": "ai-systems/data-sources-flows"
             }
           ]
         }
@@ -31005,6 +31009,24 @@ const courseCatalog = {
             "ai-systems/model-to-service"
           ],
           "page": "ai-systems/two-requests.html"
+        },
+        {
+          "id": "data-sources-flows",
+          "title": "일괄·스트림 특징",
+          "titleEn": "Feature flows",
+          "question": "아이스크림 가게 120곳의 내일 판매를 예측하는 모델에 들어가는 '어제 판매', '지금 기온', '지난 10분 주문 수'는 각각 어디서 와서 언제 모델 앞에 도착할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/examples-features-labels",
+            "database/oltp-olap",
+            "parallel-distributed/rpc",
+            "parallel-distributed/event-streams",
+            "parallel-distributed/mapreduce",
+            "parallel-distributed/stream-processing",
+            "software-engineering/debugging",
+            "machine-learning/demand-distribution-shift"
+          ],
+          "page": "ai-systems/data-sources-flows.html"
         }
       ]
     },
@@ -32668,6 +32690,7 @@ const courseCatalog = {
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
-    "ai-systems/two-requests": "ai-systems"
+    "ai-systems/two-requests": "ai-systems",
+    "ai-systems/data-sources-flows": "ai-systems"
   }
 };
