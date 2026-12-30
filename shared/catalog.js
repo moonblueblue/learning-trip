@@ -6948,6 +6948,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "devops/gitops"
+            },
+            {
+              "id": "34",
+              "ref": "devops/secrets"
             }
           ]
         },
@@ -6959,19 +6963,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "devops/monitoring"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "devops/black-white-box"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "devops/golden-signals"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "devops/latency-distributions"
             }
           ]
@@ -6984,35 +6988,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "devops/sli"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "devops/slo"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/error-budget"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/alerts"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/on-call"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7025,35 +7029,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/incidents"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/command-post"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/postmortem"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/blameless"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/root-causes"
             }
           ]
@@ -7066,15 +7070,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/throughput"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/instability"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26060,6 +26064,26 @@ const courseCatalog = {
             "computer-architecture/faults"
           ],
           "page": "devops/root-causes.html"
+        },
+        {
+          "id": "secrets",
+          "title": "비밀값 저장소",
+          "titleEn": "Secret store",
+          "question": "DB 비밀번호를 구성 파일과 함께 저장소에 올리면 안 된다면, 주문 앱은 그 비밀번호를 언제 어디서 받아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/gitops",
+            "devops/everything-in-vcs",
+            "devops/contribution-flows",
+            "devops/ci-server",
+            "kubernetes/secrets",
+            "server-cloud/workload-credentials",
+            "kubernetes/service-accounts",
+            "security/auth",
+            "database/audit-lineage",
+            "storage/at-rest-encryption"
+          ],
+          "page": "devops/secrets.html"
         }
       ]
     },
@@ -30721,6 +30745,7 @@ const courseCatalog = {
     "devops/config-changes": "devops",
     "devops/iac-review": "devops",
     "devops/gitops": "devops",
+    "devops/secrets": "devops",
     "devops/monitoring": "devops",
     "devops/black-white-box": "devops",
     "devops/golden-signals": "devops",
