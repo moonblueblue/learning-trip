@@ -8489,14 +8489,18 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "27",
-              "ref": "deep-learning/stable-softmax-logits"
+              "ref": "deep-learning/what-to-fix-first"
             },
             {
               "id": "28",
-              "ref": "deep-learning/number-formats"
+              "ref": "deep-learning/stable-softmax-logits"
             },
             {
               "id": "29",
+              "ref": "deep-learning/number-formats"
+            },
+            {
+              "id": "30",
               "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
@@ -8509,35 +8513,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8550,8 +8554,12 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "deep-learning/sequence-models"
+            },
+            {
+              "id": "40",
+              "ref": "deep-learning/rnn-hidden-state"
             }
           ]
         }
@@ -31036,6 +31044,42 @@ const courseCatalog = {
             "machine-learning/demand-distribution-shift"
           ],
           "page": "deep-learning/deep-generalization.html"
+        },
+        {
+          "id": "rnn-hidden-state",
+          "title": "은닉 상태",
+          "titleEn": "RNNs",
+          "question": "문장의 낱말을 하나씩 받으면서 앞에서 본 것을 기억하려면, 같은 신경망을 차례마다 어떻게 이어 쓰면 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/sequence-models",
+            "deep-learning/layer-matrix",
+            "deep-learning/activation-neuron",
+            "deep-learning/computation-graph",
+            "deep-learning/why-convolution"
+          ],
+          "page": "deep-learning/rnn-hidden-state.html"
+        },
+        {
+          "id": "what-to-fix-first",
+          "title": "무엇부터 고칠까",
+          "titleEn": "What to fix first",
+          "question": "손글씨 숫자 신경망이 학습 세트 정확도 99%·검증 세트 85% 일 때와 학습 세트 80%·검증 세트 79% 일 때, 무엇부터 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/deep-generalization",
+            "deep-learning/data-augmentation",
+            "deep-learning/adam",
+            "deep-learning/activation-neuron",
+            "machine-learning/fit-diagnosis",
+            "machine-learning/bias-variance",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/regression-metrics",
+            "machine-learning/hyperparameter-search",
+            "machine-learning/hyperparameters",
+            "machine-learning/l2-regularization"
+          ],
+          "page": "deep-learning/what-to-fix-first.html"
         }
       ]
     },
@@ -34477,6 +34521,7 @@ const courseCatalog = {
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/deep-generalization": "deep-learning",
+    "deep-learning/what-to-fix-first": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/number-formats": "deep-learning",
     "deep-learning/training-checkpoint-rng": "deep-learning",
@@ -34489,6 +34534,7 @@ const courseCatalog = {
     "deep-learning/pooling-receptive-field": "deep-learning",
     "deep-learning/learned-filters": "deep-learning",
     "deep-learning/sequence-models": "deep-learning",
+    "deep-learning/rnn-hidden-state": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
