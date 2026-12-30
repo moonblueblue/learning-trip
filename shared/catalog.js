@@ -9030,6 +9030,19 @@ const courseCatalog = {
               "ref": "ai-systems/training-pipeline"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "모델 배포",
+          "titleEn": "Deployment",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "10",
+              "ref": "ai-systems/batch-vs-online"
+            }
+          ]
         }
       ]
     }
@@ -31690,6 +31703,22 @@ const courseCatalog = {
           "page": "ai-systems/point-in-time-join.html"
         },
         {
+          "id": "batch-vs-online",
+          "title": "일괄 예측과 온라인 예측",
+          "titleEn": "Batch and online prediction",
+          "question": "아이스크림 가게 120곳 × 맛 50가지의 내일 판매는 밤에 미리 다 셈해 둘까요, 가게 앱이 물을 때마다 셈할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/model-to-service",
+            "machine-learning/ml-workflow",
+            "machine-learning/static-dynamic-training",
+            "ai-systems/data-sources-flows",
+            "database/tables",
+            "parallel-distributed/mapreduce"
+          ],
+          "page": "ai-systems/batch-vs-online.html"
+        },
+        {
           "id": "model-registry",
           "title": "모델 레지스트리",
           "titleEn": "Model registry",
@@ -33412,6 +33441,7 @@ const courseCatalog = {
     "ai-systems/natural-labels": "ai-systems",
     "ai-systems/experiment-tracking": "ai-systems",
     "ai-systems/model-registry": "ai-systems",
-    "ai-systems/training-pipeline": "ai-systems"
+    "ai-systems/training-pipeline": "ai-systems",
+    "ai-systems/batch-vs-online": "ai-systems"
   }
 };
