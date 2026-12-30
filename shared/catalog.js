@@ -8212,10 +8212,14 @@ const courseCatalog = {
             },
             {
               "id": "68",
-              "ref": "machine-learning/static-dynamic-training"
+              "ref": "machine-learning/explain-decision"
             },
             {
               "id": "69",
+              "ref": "machine-learning/static-dynamic-training"
+            },
+            {
+              "id": "70",
               "ref": "machine-learning/demand-distribution-shift"
             }
           ]
@@ -29450,6 +29454,25 @@ const courseCatalog = {
           "page": "machine-learning/training-data-rights.html"
         },
         {
+          "id": "explain-decision",
+          "title": "해석 가능성과 순열 특징 중요도",
+          "titleEn": "Interpretability and permutation feature importance",
+          "question": "대출 심사 모델이 무엇을 보고 판단하는지 알고 싶을 때, 가중치를 바로 읽을 수 있는 모델과 트리 500그루짜리 모델에서는 각각 어떻게 알아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-intro/explainability",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/decision-tree",
+            "machine-learning/random-forest",
+            "machine-learning/linear-regression",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/holdout-test",
+            "math/permutations-combinations",
+            "math/correlation"
+          ],
+          "page": "machine-learning/explain-decision.html"
+        },
+        {
           "id": "rolling-origin-validation",
           "title": "예측 구간과 시계열 교차 검증",
           "titleEn": "Prediction intervals and time series cross-validation",
@@ -32332,6 +32355,7 @@ const courseCatalog = {
     "machine-learning/fairness-metrics": "machine-learning",
     "machine-learning/counterfactual-fairness": "machine-learning",
     "machine-learning/training-data-rights": "machine-learning",
+    "machine-learning/explain-decision": "machine-learning",
     "machine-learning/static-dynamic-training": "machine-learning",
     "machine-learning/demand-distribution-shift": "machine-learning",
     "deep-learning/learned-features": "deep-learning",

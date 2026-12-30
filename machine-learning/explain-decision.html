@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="대출 심사 모델이 무엇을 보고 판단하는지 알고 싶을 때, 가중치를 바로 읽을 수 있는 모델과 트리 500그루짜리 모델에서는 각각 어떻게 알아낼까요?">
+<title>해석 가능성과 순열 특징 중요도</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=30c77c66e757f4d2"></script>
+<script defer blocking="render" src="./explain-decision.en.js?v=f24881daa8864e62"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 공정성·개인정보·설명 가능성</p>
+    <h1>해석 가능성과 순열 특징 중요도</h1>
+    <p>대출 심사 모델이 무엇을 보고 판단하는지 알고 싶을 때, 가중치를 바로 읽을 수 있는 모델과 트리 500그루짜리 모델에서는 각각 어떻게 알아낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">숲의 판단 근거</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">숲의 판단 근거</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/explain-decision.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가상 시험 자료 100건을 씁니다. 막대는 정확도이고 원본과의 차이가 중요도입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "대출 심사 모델이 무엇을 보고 판단하는지 알고 싶을 때, 가중치를 바로 읽을 수 있는 모델과 트리 500그루짜리 모델에서는 각각 어떻게 알아낼까요?",
+ "terms": [
+  {
+   "term": "해석 가능성",
+   "meaning": "사람이 모델 자체의 판단 근거를 읽을 수 있는 정도",
+   "step": 2
+  },
+  {
+   "term": "순열 특징 중요도",
+   "meaning": "한 열을 섞어 생기는 성능 하락으로 특징의 쓸모를 재는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "심사 근거",
+   "role": "문제",
+   "title": "대출 심사에서 무엇을 읽을 수 있을까요?",
+   "body": "같은 대출 자료로 만든 세 모델이 있습니다. 선형 회귀로 상환액을 예측하거나 결정 트리와 무작위 숲으로 상환 여부를 가릴 수 있습니다. 숲은 시험 자료 100건에서 86건을 맞혔습니다. 무엇을 보고 맞혔을까요?",
+   "takeaway": "세 모델의 크기와 숲의 원래 정확도를 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "대출 심사"
+    ],
+    [
+     "계산·조건",
+     "숲 86/100"
+    ],
+    [
+     "결과",
+     "정확도 86%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델 읽기",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "선형 회귀",
+       "결정 트리 깊이 3",
+       "무작위 숲 500그루",
+       "시험 100건"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "시험 세트",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "0 원본 86%",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "정확도는 맞힌 비율을 알려 주지만 무엇을 보고 판단했는지는 알려 주지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모델 자체",
+   "role": "해 보기",
+   "title": "가중치는 읽고 짧은 가지는 따라갑니다",
+   "body": "다른 값을 고정할 때 소득 한 단위가 늘면 선형 회귀의 예측은 소득 가중치만큼 바뀝니다. 깊이 3인 결정 트리는 질문을 세 번까지 따라갑니다. 사람이 모델 자체에서 근거를 읽을 수 있는 정도를 해석 가능성이라고 합니다. 답의 근거를 드러내는 더 넓은 성질은 설명 가능성입니다.",
+   "takeaway": "직접 읽을 수 있는 두 줄과 500그루를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "설명 가능성"
+    ],
+    [
+     "계산·조건",
+     "답의 근거"
+    ],
+    [
+     "결과",
+     "근거를 드러냄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "모델 자체를 읽기",
+       "○ 선형 회귀 가중치",
+       "○ 트리 깊이 3",
+       "× 숲 500그루 어려움",
+       "설명 가능성이 더 넓음"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "시험 세트",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "0 원본 86%",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "500그루의 판단을 모두 따라가기는 어렵다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 열만",
+   "role": "해 보기",
+   "title": "시험 자료의 한 열만 뒤섞습니다",
+   "body": "모델을 다시 학습하지 않습니다. 시험 자료에서 소득 값만 무작위로 자리를 바꾸면 사람과 소득의 짝이 깨집니다. 다른 열과 정답은 그대로 둡니다. 다음 특징을 시험할 때는 원본으로 되돌립니다.",
+   "takeaway": "0번 막대는 어떤 열도 섞지 않은 원본입니다.",
+   "chips": [
+    [
+     "대상",
+     "시험 세트"
+    ],
+    [
+     "계산·조건",
+     "한 열 무작위"
+    ],
+    [
+     "결과",
+     "정답 고정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "숲 500그루 고정",
+       "시험 한 열만 무작위",
+       "매번 원본 복원",
+       "1 소득 · 2 우편번호",
+       "3 나이 · 정답 고정"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "시험 세트",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "0 원본 86%",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 숲과 정답으로 한 열씩 따로 시험한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "소득 섞기",
+   "role": "해 보기",
+   "title": "소득을 섞으니 열두 건을 덜 맞힙니다",
+   "body": "소득만 섞은 뒤 같은 100건에서 74건을 맞혔습니다. 정확도 0.86에서 0.74를 빼면 0.12입니다. 한 특징의 열을 무작위로 뒤섞을 때 성능이 떨어진 양으로 쓸모를 재는 방법을 순열 특징 중요도라고 합니다.",
+   "takeaway": "0번과 1번의 높이 차이를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "1 소득"
+    ],
+    [
+     "계산·조건",
+     "0.86−0.74"
+    ],
+    [
+     "결과",
+     "0.12 하락"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "숲 500그루 고정",
+       "시험 한 열만 무작위",
+       "매번 원본 복원",
+       "1 소득 · 2 우편번호",
+       "3 나이 · 정답 고정"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순열 특징 중요도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "1 소득 74% · 12%p 하락",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "label": true,
+         "points": [
+          [
+           1,
+           74
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "소득을 섞으면 정확도가 12%포인트 떨어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "우편번호 섞기",
+   "role": "해 보기",
+   "title": "소득을 복원하고 우편번호만 섞습니다",
+   "body": "시험 자료를 원래대로 돌린 뒤 우편번호만 뒤섞습니다. 정확도는 0.77입니다. 바로 앞 실험의 0.74가 아니라 원본 0.86에서 빼야 합니다. 우편번호를 섞은 영향은 9%포인트입니다.",
+   "takeaway": "0번과 2번을 짝지어 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "2 우편번호"
+    ],
+    [
+     "계산·조건",
+     "0.86−0.77"
+    ],
+    [
+     "결과",
+     "0.09 하락"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "숲 500그루 고정",
+       "시험 한 열만 무작위",
+       "매번 원본 복원",
+       "1 소득 · 2 우편번호",
+       "3 나이 · 정답 고정"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순열 특징 중요도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "2 우편번호 77% · 9%p 하락",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "label": true,
+         "points": [
+          [
+           1,
+           74
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           2,
+           77
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "우편번호의 중요도는 0.09다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나이 섞기",
+   "role": "답",
+   "title": "원본과의 차이가 클수록 더 의존합니다",
+   "body": "원본에서 나이만 뒤섞으면 정확도가 0.85입니다. 하락 폭은 0.01입니다. 이 예에서 숲은 소득, 우편번호, 나이 순으로 많이 의존합니다. 실제로는 섞는 순서에 따라 값이 달라져 여러 번 섞은 결과를 비교합니다.",
+   "takeaway": "가장 낮은 막대가 원본과 가장 멀리 떨어져 있습니다.",
+   "chips": [
+    [
+     "대상",
+     "3 나이"
+    ],
+    [
+     "계산·조건",
+     "0.86−0.85"
+    ],
+    [
+     "결과",
+     "0.01 하락"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "숲 500그루 고정",
+       "시험 한 열만 무작위",
+       "매번 원본 복원",
+       "1 소득 · 2 우편번호",
+       "3 나이 · 정답 고정"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순열 특징 중요도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "3 나이 85% · 1%p 하락",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "label": true,
+         "points": [
+          [
+           1,
+           74
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           2,
+           77
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "green",
+         "label": true,
+         "points": [
+          [
+           3,
+           85
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "직접 읽기 어려운 숲도 한 열씩 섞어 정확도 하락을 비교할 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "주소 단서",
+   "role": "사례",
+   "title": "우편번호가 왜 중요한지 확인합니다",
+   "body": "우편번호는 사는 곳이라는 민감 속성을 대신 알려 줄 수 있습니다. 9%포인트나 떨어졌다면 주소를 직접 쓰지 않아도 심사에 지역 정보가 들어갔는지 살펴야 합니다. 이 숫자만으로 차별이 있었다고 단정할 수는 없습니다.",
+   "takeaway": "2번과 원본을 견주고 우편번호가 대신 드러내는 값을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "우편번호"
+    ],
+    [
+     "계산·조건",
+     "9%p 하락"
+    ],
+    [
+     "결과",
+     "민감 속성 점검"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "0 원본 · 2 우편번호",
+       "86% → 77%",
+       "우편번호 → 사는 곳",
+       "민감 속성 대리 의심",
+       "차별 확정은 아님"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순열 특징 중요도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "3 나이 85% · 1%p 하락",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "label": true,
+         "points": [
+          [
+           1,
+           74
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           2,
+           77
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "green",
+         "label": true,
+         "points": [
+          [
+           3,
+           85
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "우편번호가 사는 곳을 대신 알려 주는지 점검한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서로 대신하기",
+   "role": "사례",
+   "title": "비슷한 특징이 하락 폭을 가릴 수 있습니다",
+   "body": "다른 예로 월 소득과 연 소득이 강하게 상관되고 숲이 둘을 번갈아 쓴다고 합시다. 월 소득을 섞어도 연 소득이 단서를 남깁니다. 반대로 섞어도 마찬가지라 두 특징 모두 실제보다 덜 중요해 보일 수 있습니다.",
+   "takeaway": "왼쪽의 두 경우에서 섞지 않은 소득을 각각 찾아보세요.",
+   "chips": [
+    [
+     "대상",
+     "강한 상관"
+    ],
+    [
+     "계산·조건",
+     "서로 대체"
+    ],
+    [
+     "결과",
+     "둘 다 과소평가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "별도 예 · 강한 상관",
+       "월 소득 ↔ 연 소득",
+       "월 섞기 → 연이 대신",
+       "연 섞기 → 월이 대신",
+       "둘 다 작게 보일 위험"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순열 특징 중요도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "3 나이 85% · 1%p 하락",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "label": true,
+         "points": [
+          [
+           1,
+           74
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           2,
+           77
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "green",
+         "label": true,
+         "points": [
+          [
+           3,
+           85
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "강한 상관이 있으면 한 열씩 잰 중요도가 둘 다 작아 보일 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "근거 읽기",
+   "role": "정리",
+   "title": "모델을 읽거나 시험 결과를 비교합니다",
+   "body": "선형 회귀의 가중치나 짧은 트리의 경로는 직접 확인합니다. 큰 숲은 같은 시험 자료에서 한 열만 섞고 원본에 비해 얼마나 덜 맞히는지 봅니다. 이 값은 모델이 그 자료에서 의존한 정도이며 한 사람의 대출이 거절된 이유를 확정하지는 않습니다.",
+   "takeaway": "세 특징의 하락 폭을 원본과 다시 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "모델 판단"
+    ],
+    [
+     "계산·조건",
+     "직접 읽기·실험"
+    ],
+    [
+     "결과",
+     "근거 점검"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "해석 가능성",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "가중치·가지 직접 읽기",
+       "숲의 정확도 하락",
+       "1 소득 12%p",
+       "2 우편번호 9%p",
+       "3 나이 1%p"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "순열 특징 중요도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 226,
+      "plot": {
+       "title": "3 나이 85% · 1%p 하락",
+       "x": {
+        "min": -0.5,
+        "max": 3.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 110,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "gray",
+         "label": true,
+         "points": [
+          [
+           0,
+           86
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "label": true,
+         "points": [
+          [
+           1,
+           74
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "amber",
+         "label": true,
+         "points": [
+          [
+           2,
+           77
+          ]
+         ]
+        },
+        {
+         "kind": "bar",
+         "tone": "green",
+         "label": true,
+         "points": [
+          [
+           3,
+           85
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가중치는 직접 읽고 숲에서는 한 열씩 섞어 원본과 비교한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 23]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.73});
+</script>
+</body>
+</html>
