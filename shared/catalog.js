@@ -8966,6 +8966,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "nlp-language-models/analogy-bias"
+            },
+            {
+              "id": "23",
+              "ref": "nlp-language-models/word-senses"
             }
           ]
         },
@@ -8977,7 +8981,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "nlp-language-models/fixed-window-lm"
             }
           ]
@@ -8990,11 +8994,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9007,11 +9011,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -9024,7 +9028,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -32473,6 +32477,19 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "nlp-language-models/analogy-bias.html"
+        },
+        {
+          "id": "word-senses",
+          "title": "동음이의어",
+          "titleEn": "Homonym",
+          "question": "'배가 아프다', '배를 탔다', '배를 깎았다'의 '배'가 정적 임베딩에서는 벡터 하나뿐이라면, 그 벡터는 세 뜻 가운데 어디에 가까울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/skip-gram",
+            "nlp-language-models/ambiguity",
+            "machine-learning/curse-of-dimensionality"
+          ],
+          "page": "nlp-language-models/word-senses.html"
         }
       ]
     },
@@ -35640,6 +35657,7 @@ const courseCatalog = {
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/skip-gram": "nlp-language-models",
     "nlp-language-models/analogy-bias": "nlp-language-models",
+    "nlp-language-models/word-senses": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
