@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="손글씨 숫자 신경망의 마지막 층이 '0'~'9' 갈래마다 점수 하나씩 10개를 낸다면 이를 어떻게 확률로 바꾸고, 같은 신경망으로 '내일 판매 개수'를 맞히려면 마지막 층을 어떻게 바꿔야 할까요?">
+<title>출력층과 로짓</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=27f4600d681b928e"></script>
+<script defer blocking="render" src="./output-layer.en.js?v=c3394de40f7684e4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 출력층과 손실</p>
+    <h1>출력층과 로짓</h1>
+    <p>손글씨 숫자 신경망의 마지막 층이 '0'~'9' 갈래마다 점수 하나씩 10개를 낸다면 이를 어떻게 확률로 바꾸고, 같은 신경망으로 '내일 판매 개수'를 맞히려면 마지막 층을 어떻게 바꿔야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">일에 맞춘 마지막 층</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">일에 맞춘 마지막 층</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/output-layer.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 점수와 판매 개수는 이야기 속 값이고 확률과 손실은 데이터 파일에서 셈해 맞췄다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "손글씨 숫자 신경망의 마지막 층이 '0'~'9' 갈래마다 점수 하나씩 10개를 낸다면 이를 어떻게 확률로 바꾸고, 같은 신경망으로 '내일 판매 개수'를 맞히려면 마지막 층을 어떻게 바꿔야 할까요?",
+ "terms": [
+  {
+   "term": "출력층",
+   "meaning": "신경망의 맨 끝에서 예측을 내는 층으로, 일에 맞춰 뉴런 수와 활성화 함수를 고른다",
+   "step": 1
+  },
+  {
+   "term": "로짓",
+   "meaning": "소프트맥스 함수나 시그모이드 함수에 넣기 전에 출력층이 낸, 아직 확률이 아닌 점수",
+   "step": 2
+  },
+  {
+   "term": "입력층",
+   "meaning": "예시의 특징 값을 그대로 받아 첫 은닉층에 넘기는 맨 앞 층",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점수 받기",
+   "role": "문제",
+   "title": "점수 셋은 확률일까요",
+   "body": "손글씨 숫자 신경망을 작게 줄여 0, 1, 2 세 갈래만 가립니다. 답을 내는 마지막 층을 출력층이라 하고, 갈래마다 뉴런을 하나씩 둡니다. 0부터 9까지면 열 개입니다. 점수 2.0, 1.0, 0.1을 받았는데 확률은 얼마일까요?",
+   "takeaway": "출력층의 뉴런 수와 숫자의 갈래 수를 짝지어 보세요.",
+   "chips": [
+    [
+     "일",
+     "숫자 읽기"
+    ],
+    [
+     "뉴런",
+     "3개"
+    ],
+    [
+     "손실",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "node",
+      "name": "확률",
+      "sub": "?",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 18
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "carry": {
+       "value": "2.0, 1.0, 0.1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "zp": {
+      "from": "z",
+      "to": "p",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "은닉층에서 온 값으로 출력층의 세 뉴런이 2.0, 1.0, 0.1을 내고, 확률 원판은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로 써 보기",
+   "role": "해 보기",
+   "title": "그대로 쓰면 합이 1이 아닙니다",
+   "body": "세 점수를 확률이라고 하면 합이 3.1입니다. 확률이라면 1이어야 합니다. 이렇게 아직 확률로 바꾸지 않은 출력층의 점수를 로짓이라고 합니다.",
+   "takeaway": "오른쪽 원판의 세 값을 더해 1이 되는지 보세요.",
+   "chips": [
+    [
+     "일",
+     "숫자 읽기"
+    ],
+    [
+     "뉴런",
+     "3개"
+    ],
+    [
+     "손실",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "p": {
+      "type": "node",
+      "name": "확률? 합 3.1",
+      "sub": "2.0, 1.0, 0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 48,
+      "state": "failed",
+      "reveal": true
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "relation": true
+     },
+     "zp": {
+      "from": "z",
+      "to": "p",
+      "carry": {
+       "value": "2.0, 1.0, 0.1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "로짓",
+      "labelTone": "teal"
+     }
+    },
+    "memo": "2.0 + 1.0 + 0.1 = 3.1"
+   },
+   "description": "로짓 2.0, 1.0, 0.1이 확률 원판으로 그대로 가서 합이 3.1이라 원판이 빨강이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함수 끼우기",
+   "role": "해 보기",
+   "title": "소프트맥스 함수가 로짓을 확률로 바꿉니다",
+   "body": "머신러닝에서 배운 소프트맥스 함수를 출력층 뒤에 끼웁니다. 로짓마다 e를 거듭제곱하고 전체 합으로 나눕니다. 이제 합이 1이고, 숫자 0일 확률이 0.659로 가장 큽니다.",
+   "takeaway": "로짓의 큰 순서와 확률의 큰 순서를 견주세요.",
+   "chips": [
+    [
+     "일",
+     "숫자 읽기"
+    ],
+    [
+     "뉴런",
+     "3개"
+    ],
+    [
+     "손실",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "calculator",
+      "nameShift": 40
+     },
+     "p": {
+      "type": "node",
+      "name": "확률 · 합 1",
+      "sub": "0.659, 0.242, 0.099",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 48,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "relation": true
+     },
+     "zf": {
+      "from": "z",
+      "to": "f",
+      "carry": {
+       "value": "2.0, 1.0, 0.1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "로짓",
+      "labelTone": "teal"
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "0.659, 0.242, 0.099",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "숫자 0의 확률",
+     "lines": [
+      "7.389 + 2.718 + 1.105 = 11.212",
+      "7.389 ÷ 11.212 = 0.659"
+     ]
+    }
+   },
+   "description": "로짓 셋이 소프트맥스 함수를 거쳐 확률 0.659, 0.242, 0.099가 되고, 합이 1이라 원판이 초록이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판매 개수 맞히기",
+   "role": "답",
+   "title": "수를 맞힐 때는 뉴런 하나를 그대로 냅니다",
+   "body": "같은 신경망으로 내일 판매 개수를 맞히려면 출력층을 바꿉니다. 뉴런 하나가 낸 37을 함수 없이 그대로 냅니다. 손실은 회귀에서 쓴 평균 제곱 오차입니다. 정답이 35면 차이 2를 제곱해 4입니다.",
+   "takeaway": "같은 은닉층에서 갈라진 두 출력층의 뉴런 수를 견주세요.",
+   "chips": [
+    [
+     "일",
+     "판매 개수"
+    ],
+    [
+     "뉴런",
+     "1개"
+    ],
+    [
+     "손실",
+     "평균 제곱 오차"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "calculator",
+      "nameShift": 40
+     },
+     "p": {
+      "type": "node",
+      "name": "확률 · 합 1",
+      "sub": "0.659, 0.242, 0.099",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 48,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "name": "뉴런 1개",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "circle-dot"
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "출력층 · 판매",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "g": {
+      "type": "node",
+      "name": "예측 37개 그대로",
+      "sub": "손실: 평균 제곱 오차",
+      "nameSide": "below",
+      "nameGap": -63,
+      "icon": "equal",
+      "nameShift": 12
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "relation": true
+     },
+     "zf": {
+      "from": "z",
+      "to": "f",
+      "relation": true,
+      "label": "로짓",
+      "labelTone": "teal"
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "relation": true
+     },
+     "hy": {
+      "from": "h",
+      "to": "y",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        16.799999999999997,
+        -12.6
+       ]
+      ]
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "carry": {
+       "value": "37",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "판매"
+     }
+    },
+    "memo": {
+     "title": "정답이 35개라면",
+     "lines": [
+      "37 − 35 = 2",
+      "2 × 2 = 4"
+     ]
+    }
+   },
+   "description": "은닉층에서 새 갈래가 나와 판매 뉴런 하나로 가고, 37을 그대로 내며 평균 제곱 오차로 잰다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스팸 가리기",
+   "role": "사례",
+   "title": "두 갈래면 뉴런 하나에 시그모이드 함수입니다",
+   "body": "판매 자리에 스팸을 가리는 출력층을 놓습니다. 메일이 스팸인지 아닌지만 가리면 뉴런 하나로 됩니다. 로짓 2.0을 시그모이드 함수에 넣으면 스팸일 확률 0.881입니다. 손실은 로그 손실을 씁니다.",
+   "takeaway": "같은 로짓 2.0이 숫자 갈래와 스팸 갈래에서 어느 함수로 가는지 보세요.",
+   "chips": [
+    [
+     "일",
+     "스팸 가리기"
+    ],
+    [
+     "뉴런",
+     "1개"
+    ],
+    [
+     "손실",
+     "로그 손실"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "calculator",
+      "nameShift": 40
+     },
+     "p": {
+      "type": "node",
+      "name": "확률 · 합 1",
+      "sub": "0.659, 0.242, 0.099",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 48,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "name": "뉴런 1개",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "circle-dot"
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "출력층 · 스팸",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "g": {
+      "type": "node",
+      "name": "시그모이드 함수",
+      "sub": "손실: 로그 손실",
+      "nameSide": "below",
+      "nameGap": -63,
+      "icon": "calculator",
+      "nameShift": 12
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "relation": true
+     },
+     "zf": {
+      "from": "z",
+      "to": "f",
+      "relation": true,
+      "label": "로짓",
+      "labelTone": "teal"
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "relation": true
+     },
+     "hy": {
+      "from": "h",
+      "to": "y",
+      "carry": {
+       "value": "2.0",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        16.799999999999997,
+        -12.6
+       ]
+      ]
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "carry": {
+       "value": "2.0",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "로짓",
+      "labelTone": "teal"
+     }
+    },
+    "memo": {
+     "title": "스팸일 확률",
+     "lines": [
+      "시그모이드(2.0) = 0.881",
+      "0.881 + 0.119 = 1"
+     ]
+    }
+   },
+   "description": "판매 자리에 스팸을 맡은 출력층이 들어서고, 뉴런 하나가 낸 로짓 2.0이 시그모이드 함수로 가며 로그 손실로 잰다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 층 맞추기",
+   "role": "사례",
+   "title": "첫 층은 맞춰 둔 값을 그대로 받습니다",
+   "body": "특징 값을 받는 맨 앞 층은 입력층입니다. 셈을 하지 않으니 넣기 전에 머신러닝에서처럼 값의 크기를 맞춥니다. 픽셀은 0부터 255까지이니 255로 나누어 0과 1 사이로 둡니다.",
+   "takeaway": "나누기를 지난 값이 입력층에 그대로 있는지 보세요.",
+   "chips": [
+    [
+     "일",
+     "숫자와 스팸"
+    ],
+    [
+     "뉴런",
+     "3 · 1"
+    ],
+    [
+     "손실",
+     "일마다 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "calculator",
+      "nameShift": 40
+     },
+     "p": {
+      "type": "node",
+      "name": "확률 · 합 1",
+      "sub": "0.659, 0.242, 0.099",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 48,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "name": "뉴런 1개",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "circle-dot"
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "출력층 · 스팸",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "g": {
+      "type": "node",
+      "name": "시그모이드 함수",
+      "sub": "손실: 로그 손실",
+      "nameSide": "below",
+      "nameGap": -63,
+      "icon": "calculator",
+      "nameShift": 12
+     },
+     "i": {
+      "type": "node",
+      "name": "입력층",
+      "sub": "1, 0.2, 0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "layers",
+      "nameShift": -17
+     },
+     "x": {
+      "type": "node",
+      "name": "사진 픽셀",
+      "sub": "255, 51, 0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "image"
+     },
+     "d": {
+      "type": "node",
+      "name": "255로 나누기",
+      "nameSide": "right",
+      "nameGap": 25,
+      "icon": "calculator"
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "relation": true
+     },
+     "zf": {
+      "from": "z",
+      "to": "f",
+      "relation": true,
+      "label": "로짓",
+      "labelTone": "teal"
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "relation": true
+     },
+     "hy": {
+      "from": "h",
+      "to": "y",
+      "relation": true,
+      "via": [
+       [
+        16.799999999999997,
+        -12.6
+       ]
+      ]
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "relation": true,
+      "label": "로짓",
+      "labelTone": "teal"
+     },
+     "ih": {
+      "from": "i",
+      "to": "h",
+      "relation": true
+     },
+     "xd": {
+      "from": "x",
+      "to": "d",
+      "carry": {
+       "value": "255, 51, 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "di": {
+      "from": "d",
+      "to": "i",
+      "carry": {
+       "value": "1, 0.2, 0",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "51 ÷ 255 = 0.2"
+   },
+   "description": "사진 픽셀 255, 51, 0이 255로 나누기 원판을 지나 1, 0.2, 0이 되고, 입력층은 그 값을 그대로 받아 은닉층에 넘긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "일이 출력층을 정합니다",
+   "body": "처음 질문의 답입니다. 갈래를 고르는 일이면 로짓을 소프트맥스 함수로 확률로 바꿉니다. 판매 개수는 뉴런 하나를 그대로 냅니다. 앞쪽 층은 그대로 두고 출력층과 손실을 일에 맞춥니다.",
+   "takeaway": "두 갈래마다 뉴런 수와 그다음 원판을 차례로 읽어 보세요.",
+   "chips": [
+    [
+     "일",
+     "숫자와 판매"
+    ],
+    [
+     "뉴런",
+     "3 · 1"
+    ],
+    [
+     "손실",
+     "일마다 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "h": {
+      "type": "node",
+      "name": "은닉층",
+      "nameSide": "left",
+      "nameGap": 25,
+      "icon": "network",
+      "nameShift": -5
+     },
+     "o0": {
+      "type": "node",
+      "name": "숫자 0",
+      "sub": "2.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o1": {
+      "type": "node",
+      "name": "숫자 1",
+      "sub": "1.0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "o2": {
+      "type": "node",
+      "name": "숫자 2",
+      "sub": "0.1",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "circle-dot"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "o0",
+       "o1",
+       "o2"
+      ],
+      "name": "출력층 · 숫자",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above",
+      "tone": "teal"
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "calculator",
+      "nameShift": 40
+     },
+     "p": {
+      "type": "node",
+      "name": "확률 · 합 1",
+      "sub": "0.659, 0.242, 0.099",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "percent",
+      "nameShift": 48,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "name": "뉴런 1개",
+      "nameSide": "below",
+      "nameGap": 25,
+      "icon": "circle-dot"
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "출력층 · 판매",
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "g": {
+      "type": "node",
+      "name": "예측 37개 그대로",
+      "sub": "손실: 평균 제곱 오차",
+      "nameSide": "below",
+      "nameGap": -63,
+      "icon": "equal",
+      "nameShift": 12
+     },
+     "i": {
+      "type": "node",
+      "name": "입력층",
+      "sub": "1, 0.2, 0",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "icon": "layers",
+      "nameShift": -17
+     }
+    },
+    "links": {
+     "hz": {
+      "from": "h",
+      "to": "z",
+      "relation": true
+     },
+     "zf": {
+      "from": "z",
+      "to": "f",
+      "relation": true,
+      "label": "로짓",
+      "labelTone": "teal"
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "relation": true
+     },
+     "hy": {
+      "from": "h",
+      "to": "y",
+      "carry": {
+       "value": "37",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        16.799999999999997,
+        -12.6
+       ]
+      ]
+     },
+     "yg": {
+      "from": "y",
+      "to": "g",
+      "carry": {
+       "value": "37",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": "판매"
+     },
+     "ih": {
+      "from": "i",
+      "to": "h",
+      "relation": true
+     }
+    },
+    "memo": "같은 앞쪽 + 일에 맞춘 출력층"
+   },
+   "description": "같은 입력층과 은닉층에서 숫자 출력층과 판매 출력층이 갈라진다. 숫자는 소프트맥스 함수를 거쳐 확률이 되고, 판매는 37개를 그대로 낸다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"h": [2.37, -12.6], "o0": [-5.3, 0], "o1": [0, 0], "o2": [5.3, 0], "p": [2.37, 24.0], "f": [2.37, 13.2], "b": [15.6, -3.4], "g": [17.4, 9.6], "i": [2.37, -21.0], "d": [13.870000000000001, -21.0], "x": [13.870000000000001, -29.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
