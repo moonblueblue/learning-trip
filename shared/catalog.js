@@ -8638,10 +8638,14 @@ const courseCatalog = {
             },
             {
               "id": "10",
-              "ref": "nlp-language-models/distributional-hypothesis"
+              "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
               "id": "11",
+              "ref": "nlp-language-models/distributional-hypothesis"
+            },
+            {
+              "id": "12",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8654,11 +8658,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -30937,6 +30941,20 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "nlp-language-models/naive-bayes-reviews.html"
+        },
+        {
+          "id": "sentiment-lexicon-logistic",
+          "title": "감성 사전",
+          "titleEn": "Sentiment lexicon",
+          "question": "영화 리뷰에서 센 여섯 값을 로지스틱 회귀에 넣으면 칭찬일 확률은 얼마일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/bag-of-words",
+            "nlp-language-models/naive-bayes-reviews",
+            "nlp-language-models/tf-idf",
+            "machine-learning/logistic-regression"
+          ],
+          "page": "nlp-language-models/sentiment-lexicon-logistic.html"
         }
       ]
     },
@@ -33683,6 +33701,7 @@ const courseCatalog = {
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
+    "nlp-language-models/sentiment-lexicon-logistic": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",

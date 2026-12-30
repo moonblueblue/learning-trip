@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="영화 리뷰에서 센 여섯 값을 로지스틱 회귀에 넣으면 칭찬일 확률은 얼마일까요?">
+<title>감성 사전</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b5a9819b1e865ea2"></script>
+<script defer blocking="render" src="./sentiment-lexicon-logistic.en.js?v=ee41e86fb40e0bfe"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 분류와 임베딩</p>
+    <h1>감성 사전</h1>
+    <p>영화 리뷰에서 센 여섯 값을 로지스틱 회귀에 넣으면 칭찬일 확률은 얼마일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">감성 사전</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">감성 사전</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/sentiment-lexicon-logistic.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 영화평의 일부만 봅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "영화 리뷰에서 센 여섯 값을 로지스틱 회귀에 넣으면 칭찬일 확률은 얼마일까요?",
+ "terms": [
+  {
+   "term": "감성 사전",
+   "meaning": "낱말에 좋음과 나쁨을 적어 둔 목록",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "영화평",
+   "role": "문제",
+   "title": "좋다는 말이 더 많으면 칭찬일까요?",
+   "body": "66낱말짜리 영화 리뷰에서 셈에 필요한 부분만 뽑았습니다. 좋다는 말과 나쁘다는 말이 섞여 있습니다. 모든 낱말마다 칸을 만드는 대신 사람이 고른 여섯 값으로 칭찬일 확률을 구해 봅시다.",
+   "takeaway": "좋다가 두 번 나온 것도 세세요.",
+   "chips": [
+    [
+     "대상",
+     "66 낱말"
+    ],
+    [
+     "기준",
+     "사람이 고른 6개"
+    ],
+    [
+     "결과",
+     "칭찬 확률은?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "review": {
+      "type": "sheet",
+      "icon": "message-square",
+      "tab": "영화 리뷰 · 일부",
+      "w": 171,
+      "rows": [
+       "좋다 좋다 멋지다",
+       "나쁘다 지루하다",
+       "no · I you I"
+      ]
+     },
+     "out": {
+      "type": "card",
+      "head": "칭찬 확률",
+      "value": "?",
+      "caption": "66 낱말",
+      "w": 154
+     }
+    },
+    "links": {
+     "ask": {
+      "relation": true,
+      "from": "review",
+      "to": "out",
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "리뷰에서 확률로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "감성 사전",
+   "role": "해 보기",
+   "title": "어떤 낱말을 함께 셀까요?",
+   "body": "낱말마다 좋음과 나쁨을 적어 둔 목록을 감성 사전이라고 합니다. 좋다 두 번과 멋지다 한 번으로 좋음은 3입니다. 나쁘다와 지루하다는 한 번씩이라 나쁨은 2입니다.",
+   "takeaway": "낱말 주머니의 두 칸을 좋음 한 칸으로 합칩니다.",
+   "chips": [
+    [
+     "대상",
+     "낱말 주머니"
+    ],
+    [
+     "기준",
+     "좋다 2 · 멋지다 1"
+    ],
+    [
+     "결과",
+     "좋음 3 · 나쁨 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "review": {
+      "type": "sheet",
+      "icon": "message-square",
+      "tab": "영화 리뷰 · 일부",
+      "w": 171,
+      "rows": [
+       "좋다 좋다 멋지다",
+       "나쁘다 지루하다",
+       "no · I you I"
+      ]
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "ask": {
+      "relation": true,
+      "from": "review",
+      "to": "lex"
+     }
+    },
+    "memo": null
+   },
+   "description": "사전 두 줄과 리뷰의 낱말을 대조한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "특징 벡터",
+   "role": "해 보기",
+   "title": "남은 네 칸에는 무엇을 넣을까요?",
+   "body": "no가 한 번, 나와 너를 가리키는 I와 you가 합쳐 세 번이고 느낌표는 없습니다. 여섯째는 66을 그대로 쓰지 않고 작게 줄여 주어진 길이 점수 4.19를 넣습니다. 여섯 값은 SLP3 4.3.1의 예를 따릅니다.",
+   "takeaway": "앞의 두 칸은 사전으로 센 값입니다.",
+   "chips": [
+    [
+     "대상",
+     "no 1 · I/you 3"
+    ],
+    [
+     "기준",
+     "! 0 · 66 → 4.19"
+    ],
+    [
+     "결과",
+     "3 2 1 3 0 4.19"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "slots-row",
+      "icon": "list-ordered",
+      "name": "특징 벡터",
+      "nameSide": "below",
+      "labels": [
+       "좋음",
+       "나쁨",
+       "no",
+       "나·너",
+       "!",
+       "길이"
+      ],
+      "cells": [
+       "3",
+       "2",
+       "1",
+       "3",
+       "0",
+       "4.19"
+      ],
+      "cellW": 4.6,
+      "labelW": 4.6,
+      "cellSnug": true,
+      "cellSize": 14
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "supply": {
+      "relation": true,
+      "from": "lex",
+      "to": "v"
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 값이 한 줄에 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "학습한 가중치",
+   "role": "해 보기",
+   "title": "나쁜 말 두 번은 얼마나 작용할까요?",
+   "body": "로지스틱 회귀가 학습한 무게를 같은 이름의 특징에 곱합니다. 좋음은 3 × 2.5 = 7.5지만 나쁨은 2 × (−5) = −10입니다. 횟수가 적어도 점수를 더 크게 움직일 수 있습니다.",
+   "takeaway": "앞 단계와 이름이 같은 칸끼리 짝지으세요.",
+   "chips": [
+    [
+     "대상",
+     "좋음 3 × 2.5"
+    ],
+    [
+     "기준",
+     "나쁨 2 × (−5)"
+    ],
+    [
+     "결과",
+     "7.5 − 10 = −2.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "icon": "list-ordered",
+      "name": "학습한 가중치",
+      "nameSide": "below",
+      "labels": [
+       "좋음",
+       "나쁨",
+       "no",
+       "나·너",
+       "!",
+       "길이"
+      ],
+      "cells": [
+       "2.5",
+       "−5",
+       "−1.2",
+       "0.5",
+       "2",
+       "0.7"
+      ],
+      "cellW": 5.4,
+      "labelW": 4.6,
+      "cellSnug": true,
+      "cellSize": 14
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "supply": {
+      "relation": true,
+      "from": "lex",
+      "to": "w"
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 자리에서 각 특징의 무게를 찾는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점수",
+   "role": "해 보기",
+   "title": "여섯 곱을 더하면 얼마일까요?",
+   "body": "no는 −1.2, 나와 너는 1.5, 느낌표는 0, 길이는 4.19 × 0.7 = 2.933을 보탭니다. 여기에 앞의 두 곱과 절편을 더하면 z = 7.5 − 10 − 1.2 + 1.5 + 0 + 2.933 + 0.1 = 0.833입니다.",
+   "takeaway": "절편은 한 번만 더합니다.",
+   "chips": [
+    [
+     "대상",
+     "여섯 곱 합 0.733"
+    ],
+    [
+     "기준",
+     "절편 +0.1"
+    ],
+    [
+     "결과",
+     "z = 0.833"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "icon": "list-ordered",
+      "name": "학습한 가중치",
+      "nameSide": "below",
+      "labels": [
+       "좋음",
+       "나쁨",
+       "no",
+       "나·너",
+       "!",
+       "길이"
+      ],
+      "cells": [
+       "2.5",
+       "−5",
+       "−1.2",
+       "0.5",
+       "2",
+       "0.7"
+      ],
+      "cellW": 5.4,
+      "labelW": 4.6,
+      "cellSnug": true,
+      "cellSize": 14,
+      "marked": [
+       5
+      ]
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "supply": {
+      "relation": true,
+      "from": "lex",
+      "to": "w"
+     }
+    },
+    "memo": null
+   },
+   "description": "길이 무게 칸을 강조한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률",
+   "role": "답",
+   "title": "0.833은 곧 확률일까요?",
+   "body": "점수는 1을 넘을 수도 있습니다. 시그모이드 함수에 넣어 0과 1 사이로 바꾸면 1 ÷ (1 + exp(−0.833)) ≈ 0.70입니다. 이진 분류 기준이 0.5라면 칭찬으로 고릅니다.",
+   "takeaway": "가로는 점수, 세로는 칭찬 확률입니다.",
+   "chips": [
+    [
+     "대상",
+     "z = 0.833"
+    ],
+    [
+     "기준",
+     "시그모이드"
+    ],
+    [
+     "결과",
+     "칭찬 약 70%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "screen": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "시그모이드 함수",
+      "nameSide": "below",
+      "w": 310,
+      "h": 194,
+      "plot": {
+       "title": "로지스틱 회귀",
+       "x": {
+        "name": "z",
+        "min": -6,
+        "max": 6,
+        "ticks": [
+         -3,
+         0,
+         3
+        ]
+       },
+       "y": {
+        "name": "확률",
+        "min": -0.25,
+        "max": 1.46,
+        "zero": false,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "teal",
+         "points": [
+          [
+           -5.0,
+           0.00669
+          ],
+          [
+           -4.95,
+           0.00703
+          ],
+          [
+           -4.9,
+           0.00739
+          ],
+          [
+           -4.85,
+           0.00777
+          ],
+          [
+           -4.8,
+           0.00816
+          ],
+          [
+           -4.75,
+           0.00858
+          ],
+          [
+           -4.7,
+           0.00901
+          ],
+          [
+           -4.65,
+           0.00947
+          ],
+          [
+           -4.6,
+           0.00995
+          ],
+          [
+           -4.55,
+           0.01046
+          ],
+          [
+           -4.5,
+           0.01099
+          ],
+          [
+           -4.45,
+           0.01154
+          ],
+          [
+           -4.4,
+           0.01213
+          ],
+          [
+           -4.35,
+           0.01274
+          ],
+          [
+           -4.3,
+           0.01339
+          ],
+          [
+           -4.25,
+           0.01406
+          ],
+          [
+           -4.2,
+           0.01477
+          ],
+          [
+           -4.15,
+           0.01552
+          ],
+          [
+           -4.1,
+           0.0163
+          ],
+          [
+           -4.05,
+           0.01712
+          ],
+          [
+           -4.0,
+           0.01799
+          ],
+          [
+           -3.95,
+           0.01889
+          ],
+          [
+           -3.9,
+           0.01984
+          ],
+          [
+           -3.85,
+           0.02084
+          ],
+          [
+           -3.8,
+           0.02188
+          ],
+          [
+           -3.75,
+           0.02298
+          ],
+          [
+           -3.7,
+           0.02413
+          ],
+          [
+           -3.65,
+           0.02533
+          ],
+          [
+           -3.6,
+           0.0266
+          ],
+          [
+           -3.55,
+           0.02792
+          ],
+          [
+           -3.5,
+           0.02931
+          ],
+          [
+           -3.45,
+           0.03077
+          ],
+          [
+           -3.4,
+           0.0323
+          ],
+          [
+           -3.35,
+           0.0339
+          ],
+          [
+           -3.3,
+           0.03557
+          ],
+          [
+           -3.25,
+           0.03733
+          ],
+          [
+           -3.2,
+           0.03917
+          ],
+          [
+           -3.15,
+           0.04109
+          ],
+          [
+           -3.1,
+           0.04311
+          ],
+          [
+           -3.05,
+           0.04522
+          ],
+          [
+           -3.0,
+           0.04743
+          ],
+          [
+           -2.95,
+           0.04974
+          ],
+          [
+           -2.9,
+           0.05215
+          ],
+          [
+           -2.85,
+           0.05468
+          ],
+          [
+           -2.8,
+           0.05732
+          ],
+          [
+           -2.75,
+           0.06009
+          ],
+          [
+           -2.7,
+           0.06297
+          ],
+          [
+           -2.65,
+           0.06599
+          ],
+          [
+           -2.6,
+           0.06914
+          ],
+          [
+           -2.55,
+           0.07243
+          ],
+          [
+           -2.5,
+           0.07586
+          ],
+          [
+           -2.45,
+           0.07944
+          ],
+          [
+           -2.4,
+           0.08317
+          ],
+          [
+           -2.35,
+           0.08707
+          ],
+          [
+           -2.3,
+           0.09112
+          ],
+          [
+           -2.25,
+           0.09535
+          ],
+          [
+           -2.2,
+           0.09975
+          ],
+          [
+           -2.15,
+           0.10433
+          ],
+          [
+           -2.1,
+           0.1091
+          ],
+          [
+           -2.05,
+           0.11405
+          ],
+          [
+           -2.0,
+           0.1192
+          ],
+          [
+           -1.95,
+           0.12455
+          ],
+          [
+           -1.9,
+           0.13011
+          ],
+          [
+           -1.85,
+           0.13587
+          ],
+          [
+           -1.8,
+           0.14185
+          ],
+          [
+           -1.75,
+           0.14805
+          ],
+          [
+           -1.7,
+           0.15447
+          ],
+          [
+           -1.65,
+           0.16111
+          ],
+          [
+           -1.6,
+           0.16798
+          ],
+          [
+           -1.55,
+           0.17509
+          ],
+          [
+           -1.5,
+           0.18243
+          ],
+          [
+           -1.45,
+           0.19
+          ],
+          [
+           -1.4,
+           0.19782
+          ],
+          [
+           -1.35,
+           0.20587
+          ],
+          [
+           -1.3,
+           0.21417
+          ],
+          [
+           -1.25,
+           0.2227
+          ],
+          [
+           -1.2,
+           0.23148
+          ],
+          [
+           -1.15,
+           0.24049
+          ],
+          [
+           -1.1,
+           0.24974
+          ],
+          [
+           -1.05,
+           0.25923
+          ],
+          [
+           -1.0,
+           0.26894
+          ],
+          [
+           -0.95,
+           0.27888
+          ],
+          [
+           -0.9,
+           0.28905
+          ],
+          [
+           -0.85,
+           0.29943
+          ],
+          [
+           -0.8,
+           0.31003
+          ],
+          [
+           -0.75,
+           0.32082
+          ],
+          [
+           -0.7,
+           0.33181
+          ],
+          [
+           -0.65,
+           0.34299
+          ],
+          [
+           -0.6,
+           0.35434
+          ],
+          [
+           -0.55,
+           0.36586
+          ],
+          [
+           -0.5,
+           0.37754
+          ],
+          [
+           -0.45,
+           0.38936
+          ],
+          [
+           -0.4,
+           0.40131
+          ],
+          [
+           -0.35,
+           0.41338
+          ],
+          [
+           -0.3,
+           0.42556
+          ],
+          [
+           -0.25,
+           0.43782
+          ],
+          [
+           -0.2,
+           0.45017
+          ],
+          [
+           -0.15,
+           0.46257
+          ],
+          [
+           -0.1,
+           0.47502
+          ],
+          [
+           -0.05,
+           0.4875
+          ],
+          [
+           0.0,
+           0.5
+          ],
+          [
+           0.05,
+           0.5125
+          ],
+          [
+           0.1,
+           0.52498
+          ],
+          [
+           0.15,
+           0.53743
+          ],
+          [
+           0.2,
+           0.54983
+          ],
+          [
+           0.25,
+           0.56218
+          ],
+          [
+           0.3,
+           0.57444
+          ],
+          [
+           0.35,
+           0.58662
+          ],
+          [
+           0.4,
+           0.59869
+          ],
+          [
+           0.45,
+           0.61064
+          ],
+          [
+           0.5,
+           0.62246
+          ],
+          [
+           0.55,
+           0.63414
+          ],
+          [
+           0.6,
+           0.64566
+          ],
+          [
+           0.65,
+           0.65701
+          ],
+          [
+           0.7,
+           0.66819
+          ],
+          [
+           0.75,
+           0.67918
+          ],
+          [
+           0.8,
+           0.68997
+          ],
+          [
+           0.833,
+           0.7
+          ],
+          [
+           0.85,
+           0.70057
+          ],
+          [
+           0.9,
+           0.71095
+          ],
+          [
+           0.95,
+           0.72112
+          ],
+          [
+           1.0,
+           0.73106
+          ],
+          [
+           1.05,
+           0.74077
+          ],
+          [
+           1.1,
+           0.75026
+          ],
+          [
+           1.15,
+           0.75951
+          ],
+          [
+           1.2,
+           0.76852
+          ],
+          [
+           1.25,
+           0.7773
+          ],
+          [
+           1.3,
+           0.78583
+          ],
+          [
+           1.35,
+           0.79413
+          ],
+          [
+           1.4,
+           0.80218
+          ],
+          [
+           1.45,
+           0.81
+          ],
+          [
+           1.5,
+           0.81757
+          ],
+          [
+           1.55,
+           0.82491
+          ],
+          [
+           1.6,
+           0.83202
+          ],
+          [
+           1.65,
+           0.83889
+          ],
+          [
+           1.7,
+           0.84553
+          ],
+          [
+           1.75,
+           0.85195
+          ],
+          [
+           1.8,
+           0.85815
+          ],
+          [
+           1.85,
+           0.86413
+          ],
+          [
+           1.9,
+           0.86989
+          ],
+          [
+           1.95,
+           0.87545
+          ],
+          [
+           2.0,
+           0.8808
+          ],
+          [
+           2.05,
+           0.88595
+          ],
+          [
+           2.1,
+           0.8909
+          ],
+          [
+           2.15,
+           0.89567
+          ],
+          [
+           2.2,
+           0.90025
+          ],
+          [
+           2.25,
+           0.90465
+          ],
+          [
+           2.3,
+           0.90888
+          ],
+          [
+           2.35,
+           0.91293
+          ],
+          [
+           2.4,
+           0.91683
+          ],
+          [
+           2.45,
+           0.92056
+          ],
+          [
+           2.5,
+           0.92414
+          ],
+          [
+           2.55,
+           0.92757
+          ],
+          [
+           2.6,
+           0.93086
+          ],
+          [
+           2.65,
+           0.93401
+          ],
+          [
+           2.7,
+           0.93703
+          ],
+          [
+           2.75,
+           0.93991
+          ],
+          [
+           2.8,
+           0.94268
+          ],
+          [
+           2.85,
+           0.94532
+          ],
+          [
+           2.9,
+           0.94785
+          ],
+          [
+           2.95,
+           0.95026
+          ],
+          [
+           3.0,
+           0.95257
+          ],
+          [
+           3.05,
+           0.95478
+          ],
+          [
+           3.1,
+           0.95689
+          ],
+          [
+           3.15,
+           0.95891
+          ],
+          [
+           3.2,
+           0.96083
+          ],
+          [
+           3.25,
+           0.96267
+          ],
+          [
+           3.3,
+           0.96443
+          ],
+          [
+           3.35,
+           0.9661
+          ],
+          [
+           3.4,
+           0.9677
+          ],
+          [
+           3.45,
+           0.96923
+          ],
+          [
+           3.5,
+           0.97069
+          ],
+          [
+           3.55,
+           0.97208
+          ],
+          [
+           3.6,
+           0.9734
+          ],
+          [
+           3.65,
+           0.97467
+          ],
+          [
+           3.7,
+           0.97587
+          ],
+          [
+           3.75,
+           0.97702
+          ],
+          [
+           3.8,
+           0.97812
+          ],
+          [
+           3.85,
+           0.97916
+          ],
+          [
+           3.9,
+           0.98016
+          ],
+          [
+           3.95,
+           0.98111
+          ],
+          [
+           4.0,
+           0.98201
+          ],
+          [
+           4.05,
+           0.98288
+          ],
+          [
+           4.1,
+           0.9837
+          ],
+          [
+           4.15,
+           0.98448
+          ],
+          [
+           4.2,
+           0.98523
+          ],
+          [
+           4.25,
+           0.98594
+          ],
+          [
+           4.3,
+           0.98661
+          ],
+          [
+           4.35,
+           0.98726
+          ],
+          [
+           4.4,
+           0.98787
+          ],
+          [
+           4.45,
+           0.98846
+          ],
+          [
+           4.5,
+           0.98901
+          ],
+          [
+           4.55,
+           0.98954
+          ],
+          [
+           4.6,
+           0.99005
+          ],
+          [
+           4.65,
+           0.99053
+          ],
+          [
+           4.7,
+           0.99099
+          ],
+          [
+           4.75,
+           0.99142
+          ],
+          [
+           4.8,
+           0.99184
+          ],
+          [
+           4.85,
+           0.99223
+          ],
+          [
+           4.9,
+           0.99261
+          ],
+          [
+           4.95,
+           0.99297
+          ],
+          [
+           5.0,
+           0.99331
+          ]
+         ],
+         "marks": [
+          0.833
+         ],
+         "label": true,
+         "small": true
+        }
+       ]
+      }
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "supply": {
+      "relation": true,
+      "from": "lex",
+      "to": "screen"
+     }
+    },
+    "memo": null
+   },
+   "description": "S자 곡선 위에 점수가 닿는 곳을 찾는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 낱말",
+   "role": "사례",
+   "title": "사전에 없는 칭찬은 어떻게 될까요?",
+   "body": "새 리뷰에 꿀잼만 적혀 있습니다. 사람에게는 칭찬이지만 이 사전의 두 줄에는 없어서 좋음과 나쁨 모두 0입니다. 두 특징이 0이라고 칭찬 확률까지 0인 것은 아닙니다.",
+   "takeaway": "2단계처럼 빨간 리뷰를 사전 두 줄과 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "꿀잼"
+    ],
+    [
+     "기준",
+     "사전에 없음"
+    ],
+    [
+     "결과",
+     "좋음 0 · 나쁨 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "review": {
+      "type": "sheet",
+      "icon": "message-square",
+      "tab": "새 리뷰",
+      "w": 171,
+      "rows": [
+       "꿀잼"
+      ],
+      "harmed": true
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "ask": {
+      "relation": true,
+      "from": "review",
+      "to": "lex"
+     }
+    },
+    "memo": null
+   },
+   "description": "목록 밖 낱말은 두 횟수에 더하지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 모델",
+   "role": "사례",
+   "title": "두 모델은 좋다를 어떻게 다룰까요?",
+   "body": "4.2의 표시 전 예에서 좋다의 횟수에 1을 더하면 칭찬일 때 4/12, 불평일 때 3/12입니다. 반면 영화평의 좋다는 멋지다와 한 특징에 모입니다. 그 특징에 학습한 무게 2.5를 곱합니다.",
+   "takeaway": "왼쪽은 4.2의 학습 자료이고 오른쪽은 영화평에 쓰는 목록입니다.",
+   "chips": [
+    [
+     "대상",
+     "4.2 낱말별 확률"
+    ],
+    [
+     "기준",
+     "4.4 특징별 학습"
+    ],
+    [
+     "결과",
+     "좋음 3 × 2.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "review": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "4.2 · 좋다",
+      "w": 172,
+      "rows": [
+       "칭찬 3 + 1 → 4/12",
+       "불평 2 + 1 → 3/12"
+      ]
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     }
+    },
+    "links": {
+     "ask": {
+      "relation": true,
+      "from": "review",
+      "to": "lex"
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말별 확률과 특징별 무게를 견준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분류",
+   "role": "정리",
+   "title": "낱말마다 확률을 센 방법과 무엇이 다를까요?",
+   "body": "4.2의 나이브 베이즈는 갈래마다 낱말 횟수로 확률을 구했습니다. 여기서는 사람이 사전과 특징을 고르고 로지스틱 회귀가 특징마다 무게를 학습합니다. 낱말 주머니 대신 여섯 값으로도 감성을 분류할 수 있습니다.",
+   "takeaway": "처음 영화 리뷰로 돌아와 확률을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "4.2 낱말 횟수"
+    ],
+    [
+     "기준",
+     "4.4 특징 무게"
+    ],
+    [
+     "결과",
+     "칭찬 약 70%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "review": {
+      "type": "sheet",
+      "icon": "message-square",
+      "tab": "영화 리뷰 · 일부",
+      "w": 171,
+      "rows": [
+       "좋다 좋다 멋지다",
+       "나쁘다 지루하다",
+       "no · I you I"
+      ]
+     },
+     "lex": {
+      "type": "sheet",
+      "icon": "book-open",
+      "tab": "감성 사전",
+      "w": 184,
+      "rows": [
+       "좋음 · 좋다 멋지다",
+       "나쁨 · 나쁘다 지루하다"
+      ]
+     },
+     "out": {
+      "type": "card",
+      "head": "칭찬 확률",
+      "value": "0.70",
+      "caption": "특징별 무게",
+      "w": 154
+     }
+    },
+    "links": {
+     "ask": {
+      "relation": true,
+      "from": "review",
+      "to": "lex"
+     },
+     "read": {
+      "relation": true,
+      "from": "lex",
+      "to": "out"
+     }
+    },
+    "memo": null
+   },
+   "description": "처음 리뷰의 예측을 다시 확인한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "screen", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"review": [-18, 0], "lex": [0, 0], "out": [0, -17], "v": [27, 0], "w": [29, 0], "screen": [26, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.699});
+</script>
+</body>
+</html>
