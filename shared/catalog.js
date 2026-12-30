@@ -8050,6 +8050,19 @@ const courseCatalog = {
               "ref": "machine-learning/kernel-trick"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "트리와 앙상블",
+          "titleEn": "Trees",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "50",
+              "ref": "machine-learning/decision-tree"
+            }
+          ]
         }
       ]
     },
@@ -28679,6 +28692,20 @@ const courseCatalog = {
             "math/dot-product"
           ],
           "page": "machine-learning/kernel-trick.html"
+        },
+        {
+          "id": "decision-tree",
+          "title": "결정 트리",
+          "titleEn": "Decision tree",
+          "question": "'진동이 6 을 넘는가?', '온도가 70 ℃를 넘는가?' 같은 질문을 차례로 던져 모터를 고장과 정상으로 나누려면, 어떤 질문을 먼저 던져야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/fit-diagnosis",
+            "machine-learning/regression-classification",
+            "math/trees-math",
+            "algorithms/binary-trees"
+          ],
+          "page": "machine-learning/decision-tree.html"
         }
       ]
     },
@@ -31112,6 +31139,7 @@ const courseCatalog = {
     "machine-learning/curse-of-dimensionality": "machine-learning",
     "machine-learning/svm-margin": "machine-learning",
     "machine-learning/kernel-trick": "machine-learning",
+    "machine-learning/decision-tree": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
