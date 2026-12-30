@@ -6801,6 +6801,10 @@ const courseCatalog = {
             {
               "id": "66",
               "ref": "kubernetes/troubleshoot-502"
+            },
+            {
+              "id": "67",
+              "ref": "kubernetes/troubleshoot-nodes"
             }
           ]
         }
@@ -25752,6 +25756,25 @@ const courseCatalog = {
             "computing-basics/troubleshooting"
           ],
           "page": "kubernetes/troubleshoot-502.html"
+        },
+        {
+          "id": "troubleshoot-nodes",
+          "title": "워커 노드가 NotReady일 때",
+          "titleEn": "When a worker node is NotReady",
+          "question": "주문 앱 파드가 돌던 워커 노드 한 대가 kubectl get nodes 에서 NotReady 로 보인다면, 무엇부터 어떤 차례로 봐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/troubleshoot-502",
+            "kubernetes/pod-phases",
+            "kubernetes/node-heartbeat",
+            "kubernetes/node-pressure-eviction",
+            "kubernetes/taints-tolerations",
+            "kubernetes/node-agents",
+            "linux/service-state",
+            "linux/system-logs",
+            "parallel-distributed/unreliable-network"
+          ],
+          "page": "kubernetes/troubleshoot-nodes.html"
         }
       ]
     },
@@ -32100,6 +32123,7 @@ const courseCatalog = {
     "kubernetes/events": "kubernetes",
     "kubernetes/debug-containers": "kubernetes",
     "kubernetes/troubleshoot-502": "kubernetes",
+    "kubernetes/troubleshoot-nodes": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
