@@ -8370,6 +8370,10 @@ const courseCatalog = {
             },
             {
               "id": "14",
+              "ref": "deep-learning/computation-graph"
+            },
+            {
+              "id": "15",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8382,15 +8386,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8403,7 +8407,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8416,15 +8420,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "deep-learning/padding-stride"
             }
           ]
@@ -30287,6 +30291,22 @@ const courseCatalog = {
           "page": "deep-learning/convolution.html"
         },
         {
+          "id": "computation-graph",
+          "title": "계산 그래프와 순전파",
+          "titleEn": "Computational graphs and the forward pass",
+          "question": "loss.backward() 한 줄이 가중치마다 기울기를 채우려면 먼저 셈의 차례를 알아야 하는데, 4.1 의 뉴런 하나짜리 모델이 손실을 셈하는 차례를 그림으로 그리면 어떤 모양이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/training-step",
+            "deep-learning/activation-neuron",
+            "machine-learning/logistic-regression",
+            "machine-learning/squared-error",
+            "math/dags",
+            "math/graphs"
+          ],
+          "page": "deep-learning/computation-graph.html"
+        },
+        {
           "id": "padding-stride",
           "title": "패딩과 스트라이드",
           "titleEn": "Padding and stride",
@@ -33249,6 +33269,7 @@ const courseCatalog = {
     "deep-learning/entropy": "deep-learning",
     "deep-learning/cross-entropy": "deep-learning",
     "deep-learning/training-step": "deep-learning",
+    "deep-learning/computation-graph": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
