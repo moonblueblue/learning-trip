@@ -8148,6 +8148,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "machine-learning/seasonal-autocorrelation"
+            },
+            {
+              "id": "59",
+              "ref": "machine-learning/moving-average-smoothing"
             }
           ]
         },
@@ -8159,7 +8163,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "machine-learning/sliced-evaluation"
             }
           ]
@@ -29152,6 +29156,19 @@ const courseCatalog = {
           "page": "machine-learning/seasonal-autocorrelation.html"
         },
         {
+          "id": "moving-average-smoothing",
+          "title": "이동 평균과 시계열 분해",
+          "titleEn": "Moving average and decomposition",
+          "question": "하루 판매 선을 '천천히 변하는 흐름', '되풀이되는 무늬', '나머지' 세 줄로 나눠 그릴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/time-series-patterns",
+            "machine-learning/seasonal-autocorrelation",
+            "math/variance"
+          ],
+          "page": "machine-learning/moving-average-smoothing.html"
+        },
+        {
           "id": "sliced-evaluation",
           "title": "민감 속성과 재현율",
           "titleEn": "Sensitive attributes and recall",
@@ -31913,6 +31930,7 @@ const courseCatalog = {
     "machine-learning/pca": "machine-learning",
     "machine-learning/time-series-patterns": "machine-learning",
     "machine-learning/seasonal-autocorrelation": "machine-learning",
+    "machine-learning/moving-average-smoothing": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
