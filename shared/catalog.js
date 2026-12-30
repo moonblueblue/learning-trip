@@ -8482,6 +8482,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "deep-learning/stable-softmax-logits"
+            },
+            {
+              "id": "27",
+              "ref": "deep-learning/number-formats"
             }
           ]
         },
@@ -8493,31 +8497,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8530,7 +8534,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/sequence-models"
             }
           ]
@@ -30886,6 +30890,20 @@ const courseCatalog = {
           "page": "deep-learning/vanishing-exploding.html"
         },
         {
+          "id": "number-formats",
+          "title": "수 형식",
+          "titleEn": "Number formats",
+          "question": "가중치를 32비트 대신 16비트로 적으면 메모리가 절반이 되는데, 16비트 형식 float16 과 bfloat16 은 각각 무엇을 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/stable-softmax-logits",
+            "deep-learning/training-step",
+            "computing-basics/overflow",
+            "computing-basics/bits"
+          ],
+          "page": "deep-learning/number-formats.html"
+        },
+        {
           "id": "weight-decay",
           "title": "가중치 감쇠",
           "titleEn": "Weight decay",
@@ -34253,6 +34271,7 @@ const courseCatalog = {
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
+    "deep-learning/number-formats": "deep-learning",
     "deep-learning/embedding-layer": "deep-learning",
     "deep-learning/embedding-space": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
