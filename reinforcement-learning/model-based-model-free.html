@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="미로를 헤매며 배우는 로봇이 '여기서 오른쪽으로 가면 어디에 닿고 보상은 얼마'를 따로 적어 둔다면, 그 기록만으로 실제로 움직이지 않고도 더 배울 수 있을까요?">
+<title>모델 기반 강화 학습</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fee0b610a64c533e"></script>
+<script defer blocking="render" src="./model-based-model-free.en.js?v=362bde58b4fec94e"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 머릿속으로 미리 해 보기: 모델과 계획</p>
+    <h1>모델 기반 강화 학습</h1>
+    <p>미로를 헤매며 배우는 로봇이 '여기서 오른쪽으로 가면 어디에 닿고 보상은 얼마'를 따로 적어 둔다면, 그 기록만으로 실제로 움직이지 않고도 더 배울 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">실제 한 걸음과 모델 속 한 걸음</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">실제 한 걸음과 모델 속 한 걸음</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/model-based-model-free.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 보상과 확률은 예시입니다. Spinning Up 2부와 Sutton & Barto 17.5절을 참고했습니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "미로를 헤매며 배우는 로봇이 '여기서 오른쪽으로 가면 어디에 닿고 보상은 얼마'를 따로 적어 둔다면, 그 기록만으로 실제로 움직이지 않고도 더 배울 수 있을까요?",
+ "terms": [
+  {
+   "term": "모델 없는 강화 학습",
+   "meaning": "환경 모델 없이 경험에서 바로 배우는 방식",
+   "step": 2
+  },
+  {
+   "term": "모델 기반 강화 학습",
+   "meaning": "환경 모델로 계획하며 배우는 방식",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미로 한 걸음",
+   "role": "문제",
+   "title": "로봇을 멈춰도 더 배울 수 있을까요?",
+   "body": "미로의 S에서 오른쪽을 택한 로봇이 G에 닿아 보상 4를 받았습니다. 바닥이 미끄러워 오른쪽을 택해도 X로 밀려 보상 0을 받을 수 있습니다. 어느 쪽에 닿든 이번 시도는 끝납니다.",
+   "takeaway": "실제로 겪은 일과 멈춘 채 알아내고 싶은 일을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "로봇 S"
+    ],
+    [
+     "계산·조건",
+     "오른쪽"
+    ],
+    [
+     "결과",
+     "G · 보상 4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "실제 기록",
+      "rows": [
+       "S → 오른쪽",
+       "G 도착",
+       "보상 4"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "다시 시도",
+      "rows": [
+       "S → 오른쪽",
+       "다음 칸과 보상?",
+       "실제 이동 0회"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번의 이동은 결과 하나를 보여 주지만 모든 결과의 확률을 알려 주지는 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "직접 갱신",
+   "role": "해 보기",
+   "title": "겪은 보상으로 바로 고칩니다",
+   "body": "오른쪽을 택할 때 받을 보상의 추정값을 처음에 0으로 둡니다. 목표인 4까지 차이의 절반만큼 고치면 새 값은 2입니다. 다음 상태와 보상을 예측하는 모델 없이 6~8장처럼 경험에서 가치나 정책을 배우는 방식을 모델 없는 강화 학습이라고 합니다.",
+   "takeaway": "기록에서 바로 고친 값과 아직 답이 없는 오른쪽 표를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "6~8장 실제 경험"
+    ],
+    [
+     "계산·조건",
+     "차이의 절반"
+    ],
+    [
+     "결과",
+     "가치 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "S 오른쪽 → G, 4",
+       "0 + (4 − 0) ÷ 2",
+       "가치 2 → 정책"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "다시 시도",
+      "rows": [
+       "S → 오른쪽",
+       "다음 칸과 보상?",
+       "실제 이동 0회"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델 없는 강화 학습은 실제 경험에서 가치나 정책을 바로 배운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예측 모델",
+   "role": "해 보기",
+   "title": "같은 질문을 모델에 보냅니다",
+   "body": "탐색에서 본 전이 모델은 상태와 행동으로 다음 상태를 알려 줍니다. 여기에 보상까지 넣으면 이동을 미리 시험할 수 있습니다. 머신러닝에서처럼 여러 번 겪은 기록으로 이 모델을 배울 수도 있습니다.",
+   "takeaway": "실제 기록 한 건과 여러 기록에서 배운 예측을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "탐색·추론·계획"
+    ],
+    [
+     "계산·조건",
+     "S · 오른쪽"
+    ],
+    [
+     "결과",
+     "머신러닝 모델"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "S 오른쪽 → G, 4",
+       "0 + (4 − 0) ÷ 2",
+       "가치 2 → 정책"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "전이 모델과 보상",
+      "rows": [
+       "경험 → 모델",
+       "S · 오른쪽",
+       "다음 칸과 보상"
+      ],
+      "w": 116,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델에 상태와 행동을 주면 다음 상태와 보상을 예측한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기대 갱신",
+   "role": "해 보기",
+   "title": "모든 결과의 확률을 알 때",
+   "body": "모델이 G와 보상 4를 75%, X와 보상 0을 25%로 예측한다고 합시다. 각 보상에 확률을 곱해 더하면 기대값은 3입니다. 동적 계획법의 기대 갱신은 이렇게 모든 가능성을 반영합니다.",
+   "takeaway": "확률 두 개를 합해 100%인지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "동적 계획법"
+    ],
+    [
+     "계산·조건",
+     "확률 전부"
+    ],
+    [
+     "결과",
+     "기대 갱신"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "S 오른쪽 → G, 4",
+       "0 + (4 − 0) ÷ 2",
+       "가치 2 → 정책"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "확률 모델",
+      "rows": [
+       "G · 4 · 75%",
+       "X · 0 · 25%",
+       "기대 목표 3"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기대 갱신의 목표는 0.75 × 4 + 0.25 × 0 = 3이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "표본 갱신",
+   "role": "해 보기",
+   "title": "한 번 뽑은 결과만 받을 때",
+   "body": "같은 확률로 결과 하나만 뽑아 주는 모델도 있습니다. 이번에 X가 나왔다면 표본 갱신의 목표는 0입니다. 다음에는 G가 나와 목표가 4일 수 있습니다.",
+   "takeaway": "실제로 새로 움직인 횟수와 모델에서 뽑은 횟수를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "표본 모델"
+    ],
+    [
+     "계산·조건",
+     "한 번 뽑기"
+    ],
+    [
+     "결과",
+     "표본 갱신"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "S 오른쪽 → G, 4",
+       "0 + (4 − 0) ÷ 2",
+       "가치 2 → 정책"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "표본 모델",
+      "rows": [
+       "모델에서 1회",
+       "X · 보상 0",
+       "표본 목표 0"
+      ],
+      "w": 116,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "표본 갱신은 모델이 뽑아 준 결과 하나만 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "계획",
+   "role": "답",
+   "title": "움직이지 않고도 가치를 고칩니다",
+   "body": "같은 X를 새로 겪으려면 실제로 움직여야 하지만 모델은 이동 없이 X를 뽑아 줍니다. 모델에서 뽑은 목표 0까지 절반을 가면 값은 1이 됩니다. 이렇게 환경 모델로 결과를 미리 시험해 가치나 정책을 개선하는 방식이 모델 기반 강화 학습입니다.",
+   "takeaway": "로봇이 멈춘 뒤에도 오른쪽 값이 달라지는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 X로 2 → 1"
+    ],
+    [
+     "계산·조건",
+     "직접 1회 이동"
+    ],
+    [
+     "결과",
+     "모델 0회 이동"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "S 오른쪽 → G, 4",
+       "0 + (4 − 0) ÷ 2",
+       "가치 2 → 정책"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모델로 연습",
+      "rows": [
+       "모델 X · 0",
+       "2 + (0 − 2) ÷ 2",
+       "가치 1"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     },
+     "zb": {
+      "type": "zone",
+      "name": "모델 기반 강화 학습",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델 기반 강화 학습은 모델로 미리 해 보며 실제 이동을 더 하지 않고도 배울 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잘못된 예측",
+   "role": "사례",
+   "title": "잘못된 지름길도 배울 수 있습니다",
+   "body": "모델이 막힌 칸으로 가면 보상 9를 준다고 잘못 배웠다고 합시다. 에이전트가 높은 보상만 찾아 그 길을 거듭 택해도 실제로는 벽을 통과하지 못합니다. 적은 실제 경험으로 연습할 수 있는 대신 모델의 오류를 이용할 위험이 있습니다.",
+   "takeaway": "미로의 검은 칸과 모델이 약속한 보상을 대조하세요.",
+   "chips": [
+    [
+     "대상",
+     "에이전트"
+    ],
+    [
+     "계산·조건",
+     "S 아래 반복"
+    ],
+    [
+     "결과",
+     "모델 오류 이용"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "S 오른쪽 → G, 4",
+       "0 + (4 − 0) ÷ 2",
+       "가치 2 → 정책"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "오류 이용",
+      "rows": [
+       "S 아래 · 벽",
+       "모델 9 · 실제 0",
+       "벽 선택 반복"
+      ],
+      "w": 116,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     },
+     "zb": {
+      "type": "zone",
+      "name": "모델 기반 강화 학습",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델 안에서 유리해 보이는 행동이 실제로도 유리하다는 보장은 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택의 이유",
+   "role": "사례",
+   "title": "실제 경험과 구현 부담을 견줍니다",
+   "body": "모델 없는 방식은 예측기를 따로 만들고 맞출 필요가 없어 구현과 조정이 비교적 쉽습니다. 2018년 9월 기준으로 Spinning Up 2부는 이 방식이 더 널리 쓰인다고 설명했습니다. 지금의 사용 비율을 뜻하지는 않습니다.",
+   "takeaway": "왼쪽 표에서 구현과 조정이 쉬운 이유를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "Spinning Up 2"
+    ],
+    [
+     "계산·조건",
+     "2018년 9월"
+    ],
+    [
+     "결과",
+     "직접 학습 우세"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "예측기 없음",
+       "구현·조정 쉬움",
+       "더 널리 쓰임"
+      ],
+      "w": 116,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "오류 이용",
+      "rows": [
+       "S 아래 · 벽",
+       "모델 9 · 실제 0",
+       "벽 선택 반복"
+      ],
+      "w": 116,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     },
+     "zb": {
+      "type": "zone",
+      "name": "모델 기반 강화 학습",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델 없는 방식은 구현과 조정이 비교적 쉽다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길 비교",
+   "role": "정리",
+   "title": "모델로 미리 해 보는지가 기준입니다",
+   "body": "모델 없이도 실제 경험에서 가치와 정책을 배울 수 있습니다. 모델을 쓰면 실제 경험을 아낄 수 있지만 예측을 믿을 만한지 살펴야 합니다. 서튼과 바토는 17.5절에서 배운 모델로 큰 문제를 계획하는 일을 남은 과제로 짚었습니다.",
+   "takeaway": "양쪽 표에서 실제 경험을 아끼는 쪽과 구현이 쉬운 쪽을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "서튼·바토 17.5"
+    ],
+    [
+     "계산·조건",
+     "배운 모델"
+    ],
+    [
+     "결과",
+     "큰 계획은 과제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "미로 · 작은 네모는 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "S",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        "black",
+        {
+         "value": "X",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "직접 학습",
+      "rows": [
+       "예측기 없음",
+       "구현·조정 쉬움",
+       "더 널리 쓰임"
+      ],
+      "w": 116,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "모델로 계획",
+      "rows": [
+       "실제 경험 절약",
+       "오류 이용 위험",
+       "큰 계획은 과제"
+      ],
+      "w": 116,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "za": {
+      "type": "zone",
+      "name": "모델 없는 강화 학습",
+      "around": [
+       "a"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     },
+     "zb": {
+      "type": "zone",
+      "name": "모델 기반 강화 학습",
+      "around": [
+       "b"
+      ],
+      "cut": true,
+      "nameSide": "above",
+      "room": 12,
+      "clear": "all"
+     }
+    },
+    "links": {
+     "a": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "b": {
+      "from": "m",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모델이 다음 상태와 보상을 알려 주면 실제로 움직이지 않고도 계획을 통해 더 배울 수 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-16.8, 0], "b": [0, 16.8], "m": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
