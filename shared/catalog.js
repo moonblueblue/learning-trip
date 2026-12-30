@@ -6817,6 +6817,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "kubernetes/upgrades"
+            },
+            {
+              "id": "71",
+              "ref": "kubernetes/ha-control-plane"
             }
           ]
         }
@@ -26003,6 +26007,27 @@ const courseCatalog = {
           "page": "kubernetes/troubleshoot-nodes.html"
         },
         {
+          "id": "ha-control-plane",
+          "title": "제어 평면 고가용성",
+          "titleEn": "Control plane high availability",
+          "question": "API 서버가 든 기계가 한 대뿐인 클러스터에서 그 기계가 꺼지면, 무엇이 멈추고 이미 떠 있는 주문 앱은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/cluster-parts",
+            "kubernetes/node-heartbeat",
+            "kubernetes/troubleshoot-nodes",
+            "kubernetes/what-k8s-does",
+            "parallel-distributed/election",
+            "parallel-distributed/quorum",
+            "parallel-distributed/loadbalancing",
+            "parallel-distributed/one-or-many",
+            "database/replication",
+            "network/dhcp",
+            "server-cloud/managed-services"
+          ],
+          "page": "kubernetes/ha-control-plane.html"
+        },
+        {
           "id": "drain-disruptions",
           "title": "비우는 동안 지키는 약속",
           "titleEn": "The promise kept while emptying",
@@ -32942,6 +32967,7 @@ const courseCatalog = {
     "kubernetes/troubleshoot-nodes": "kubernetes",
     "kubernetes/drain-disruptions": "kubernetes",
     "kubernetes/upgrades": "kubernetes",
+    "kubernetes/ha-control-plane": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
