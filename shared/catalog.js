@@ -8806,6 +8806,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "computer-vision/anchor-boxes"
+            },
+            {
+              "id": "40",
+              "ref": "computer-vision/nonmaximum-suppression"
             }
           ]
         },
@@ -8817,11 +8821,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "computer-vision/video-compression"
             }
           ]
@@ -8834,7 +8838,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -32014,6 +32018,20 @@ const courseCatalog = {
             "machine-learning/imbalanced-data"
           ],
           "page": "computer-vision/anchor-boxes.html"
+        },
+        {
+          "id": "nonmaximum-suppression",
+          "title": "상자 줄이기",
+          "titleEn": "Thinning out boxes",
+          "question": "검출기가 개 한 마리에 점수 0.9, 0.8, 0.7 인 상자 셋과 고양이에 0.9 인 상자 하나를 냈다면, 같은 물건에 겹친 상자를 어떻게 하나만 남길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/canny-nms",
+            "computer-vision/intersection-over-union",
+            "computer-vision/anchor-boxes",
+            "algorithms/greedy"
+          ],
+          "page": "computer-vision/nonmaximum-suppression.html"
         }
       ]
     },
@@ -35578,6 +35596,7 @@ const courseCatalog = {
     "computer-vision/two-boxes": "computer-vision",
     "computer-vision/threshold-defect-misses": "computer-vision",
     "computer-vision/anchor-boxes": "computer-vision",
+    "computer-vision/nonmaximum-suppression": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
