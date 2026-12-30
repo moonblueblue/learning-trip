@@ -8728,6 +8728,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "computer-vision/descriptors-correspondences"
+            },
+            {
+              "id": "25",
+              "ref": "computer-vision/ransac"
             }
           ]
         },
@@ -8739,23 +8743,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "computer-vision/thresholding-otsu"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "computer-vision/erosion-dilation"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "computer-vision/connected-components"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "computer-vision/contours-shape"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "computer-vision/region-growing"
             }
           ]
@@ -8768,19 +8772,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "computer-vision/template-matching"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "computer-vision/hog-features"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "computer-vision/handcrafted-vs-learned"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "computer-vision/bounding-box"
             }
           ]
@@ -8793,7 +8797,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "computer-vision/optical-flow"
             }
           ]
@@ -31810,6 +31814,21 @@ const courseCatalog = {
           "page": "computer-vision/contours-shape.html"
         },
         {
+          "id": "ransac",
+          "title": "RANSAC",
+          "titleEn": "RANSAC",
+          "question": "두 사진의 대응점 100쌍 가운데 30쌍이 엉뚱하게 짝지어졌다면, 두 사진을 잇는 사영 변환을 어떻게 찾아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/descriptors-correspondences",
+            "computer-vision/projective-warp",
+            "math/least-squares",
+            "algorithms/randomized",
+            "math/independence"
+          ],
+          "page": "computer-vision/ransac.html"
+        },
+        {
           "id": "template-matching",
           "title": "템플릿 맞추기",
           "titleEn": "Template matching",
@@ -35307,6 +35326,7 @@ const courseCatalog = {
     "computer-vision/canny-nms": "computer-vision",
     "computer-vision/corners-keypoints": "computer-vision",
     "computer-vision/descriptors-correspondences": "computer-vision",
+    "computer-vision/ransac": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "computer-vision/connected-components": "computer-vision",
