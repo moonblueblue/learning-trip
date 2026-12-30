@@ -8942,6 +8942,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "nlp-language-models/skip-gram"
+            },
+            {
+              "id": "22",
+              "ref": "nlp-language-models/analogy-bias"
             }
           ]
         },
@@ -8953,7 +8957,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/fixed-window-lm"
             }
           ]
@@ -8966,11 +8970,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -8983,11 +8987,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -9000,7 +9004,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -9215,6 +9219,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "reinforcement-learning/semi-gradient-features"
+            },
+            {
+              "id": "39",
+              "ref": "reinforcement-learning/mountain-car-control"
             }
           ]
         },
@@ -9226,7 +9234,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9239,15 +9247,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32355,6 +32363,22 @@ const courseCatalog = {
             "deep-learning/contrastive-hard-negatives"
           ],
           "page": "nlp-language-models/skip-gram.html"
+        },
+        {
+          "id": "analogy-bias",
+          "title": "유추와 데이터 편향",
+          "titleEn": "Analogy and data bias",
+          "question": "낱말 벡터에서 '왕 − 남자 + 여자'를 셈하면 '여왕'이 가장 가깝게 나온다는데, 같은 셈을 직업 낱말에 하면 무엇이 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/skip-gram",
+            "machine-learning/curse-of-dimensionality",
+            "computing-basics/data-bias",
+            "computing-basics/algorithmic-bias",
+            "ai-intro/evaluation-bias",
+            "math/vectors"
+          ],
+          "page": "nlp-language-models/analogy-bias.html"
         }
       ]
     },
@@ -32992,6 +33016,23 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "reinforcement-learning/dyna-planning.html"
+        },
+        {
+          "id": "mountain-car-control",
+          "title": "산골짜기 차",
+          "titleEn": "Mountain car",
+          "question": "힘이 약해 한 번에 언덕을 오르지 못하는 차가 걸음마다 −1 을 받는다면, 근사한 행동 가치로 '뒤로 물러났다가 내려오는 힘으로 오르기'를 배울 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/semi-gradient-features",
+            "reinforcement-learning/why-function-approximation",
+            "reinforcement-learning/sarsa-q-learning",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/termination-time-limit",
+            "reinforcement-learning/optimism-ucb",
+            "reinforcement-learning/epsilon-greedy-exploration"
+          ],
+          "page": "reinforcement-learning/mountain-car-control.html"
         },
         {
           "id": "wrong-model",
@@ -35483,6 +35524,7 @@ const courseCatalog = {
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/skip-gram": "nlp-language-models",
+    "nlp-language-models/analogy-bias": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
@@ -35527,6 +35569,7 @@ const courseCatalog = {
     "reinforcement-learning/wrong-model": "reinforcement-learning",
     "reinforcement-learning/why-function-approximation": "reinforcement-learning",
     "reinforcement-learning/semi-gradient-features": "reinforcement-learning",
+    "reinforcement-learning/mountain-car-control": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
