@@ -1,0 +1,2011 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="손실의 그릇이 한쪽으로 길쭉하면 경사 하강법이 좁은 벽 사이를 지그재그로 오가며 긴 쪽으로는 느리게 가는데, 지난 걸음들의 방향을 기억해 섞으면 어떻게 될까요?">
+<title>모멘텀</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bc309ceb8b5d0f9b"></script>
+<script defer blocking="render" src="./momentum.en.js?v=2f850e74abe696c6"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 더 빨리 바닥으로: 최적화 알고리즘</p>
+    <h1>모멘텀</h1>
+    <p>손실의 그릇이 한쪽으로 길쭉하면 경사 하강법이 좁은 벽 사이를 지그재그로 오가며 긴 쪽으로는 느리게 가는데, 지난 걸음들의 방향을 기억해 섞으면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">길쭉한 그릇을 내려가기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">길쭉한 그릇을 내려가기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/momentum.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 연습용 손실 0.05x² + 2y²을 직접 셈한 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "손실의 그릇이 한쪽으로 길쭉하면 경사 하강법이 좁은 벽 사이를 지그재그로 오가며 긴 쪽으로는 느리게 가는데, 지난 걸음들의 방향을 기억해 섞으면 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "모멘텀",
+   "meaning": "지난 걸음의 방향에 비율 β를 곱해 이번 기울기 벡터에 더한 쪽으로 걷는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길쭉한 그릇",
+   "role": "문제",
+   "title": "바닥까지 어떻게 빨리 갈까요?",
+   "body": "손실 0.05x² + 2y²은 y 쪽은 가파르고 x 쪽은 완만한 길쭉한 그릇입니다. 흰 선은 손실이 9로 같은 자리를 이은 두 벽이고, 출발 점의 기울기 벡터는 (1, 4)입니다. 바닥은 왼쪽 멀리 x = 0에 있습니다. 지난 걸음들의 방향을 기억해 섞으면 더 빨리 갈까요?",
+   "takeaway": "출발 점에서 가까운 벽과 먼 바닥을 찾아보세요.",
+   "chips": [
+    [
+     "β",
+     "?"
+    ],
+    [
+     "걸음",
+     "0걸음"
+    ],
+    [
+     "손실",
+     "7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "손실 = 0.05 × x × x",
+       "+ 2 × y × y",
+       "기울기 (0.1x, 4y)",
+       "(10, 1) → (1, 4)",
+       "바닥 (0, 0)까지 ?"
+      ],
+      "w": 184
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "좁고 긴 그릇",
+       "legend": "near",
+       "x": {
+        "name": "x",
+        "min": 6.6,
+        "max": 10.7,
+        "ticks": [
+         7,
+         8,
+         9,
+         10
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y",
+        "min": -2.1,
+        "max": 2.1,
+        "ticks": [
+         -1,
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           6.6,
+           1.8468892765945661
+          ],
+          [
+           6.8,
+           1.8286607121059937
+          ],
+          [
+           7.0,
+           1.8096961070853856
+          ],
+          [
+           7.2,
+           1.7899720668211556
+          ],
+          [
+           7.4,
+           1.7694631954352709
+          ],
+          [
+           7.6,
+           1.7481418706729726
+          ],
+          [
+           7.8,
+           1.7259779836371032
+          ],
+          [
+           8.0,
+           1.70293863659264
+          ],
+          [
+           8.2,
+           1.6789877903070052
+          ],
+          [
+           8.4,
+           1.6540858502508264
+          ],
+          [
+           8.6,
+           1.6281891781976687
+          ],
+          [
+           8.8,
+           1.6012495120998476
+          ],
+          [
+           9.0,
+           1.5732132722552274
+          ],
+          [
+           9.2,
+           1.5440207252495026
+          ],
+          [
+           9.4,
+           1.5136049682793722
+          ],
+          [
+           9.6,
+           1.4818906842274164
+          ],
+          [
+           9.8,
+           1.4487926007541587
+          ],
+          [
+           10.0,
+           1.4142135623730951
+          ],
+          [
+           10.2,
+           1.3780420893427021
+          ],
+          [
+           10.4,
+           1.340149245420076
+          ],
+          [
+           10.6,
+           1.3003845585056752
+          ]
+         ],
+         "tone": "gray",
+         "dash": "400 0",
+         "name": "벽 · 손실 9"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6.6,
+           -1.8468892765945661
+          ],
+          [
+           6.8,
+           -1.8286607121059937
+          ],
+          [
+           7.0,
+           -1.8096961070853856
+          ],
+          [
+           7.2,
+           -1.7899720668211556
+          ],
+          [
+           7.4,
+           -1.7694631954352709
+          ],
+          [
+           7.6,
+           -1.7481418706729726
+          ],
+          [
+           7.8,
+           -1.7259779836371032
+          ],
+          [
+           8.0,
+           -1.70293863659264
+          ],
+          [
+           8.2,
+           -1.6789877903070052
+          ],
+          [
+           8.4,
+           -1.6540858502508264
+          ],
+          [
+           8.6,
+           -1.6281891781976687
+          ],
+          [
+           8.8,
+           -1.6012495120998476
+          ],
+          [
+           9.0,
+           -1.5732132722552274
+          ],
+          [
+           9.2,
+           -1.5440207252495026
+          ],
+          [
+           9.4,
+           -1.5136049682793722
+          ],
+          [
+           9.6,
+           -1.4818906842274164
+          ],
+          [
+           9.8,
+           -1.4487926007541587
+          ],
+          [
+           10.0,
+           -1.4142135623730951
+          ],
+          [
+           10.2,
+           -1.3780420893427021
+          ],
+          [
+           10.4,
+           -1.340149245420076
+          ],
+          [
+           10.6,
+           -1.3003845585056752
+          ]
+         ],
+         "tone": "gray",
+         "dash": "400 0"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           10,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "tag": "출발",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "(10, 1)",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "손실의 그릇이 y 쪽으로 좁고 x 쪽으로 길다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지그재그",
+   "role": "해 보기",
+   "title": "y 쪽으로만 크게 오갑니다",
+   "body": "학습률 0.4로 경사 하강법을 따라 걷습니다. 가파른 y는 1에서 −0.6, 0.36, −0.216으로 부호를 바꾸며 벽 사이를 오갑니다. 완만한 x는 걸음마다 4%씩만 줄어 5걸음 뒤에도 8.15입니다.",
+   "takeaway": "점이 위아래로 오가는 폭과 왼쪽으로 간 거리를 견주어 보세요.",
+   "chips": [
+    [
+     "β",
+     "0"
+    ],
+    [
+     "걸음",
+     "5걸음"
+    ],
+    [
+     "손실",
+     "3.34"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "학습률 0.4",
+       "y: 1 − 0.4 × 4 = −0.6",
+       "→ 0.36 → −0.22",
+       "x: 10 × 0.96 (−4%)",
+       "5걸음 뒤 x = 8.15"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "경사 하강법 5걸음",
+       "legend": "near",
+       "x": {
+        "name": "x",
+        "min": 6.6,
+        "max": 10.7,
+        "ticks": [
+         7,
+         8,
+         9,
+         10
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y",
+        "min": -2.1,
+        "max": 2.1,
+        "ticks": [
+         -1,
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           6.6,
+           1.8468892765945661
+          ],
+          [
+           6.8,
+           1.8286607121059937
+          ],
+          [
+           7.0,
+           1.8096961070853856
+          ],
+          [
+           7.2,
+           1.7899720668211556
+          ],
+          [
+           7.4,
+           1.7694631954352709
+          ],
+          [
+           7.6,
+           1.7481418706729726
+          ],
+          [
+           7.8,
+           1.7259779836371032
+          ],
+          [
+           8.0,
+           1.70293863659264
+          ],
+          [
+           8.2,
+           1.6789877903070052
+          ],
+          [
+           8.4,
+           1.6540858502508264
+          ],
+          [
+           8.6,
+           1.6281891781976687
+          ],
+          [
+           8.8,
+           1.6012495120998476
+          ],
+          [
+           9.0,
+           1.5732132722552274
+          ],
+          [
+           9.2,
+           1.5440207252495026
+          ],
+          [
+           9.4,
+           1.5136049682793722
+          ],
+          [
+           9.6,
+           1.4818906842274164
+          ],
+          [
+           9.8,
+           1.4487926007541587
+          ],
+          [
+           10.0,
+           1.4142135623730951
+          ],
+          [
+           10.2,
+           1.3780420893427021
+          ],
+          [
+           10.4,
+           1.340149245420076
+          ],
+          [
+           10.6,
+           1.3003845585056752
+          ]
+         ],
+         "tone": "gray",
+         "dash": "400 0",
+         "name": "벽 · 손실 9"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6.6,
+           -1.8468892765945661
+          ],
+          [
+           6.8,
+           -1.8286607121059937
+          ],
+          [
+           7.0,
+           -1.8096961070853856
+          ],
+          [
+           7.2,
+           -1.7899720668211556
+          ],
+          [
+           7.4,
+           -1.7694631954352709
+          ],
+          [
+           7.6,
+           -1.7481418706729726
+          ],
+          [
+           7.8,
+           -1.7259779836371032
+          ],
+          [
+           8.0,
+           -1.70293863659264
+          ],
+          [
+           8.2,
+           -1.6789877903070052
+          ],
+          [
+           8.4,
+           -1.6540858502508264
+          ],
+          [
+           8.6,
+           -1.6281891781976687
+          ],
+          [
+           8.8,
+           -1.6012495120998476
+          ],
+          [
+           9.0,
+           -1.5732132722552274
+          ],
+          [
+           9.2,
+           -1.5440207252495026
+          ],
+          [
+           9.4,
+           -1.5136049682793722
+          ],
+          [
+           9.6,
+           -1.4818906842274164
+          ],
+          [
+           9.8,
+           -1.4487926007541587
+          ],
+          [
+           10.0,
+           -1.4142135623730951
+          ],
+          [
+           10.2,
+           -1.3780420893427021
+          ],
+          [
+           10.4,
+           -1.340149245420076
+          ],
+          [
+           10.6,
+           -1.3003845585056752
+          ]
+         ],
+         "tone": "gray",
+         "dash": "400 0"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           10,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "tag": "출발"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           10,
+           1
+          ],
+          [
+           9.6,
+           -0.6
+          ],
+          [
+           9.216,
+           0.36
+          ],
+          [
+           8.847,
+           -0.216
+          ],
+          [
+           8.493,
+           0.13
+          ],
+          [
+           8.154,
+           -0.078
+          ]
+         ],
+         "tone": "amber",
+         "dash": "7 5",
+         "marks": [
+          9.6,
+          9.216,
+          8.847,
+          8.493,
+          8.154
+         ],
+         "mark": "diamond",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "5걸음",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "경사 하강법은 좁은 쪽을 오가느라 긴 쪽으로 느리게 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "느린 손실",
+   "role": "해 보기",
+   "title": "20걸음 뒤에도 손실이 1에 가깝습니다",
+   "body": "y의 흔들림은 거의 사라졌지만 x가 아직 4.42에 있습니다. 그래서 20걸음을 걸어도 손실은 0.977입니다. 학습률을 더 키우면 y가 벽을 더 크게 튀어 넘을 수 있어 마음대로 키우지 못합니다.",
+   "takeaway": "20걸음에서 선이 0까지 내려왔는지 보세요.",
+   "chips": [
+    [
+     "β",
+     "0"
+    ],
+    [
+     "걸음",
+     "20걸음"
+    ],
+    [
+     "손실",
+     "0.977"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "20걸음 뒤",
+       "x = 4.42",
+       "y = 0.00",
+       "4.42 × 4.42 × 0.05",
+       "→ 손실 0.977"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "경사 하강법의 손실",
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 24,
+        "ticks": [
+         0,
+         5,
+         10,
+         15,
+         20
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "손실",
+        "min": 0,
+        "max": 8,
+        "ticks": [
+         0,
+         2,
+         4,
+         6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           7.0
+          ],
+          [
+           1,
+           5.328
+          ],
+          [
+           2,
+           4.506
+          ],
+          [
+           3,
+           4.007
+          ],
+          [
+           4,
+           3.641
+          ],
+          [
+           5,
+           3.336
+          ],
+          [
+           6,
+           3.068
+          ],
+          [
+           7,
+           2.825
+          ],
+          [
+           8,
+           2.603
+          ],
+          [
+           9,
+           2.398
+          ],
+          [
+           10,
+           2.21
+          ],
+          [
+           11,
+           2.037
+          ],
+          [
+           12,
+           1.877
+          ],
+          [
+           13,
+           1.73
+          ],
+          [
+           14,
+           1.594
+          ],
+          [
+           15,
+           1.469
+          ],
+          [
+           16,
+           1.354
+          ],
+          [
+           17,
+           1.248
+          ],
+          [
+           18,
+           1.15
+          ],
+          [
+           19,
+           1.06
+          ],
+          [
+           20,
+           0.977
+          ]
+         ],
+         "tone": "amber",
+         "dash": "7 5",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           20,
+           0.977
+          ]
+         ],
+         "tone": "amber",
+         "mark": "diamond",
+         "tag": "0.977",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "손실",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "긴 쪽이 느려서 20걸음 뒤에도 손실이 0.977 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방향 섞기",
+   "role": "해 보기",
+   "title": "지난 방향을 절반만 더해 봅니다",
+   "body": "둘째 걸음에서 지난 방향 (1, 4)에 0.5를 곱해 이번 기울기 (0.96, −2.4)에 더합니다. y 쪽은 2와 −2.4가 서로 지워 −0.4만 남고, x 쪽은 0.5와 0.96이 쌓여 1.46이 됩니다. 지난 방향에 곱하는 이 비율을 β(베타)라고 적습니다.",
+   "takeaway": "x 쪽과 y 쪽에서 합의 막대가 길어졌는지 짧아졌는지 보세요.",
+   "chips": [
+    [
+     "β",
+     "0.5"
+    ],
+    [
+     "걸음",
+     "2걸음"
+    ],
+    [
+     "손실",
+     "4.45"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "지난 방향 × 0.5",
+       "(1, 4) → (0.5, 2)",
+       "+ 이번 (0.96, −2.4)",
+       "= (1.46, −0.4)",
+       "x 쌓임, y 지워짐"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "둘째 걸음의 방향",
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "x 쪽",
+         "2": "y 쪽"
+        }
+       },
+       "y": {
+        "name": "크기",
+        "min": -3.4,
+        "max": 3.4,
+        "ticks": [
+         -2,
+         0,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.96
+          ],
+          [
+           2,
+           -2.4
+          ]
+         ],
+         "tone": "gray",
+         "label": true,
+         "name": "이번",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.5
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "label": true,
+         "name": "지난 × 0.5",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1.46
+          ],
+          [
+           2,
+           -0.4
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "name": "합",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "지난 방향",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "지난 방향을 섞으면 y 쪽은 지워지고 x 쪽은 쌓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되풀이",
+   "role": "해 보기",
+   "title": "걸음마다 섞으면 길이 펴집니다",
+   "body": "이렇게 지난 방향을 이어 가며 걷는 방법이 모멘텀입니다. 넷째 걸음에서도 y 쪽은 1.38과 −0.98이 지워지고 x 쪽은 0.836과 0.816이 쌓입니다. 5걸음 뒤 x는 7.06으로, 섞지 않았을 때의 8.15보다 멀리 갔습니다.",
+   "takeaway": "다섯째 점이 x의 어디까지 갔는지 보세요.",
+   "chips": [
+    [
+     "β",
+     "0.5"
+    ],
+    [
+     "걸음",
+     "5걸음"
+    ],
+    [
+     "손실",
+     "2.57"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "모멘텀 4걸음째",
+       "y: 1.38 − 0.98 = 0.4",
+       "x: 0.836 + 0.816",
+       "= 1.652",
+       "5걸음 뒤 x = 7.06"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "모멘텀 5걸음",
+       "legend": "near",
+       "x": {
+        "name": "x",
+        "min": 6.6,
+        "max": 10.7,
+        "ticks": [
+         7,
+         8,
+         9,
+         10
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y",
+        "min": -2.1,
+        "max": 2.1,
+        "ticks": [
+         -1,
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           6.6,
+           1.8468892765945661
+          ],
+          [
+           6.8,
+           1.8286607121059937
+          ],
+          [
+           7.0,
+           1.8096961070853856
+          ],
+          [
+           7.2,
+           1.7899720668211556
+          ],
+          [
+           7.4,
+           1.7694631954352709
+          ],
+          [
+           7.6,
+           1.7481418706729726
+          ],
+          [
+           7.8,
+           1.7259779836371032
+          ],
+          [
+           8.0,
+           1.70293863659264
+          ],
+          [
+           8.2,
+           1.6789877903070052
+          ],
+          [
+           8.4,
+           1.6540858502508264
+          ],
+          [
+           8.6,
+           1.6281891781976687
+          ],
+          [
+           8.8,
+           1.6012495120998476
+          ],
+          [
+           9.0,
+           1.5732132722552274
+          ],
+          [
+           9.2,
+           1.5440207252495026
+          ],
+          [
+           9.4,
+           1.5136049682793722
+          ],
+          [
+           9.6,
+           1.4818906842274164
+          ],
+          [
+           9.8,
+           1.4487926007541587
+          ],
+          [
+           10.0,
+           1.4142135623730951
+          ],
+          [
+           10.2,
+           1.3780420893427021
+          ],
+          [
+           10.4,
+           1.340149245420076
+          ],
+          [
+           10.6,
+           1.3003845585056752
+          ]
+         ],
+         "tone": "gray",
+         "dash": "400 0",
+         "name": "벽 · 손실 9"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           6.6,
+           -1.8468892765945661
+          ],
+          [
+           6.8,
+           -1.8286607121059937
+          ],
+          [
+           7.0,
+           -1.8096961070853856
+          ],
+          [
+           7.2,
+           -1.7899720668211556
+          ],
+          [
+           7.4,
+           -1.7694631954352709
+          ],
+          [
+           7.6,
+           -1.7481418706729726
+          ],
+          [
+           7.8,
+           -1.7259779836371032
+          ],
+          [
+           8.0,
+           -1.70293863659264
+          ],
+          [
+           8.2,
+           -1.6789877903070052
+          ],
+          [
+           8.4,
+           -1.6540858502508264
+          ],
+          [
+           8.6,
+           -1.6281891781976687
+          ],
+          [
+           8.8,
+           -1.6012495120998476
+          ],
+          [
+           9.0,
+           -1.5732132722552274
+          ],
+          [
+           9.2,
+           -1.5440207252495026
+          ],
+          [
+           9.4,
+           -1.5136049682793722
+          ],
+          [
+           9.6,
+           -1.4818906842274164
+          ],
+          [
+           9.8,
+           -1.4487926007541587
+          ],
+          [
+           10.0,
+           -1.4142135623730951
+          ],
+          [
+           10.2,
+           -1.3780420893427021
+          ],
+          [
+           10.4,
+           -1.340149245420076
+          ],
+          [
+           10.6,
+           -1.3003845585056752
+          ]
+         ],
+         "tone": "gray",
+         "dash": "400 0"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           10,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "tag": "출발"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           10,
+           1
+          ],
+          [
+           9.6,
+           -0.6
+          ],
+          [
+           9.016,
+           -0.44
+          ],
+          [
+           8.363,
+           0.344
+          ],
+          [
+           7.703,
+           0.186
+          ],
+          [
+           7.064,
+           -0.191
+          ]
+         ],
+         "tone": "green",
+         "dash": "400 0",
+         "marks": [
+          9.6,
+          9.016,
+          8.363,
+          7.703,
+          7.064
+         ],
+         "mark": "round",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "섞은 방향",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모멘텀은 걸음마다 지난 방향을 이어 긴 쪽으로 더 멀리 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손실 견주기",
+   "role": "답",
+   "title": "같은 20걸음에 손실이 6분의 1입니다",
+   "body": "두 방법의 손실을 5걸음마다 적습니다. 20걸음 뒤 경사 하강법은 0.977, 모멘텀은 0.157입니다. 흔들림은 서로 지워지고 긴 쪽 걸음은 쌓였기 때문에 같은 학습률로도 더 빨리 내려갑니다.",
+   "takeaway": "20걸음에서 두 점의 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "β",
+     "0.5"
+    ],
+    [
+     "걸음",
+     "20걸음"
+    ],
+    [
+     "손실",
+     "0.157"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "20걸음 뒤 손실",
+       "경사 하강법 0.977",
+       "모멘텀 0.157",
+       "0.977 ÷ 0.157 ≈ 6",
+       "→ 더 빨리 내려감"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "두 방법의 손실",
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 3.5,
+        "max": 24,
+        "ticks": [
+         5,
+         10,
+         15,
+         20
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "손실",
+        "min": -0.3,
+        "max": 4.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           5,
+           3.336
+          ],
+          [
+           10,
+           2.21
+          ],
+          [
+           15,
+           1.469
+          ],
+          [
+           20,
+           0.977
+          ]
+         ],
+         "tone": "amber",
+         "dash": "7 5",
+         "marks": [
+          5,
+          10,
+          15,
+          20
+         ],
+         "mark": "diamond",
+         "name": "경사 하강법",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           5,
+           2.568
+          ],
+          [
+           10,
+           1.004
+          ],
+          [
+           15,
+           0.397
+          ],
+          [
+           20,
+           0.157
+          ]
+         ],
+         "tone": "green",
+         "dash": "400 0",
+         "marks": [
+          5,
+          10,
+          15,
+          20
+         ],
+         "mark": "round",
+         "name": "모멘텀",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "두 손실",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모멘텀은 흔들림을 지우고 긴 쪽 걸음을 쌓아 20걸음 뒤 손실이 0.977 대신 0.157이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지난 몫",
+   "role": "사례",
+   "title": "오래된 걸음일수록 절반씩 줄어듭니다",
+   "body": "0.5를 거듭 곱하므로 한 걸음 전은 0.5, 두 걸음 전은 0.25, 세 걸음 전은 0.125만큼 섞입니다. 최근 것을 크게, 오래된 것을 작게 섞는 지수 평활과 같은 생각입니다. 판매 수 대신 기울기 벡터를 섞은 것이 모멘텀입니다.",
+   "takeaway": "오른쪽으로 갈수록 막대가 얼마씩 줄어드는지 보세요.",
+   "chips": [
+    [
+     "β",
+     "0.5"
+    ],
+    [
+     "걸음",
+     "3걸음 전"
+    ],
+    [
+     "손실",
+     "0.157"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "0.5 × 0.5 = 0.25",
+       "0.25 × 0.5 = 0.125",
+       "오래될수록 절반",
+       "= 지수 평활의 생각",
+       "→ 기울기에 쓰면 모멘텀"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "모멘텀이 섞는 몫",
+       "legend": "near",
+       "x": {
+        "name": "몇 걸음 전",
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "이번",
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "4"
+        }
+       },
+       "y": {
+        "name": "섞는 몫",
+        "min": 0,
+        "max": 1.25,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           1.0
+          ],
+          [
+           1,
+           0.5
+          ],
+          [
+           2,
+           0.25
+          ],
+          [
+           3,
+           0.125
+          ],
+          [
+           4,
+           0.0625
+          ]
+         ],
+         "tone": "sky",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0.5씩",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모멘텀은 지수 평활처럼 지난 기울기 벡터를 오래될수록 작게 섞는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "너무 많이",
+   "role": "사례",
+   "title": "0.9를 섞으면 바닥을 지나칩니다",
+   "body": "β를 0.9로 키우면 지난 방향이 오래 남습니다. 바닥인 x = 0에 와서도 멈추지 못해 10걸음 뒤 x가 −1.53이 되고, 14~15걸음에는 −4를 넘어갔다가 돌아옵니다. 많이 섞는다고 늘 좋은 것은 아닙니다.",
+   "takeaway": "선이 0을 지나 아래로 내려가는 걸음을 찾아보세요.",
+   "chips": [
+    [
+     "β",
+     "0.9"
+    ],
+    [
+     "걸음",
+     "10걸음"
+    ],
+    [
+     "손실",
+     "0.545"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "β = 0.9",
+       "8걸음 x = 0.92",
+       "9걸음 x = −0.38",
+       "10걸음 x = −1.53",
+       "→ 바닥을 지나침"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "모멘텀 0.9의 x (바닥 0)",
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 24,
+        "ticks": [
+         0,
+         5,
+         10,
+         15,
+         20
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "x",
+        "min": -6,
+        "max": 12,
+        "ticks": [
+         -5,
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           10
+          ],
+          [
+           1,
+           9.6
+          ],
+          [
+           2,
+           8.856
+          ],
+          [
+           3,
+           7.832
+          ],
+          [
+           4,
+           6.597
+          ],
+          [
+           5,
+           5.222
+          ],
+          [
+           6,
+           3.776
+          ],
+          [
+           7,
+           2.323
+          ],
+          [
+           8,
+           0.922
+          ],
+          [
+           9,
+           -0.375
+          ],
+          [
+           10,
+           -1.528
+          ],
+          [
+           11,
+           -2.504
+          ],
+          [
+           12,
+           -3.282
+          ],
+          [
+           13,
+           -3.852
+          ],
+          [
+           14,
+           -4.21
+          ],
+          [
+           15,
+           -4.364
+          ],
+          [
+           16,
+           -4.328
+          ],
+          [
+           17,
+           -4.123
+          ],
+          [
+           18,
+           -3.773
+          ],
+          [
+           19,
+           -3.307
+          ],
+          [
+           20,
+           -2.756
+          ]
+         ],
+         "tone": "red",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           10,
+           -1.528
+          ]
+         ],
+         "tone": "red",
+         "mark": "diamond",
+         "tag": "−1.53",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "β = 0.9",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모멘텀의 비율이 0.9면 바닥을 지나쳐 반대쪽으로 넘어간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 고르기",
+   "role": "정리",
+   "title": "비율과 학습률을 함께 고릅니다",
+   "body": "20걸음 뒤 손실을 견줍니다. 학습률이 0.4면 β = 0.5가 낫지만 0.1로 작으면 β = 0.9가 낫습니다. 모멘텀은 흔들림을 지우고 긴 쪽 걸음을 쌓지만, 얼마나 섞을지는 학습률에 따라 다릅니다.",
+   "takeaway": "학습률마다 더 낮은 막대가 어느 색인지 보세요.",
+   "chips": [
+    [
+     "β",
+     "0.9 · 0.5"
+    ],
+    [
+     "걸음",
+     "20걸음"
+    ],
+    [
+     "손실",
+     "0.18·0.16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걸음 셈",
+      "icon": "calculator",
+      "rows": [
+       "모멘텀 고르기",
+       "학습률 0.1 → β 0.9",
+       "학습률 0.4 → β 0.5",
+       "→ 함께 고름"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "20걸음 뒤 손실",
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "학습률 0.1",
+         "2": "학습률 0.4"
+        }
+       },
+       "y": {
+        "name": "손실",
+        "min": 0,
+        "max": 3.2,
+        "ticks": [
+         0,
+         1,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2.29
+          ],
+          [
+           2,
+           0.16
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "name": "β = 0.5",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.18
+          ],
+          [
+           2,
+           0.64
+          ]
+         ],
+         "tone": "red",
+         "label": true,
+         "name": "β = 0.9",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "네 결과",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모멘텀의 비율은 학습률과 함께 바꾸어 보며 고른다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 23.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -8399,6 +8399,10 @@ const courseCatalog = {
             },
             {
               "id": "16",
+              "ref": "deep-learning/momentum"
+            },
+            {
+              "id": "17",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8411,15 +8415,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8432,7 +8436,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8445,15 +8449,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "deep-learning/padding-stride"
             }
           ]
@@ -30425,6 +30429,21 @@ const courseCatalog = {
           "page": "deep-learning/padding-stride.html"
         },
         {
+          "id": "momentum",
+          "title": "모멘텀",
+          "titleEn": "Momentum",
+          "question": "손실의 그릇이 한쪽으로 길쭉하면 경사 하강법이 좁은 벽 사이를 지그재그로 오가며 긴 쪽으로는 느리게 가는데, 지난 걸음들의 방향을 기억해 섞으면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/training-step",
+            "machine-learning/feature-scaling",
+            "machine-learning/smoothing-arima",
+            "machine-learning/learning-rate",
+            "machine-learning/gradient-descent"
+          ],
+          "page": "deep-learning/momentum.html"
+        },
+        {
           "id": "chain-rule-backprop",
           "title": "역전파와 활성값",
           "titleEn": "Backpropagation and activations",
@@ -33488,6 +33507,7 @@ const courseCatalog = {
     "deep-learning/training-step": "deep-learning",
     "deep-learning/computation-graph": "deep-learning",
     "deep-learning/chain-rule-backprop": "deep-learning",
+    "deep-learning/momentum": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
