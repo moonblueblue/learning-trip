@@ -8581,6 +8581,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "deep-learning/multitask-learning"
+            },
+            {
+              "id": "44",
+              "ref": "deep-learning/foundation-models"
             }
           ]
         }
@@ -8823,6 +8827,10 @@ const courseCatalog = {
             {
               "id": "12",
               "ref": "nlp-language-models/perplexity"
+            },
+            {
+              "id": "13",
+              "ref": "nlp-language-models/ngram-sampling"
             }
           ]
         },
@@ -8834,31 +8842,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8871,11 +8879,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8888,7 +8896,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -9069,6 +9077,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "모델과 계획",
+          "titleEn": "Models",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "reinforcement-learning/model-based-model-free"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "보상 설계·안전·묶음 행동",
           "titleEn": "Rewards, safety, options",
@@ -9076,7 +9097,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9089,15 +9110,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -31216,6 +31237,21 @@ const courseCatalog = {
             "machine-learning/hyperparameters"
           ],
           "page": "deep-learning/multitask-learning.html"
+        },
+        {
+          "id": "foundation-models",
+          "title": "기반 모델",
+          "titleEn": "Foundation model",
+          "question": "사진 수억 장과 글로 한 번 크게 사전 학습한 모델 하나를 여러 회사가 각자의 일에 맞춰 고쳐 쓴다면, 무엇이 좋고 무엇이 걱정일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/pretrained-vision-transfer",
+            "ai-intro/generative-ai",
+            "ai-intro/human-oversight",
+            "computing-basics/data-bias",
+            "computing-basics/intellectual-property"
+          ],
+          "page": "deep-learning/foundation-models.html"
         }
       ]
     },
@@ -31910,6 +31946,21 @@ const courseCatalog = {
             "machine-learning/holdout-test"
           ],
           "page": "nlp-language-models/perplexity.html"
+        },
+        {
+          "id": "ngram-sampling",
+          "title": "n-그램 생성",
+          "titleEn": "Sampling",
+          "question": "셈한 n-그램 모델에서 확률대로 낱말을 하나씩 뽑아 이어 붙이면 어떤 글이 나오고, n을 1, 2, 4로 바꾸면 그 글은 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ngram-counting",
+            "nlp-language-models/ngram-smoothing",
+            "programming/random",
+            "machine-learning/fit-diagnosis",
+            "math/random-variables"
+          ],
+          "page": "nlp-language-models/ngram-sampling.html"
         }
       ]
     },
@@ -32476,6 +32527,24 @@ const courseCatalog = {
             "reinforcement-learning/delayed-reward"
           ],
           "page": "reinforcement-learning/eligibility-traces.html"
+        },
+        {
+          "id": "model-based-model-free",
+          "title": "모델 기반 강화 학습",
+          "titleEn": "Model-based RL",
+          "question": "미로를 헤매며 배우는 로봇이 '여기서 오른쪽으로 가면 어디에 닿고 보상은 얼마'를 따로 적어 둔다면, 그 기록만으로 실제로 움직이지 않고도 더 배울 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/state-space",
+            "machine-learning/learn-from-examples",
+            "algorithms/dynamic",
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/iterative-policy-evaluation",
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/td-mc-dp-compare"
+          ],
+          "page": "reinforcement-learning/model-based-model-free.html"
         }
       ]
     },
@@ -34891,6 +34960,7 @@ const courseCatalog = {
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
+    "deep-learning/foundation-models": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
@@ -34930,6 +35000,7 @@ const courseCatalog = {
     "nlp-language-models/ngram-counting": "nlp-language-models",
     "nlp-language-models/ngram-smoothing": "nlp-language-models",
     "nlp-language-models/perplexity": "nlp-language-models",
+    "nlp-language-models/ngram-sampling": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
@@ -34973,6 +35044,7 @@ const courseCatalog = {
     "reinforcement-learning/n-step-td": "reinforcement-learning",
     "reinforcement-learning/lambda-return": "reinforcement-learning",
     "reinforcement-learning/eligibility-traces": "reinforcement-learning",
+    "reinforcement-learning/model-based-model-free": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
