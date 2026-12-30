@@ -6841,10 +6841,14 @@ const courseCatalog = {
             },
             {
               "id": "74",
-              "ref": "kubernetes/admission-webhooks"
+              "ref": "kubernetes/operator-pattern"
             },
             {
               "id": "75",
+              "ref": "kubernetes/admission-webhooks"
+            },
+            {
+              "id": "76",
               "ref": "kubernetes/capstone-design"
             }
           ]
@@ -7235,6 +7239,10 @@ const courseCatalog = {
             {
               "id": "73",
               "ref": "devops/well-being"
+            },
+            {
+              "id": "74",
+              "ref": "devops/capstone-delivery"
             }
           ]
         }
@@ -8478,22 +8486,26 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "25",
-              "ref": "deep-learning/why-convolution"
+              "ref": "deep-learning/embedding-layer"
             },
             {
               "id": "26",
-              "ref": "deep-learning/convolution"
+              "ref": "deep-learning/why-convolution"
             },
             {
               "id": "27",
-              "ref": "deep-learning/padding-stride"
+              "ref": "deep-learning/convolution"
             },
             {
               "id": "28",
-              "ref": "deep-learning/pooling-receptive-field"
+              "ref": "deep-learning/padding-stride"
             },
             {
               "id": "29",
+              "ref": "deep-learning/pooling-receptive-field"
+            },
+            {
+              "id": "30",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -26276,6 +26288,23 @@ const courseCatalog = {
           "page": "kubernetes/admission-webhooks.html"
         },
         {
+          "id": "operator-pattern",
+          "title": "운영 지식을 맡은 컨트롤러",
+          "titleEn": "A controller with the operator know-how",
+          "question": "DB 를 띄우고, 매일 백업하고, 판을 올리는 운영자의 일을 프로그램에게 맡기려면 어떻게 짤까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/custom-resources",
+            "kubernetes/controllers",
+            "kubernetes/thermostat",
+            "kubernetes/statefulset",
+            "kubernetes/jobs-cronjobs",
+            "kubernetes/pv-pvc",
+            "server-cloud/snapshots"
+          ],
+          "page": "kubernetes/operator-pattern.html"
+        },
+        {
           "id": "capstone-design",
           "title": "클러스터 설계 과제",
           "titleEn": "Cluster design project",
@@ -27366,6 +27395,27 @@ const courseCatalog = {
             "kubernetes/admission-webhooks"
           ],
           "page": "devops/provenance.html"
+        },
+        {
+          "id": "capstone-delivery",
+          "title": "배포 과제",
+          "titleEn": "Ship it",
+          "question": "배달 앱의 '단체 주문' 변경 하나가 커밋에서 운영의 손님 100% 에 닿기까지, 점검표 열 줄을 모두 통과할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/branch-metrics",
+            "devops/contribution-flows",
+            "devops/deployment-pipeline",
+            "devops/hide-unfinished",
+            "devops/artifacts",
+            "devops/provenance",
+            "devops/deploy-automation",
+            "devops/parallel-change",
+            "devops/canary",
+            "devops/error-budget",
+            "devops/throughput"
+          ],
+          "page": "devops/capstone-delivery.html"
         }
       ]
     },
@@ -30702,6 +30752,20 @@ const courseCatalog = {
           "page": "deep-learning/adam.html"
         },
         {
+          "id": "embedding-layer",
+          "title": "임베딩 층",
+          "titleEn": "Embeddings",
+          "question": "온라인 서점의 책 5만 권을 신경망 입력으로 넣을 때, 원-핫 인코딩으로 5만 칸을 쓰는 것과 책마다 수 16개짜리 벡터를 두는 것은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/layer-matrix",
+            "deep-learning/chain-rule-backprop",
+            "machine-learning/categorical-encoding",
+            "math/matrices"
+          ],
+          "page": "deep-learning/embedding-layer.html"
+        },
+        {
           "id": "lr-schedule",
           "title": "학습률 일정과 워밍업",
           "titleEn": "Learning rate schedule and warmup",
@@ -33658,6 +33722,7 @@ const courseCatalog = {
     "kubernetes/etcd-backup": "kubernetes",
     "kubernetes/ha-control-plane": "kubernetes",
     "kubernetes/custom-resources": "kubernetes",
+    "kubernetes/operator-pattern": "kubernetes",
     "kubernetes/admission-webhooks": "kubernetes",
     "kubernetes/capstone-design": "kubernetes",
     "devops/app-update": "devops",
@@ -33733,6 +33798,7 @@ const courseCatalog = {
     "devops/metric-pitfalls": "devops",
     "devops/platform": "devops",
     "devops/well-being": "devops",
+    "devops/capstone-delivery": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
@@ -33955,6 +34021,7 @@ const courseCatalog = {
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
+    "deep-learning/embedding-layer": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
     "deep-learning/convolution": "deep-learning",
     "deep-learning/padding-stride": "deep-learning",
