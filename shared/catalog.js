@@ -8704,6 +8704,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "computer-vision/canny-nms"
+            },
+            {
+              "id": "23",
+              "ref": "computer-vision/corners-keypoints"
             }
           ]
         },
@@ -8715,12 +8719,16 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "computer-vision/thresholding-otsu"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "computer-vision/erosion-dilation"
+            },
+            {
+              "id": "26",
+              "ref": "computer-vision/connected-components"
             }
           ]
         }
@@ -31461,6 +31469,19 @@ const courseCatalog = {
           "page": "computer-vision/augmentation-for-images.html"
         },
         {
+          "id": "corners-keypoints",
+          "title": "코너와 특징점",
+          "titleEn": "Corners and keypoints",
+          "question": "건물 사진 두 장에서 같은 자리를 짝지으려면 흰 벽 한가운데, 지붕의 긴 테두리 위, 창틀이 꺾인 모서리 가운데 어느 곳을 고르는 것이 좋을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/image-gradient-edges",
+            "math/eigen",
+            "math/matrices"
+          ],
+          "page": "computer-vision/corners-keypoints.html"
+        },
+        {
           "id": "erosion-dilation",
           "title": "침식과 팽창",
           "titleEn": "Morphology",
@@ -31470,6 +31491,23 @@ const courseCatalog = {
             "computer-vision/thresholding-otsu"
           ],
           "page": "computer-vision/erosion-dilation.html"
+        },
+        {
+          "id": "connected-components",
+          "title": "연결 요소",
+          "titleEn": "Components",
+          "question": "번호판 사진을 이진 영상으로 바꿨더니 글자 칸들이 흰 덩어리로 남았다면, 컴퓨터는 덩어리가 몇 개이고 각각 어디에 있는지 어떻게 셀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/erosion-dilation",
+            "computer-vision/thresholding-otsu",
+            "algorithms/connected-components",
+            "algorithms/bfs",
+            "algorithms/union-find",
+            "math/graphs",
+            "computing-basics/text"
+          ],
+          "page": "computer-vision/connected-components.html"
         }
       ]
     },
@@ -34752,8 +34790,10 @@ const courseCatalog = {
     "computer-vision/augmentation-for-images": "computer-vision",
     "computer-vision/image-gradient-edges": "computer-vision",
     "computer-vision/canny-nms": "computer-vision",
+    "computer-vision/corners-keypoints": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
+    "computer-vision/connected-components": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
