@@ -9024,6 +9024,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "ai-systems/model-registry"
+            },
+            {
+              "id": "9",
+              "ref": "ai-systems/training-pipeline"
             }
           ]
         }
@@ -31697,6 +31701,21 @@ const courseCatalog = {
             "software-engineering/software-lifecycle"
           ],
           "page": "ai-systems/model-registry.html"
+        },
+        {
+          "id": "training-pipeline",
+          "title": "학습 파이프라인",
+          "titleEn": "Training pipeline",
+          "question": "판매 모델을 다시 만들 때 '데이터 받기 → 칸 검사 → 특징 셈 → 학습 → 시험 → 등록'을 사람이 손으로 차례로 돌리다 셋째 단계를 깜빡하면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "parallel-distributed/task-graph",
+            "machine-learning/data-validation",
+            "ai-systems/model-registry",
+            "computer-architecture/gpu",
+            "os/scheduler"
+          ],
+          "page": "ai-systems/training-pipeline.html"
         }
       ]
     },
@@ -33392,6 +33411,7 @@ const courseCatalog = {
     "ai-systems/point-in-time-join": "ai-systems",
     "ai-systems/natural-labels": "ai-systems",
     "ai-systems/experiment-tracking": "ai-systems",
-    "ai-systems/model-registry": "ai-systems"
+    "ai-systems/model-registry": "ai-systems",
+    "ai-systems/training-pipeline": "ai-systems"
   }
 };
