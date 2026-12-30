@@ -8249,6 +8249,10 @@ const courseCatalog = {
             {
               "id": "73",
               "ref": "machine-learning/release-and-monitor"
+            },
+            {
+              "id": "74",
+              "ref": "machine-learning/capstone-design"
             }
           ]
         }
@@ -29649,6 +29653,31 @@ const courseCatalog = {
           "page": "machine-learning/seeds-repeated-runs.html"
         },
         {
+          "id": "capstone-design",
+          "title": "고장 예측기 설계 심사",
+          "titleEn": "Judging a failure predictor design",
+          "question": "공장의 모터 200대에 대해 '일주일 안에 고장 날까'를 알려 주는 예측기의 설계서 아홉 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/regression-classification",
+            "machine-learning/examples-features-labels",
+            "machine-learning/prediction-row",
+            "machine-learning/label-sources",
+            "machine-learning/feature-scaling",
+            "machine-learning/missing-readings",
+            "machine-learning/validation-set",
+            "machine-learning/future-leakage",
+            "machine-learning/cross-validation",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/imbalanced-data",
+            "machine-learning/regression-metrics",
+            "machine-learning/rolling-origin-validation",
+            "machine-learning/static-dynamic-training",
+            "machine-learning/demand-distribution-shift"
+          ],
+          "page": "machine-learning/capstone-design.html"
+        },
+        {
           "id": "release-and-monitor",
           "title": "모델 교체와 지켜보기",
           "titleEn": "Replacing and monitoring a model",
@@ -32640,6 +32669,7 @@ const courseCatalog = {
     "machine-learning/demand-distribution-shift": "machine-learning",
     "machine-learning/seeds-repeated-runs": "machine-learning",
     "machine-learning/release-and-monitor": "machine-learning",
+    "machine-learning/capstone-design": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
