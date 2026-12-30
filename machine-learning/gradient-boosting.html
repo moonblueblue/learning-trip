@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="얕은 트리 하나로 판매를 예측한 뒤 남은 잔차를 다음 트리가 맞히고, 그 잔차를 또 다음 트리가 맞히기를 되풀이하면 무엇이 쌓일까요?">
+<title>경사 부스팅</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e6534d1d29e6971b"></script>
+<script defer blocking="render" src="./gradient-boosting.en.js?v=1592e1d2aa4daf52"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 결정 트리와 앙상블</p>
+    <h1>경사 부스팅</h1>
+    <p>얕은 트리 하나로 판매를 예측한 뒤 남은 잔차를 다음 트리가 맞히고, 그 잔차를 또 다음 트리가 맞히기를 되풀이하면 무엇이 쌓일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">잔차에 맞춘 트리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">잔차에 맞춘 트리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/gradient-boosting.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// XGBoost와 LightGBM은 경사 부스팅을 구현한 라이브러리의 예다. 판매량은 모의 기록이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "얕은 트리 하나로 판매를 예측한 뒤 남은 잔차를 다음 트리가 맞히고, 그 잔차를 또 다음 트리가 맞히기를 되풀이하면 무엇이 쌓일까요?",
+ "terms": [
+  {
+   "term": "부스팅",
+   "meaning": "앞 모델의 오차를 다음 모델이 보정하도록 차례로 더하는 방법",
+   "step": 5
+  },
+  {
+   "term": "경사 부스팅",
+   "meaning": "기울기 벡터 반대쪽에 다음 모델을 맞추는 부스팅",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균",
+   "role": "문제",
+   "title": "모든 날에 똑같이 142.6개를 예측합니다",
+   "body": "기온에 따라 판매량이 어떻게 달라질까요? 우선 열흘 판매량의 평균으로만 예측합니다. 214개 팔린 날에는 잔차가 214 − 142.6 = 71.4개입니다. 열흘의 잔차에 절댓값을 씌워 평균을 내면 38.3개입니다.",
+   "takeaway": "트리를 쓰기 전인 0그루의 막대를 보세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "0"
+    ],
+    [
+     "평균 오차",
+     "38.3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "10",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "판매량 · 개",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         20,
+         40
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           38.3
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "at": "start",
+      "type": "sheet",
+      "tab": "데이터",
+      "icon": "table-properties",
+      "rows": [
+       "판매 10일 · 16~34°C",
+       "80~214개",
+       "평균 예측 142.6개",
+       "잔차 = 실제 − 예측"
+      ],
+      "w": 166,
+      "rowMarked": [
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "end": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "예측이 낮으면 잔차가 양수이고 높으면 음수다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 그루",
+   "role": "해 보기",
+   "title": "첫 트리는 판매량 대신 잔차를 맞힙니다",
+   "body": "기온이 27도를 넘는지 한 번만 묻습니다. 넘는 나흘의 평균 잔차는 47.9개입니다. 학습률 0.3을 곱한 14.37개를 더하면 그 나흘의 새 예측은 156.97개입니다.",
+   "takeaway": "0그루와 1그루의 막대 높이를 비교하세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "1"
+    ],
+    [
+     "평균 오차",
+     "28.6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "10",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "판매량 · 개",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         20,
+         40
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           38.3
+          ],
+          [
+           1,
+           28.6
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "first": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "앞 트리의 남은 잔차에 다음 트리 맞추기",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "end": {
+      "from": "a",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "각 갈래의 평균 잔차를 0.3배로 줄여 예측에 더한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 그루",
+   "role": "해 보기",
+   "title": "두 번째 트리는 새 잔차를 받습니다",
+   "body": "214개를 팔았다면 이제 214 − 156.97 = 57.03개가 남습니다. 열흘 모두에서 잔차를 다시 구해 트리를 맞추니 이번에는 23도를 기준으로 갈립니다.",
+   "takeaway": "첫 트리에서 둘째 트리로 가는 선을 보세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "2"
+    ],
+    [
+     "평균 오차",
+     "21.6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "10",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "판매량 · 개",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         20,
+         40
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           38.3
+          ],
+          [
+           1,
+           28.6
+          ],
+          [
+           2,
+           21.6
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "앞 트리의 남은 잔차에 다음 트리 맞추기",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "end": {
+      "from": "b",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        12,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "두 번째 보정을 더하면 평균 절대 잔차가 21.6개가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 그루",
+   "role": "해 보기",
+   "title": "세 번째 트리도 남은 차이를 줄입니다",
+   "body": "이번 질문은 기온이 29도를 넘는지입니다. 세 번째 답에도 0.3을 곱해 지금까지의 예측에 더합니다. 처음의 38.3개가 17.0개로 줄었습니다.",
+   "takeaway": "세 원판의 질문과 네 막대를 짝지어 보세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "3"
+    ],
+    [
+     "평균 오차",
+     "17.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "10",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "판매량 · 개",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         20,
+         40
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           38.3
+          ],
+          [
+           1,
+           28.6
+          ],
+          [
+           2,
+           21.6
+          ],
+          [
+           3,
+           17.0
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "c": {
+      "type": "node",
+      "name": "트리 3 · 29°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "앞 트리의 남은 잔차에 다음 트리 맞추기",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "end": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "평균에서 출발해 세 번 고친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "부스팅",
+   "role": "해 보기",
+   "title": "작은 보정을 차례로 쌓는 방법이 부스팅입니다",
+   "body": "앞 모델이 틀린 몫을 다음 모델이 맞히도록 차례로 더해 가는 방법을 부스팅이라고 합니다. 앞 트리의 답이 달라지면 다음 트리가 배울 값도 달라집니다.",
+   "takeaway": "세 트리를 묶은 구역 이름을 보세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "3"
+    ],
+    [
+     "평균 오차",
+     "17.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "10",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "판매량 · 개",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         20,
+         40
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           38.3
+          ],
+          [
+           1,
+           28.6
+          ],
+          [
+           2,
+           21.6
+          ],
+          [
+           3,
+           17.0
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "c": {
+      "type": "node",
+      "name": "트리 3 · 29°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "부스팅 · 남은 잔차에 다음 트리 맞춰 더하기",
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "end": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처음 평균에 각 트리의 보정을 더한 값이 최종 예측이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반복",
+   "role": "해 보기",
+   "title": "50그루를 더할 때까지 같은 일을 반복합니다",
+   "body": "첫 세 그루만 펼쳐 두고 같은 방식으로 더 학습합니다. 10그루에서 4.2개, 50그루에서는 0.5개만큼 어긋납니다. 아직 학습에 쓴 열흘만 본 결과입니다.",
+   "takeaway": "세로축을 확대했습니다. 두 막대 아래의 그루 수를 확인하세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "50"
+    ],
+    [
+     "평균 오차",
+     "0.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 1,
+        "slots": true,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "10",
+         "1": "50"
+        }
+       },
+       "y": {
+        "name": "0~3그루 38.3 → 28.6 → 21.6 → 17.0",
+        "min": 0,
+        "max": 5.5,
+        "ticks": [
+         0,
+         2,
+         4
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           4.2
+          ],
+          [
+           1,
+           0.5
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "c": {
+      "type": "node",
+      "name": "트리 3 · 29°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "부스팅 · 남은 잔차에 다음 트리 맞춰 더하기",
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "end": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학습 기록에 거의 맞아도 새 날의 결과는 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경사",
+   "role": "답",
+   "title": "경사 부스팅은 모델 자체에 경사 하강법을 씁니다",
+   "body": "제곱 오차를 2로 나누면 예측값에 대한 기울기는 예측 − 실제입니다. 열흘의 기울기 벡터와 반대인 잔차를 트리가 따라가도록 모델을 바꾸므로 경사 부스팅이라고 합니다.",
+   "takeaway": "구역 아래의 잔차와 첫 단계의 뺄셈을 연결하세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "50"
+    ],
+    [
+     "평균 오차",
+     "0.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "학습 10일 · 평균 절대 잔차",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 1,
+        "slots": true,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "10",
+         "1": "50"
+        }
+       },
+       "y": {
+        "name": "0~3그루 38.3 → 28.6 → 21.6 → 17.0",
+        "min": 0,
+        "max": 5.5,
+        "ticks": [
+         0,
+         2,
+         4
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           4.2
+          ],
+          [
+           1,
+           0.5
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "c": {
+      "type": "node",
+      "name": "트리 3 · 29°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "경사 부스팅 · 제곱 오차의 반대 기울기 = 잔차 → 모델에 경사 하강법",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "end": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기울기를 구할 때는 제곱 오차를 쓰고 막대에는 절댓값의 평균을 보였다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검증",
+   "role": "사례",
+   "title": "검증 세트에서는 12그루가 가장 좋습니다",
+   "body": "같은 기온의 다른 열흘을 검증 세트로 떼어 두었습니다. 0그루부터 50그루까지 매번 검증 손실로 평균 절대 잔차를 재니 12그루에서 4.3개로 가장 작고 50그루에서는 5.8개입니다.",
+   "takeaway": "막대 여섯 개는 전체에서 골라 보인 값입니다.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "12"
+    ],
+    [
+     "평균 오차",
+     "4.3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "검증 손실 최저 4.3 · 12그루에서 조기 종료",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "10",
+         "1": "11",
+         "2": "12",
+         "3": "13",
+         "4": "14",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "학습 50그루 0.5로는 판단 불가",
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           4.7
+          ],
+          [
+           1,
+           4.4
+          ],
+          [
+           2,
+           4.3
+          ],
+          [
+           3,
+           4.4
+          ],
+          [
+           4,
+           4.6
+          ],
+          [
+           5,
+           5.8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "c": {
+      "type": "node",
+      "name": "트리 3 · 29°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "경사 부스팅 · 제곱 오차의 반대 기울기 = 잔차 → 모델에 경사 하강법",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "end": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검증 손실이 가장 작았던 모델을 남기는 조기 종료를 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "더 맞힐 수 있어도 검증 손실을 보고 멈춥니다",
+   "body": "잔차를 맞힌 트리를 차례로 더하면 학습 기록의 작은 차이까지 따라갑니다. 학습에서 0.5개까지 줄어도 검증에서는 12그루 뒤에 손실이 커졌으므로 열두 번째까지의 보정만 씁니다.",
+   "takeaway": "가장 낮은 검증 막대 아래에서 그루 수를 읽으세요.",
+   "chips": [
+    [
+     "학습 일수",
+     "10"
+    ],
+    [
+     "그루",
+     "12"
+    ],
+    [
+     "평균 오차",
+     "4.3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "screen",
+      "name": "화면",
+      "nameSide": "below",
+      "w": 364,
+      "h": 180,
+      "plot": {
+       "title": "검증 손실 최저 4.3 · 12그루에서 조기 종료",
+       "x": {
+        "name": "그루",
+        "min": 0,
+        "max": 5,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "10",
+         "1": "11",
+         "2": "12",
+         "3": "13",
+         "4": "14",
+         "5": "50"
+        }
+       },
+       "y": {
+        "name": "학습 50그루 0.5로는 판단 불가",
+        "min": 0,
+        "max": 7,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           4.7
+          ],
+          [
+           1,
+           4.4
+          ],
+          [
+           2,
+           4.3
+          ],
+          [
+           3,
+           4.4
+          ],
+          [
+           4,
+           4.6
+          ],
+          [
+           5,
+           5.8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      },
+      "facing": "viewer"
+     },
+     "a": {
+      "type": "node",
+      "name": "트리 1 · 27°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "left",
+      "nameGap": 22
+     },
+     "b": {
+      "type": "node",
+      "name": "트리 2 · 23°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "c": {
+      "type": "node",
+      "name": "트리 3 · 29°C 초과?",
+      "sub": "잔차 맞춰 ×0.3 더함",
+      "icon": "git-fork",
+      "nameSide": "right",
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "a",
+       "b",
+       "c"
+      ],
+      "room": 16,
+      "cut": true,
+      "name": "경사 부스팅 · 모델에 경사 하강법 · 검증 최저에서 멈춤",
+      "tone": "green"
+     }
+    },
+    "links": {
+     "b": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "c": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "end": {
+      "from": "c",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "경사 부스팅은 모델에 보정을 쌓고 검증 손실이 가장 작은 곳에서 조기 종료한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "screen", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"start": [0, -23], "s": [0, 0], "a": [0, -12], "b": [12, -12], "c": [12, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

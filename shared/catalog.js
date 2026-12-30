@@ -8102,6 +8102,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "machine-learning/random-forest"
+            },
+            {
+              "id": "52",
+              "ref": "machine-learning/gradient-boosting"
             }
           ]
         },
@@ -8113,15 +8117,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "machine-learning/k-means"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "machine-learning/mixture-em"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "machine-learning/hierarchical-clustering"
             }
           ]
@@ -8134,7 +8138,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "machine-learning/time-series-patterns"
             }
           ]
@@ -29003,6 +29007,22 @@ const courseCatalog = {
           "page": "machine-learning/random-forest.html"
         },
         {
+          "id": "gradient-boosting",
+          "title": "경사 부스팅",
+          "titleEn": "Gradient boosting",
+          "question": "얕은 트리 하나로 판매를 예측한 뒤 남은 잔차를 다음 트리가 맞히고, 그 잔차를 또 다음 트리가 맞히기를 되풀이하면 무엇이 쌓일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/decision-tree",
+            "machine-learning/gradient-descent",
+            "machine-learning/learning-rate",
+            "machine-learning/early-stopping",
+            "machine-learning/fit-diagnosis",
+            "math/least-squares"
+          ],
+          "page": "machine-learning/gradient-boosting.html"
+        },
+        {
           "id": "mixture-em",
           "title": "정규 혼합 모델과 EM 알고리즘",
           "titleEn": "Gaussian mixtures and EM",
@@ -31676,6 +31696,7 @@ const courseCatalog = {
     "machine-learning/kernel-trick": "machine-learning",
     "machine-learning/decision-tree": "machine-learning",
     "machine-learning/random-forest": "machine-learning",
+    "machine-learning/gradient-boosting": "machine-learning",
     "machine-learning/k-means": "machine-learning",
     "machine-learning/mixture-em": "machine-learning",
     "machine-learning/hierarchical-clustering": "machine-learning",
