@@ -6772,6 +6772,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "kubernetes/resource-quotas"
+            },
+            {
+              "id": "62",
+              "ref": "kubernetes/limit-ranges"
             }
           ]
         },
@@ -6783,7 +6787,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "kubernetes/container-logs"
             }
           ]
@@ -25453,6 +25457,21 @@ const courseCatalog = {
             "server-cloud/resource-hierarchy"
           ],
           "page": "kubernetes/resource-quotas.html"
+        },
+        {
+          "id": "limit-ranges",
+          "title": "하나하나에 거는 범위와 기본값",
+          "titleEn": "A range and defaults for each one",
+          "question": "요청값을 적지 않은 파드에는 알맞은 기본값을 채우고, 컨테이너 하나가 워커 노드 하나를 통째로 달라고 하지는 못하게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/resource-quotas",
+            "kubernetes/resource-requests",
+            "kubernetes/resource-limits",
+            "kubernetes/api-access",
+            "kubernetes/pv-pvc"
+          ],
+          "page": "kubernetes/limit-ranges.html"
         }
       ]
     },
@@ -31169,6 +31188,7 @@ const courseCatalog = {
     "kubernetes/service-accounts": "kubernetes",
     "kubernetes/pod-security": "kubernetes",
     "kubernetes/resource-quotas": "kubernetes",
+    "kubernetes/limit-ranges": "kubernetes",
     "kubernetes/container-logs": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",

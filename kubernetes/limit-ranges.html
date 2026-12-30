@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="요청값을 적지 않은 파드에는 알맞은 기본값을 채우고, 컨테이너 하나가 워커 노드 하나를 통째로 달라고 하지는 못하게 하려면 어떻게 할까요?">
+<title>하나하나에 거는 범위와 기본값</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b3c12f5a322eb65f"></script>
+<script defer blocking="render" src="./limit-ranges.en.js?v=73272cfb805a3943"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 팀끼리 나눠 쓰기</p>
+    <h1>하나하나에 거는 범위와 기본값</h1>
+    <p>요청값을 적지 않은 파드에는 알맞은 기본값을 채우고, 컨테이너 하나가 워커 노드 하나를 통째로 달라고 하지는 못하게 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">만들 파드가 거치는 두 자리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">만들 파드가 거치는 두 자리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/limit-ranges.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 자원 범위 제한은 LimitRange라는 종류의 API 오브젝트다. min과 max는 하나가 적을 수 있는 가장 작은 값과 가장 큰 값, defaultRequest는 요청을 비웠을 때, default는 상한을 비웠을 때 채우는 값이다. 기본값은 컨테이너에만 둔다. 채우기가 먼저이고 검사가 나중이라, 채운 값도 범위 안에 있어야 한다. 만들거나 고칠 때만 보므로 이미 떠 있는 파드는 그대로다. 수는 예로 든 값이고, 워커 노드가 스스로 쓰는 몫은 뺐다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "요청값을 적지 않은 파드에는 알맞은 기본값을 채우고, 컨테이너 하나가 워커 노드 하나를 통째로 달라고 하지는 못하게 하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "자원 범위 제한",
+   "meaning": "쿠버네티스 네임스페이스 안의 컨테이너, 파드, 영구 볼륨 요청 하나하나에 가장 작은 값, 가장 큰 값, 기본값을 정해 두어 어드미션 제어가 채우고 검사하게 하는 규칙",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그냥 만들기",
+   "role": "문제",
+   "title": "컨테이너 하나가 워커 노드를 통째로 잡았습니다",
+   "body": "팀 A가 컨테이너 둘이 든 파드를 만듭니다. 주문 앱 컨테이너는 요청을 비워 두었고, 보고서 컨테이너는 8코어를 달라고 적었습니다. 정해 둔 것이 없으니 빈칸은 그대로 남고, 8코어짜리 워커 노드 하나가 통째로 잡힙니다.",
+   "takeaway": "없음과 8, 그리고 붉은 워커 노드를 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "없음"
+    ],
+    [
+     "보고서의 요청",
+     "8코어"
+    ],
+    [
+     "결과",
+     "통째로 잡힘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "done": null,
+      "harmed": null,
+      "tag": "채울 값 모름",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 없음",
+       "주문 앱 상한: 없음",
+       "보고서 요청, 상한: 8"
+      ],
+      "rowTone": null,
+      "reveal": null,
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "done": null,
+      "harmed": null,
+      "tag": "범위 모름",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": true,
+      "tag": "8코어 다 잡힘",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "정해 둘 것",
+      "tabTone": "paper",
+      "rows": [
+       "?"
+      ],
+      "w": 150
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "fr": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "f",
+      "to": "r"
+     },
+     "rc": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "c"
+     },
+     "cw": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "w"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 만들 파드 종이에 주문 앱은 요청과 상한이 없음, 보고서는 8과 8이라고 적혀 있습니다. 왼쪽 기본값 채우기에는 채울 값 모름, 오른쪽 범위 검사에는 범위 모름이라고 떠 있습니다. 화살표가 범위 검사를 지나 워커 노드로 가고 워커 노드가 붉어지며 8코어 다 잡힘이라고 뜹니다. 위쪽 team-a 구역의 종이는 물음표입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위 정하기",
+   "role": "해 보기",
+   "title": "하나마다 지킬 범위와 기본값을 적어 둡니다",
+   "body": "team-a에 자원 범위 제한(LimitRange)을 둡니다. 컨테이너 하나마다 가장 작은 값(min)과 가장 큰 값(max), 비었을 때 채울 요청(defaultRequest)과 상한(default)을 적습니다. 기본값은 채우는 쪽으로, 범위는 검사하는 쪽으로 갑니다.",
+   "takeaway": "자원 범위 제한에서 두 갈래로 무엇이 가는지 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "없음"
+    ],
+    [
+     "보고서의 요청",
+     "8코어"
+    ],
+    [
+     "결과",
+     "아직 그대로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 없음",
+       "주문 앱 상한: 없음",
+       "보고서 요청, 상한: 8"
+      ],
+      "rowTone": null,
+      "reveal": null,
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.1 ~ 2",
+      "tagTone": "amber",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": true,
+      "tag": "8코어 다 잡힘",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 2",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "fr": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "f",
+      "to": "r"
+     },
+     "rc": {
+      "reference": true,
+      "from": "r",
+      "to": "c"
+     },
+     "cw": {
+      "reference": true,
+      "from": "c",
+      "to": "w"
+     },
+     "qf": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "기본값",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "범위",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽 team-a의 종이가 자원 범위 제한으로 바뀌고 컨테이너마다 (코어), min 0.1, max 2, defaultRequest 0.25, default 0.5라고 적혀 있습니다. 화살표 하나는 왼쪽 기본값 채우기로 가서 0.25와 0.5라고 뜨고, 하나는 오른쪽 범위 검사로 가서 0.1부터 2까지라고 뜹니다. 워커 노드는 붉은 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빈칸 채우기",
+   "role": "해 보기",
+   "title": "먼저 비어 있는 칸에 기본값이 들어갑니다",
+   "body": "같은 파드를 다시 만들어 봅니다. 어드미션 제어는 주문 앱 컨테이너의 빈 요청에 0.25, 빈 상한에 0.5를 채웁니다. 보고서 컨테이너는 값을 적었으므로 건드리지 않습니다.",
+   "takeaway": "주문 앱의 두 값이 어디서 왔는지 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "0.25코어"
+    ],
+    [
+     "보고서의 요청",
+     "8코어"
+    ],
+    [
+     "결과",
+     "채움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 0.25",
+       "주문 앱 상한: 0.5",
+       "보고서 요청, 상한: 8"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ],
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.1 ~ 2",
+      "tagTone": "amber"
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": true,
+      "tag": "8코어 다 잡힘",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 2",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "fr": {
+      "carry": {
+       "value": "0.25, 0.5",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "f",
+      "to": "r"
+     },
+     "rc": {
+      "reference": true,
+      "from": "r",
+      "to": "c"
+     },
+     "cw": {
+      "reference": true,
+      "from": "c",
+      "to": "w"
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "reference": true,
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 기본값 채우기에서 만들 파드 종이로 화살표가 가고, 주문 앱의 없음이 0.25와 0.5로 바뀝니다. 보고서는 8과 8 그대로입니다. 아직 범위 검사로 가는 화살표는 없습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위 검사하기",
+   "role": "해 보기",
+   "title": "그다음 하나하나가 범위 안인지 검사합니다",
+   "body": "채운 뒤에는 컨테이너를 하나씩 범위와 견주는데, 보고서의 8은 가장 큰 값 2를 넘습니다. 하나라도 넘으면 파드 전체가 403으로 거절됩니다. 처음 파드는 지웠으므로 워커 노드는 비어 있습니다.",
+   "takeaway": "8과 max 2를 견주고, 끊긴 선을 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "0.25코어"
+    ],
+    [
+     "보고서의 요청",
+     "8코어"
+    ],
+    [
+     "결과",
+     "403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 0.25",
+       "주문 앱 상한: 0.5",
+       "보고서 요청, 상한: 8"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "403, 8 > 2",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "tag": "비어 있음",
+      "tagTone": "gray"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 2",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "reference": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cw": {
+      "from": "c",
+      "to": "w",
+      "cut": true
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "reference": true,
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "만들 파드에서 오른쪽 범위 검사로 화살표가 가고, 범위 검사가 붉어지며 403, 8 > 2라고 뜹니다. 워커 노드로 가는 선에는 가위표가 있고 워커 노드는 비어 있음입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고쳐서 만들기",
+   "role": "답",
+   "title": "빈칸은 채워지고 큰 요청은 줄어서 들어갑니다",
+   "body": "보고서를 2코어로 고쳐 다시 만들자 둘 다 범위 안이라 통과합니다. 워커 노드에서 잡힌 것은 0.25와 2를 더한 2.25코어입니다. 1단계와 달리 컨테이너 하나가 워커 노드를 통째로 가져가지 못합니다.",
+   "takeaway": "1단계와 견줘 워커 노드가 얼마나 잡혔는지 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "0.25코어"
+    ],
+    [
+     "보고서의 요청",
+     "2코어"
+    ],
+    [
+     "결과",
+     "들어감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 0.25",
+       "주문 앱 상한: 0.5",
+       "보고서 요청, 상한: 2"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "reveal": null,
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "통과, 2까지",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "tag": "2.25코어 잡힘",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 2",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "reference": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cw": {
+      "from": "c",
+      "to": "w",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "reference": true,
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "만들 파드 종이의 보고서가 2와 2로 바뀌고, 화살표가 초록이 된 범위 검사를 지나 워커 노드로 갑니다. 범위 검사에는 통과, 2까지, 워커 노드에는 2.25코어 잡힘이라고 떠 있고 둘 다 초록입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여럿 만들기",
+   "role": "사례",
+   "title": "하나하나는 통과해도 합은 넘을 수 있습니다",
+   "body": "2.25코어짜리 파드를 이어서 다섯 개째 만들면, 하나씩은 범위 안이라 통과하지만 합은 11.25코어가 됩니다. 이것은 requests.cpu를 10으로 정한 자원 할당량이 막습니다. 하나의 크기와 팀의 합은 따로 막아야 하므로 둘을 함께 씁니다.",
+   "takeaway": "초록인 범위 검사 다음에 무엇이 붉은지 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "0.25코어"
+    ],
+    [
+     "보고서의 요청",
+     "2코어"
+    ],
+    [
+     "결과",
+     "합에서 403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 0.25",
+       "주문 앱 상한: 0.5",
+       "보고서 요청, 상한: 2"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green"
+      },
+      "reveal": null,
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "통과, 2까지",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "done": true
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 2",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "proportions",
+      "name": "파드 다섯 개의 합",
+      "sub": "자원 할당량 10코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": true,
+      "tag": "403, 11.25 > 10",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "reference": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "reference": true,
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ]
+     },
+     "ck": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "k"
+     }
+    },
+    "memo": null
+   },
+   "description": "자원 범위 제한은 그대로입니다. 만들 파드에서 화살표가 초록인 범위 검사를 지나 새로 생긴 파드 다섯 개의 합으로 갑니다. 이것은 붉고 403, 11.25 > 10이라고 뜨며 이름표에 자원 할당량 10코어라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위 좁히기",
+   "role": "사례",
+   "title": "이미 떠 있는 파드는 바뀐 범위를 따르지 않습니다",
+   "body": "컨테이너의 max를 1로 낮추고 같은 파드를 하나 더 만들면, 보고서의 2가 1을 넘어 403입니다. 그러나 먼저 뜬 파드는 2.25코어를 잡은 채 그대로 돕니다. 자원 범위 제한은 만들거나 고칠 때만 보기 때문입니다.",
+   "takeaway": "붉어진 범위 검사와 그대로인 워커 노드를 견줘 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "0.25코어"
+    ],
+    [
+     "보고서의 요청",
+     "2코어"
+    ],
+    [
+     "결과",
+     "새 파드만 403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 0.25",
+       "주문 앱 상한: 0.5",
+       "보고서 요청, 상한: 2"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "403, 2 > 1",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 1",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "harmed": null,
+      "tag": "2.25코어 잡힘",
+      "tagTone": "green",
+      "reveal": null
+     }
+    },
+    "links": {
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "reference": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ],
+      "carry": {
+       "value": "max 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cw": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "w"
+     }
+    },
+    "memo": null
+   },
+   "description": "자원 범위 제한의 컨테이너 max가 1로 바뀌고 화살표가 범위 검사로 갑니다. 만들 파드에서도 범위 검사로 화살표가 가고, 범위 검사가 붉어지며 403, 2 > 1이라고 뜹니다. 워커 노드로 가는 선에는 가위표가 있지만 워커 노드는 초록 그대로 2.25코어 잡힘입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "볼륨에도 걸기",
+   "role": "사례",
+   "title": "파드와 영구 볼륨 요청에도 하나마다 값을 정합니다",
+   "body": "자원 범위 제한은 컨테이너에만 두는 것이 아닙니다. 파드 하나, 영구 볼륨 요청 하나에도 가장 큰 값을 정할 수 있습니다. 500Gi를 달라는 영구 볼륨 요청은 100Gi를 넘으므로 같은 자리에서 403으로 거절됩니다.",
+   "takeaway": "500Gi와 자원 범위 제한의 마지막 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "해당 없음"
+    ],
+    [
+     "보고서의 요청",
+     "해당 없음"
+    ],
+    [
+     "결과",
+     "500Gi는 403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 영구 볼륨 요청",
+      "tabTone": "paper",
+      "icon": "hard-drive",
+      "rows": [
+       "저장 공간 500Gi"
+      ],
+      "w": 170
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "403, 500 > 100",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너: 앞과 같음",
+       "파드: max 4",
+       "영구 볼륨 요청",
+       "max 100Gi"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "500Gi",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ],
+      "carry": {
+       "value": "max 100Gi",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "자원 범위 제한에 컨테이너는 앞과 같음, 파드는 max 4, 영구 볼륨 요청은 max 100Gi라고 적혀 있고 화살표가 범위 검사로 갑니다. 가운데 종이는 만들 영구 볼륨 요청, 저장 공간 500Gi이고 거기서도 범위 검사로 화살표가 가며, 범위 검사가 붉게 403, 500 > 100이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "먼저 채우고, 그다음 하나하나를 검사합니다",
+   "body": "자원 범위 제한이 있으면 비운 칸에는 기본값이 들어가고, 그다음 컨테이너마다 범위를 지키는지 봅니다. 그래서 처음의 파드는 워커 노드에 닿기 전에 403으로 돌아갑니다. 팀의 합은 자원 할당량이 따로 막습니다.",
+   "takeaway": "왼쪽에서 오른쪽으로 두 자리에서 일어나는 일을 짚어 보세요.",
+   "chips": [
+    [
+     "주문 앱의 요청",
+     "0.25코어"
+    ],
+    [
+     "보고서의 요청",
+     "8코어"
+    ],
+    [
+     "결과",
+     "403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "f": {
+      "type": "device",
+      "size": "part",
+      "icon": "pencil",
+      "name": "기본값 채우기",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "0.25, 0.5",
+      "tagTone": "amber"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "만들 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "주문 앱 요청: 0.25",
+       "주문 앱 상한: 0.5",
+       "보고서 요청, 상한: 8"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ],
+      "w": 180,
+      "rowGap": -2
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "ruler",
+      "name": "범위 검사",
+      "sub": "어드미션 제어",
+      "nameSide": "below",
+      "nameShift": -22,
+      "tag": "403, 8 > 2",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "harmed": true
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 범위 제한",
+      "tabTone": "teal",
+      "icon": "between-horizontal-start",
+      "rows": [
+       "컨테이너마다 (코어)",
+       "min 0.1, max 2",
+       "defaultRequest 0.25",
+       "default 0.5"
+      ],
+      "w": 176,
+      "rowGap": -2,
+      "reveal": null
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "room": 11.5,
+      "nameSide": "above"
+     },
+     "w": {
+      "type": "device",
+      "size": "part",
+      "icon": "boxes",
+      "name": "워커 노드",
+      "sub": "8코어",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": null,
+      "tag": "비어 있음",
+      "tagTone": "gray",
+      "reveal": null
+     }
+    },
+    "links": {
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "qf": {
+      "reference": true,
+      "from": "q",
+      "to": "f",
+      "via": [
+       [
+        -14.7,
+        14.7
+       ]
+      ]
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "via": [
+       [
+        13.8,
+        14.7
+       ]
+      ],
+      "reference": true
+     },
+     "fr": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "0.25, 0.5",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "f",
+      "to": "r"
+     },
+     "cw": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": true,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "w"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 기본값 채우기에서 만들 파드로 화살표가 가서 주문 앱이 0.25와 0.5로 채워지고, 이어서 범위 검사로 화살표가 가며 403, 8 > 2라고 붉게 뜹니다. 워커 노드로 가는 선에는 가위표가 있고 워커 노드는 비어 있음입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"f": [-14.7, 0], "r": [0, 0], "c": [13.8, 0], "w": [25.7, 0], "k": [25.7, 0], "q": [0, 14.7], "z": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
