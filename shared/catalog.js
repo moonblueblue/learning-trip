@@ -8549,6 +8549,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "robotics/trapezoidal-profile"
+            },
+            {
+              "id": "24",
+              "ref": "robotics/via-points"
             }
           ]
         }
@@ -29912,6 +29916,19 @@ const courseCatalog = {
             "robotics/motors-gears"
           ],
           "page": "robotics/trapezoidal-profile.html"
+        },
+        {
+          "id": "via-points",
+          "title": "경유점",
+          "titleEn": "Via point",
+          "question": "컵을 A 에서 B 를 거쳐 C 로 옮길 때, B 에서 멈췄다 가는 것과 멈추지 않고 지나가는 것은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/trapezoidal-profile",
+            "robotics/path-time-scaling",
+            "robotics/mass-acceleration"
+          ],
+          "page": "robotics/via-points.html"
         }
       ]
     },
@@ -31597,6 +31614,7 @@ const courseCatalog = {
     "robotics/friction": "robotics",
     "robotics/path-time-scaling": "robotics",
     "robotics/trapezoidal-profile": "robotics",
+    "robotics/via-points": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
