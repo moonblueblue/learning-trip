@@ -8924,6 +8924,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "ai-systems/feature-store"
+            },
+            {
+              "id": "5",
+              "ref": "ai-systems/point-in-time-join"
             }
           ]
         },
@@ -8935,7 +8939,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "ai-systems/experiment-tracking"
             }
           ]
@@ -31369,6 +31373,19 @@ const courseCatalog = {
             "database/oltp-olap"
           ],
           "page": "ai-systems/feature-store.html"
+        },
+        {
+          "id": "point-in-time-join",
+          "title": "시점 조인",
+          "titleEn": "Point-in-time join",
+          "question": "3월 1일 오전 9시의 예측을 학습 예시로 만들 때, 특징 저장소에서 '지난 7일 평균 판매'를 3월 1일 오전 9시 값으로 꺼낼까요, 오늘(3월 20일) 값으로 꺼낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/feature-store",
+            "database/joins",
+            "machine-learning/future-leakage"
+          ],
+          "page": "ai-systems/point-in-time-join.html"
         }
       ]
     },
@@ -33049,6 +33066,7 @@ const courseCatalog = {
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/data-sources-flows": "ai-systems",
     "ai-systems/feature-store": "ai-systems",
+    "ai-systems/point-in-time-join": "ai-systems",
     "ai-systems/experiment-tracking": "ai-systems"
   }
 };

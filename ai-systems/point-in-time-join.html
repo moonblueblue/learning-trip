@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="3월 1일 오전 9시의 예측을 학습 예시로 만들 때, 특징 저장소에서 '지난 7일 평균 판매'를 3월 1일 오전 9시 값으로 꺼낼까요, 오늘(3월 20일) 값으로 꺼낼까요?">
+<title>시점 조인</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0c73a41b0376155f"></script>
+<script defer blocking="render" src="./point-in-time-join.en.js?v=3c0d91f2ac4a98d3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">2장 데이터가 흐르는 길</p>
+    <h1>시점 조인</h1>
+    <p>3월 1일 오전 9시의 예측을 학습 예시로 만들 때, 특징 저장소에서 '지난 7일 평균 판매'를 3월 1일 오전 9시 값으로 꺼낼까요, 오늘(3월 20일) 값으로 꺼낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">3월 1일의 예측</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">3월 1일의 예측</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/point-in-time-join.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 날짜는 월/일 순서이며 판매량은 가상이다. 같은 가게의 과거 행은 보존한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "3월 1일 오전 9시의 예측을 학습 예시로 만들 때, 특징 저장소에서 '지난 7일 평균 판매'를 3월 1일 오전 9시 값으로 꺼낼까요, 오늘(3월 20일) 값으로 꺼낼까요?",
+ "terms": [
+  {
+   "term": "시점 조인",
+   "meaning": "각 예시의 예측 시각에 맞춰 당시 알 수 있던 최신 값을 찾아 붙이는 조인",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 날짜",
+   "role": "문제",
+   "title": "3월 1일 예측에 어느 평균을 붙일까요?",
+   "body": "오늘은 3월 20일입니다. 아이스크림 7호점에서 3월 1일 오전 9시에 했던 예측을 학습 예시로 만듭니다. 특징 저장소에 지난 7일 하루 평균 판매량이 두 개 보입니다. 오늘 기준 164개와 그날 아침 기준 132개 중 어느 쪽을 붙일까요?",
+   "takeaway": "7호점의 두 평균과 학습 예시의 물음표를 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "?"
+    ],
+    [
+     "붙인 평균",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "7호점 · 7일 평균",
+       "3/1 08:00 · 132",
+       "3/20 오늘 · 164",
+       "어느 값인가?"
+      ],
+      "w": 148,
+      "rowGap": 5,
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {}
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 ?"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "오늘 3월 20일"
+   },
+   "description": "특징 저장소에 3월 1일 132와 20일 164가 있고 1일 9시 예시의 값은 비었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가게 번호",
+   "role": "해 보기",
+   "title": "가게 번호만 맞추면 두 줄이 남습니다",
+   "body": "데이터베이스의 조인은 조건이 맞는 행을 이어 붙입니다. 두 표에서 가게 번호가 같다는 조건만 쓰면 7호점의 두 행이 모두 맞습니다. 예측 한 건에 붙일 값 하나를 정하려면 조건을 더해야 합니다.",
+   "takeaway": "같은 번호가 붙은 줄을 세어 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "?"
+    ],
+    [
+     "붙인 평균",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "조인 · 가게 번호",
+       "7호점 3/1 · 132",
+       "7호점 3/20 · 164",
+       "같은 번호 2줄"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       0,
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {}
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 ?"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "일치 2줄"
+   },
+   "description": "7호점의 두 행이 모두 맞아 가게 번호로는 고를 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오늘 값",
+   "role": "해 보기",
+   "title": "오늘 평균에는 예측 뒤의 판매가 섞입니다",
+   "body": "두 줄 중 무조건 최신 값을 택하면 3월 20일의 164개입니다. 20일 직전 이레인 13일부터 19일까지 팔린 수량으로 구했습니다. 1일 아침에는 이 판매를 한 건도 알 수 없었습니다.",
+   "takeaway": "164를 만드는 첫날이 예측 날짜보다 앞인지 뒤인지 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/20"
+    ],
+    [
+     "붙인 평균",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "오늘 최신 164",
+       "3/13~19 판매",
+       "3/1 뒤의 판매",
+       "미래 정보"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "1": "red",
+       "2": "red",
+       "3": "red"
+      },
+      "reveal": [
+       0
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 ?"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "label": "누수",
+      "carry": {
+       "value": "164",
+       "tone": "amber"
+      }
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "13일은 1일 뒤"
+   },
+   "description": "3월 20일의 164개에는 예측 이후인 13~19일 판매가 들어간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "누수",
+   "role": "해 보기",
+   "title": "시험 점수가 실제보다 좋아 보일 수 있습니다",
+   "body": "예측 뒤에야 아는 값이 입력에 들어가는 데이터 누수입니다. 판매가 늘어나는 흐름이 이어지면 미래 평균이 정답의 힌트가 됩니다. 시험에서도 이 힌트를 주면 오차가 작아 보여도 실제 예측에는 힌트가 없어 오차가 커질 수 있습니다.",
+   "takeaway": "미래 판매가 섞인 경우의 시험 오차와 실제 오차를 견주어 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/20"
+    ],
+    [
+     "붙인 평균",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "미래 판매 사용",
+       "데이터 누수",
+       "시험 오차 작음",
+       "실제 오차 큼"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "3": "red"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 ?"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true,
+      "label": "누수"
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "데이터 누수"
+   },
+   "description": "미래 정보가 섞여 시험 오차는 작고 실제 오차는 큰 경우다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "예측 시각",
+   "role": "해 보기",
+   "title": "각 예측 시각에서 뒤로 찾습니다",
+   "body": "가게 번호를 맞춘 뒤 그 예시를 예측하던 시각으로 돌아갑니다. 1일 오전 9시보다 뒤의 값은 버리고 그때 이미 알 수 있던 값 중 가장 가까운 것을 고릅니다. 다른 날 예시는 그날 예측한 시각부터 다시 찾습니다.",
+   "takeaway": "예시마다 어디서 찾기 시작하는지, 어느 날짜를 뺐는지 짚으세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/20"
+    ],
+    [
+     "붙인 평균",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "예시마다 예측 시각",
+       "3/1 09:00",
+       "뒤로 최신값 찾기",
+       "3/20 제외"
+      ],
+      "w": 148,
+      "rowGap": 5,
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "red"
+      },
+      "reveal": [
+       3
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 ?"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "carry": {
+       "value": "3/20",
+       "tone": "green"
+      }
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "각 예시의 시각"
+   },
+   "description": "예측 3월 1일 9시에서 거슬러 찾으므로 20일은 제외된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 값",
+   "role": "해 보기",
+   "title": "오전 8시에 이미 적힌 평균이 남습니다",
+   "body": "시점 조인에 쓸 3월 1일 평균은 자정까지의 지난 이레를 기준으로 삼았습니다. 그 값을 저장소에 적은 시각은 오전 8시입니다. 기준 시각과 적어 넣은 시각이 모두 오전 9시보다 이릅니다. 사용할 수 있는 가장 최근 값은 132개입니다.",
+   "takeaway": "자정과 오전 8시를 예측 시각 9시와 각각 견주어 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/1"
+    ],
+    [
+     "붙인 평균",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "7호점 · 3/1 기준",
+       "기준 00:00",
+       "기록 08:00",
+       "09:00 전 최신 132"
+      ],
+      "w": 148,
+      "rowGap": 5,
+      "rowMarked": [
+       2,
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {}
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 ?"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     },
+     "z": {
+      "type": "zone",
+      "name": "시점 조인",
+      "around": [
+       "p"
+      ],
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "08:00 < 09:00"
+   },
+   "description": "1일 00시 기준 132개가 08시에 기록되어 09시에 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시점 조인",
+   "role": "답",
+   "title": "시점 조인으로 그때 알던 132를 붙입니다",
+   "body": "같은 가게의 기록 중 각 예시의 예측 시각에 이미 알 수 있었던 최신 값을 찾아 붙이는 방법을 시점 조인이라고 합니다. 오늘 학습 표를 만들더라도 이 예시에는 3월 1일 아침에 볼 수 있던 132개를 씁니다.",
+   "takeaway": "선택한 132가 학습 예시의 어느 줄을 채우는지 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/1"
+    ],
+    [
+     "붙인 평균",
+     "132"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "7호점 · 3/1 기준",
+       "기준 00:00",
+       "기록 08:00",
+       "09:00 전 최신 132"
+      ],
+      "w": 148,
+      "rowGap": 5,
+      "rowMarked": [
+       2,
+       3
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {}
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 132"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시",
+      "reveal": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "시점 조인",
+      "around": [
+       "p"
+      ],
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true
+     },
+     "pr": {
+      "carry": {
+       "value": "132",
+       "tone": "green"
+      },
+      "from": "p",
+      "to": "r"
+     }
+    },
+    "memo": "당시 132개"
+   },
+   "description": "시점 조인 구역에서 고른 132가 학습 예시의 평균 칸에 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "늦은 정정",
+   "role": "사례",
+   "title": "3월 1일 값도 5일에 고쳤다면 늦습니다",
+   "body": "3월 5일에 누락된 주문을 찾아 3월 1일자 판매 집계표의 평균을 140개로 고쳤습니다. 기준 날짜는 그대로 1일이지만 140을 적어 넣은 때는 5일입니다. 원래 행을 남겨 두지 않고 덮어쓰면 1일에 알던 값을 복원하기 어렵습니다.",
+   "takeaway": "같은 1일자 두 값의 기록 날짜를 견주어 보세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/1"
+    ],
+    [
+     "붙인 평균",
+     "132"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "평균 판매 표",
+      "icon": "table",
+      "rows": [
+       "3/1 판매 정정",
+       "기준일 3/1 동일",
+       "3/1 기록 132",
+       "3/5 정정 140"
+      ],
+      "w": 148,
+      "rowGap": 5,
+      "rowMarked": [
+       1,
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "red"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 132"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     },
+     "z": {
+      "type": "zone",
+      "name": "시점 조인",
+      "around": [
+       "p"
+      ],
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "정정 3월 5일"
+   },
+   "description": "3월 1일자 132와 140 중 140은 5일에 기록되었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 시각",
+   "role": "정리",
+   "title": "기록 시각도 예측보다 늦지 않아야 합니다",
+   "body": "값을 적어 넣은 시각을 담은 칸을 created timestamp라고 합니다. Feast에서는 이 칸을 지정하고 filter_by_created_timestamp를 켜야 이 시각으로도 거릅니다. 5일의 정정과 20일의 최신 값을 빼면 1일 오전 9시에 알던 132개가 남습니다.",
+   "takeaway": "빨간 두 줄을 빼고 남은 값이 학습 예시의 평균과 같은지 확인하세요.",
+   "chips": [
+    [
+     "예측 시각",
+     "3/1 09:00"
+    ],
+    [
+     "후보 날짜",
+     "3/1"
+    ],
+    [
+     "붙인 평균",
+     "132"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "store",
+      "icon": "database",
+      "name": "특징 저장소",
+      "nameSide": "left"
+     },
+     "p": {
+      "type": "sheet",
+      "name": "filter_by_created_timestamp",
+      "icon": "table",
+      "rows": [
+       "created timestamp",
+       "Feast 필터 켬",
+       "3/1 08:00 · 132",
+       "3/5 정정 140 제외",
+       "3/20 최신 164 제외"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {
+       "3": "red",
+       "4": "red"
+      }
+     },
+     "r": {
+      "type": "sheet",
+      "icon": "table",
+      "rows": [
+       "7호점 · 예측",
+       "3/1 09:00",
+       "7일 평균 132"
+      ],
+      "w": 148,
+      "rowGap": -2,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true,
+      "rowTone": {},
+      "tab": "학습 예시"
+     },
+     "z": {
+      "type": "zone",
+      "name": "시점 조인",
+      "around": [
+       "p"
+      ],
+      "clear": "all",
+      "room": 7,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sp": {
+      "from": "s",
+      "to": "p",
+      "relation": true
+     },
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "132개 유지"
+   },
+   "description": "기록 시각까지 검사해 5일 정정과 20일 값을 빼고 132만 쓴다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "store", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-19, 0], "p": [0, 0], "r": [0, 19]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
