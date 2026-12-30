@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="음성 받아쓰기가 비슷하게 들린 '배가 고파'와 '배가 코파' 가운데 앞쪽을 적는다면, 두 낱말 줄 가운데 어느 쪽이 더 그럴듯한지를 무엇으로 셈할까요?">
+<title>언어 모델</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=09e3165e6d5f2d7f"></script>
+<script defer blocking="render" src="./language-model.en.js?v=163eef0521b8a636"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">1장 사람의 말을 다루는 컴퓨터</p>
+    <h1>언어 모델</h1>
+    <p>음성 받아쓰기가 비슷하게 들린 '배가 고파'와 '배가 코파' 가운데 앞쪽을 적는다면, 두 낱말 줄 가운데 어느 쪽이 더 그럴듯한지를 무엇으로 셈할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">비슷한 소리와 두 낱말 줄</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">비슷한 소리와 두 낱말 줄</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/language-model.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 예시 확률입니다. 셰넌의 실험은 1951년 논문과 SLP3 1.2.2절을 참고했습니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "음성 받아쓰기가 비슷하게 들린 '배가 고파'와 '배가 코파' 가운데 앞쪽을 적는다면, 두 낱말 줄 가운데 어느 쪽이 더 그럴듯한지를 무엇으로 셈할까요?",
+ "terms": [
+  {
+   "term": "언어 모델",
+   "meaning": "낱말 줄에 확률을 매기는 모델",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 후보",
+   "role": "문제",
+   "title": "마이크에 비슷한 두 소리가 들어왔습니다",
+   "body": "비가 오는 길에서 휴대폰에 대고 말했습니다. 받아쓰기에는 ‘배가 고파’와 ‘배가 코파’가 후보로 남았습니다. 소리만으로 두 후보를 가리기 어렵다면 어떤 낱말이 함께 잘 쓰이는지 살펴볼 수 있습니다.",
+   "takeaway": "두 줄에서 첫 낱말은 그대로 두고 어느 소리만 달라지는지 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "받아쓰기"
+    ],
+    [
+     "계산·조건",
+     "소리 비슷함"
+    ],
+    [
+     "결과",
+     "후보 둘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "첫말 배가",
+       "배가 고파",
+       "배가 코파",
+       "더 자연스러운 줄은?"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "microphone",
+      "nameSide": "right",
+      "name": "마이크",
+      "tag": "배가 …"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "소리가 비슷해도 두 낱말이 함께 쓰일 확률은 다를 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자판 복습",
+   "role": "해 보기",
+   "title": "앞말 뒤에 올 낱말의 확률을 봅니다",
+   "body": "딥러닝에서 본 자기회귀 모델은 앞 낱말을 조건으로 다음 낱말의 확률을 냅니다. 휴대폰 자판에서 ‘배가’를 쳤을 때 ‘고파’가 이어질 확률을 0.4, ‘코파’가 이어질 확률을 0.000001로 둡니다. 나머지 확률은 다른 후보들의 몫입니다.",
+   "takeaway": "자판이 두 낱말 중 먼저 추천할 쪽을 고르세요.",
+   "chips": [
+    [
+     "대상",
+     "휴대폰 자판"
+    ],
+    [
+     "계산·조건",
+     "앞말 배가"
+    ],
+    [
+     "결과",
+     "고파 추천"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "딥러닝 자기회귀",
+       "배가 → 다음 낱말",
+       "고파 0.4",
+       "코파 0.000001"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "microphone",
+      "nameSide": "right",
+      "name": "마이크",
+      "tag": "배가 …"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫말이 주어지면 다음 낱말의 조건부 확률로 후보를 견줄 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫째 줄",
+   "role": "해 보기",
+   "title": "첫 낱말의 확률도 곱합니다",
+   "body": "이번에는 처음부터 두 낱말이 이 차례로 나올 확률을 구합니다. 첫 낱말이 ‘배가’일 확률은 0.01입니다. 그렇게 시작한 경우 중 0.4가 ‘고파’로 이어지므로 두 낱말 전체의 확률은 0.004입니다.",
+   "takeaway": "0.4와 0.004 중 ‘배가’까지 포함한 쪽을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "배가 고파"
+    ],
+    [
+     "계산·조건",
+     "0.01 × 0.4"
+    ],
+    [
+     "결과",
+     "0.004"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "첫말 배가 0.01",
+       "배가 → 고파 0.4",
+       "0.01 × 0.4",
+       "배가 고파 0.004"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "microphone",
+      "nameSide": "right",
+      "name": "마이크",
+      "tag": "배가 …"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫말 확률과 다음 말의 조건부 확률을 곱하면 두 낱말 줄의 확률이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘째 줄",
+   "role": "해 보기",
+   "title": "작은 확률도 같은 방법으로 셉니다",
+   "body": "‘배가 코파’도 같은 낱말로 시작하므로 0.01을 그대로 씁니다. 여기에 0.000001을 곱하면 0.00000001입니다. 첫말이 같으니 두 줄을 나누어 견줄 때 0.01은 약분됩니다.",
+   "takeaway": "둘째 줄에서 소수점이 왼쪽으로 몇 자리 이동했는지 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "배가 코파"
+    ],
+    [
+     "계산·조건",
+     "0.01 × 0.000001"
+    ],
+    [
+     "결과",
+     "0.00000001"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "배가 → 코파",
+       "0.01 × 0.000001",
+       "둘째 줄 0.00000001",
+       "배가 고파 0.004"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "microphone",
+      "nameSide": "right",
+      "name": "마이크",
+      "tag": "배가 …"
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 줄에 똑같이 들어간 첫말 확률은 어느 쪽이 앞서는지 바꾸지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 점수",
+   "role": "해 보기",
+   "title": "첫째 줄의 점수가 40만 배입니다",
+   "body": "두 줄의 점수를 나누면 0.004 ÷ 0.00000001 = 400000입니다. 소리에서 얻은 근거가 두 후보에 똑같다면 받아쓰기는 ‘배가 고파’를 고릅니다. 셋째 막대는 같은 눈금에서 거의 보이지 않지만 그 값은 0보다 큽니다.",
+   "takeaway": "첫말만 센 1번을 빼고 두 낱말을 센 2번과 3번을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "고파 대 코파"
+    ],
+    [
+     "계산·조건",
+     "두 점수 나눔"
+    ],
+    [
+     "결과",
+     "40만 배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "배가 → 코파",
+       "0.01 × 0.000001",
+       "둘째 줄 0.00000001",
+       "배가 고파 0.004"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "at": "b",
+      "type": "screen",
+      "facing": "viewer",
+      "name": "3 코파 = 0.00000001",
+      "nameSide": "below",
+      "w": 325,
+      "h": 212,
+      "plot": {
+       "title": "1 첫말 · 2 고파 · 3 코파",
+       "x": {
+        "min": 0.45,
+        "max": 3.55,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.012,
+        "ticks": [
+         0,
+         0.004,
+         0.01
+        ],
+        "name": "확률"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "points": [
+          [
+           1,
+           0.01
+          ],
+          [
+           2,
+           0.004
+          ],
+          [
+           3,
+           1e-08
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 소리 점수라면 낱말 줄의 확률이 40만 배 큰 첫째 후보를 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "낱말 줄에 확률을 매기는 언어 모델입니다",
+   "body": "낱말 줄에 확률을 매기는 모델을 언어 모델이라고 합니다. P(w₁ w₂ … wₙ)은 낱말 n개가 그 차례로 나올 확률입니다. 여기서는 두 낱말을 셌고, 더 긴 줄도 앞말을 조건으로 둔 다음 낱말의 확률을 이어 곱합니다.",
+   "takeaway": "모델에서 나온 두 줄의 점수가 어디에 적혔는지 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "낱말 두 개"
+    ],
+    [
+     "계산·조건",
+     "확률의 곱"
+    ],
+    [
+     "결과",
+     "언어 모델"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "배가 → 코파",
+       "0.01 × 0.000001",
+       "둘째 줄 0.00000001",
+       "배가 고파 0.004"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "done": true,
+      "tag": "낱말 줄의 확률"
+     },
+     "p": {
+      "at": "b",
+      "type": "screen",
+      "facing": "viewer",
+      "name": "3 코파 = 0.00000001",
+      "nameSide": "below",
+      "w": 325,
+      "h": 212,
+      "plot": {
+       "title": "1 첫말 · 2 고파 · 3 코파",
+       "x": {
+        "min": 0.45,
+        "max": 3.55,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.012,
+        "ticks": [
+         0,
+         0.004,
+         0.01
+        ],
+        "name": "확률"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "points": [
+          [
+           1,
+           0.01
+          ],
+          [
+           2,
+           0.004
+          ],
+          [
+           3,
+           1e-08
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델은 앞말에 따른 다음 낱말 확률을 이어 곱해 낱말 줄을 평가할 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 쓰임",
+   "role": "사례",
+   "title": "자판과 받아쓰기가 같은 모델을 씁니다",
+   "body": "자판에는 이미 ‘배가’가 들어와 있습니다. 그래서 다음 낱말 후보를 보여 줄 때는 0.4만으로도 ‘고파’와 다른 후보를 견줄 수 있습니다. 받아쓰기에서는 두 낱말 줄 전체의 점수를 견줍니다. 같은 모델의 계산을 어디까지 쓰는지가 다릅니다.",
+   "takeaway": "0.4를 쓴 곳과 0.004를 쓴 곳을 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "모델 하나"
+    ],
+    [
+     "계산·조건",
+     "쓰임 둘"
+    ],
+    [
+     "결과",
+     "배가 고파"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "자판 · 다음 낱말",
+       "고파 0.4",
+       "받아쓰기 · 두 낱말",
+       "0.004÷0.00000001",
+       "40만 배 → 배가 고파"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "done": true,
+      "tag": "낱말 줄의 확률"
+     },
+     "p": {
+      "at": "b",
+      "type": "screen",
+      "facing": "viewer",
+      "name": "3 코파 = 0.00000001",
+      "nameSide": "below",
+      "w": 325,
+      "h": 212,
+      "plot": {
+       "title": "1 첫말 · 2 고파 · 3 코파",
+       "x": {
+        "min": 0.45,
+        "max": 3.55,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.012,
+        "ticks": [
+         0,
+         0.004,
+         0.01
+        ],
+        "name": "확률"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "points": [
+          [
+           1,
+           0.01
+          ],
+          [
+           2,
+           0.004
+          ],
+          [
+           3,
+           1e-08
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 언어 모델이 자판에서는 다음 낱말을, 받아쓰기에서는 후보 줄 전체를 평가한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셰넌의 놀이",
+   "role": "사례",
+   "title": "사람이 다음 글자를 맞혀 봅니다",
+   "body": "셰넌은 1951년에 사람이 앞 글을 보고 다음 글자를 맞히는 실험을 소개했습니다. 같은 놀이를 해 봅시다. ‘해는 동쪽에서 뜬’ 뒤의 ‘다’는 말의 규칙이 단서입니다. ‘해가 뜨는 방향은’ 뒤의 ‘동’은 세상 지식이 단서입니다. 다음 낱말을 예측할 때도 두 단서가 모두 유용합니다.",
+   "takeaway": "말의 규칙과 세상 지식이 각각 어느 글자를 짐작하게 하는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "사람이 맞힘"
+    ],
+    [
+     "계산·조건",
+     "다음 글자"
+    ],
+    [
+     "결과",
+     "단서 둘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "셰넌 1951 · 다음 글자",
+       "해는 동쪽에서 뜬…",
+       "말의 규칙 → 다",
+       "해가 뜨는 방향은…",
+       "세상 지식 → 동"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "done": true,
+      "tag": "낱말 줄의 확률"
+     },
+     "p": {
+      "at": "b",
+      "type": "screen",
+      "facing": "viewer",
+      "name": "3 코파 = 0.00000001",
+      "nameSide": "below",
+      "w": 325,
+      "h": 212,
+      "plot": {
+       "title": "1 첫말 · 2 고파 · 3 코파",
+       "x": {
+        "min": 0.45,
+        "max": 3.55,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.012,
+        "ticks": [
+         0,
+         0.004,
+         0.01
+        ],
+        "name": "확률"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "points": [
+          [
+           1,
+           0.01
+          ],
+          [
+           2,
+           0.004
+          ],
+          [
+           3,
+           1e-08
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "글자나 낱말을 잘 예측하려면 말의 규칙과 세상에 관한 지식을 두루 활용해야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정",
+   "role": "정리",
+   "title": "점수는 말의 그럴듯함을 나타냅니다",
+   "body": "마이크에 들어온 말이 흐려도 언어 모델로 후보의 순위를 정할 수 있습니다. 이 예에서는 ‘배가 고파’가 앞섭니다. 다만 낱말 줄이 자연스럽다고 해서 실제로 어떤 말을 했는지 확정할 수는 없습니다.",
+   "takeaway": "다음 낱말을 추천할 때와 두 후보를 받아쓸 때의 기준을 다시 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "받아쓰기"
+    ],
+    [
+     "계산·조건",
+     "40만 배"
+    ],
+    [
+     "결과",
+     "배가 고파"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "확률표",
+      "icon": "table",
+      "w": 165,
+      "rows": [
+       "다음 낱말 고파 0.4",
+       "배가 고파 0.004",
+       "배가 코파",
+       "0.00000001",
+       "선택 배가 고파"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "done": true,
+      "tag": "낱말 줄의 확률"
+     },
+     "p": {
+      "at": "b",
+      "type": "screen",
+      "facing": "viewer",
+      "name": "3 코파 = 0.00000001",
+      "nameSide": "below",
+      "w": 325,
+      "h": 212,
+      "plot": {
+       "title": "1 첫말 · 2 고파 · 3 코파",
+       "x": {
+        "min": 0.45,
+        "max": 3.55,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "zero": false,
+        "name": "번호"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.012,
+        "ticks": [
+         0,
+         0.004,
+         0.01
+        ],
+        "name": "확률"
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "tone": "sky",
+         "points": [
+          [
+           1,
+           0.01
+          ],
+          [
+           2,
+           0.004
+          ],
+          [
+           3,
+           1e-08
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "pm": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "소리 근거가 같다면 두 후보의 낱말 줄 확률을 비교해 더 큰 쪽을 적는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "microphone", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, 16], "m": [0, 0], "a": [-16, 0], "b": [0, 20]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

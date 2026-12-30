@@ -8678,6 +8678,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "nlp-language-models/ambiguity"
+            },
+            {
+              "id": "4",
+              "ref": "nlp-language-models/language-model"
             }
           ]
         },
@@ -8689,15 +8693,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "nlp-language-models/corpus-vocabulary"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "nlp-language-models/text-normalization"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "nlp-language-models/morphemes"
             }
           ]
@@ -8710,31 +8714,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8747,11 +8751,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8764,7 +8768,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31251,6 +31255,20 @@ const courseCatalog = {
           "page": "nlp-language-models/ambiguity.html"
         },
         {
+          "id": "language-model",
+          "title": "언어 모델",
+          "titleEn": "Language model",
+          "question": "음성 받아쓰기가 비슷하게 들린 '배가 고파'와 '배가 코파' 가운데 앞쪽을 적는다면, 두 낱말 줄 가운데 어느 쪽이 더 그럴듯한지를 무엇으로 셈할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ambiguity",
+            "nlp-language-models/what-nlp-does",
+            "deep-learning/sequence-models",
+            "math/conditional"
+          ],
+          "page": "nlp-language-models/language-model.html"
+        },
+        {
           "id": "corpus-vocabulary",
           "title": "토큰화와 어휘",
           "titleEn": "Tokenizing",
@@ -34360,6 +34378,7 @@ const courseCatalog = {
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
+    "nlp-language-models/language-model": "nlp-language-models",
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
