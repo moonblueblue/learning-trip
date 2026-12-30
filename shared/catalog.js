@@ -8205,6 +8205,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "machine-learning/static-dynamic-training"
+            },
+            {
+              "id": "68",
+              "ref": "machine-learning/demand-distribution-shift"
             }
           ]
         }
@@ -29389,6 +29393,20 @@ const courseCatalog = {
           "page": "machine-learning/counterfactual-fairness.html"
         },
         {
+          "id": "demand-distribution-shift",
+          "title": "분포 변화",
+          "titleEn": "Distribution shift",
+          "question": "학습할 때는 기온을 섭씨로 넣었는데 가게 앱이 어느 날부터 화씨로 보낸다면, 그리고 근처에 대형 마트가 새로 생겼다면, 두 일은 모델에게 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/static-dynamic-training",
+            "machine-learning/linear-regression",
+            "machine-learning/feature-scaling",
+            "machine-learning/future-leakage"
+          ],
+          "page": "machine-learning/demand-distribution-shift.html"
+        },
+        {
           "id": "training-data-rights",
           "title": "학습 데이터의 권리",
           "titleEn": "Training data rights",
@@ -32240,6 +32258,7 @@ const courseCatalog = {
     "machine-learning/counterfactual-fairness": "machine-learning",
     "machine-learning/training-data-rights": "machine-learning",
     "machine-learning/static-dynamic-training": "machine-learning",
+    "machine-learning/demand-distribution-shift": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
