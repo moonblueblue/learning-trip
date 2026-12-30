@@ -9256,18 +9256,22 @@ const courseCatalog = {
             },
             {
               "id": "4",
-              "ref": "ai-systems/data-sources-flows"
+              "ref": "ai-systems/long-first"
             },
             {
               "id": "5",
-              "ref": "ai-systems/feature-store"
+              "ref": "ai-systems/data-sources-flows"
             },
             {
               "id": "6",
-              "ref": "ai-systems/point-in-time-join"
+              "ref": "ai-systems/feature-store"
             },
             {
               "id": "7",
+              "ref": "ai-systems/point-in-time-join"
+            },
+            {
+              "id": "8",
               "ref": "ai-systems/natural-labels"
             }
           ]
@@ -9280,19 +9284,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "ai-systems/experiment-tracking"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "ai-systems/model-registry"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "ai-systems/training-pipeline"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "ai-systems/ml-system-tests"
             }
           ]
@@ -9305,7 +9309,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9318,23 +9322,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -32943,6 +32947,21 @@ const courseCatalog = {
             "ai-systems/two-requests"
           ],
           "page": "ai-systems/first-and-last.html"
+        },
+        {
+          "id": "long-first",
+          "title": "긴 요청 먼저",
+          "titleEn": "Long request first",
+          "question": "1분짜리 문서 요약 요청 바로 뒤에 1초면 끝날 '안녕하세요' 인사가 줄을 서면, 인사를 보낸 사람은 얼마나 기다릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/two-requests",
+            "ai-systems/first-and-last",
+            "os/scheduling",
+            "os/round-robin",
+            "nlp-language-models/language-model"
+          ],
+          "page": "ai-systems/long-first.html"
         }
       ]
     },
@@ -34685,6 +34704,7 @@ const courseCatalog = {
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
+    "ai-systems/long-first": "ai-systems",
     "ai-systems/data-sources-flows": "ai-systems",
     "ai-systems/feature-store": "ai-systems",
     "ai-systems/point-in-time-join": "ai-systems",
