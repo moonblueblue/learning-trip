@@ -7038,6 +7038,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "devops/structured-logs"
+            },
+            {
+              "id": "43",
+              "ref": "devops/observability"
             }
           ]
         },
@@ -7049,35 +7053,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/sli"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/slo"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/error-budget"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/alerts"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/on-call"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7090,39 +7094,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/incidents"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/command-post"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/postmortem"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/blameless"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/root-causes"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7135,23 +7139,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/toil"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7164,15 +7168,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "devops/throughput"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "devops/instability"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26788,6 +26792,19 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "devops/structured-logs.html"
+        },
+        {
+          "id": "observability",
+          "title": "관측 가능성",
+          "titleEn": "Observability",
+          "question": "한 번도 본 적 없는 고장('안드로이드 14 의 한 카드사 결제만 실패')을, 미리 만들어 둔 대시보드 없이 어떻게 찾아낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/structured-logs",
+            "devops/distributed-tracing",
+            "devops/monitoring"
+          ],
+          "page": "devops/observability.html"
         }
       ]
     },
@@ -32310,6 +32327,7 @@ const courseCatalog = {
     "devops/distributed-tracing": "devops",
     "devops/context-propagation": "devops",
     "devops/structured-logs": "devops",
+    "devops/observability": "devops",
     "devops/sli": "devops",
     "devops/slo": "devops",
     "devops/error-budget": "devops",
