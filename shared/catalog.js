@@ -8261,6 +8261,10 @@ const courseCatalog = {
             },
             {
               "id": "8",
+              "ref": "deep-learning/layer-matrix"
+            },
+            {
+              "id": "9",
               "ref": "deep-learning/entropy"
             }
           ]
@@ -8273,7 +8277,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -29539,6 +29543,24 @@ const courseCatalog = {
             "math/linear-maps"
           ],
           "page": "deep-learning/activation-neuron.html"
+        },
+        {
+          "id": "layer-matrix",
+          "title": "완전 연결층",
+          "titleEn": "Fully connected layer",
+          "question": "손글씨 숫자 사진(28 × 28 픽셀)을 뉴런 128개짜리 층에 넣고 그 출력을 다시 뉴런 10개짜리 층에 넣는다면, 가중치는 몇 개이고 사진 32장을 한꺼번에 넣으면 셈을 어떻게 묶을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/activation-neuron",
+            "deep-learning/xor-hidden-layer",
+            "math/matrices",
+            "math/vectors",
+            "algorithms/arrays",
+            "machine-learning/feature-vector",
+            "machine-learning/minibatch-epoch",
+            "programming/libraries"
+          ],
+          "page": "deep-learning/layer-matrix.html"
         }
       ]
     },
@@ -32225,6 +32247,7 @@ const courseCatalog = {
     "deep-learning/perceptron": "deep-learning",
     "deep-learning/xor-hidden-layer": "deep-learning",
     "deep-learning/activation-neuron": "deep-learning",
+    "deep-learning/layer-matrix": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
