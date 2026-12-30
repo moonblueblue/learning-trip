@@ -8654,6 +8654,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "computer-vision/resize-padding-coordinates"
+            },
+            {
+              "id": "19",
+              "ref": "computer-vision/projective-warp"
             }
           ]
         }
@@ -31226,6 +31230,21 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "computer-vision/resize-padding-coordinates.html"
+        },
+        {
+          "id": "projective-warp",
+          "title": "사영 변환",
+          "titleEn": "Homography",
+          "question": "책상 위 A4 종이를 비스듬히 찍은 사진에서 종이 네 모서리만 짚어 주면, 정면에서 찍은 것처럼 반듯한 직사각형으로 펼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/vanishing-points",
+            "computer-vision/resize-padding-coordinates",
+            "math/rotation-translation",
+            "math/gaussian-elimination",
+            "math/matrices"
+          ],
+          "page": "computer-vision/projective-warp.html"
         }
       ]
     },
@@ -34396,6 +34415,7 @@ const courseCatalog = {
     "computer-vision/spatial-frequency": "computer-vision",
     "computer-vision/downsample-pyramid": "computer-vision",
     "computer-vision/resize-padding-coordinates": "computer-vision",
+    "computer-vision/projective-warp": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
