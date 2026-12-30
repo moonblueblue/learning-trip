@@ -8884,6 +8884,10 @@ const courseCatalog = {
             },
             {
               "id": "52",
+              "ref": "computer-vision/lighting-pair-first-failure"
+            },
+            {
+              "id": "53",
               "ref": "computer-vision/face-recognition-surveillance"
             }
           ]
@@ -32140,6 +32144,25 @@ const courseCatalog = {
           "page": "computer-vision/nonmaximum-suppression.html"
         },
         {
+          "id": "lighting-pair-first-failure",
+          "title": "조명 실패",
+          "titleEn": "First failure",
+          "question": "같은 부품을 조명만 바꿔 찍은 사진 한 쌍에서 검사 결과가 '정상'과 '불량'으로 갈렸다면, 검사 과정의 어느 단계에서 처음 어긋났는지 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/camera-time-split",
+            "computer-vision/color-constancy-white-balance",
+            "computer-vision/resize-padding-coordinates",
+            "computer-vision/intersection-over-union",
+            "computer-vision/threshold-defect-misses",
+            "programming/debugging",
+            "computer-vision/bounding-box",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/holdout-test"
+          ],
+          "page": "computer-vision/lighting-pair-first-failure.html"
+        },
+        {
           "id": "occlusion-object-tracks",
           "title": "객체 추적",
           "titleEn": "Object tracking",
@@ -35805,6 +35828,7 @@ const courseCatalog = {
     "computer-vision/structure-from-motion": "computer-vision",
     "computer-vision/monocular-depth": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
+    "computer-vision/lighting-pair-first-failure": "computer-vision",
     "computer-vision/face-recognition-surveillance": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
