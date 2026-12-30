@@ -8790,6 +8790,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "computer-vision/intersection-over-union"
+            },
+            {
+              "id": "36",
+              "ref": "computer-vision/two-boxes"
             }
           ]
         },
@@ -8801,11 +8805,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "computer-vision/video-compression"
             }
           ]
@@ -8818,7 +8822,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -31901,6 +31905,21 @@ const courseCatalog = {
           "page": "computer-vision/optical-flow.html"
         },
         {
+          "id": "two-boxes",
+          "title": "정답 상자 맞추기",
+          "titleEn": "Agreeing on boxes",
+          "question": "같은 부품 사진 100장에 두 사람이 따로 불량 상자를 그렸더니 상자가 서로 다르다면, 어느 쪽을 정답으로 삼고 검출기를 잴 IoU 기준은 어떻게 잡아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/intersection-over-union",
+            "computer-vision/bounding-box",
+            "machine-learning/label-sources",
+            "machine-learning/examples-features-labels",
+            "computing-basics/crowdsourcing"
+          ],
+          "page": "computer-vision/two-boxes.html"
+        },
+        {
           "id": "stereo-depth-cues",
           "title": "양안 시차",
           "titleEn": "Disparity",
@@ -35439,6 +35458,7 @@ const courseCatalog = {
     "computer-vision/handcrafted-vs-learned": "computer-vision",
     "computer-vision/bounding-box": "computer-vision",
     "computer-vision/intersection-over-union": "computer-vision",
+    "computer-vision/two-boxes": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
