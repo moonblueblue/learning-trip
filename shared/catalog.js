@@ -8565,6 +8565,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "llm-agents/inverted-index"
+            },
+            {
+              "id": "2",
+              "ref": "llm-agents/bm25"
             }
           ]
         }
@@ -29910,6 +29914,20 @@ const courseCatalog = {
             "nlp-language-models/corpus-vocabulary"
           ],
           "page": "llm-agents/inverted-index.html"
+        },
+        {
+          "id": "bm25",
+          "title": "BM25",
+          "titleEn": "BM25",
+          "question": "'출장비'로 찾았더니, '출장비'가 30번 나오고 평균 문서보다 열 배 긴 여행 안내서가, 3번 나오고 평균의 절반 길이인 정산 규정보다 위에 나온다면, 점수를 어떻게 매겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/inverted-index",
+            "nlp-language-models/tf-idf",
+            "nlp-language-models/bag-of-words",
+            "math/vectors"
+          ],
+          "page": "llm-agents/bm25.html"
         }
       ]
     },
@@ -31560,6 +31578,7 @@ const courseCatalog = {
     "robotics/path-time-scaling": "robotics",
     "robotics/trapezoidal-profile": "robotics",
     "llm-agents/inverted-index": "llm-agents",
+    "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems"
   }

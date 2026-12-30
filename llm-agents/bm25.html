@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'출장비'로 찾았더니, '출장비'가 30번 나오고 평균 문서보다 열 배 긴 여행 안내서가, 3번 나오고 평균의 절반 길이인 정산 규정보다 위에 나온다면, 점수를 어떻게 매겨야 할까요?">
+<title>BM25</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=0fa1038a12508bff"></script>
+<script defer blocking="render" src="./bm25.en.js?v=e56fdf45c15916cb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 문서 찾기 · 정보 검색</p>
+    <h1>BM25</h1>
+    <p>'출장비'로 찾았더니, '출장비'가 30번 나오고 평균 문서보다 열 배 긴 여행 안내서가, 3번 나오고 평균의 절반 길이인 정산 규정보다 위에 나온다면, 점수를 어떻게 매겨야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">출장비 검색 순위</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">출장비 검색 순위</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/bm25.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 낱말의 순위 비교에서 공통 양수는 생략합니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "'출장비'로 찾았더니, '출장비'가 30번 나오고 평균 문서보다 열 배 긴 여행 안내서가, 3번 나오고 평균의 절반 길이인 정산 규정보다 위에 나온다면, 점수를 어떻게 매겨야 할까요?",
+ "terms": [
+  {
+   "term": "BM25",
+   "meaning": "같은 낱말이 거듭 나올수록 추가 점수를 줄이고 문서 길이도 반영하는 검색 점수 방식",
+   "step": 5
+  },
+  {
+   "term": "희소 검색",
+   "meaning": "대부분의 칸이 0인 검색어와 문서의 낱말 벡터에서 같은 낱말을 찾아 견주는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 문서",
+   "role": "문제",
+   "title": "횟수가 많으면 먼저 보여 줄까요?",
+   "body": "역인덱스로 찾은 여행 안내서에는 출장비가 30번, 정산 규정에는 3번 나옵니다. 그런데 안내서는 평균 문서의 열 배나 길고 규정은 평균의 절반입니다. 어떤 문서를 먼저 보여 줄까요?",
+   "takeaway": "문서 표의 길이와 화면의 횟수를 같은 문서끼리 짝지어 보세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "어느 문서가 먼저일까?",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "출장비 횟수",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 40,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           30
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           3
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "평균 길이 기준",
+      "rows": [
+       "여행 안내서",
+       "30번 · 길이 10배",
+       "정산 규정",
+       "3번 · 길이 0.5배"
+      ],
+      "w": 156,
+      "rowMarked": [
+       1,
+       3
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": "먼저 보여 줄 문서?"
+   },
+   "description": "출장비가 안내서에 30번, 규정에 3번 나오고 길이는 평균의 10배와 0.5배다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "횟수 무게",
+   "role": "해 보기",
+   "title": "횟수에 로그를 써도 안내서가 앞섭니다",
+   "body": "TF-IDF로 같은 낱말을 비교하면 두 문서에 곱하는 희귀도는 같습니다. 1에 횟수의 상용로그를 더하면 안내서는 약 2.48, 규정은 약 1.48입니다. 아직 문서 길이는 쓰지 않았습니다.",
+   "takeaway": "두 막대의 값을 비교하고 계산에 쓰지 않은 표의 값을 찾으세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "안내서"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "출장비 · 횟수 무게",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "TF-IDF · 1 + 상용로그(횟수)",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 3.3,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2.48
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           1.48
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "평균 길이 기준",
+      "rows": [
+       "여행 안내서",
+       "30번 · 길이 10배",
+       "정산 규정",
+       "3번 · 길이 0.5배"
+      ],
+      "w": 156,
+      "rowMarked": [
+       1,
+       3
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "횟수 무게",
+     "lines": [
+      "1 + 1.48 = 2.48",
+      "1 + 0.48 = 1.48"
+     ]
+    }
+   },
+   "description": "30번의 무게는 약 2.48, 3번의 무게는 약 1.48이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 길이",
+   "role": "해 보기",
+   "title": "반복할수록 효과가 작아집니다",
+   "body": "길이가 평균인 문서에서는 횟수를 그 횟수에 1.2를 더한 수로 나눕니다. 한 번이면 1 ÷ 2.2, 세 번이면 3 ÷ 4.2, 서른 번이면 30 ÷ 31.2입니다. 횟수가 열 배가 되어도 점수가 열 배가 되지 않습니다.",
+   "takeaway": "1번에서 3번, 3번에서 30번으로 갈 때 점수가 각각 얼마나 늘어나는지 보세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "출장비 · 반복 효과",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "평균 길이 · 횟수÷(횟수+1.2)",
+       "x": {
+        "min": 0,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "1번",
+         "2": "3번",
+         "3": "30번"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 1.3,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.45
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.71
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           0.96
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "평균 길이 기준",
+      "rows": [
+       "여행 안내서",
+       "30번 · 길이 10배",
+       "정산 규정",
+       "3번 · 길이 0.5배"
+      ],
+      "w": 156,
+      "rowMarked": [
+       1,
+       3
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "평균 길이",
+     "lines": [
+      "1 ÷ 2.2 ≈ 0.45",
+      "3 ÷ 4.2 ≈ 0.71",
+      "30 ÷ 31.2 ≈ 0.96"
+     ]
+    }
+   },
+   "description": "평균 길이에서 1번, 3번, 30번의 값은 0.45, 0.71, 0.96이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 반영",
+   "role": "해 보기",
+   "title": "긴 문서는 분모에 더 큰 수를 더합니다",
+   "body": "길이 비는 문서 길이를 평균 길이로 나눈 값입니다. 조절값 k를 1.2, b를 0.75로 두면 더할 수는 1.2 × (0.25 + 0.75 × 길이 비)입니다. 평균 길이면 그대로 1.2입니다.",
+   "takeaway": "표의 10과 0.5를 식에 넣어 두 막대의 값을 확인하세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "분모에 더할 수",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "1.2 × (0.25 + 0.75 × 길이 비)",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 12,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           9.3
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.75
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "평균 길이 기준",
+      "rows": [
+       "여행 안내서",
+       "30번 · 길이 10배",
+       "정산 규정",
+       "3번 · 길이 0.5배"
+      ],
+      "w": 156,
+      "rowMarked": [
+       1,
+       3
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "k = 1.2 · b = 0.75",
+     "lines": [
+      "1.2 × 7.75 = 9.3",
+      "1.2 × 0.625 = 0.75"
+     ]
+    }
+   },
+   "description": "분모에 안내서는 9.3, 규정은 0.75를 더한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순위 비교",
+   "role": "답",
+   "title": "길이까지 반영하니 정산 규정이 앞섭니다",
+   "body": "횟수가 늘수록 한 번의 효과가 작아지고 문서 길이도 반영하는 이 점수 방식이 BM25입니다. 안내서는 30 ÷ (30 + 9.3)으로 약 0.76, 규정은 3 ÷ (3 + 0.75)로 0.80입니다. 같은 검색어로 순서만 비교해 양쪽에 곱할 공통 양수는 생략했습니다.",
+   "takeaway": "0.76과 0.80 중 큰 값을 찾아 횟수 무게로 정한 순위와 견주세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "규정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "BM25 · 출장비",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "출장비 · 30÷39.3 · 3÷3.75",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.76
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.8
+          ]
+         ],
+         "label": "0.80",
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "평균 길이 기준",
+      "rows": [
+       "여행 안내서",
+       "30번 · 길이 10배",
+       "정산 규정",
+       "3번 · 길이 0.5배"
+      ],
+      "w": 156,
+      "rowMarked": [
+       1,
+       3
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "BM25",
+     "lines": [
+      "30 ÷ 39.3 ≈ 0.76",
+      "3 ÷ 3.75 = 0.80"
+     ]
+    }
+   },
+   "description": "BM25에서 안내서 0.76보다 규정 0.80이 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낱말별 칸",
+   "role": "사례",
+   "title": "낱말별로 칸을 짝짓습니다",
+   "body": "이번에는 정산 규정의 낱말 주머니를 펼쳐 봅니다. 출장비, 휴가, 연차 순으로 횟수를 쓰면 검색어는 (1, 0, 0), 규정은 (3, 0, 2)입니다. 각 낱말의 자리를 고정하면 같은 칸의 수끼리 비교할 수 있습니다.",
+   "takeaway": "검색어에서 1인 칸과 규정에서 같은 낱말이 나온 횟수를 찾으세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "규정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "BM25 · 출장비",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "출장비 · 30÷39.3 · 3÷3.75",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.76
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.8
+          ]
+         ],
+         "label": "0.80",
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "정산 규정",
+      "rows": [
+       "출장비 3",
+       "휴가 0",
+       "연차 2",
+       "1만 칸 중 9900칸 0"
+      ],
+      "w": 156,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": "같은 칸끼리 비교"
+   },
+   "description": "출장비 칸은 검색어 1, 규정 3이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벡터 비교",
+   "role": "사례",
+   "title": "대부분의 칸은 0입니다",
+   "body": "어휘가 1만 개여도 짧은 검색어에는 한두 낱말만 들어갑니다. 문서에도 어휘 전체 중 일부만 나옵니다. 이렇게 대부분이 0인 낱말 횟수 벡터에서 같은 낱말이 있는 칸을 기준으로 문서를 찾는 방법을 희소 검색이라고 합니다.",
+   "takeaway": "희소 검색 구역에서 1만 칸 중 나머지 칸에 적힌 값을 확인하세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "규정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "BM25 · 출장비",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "출장비 · 30÷39.3 · 3÷3.75",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.76
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.8
+          ]
+         ],
+         "label": "0.80",
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "정산 규정",
+      "rows": [
+       "출장비 3",
+       "휴가 0",
+       "연차 2",
+       "1만 칸 중 9900칸 0"
+      ],
+      "w": 156,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     },
+     "area": {
+      "type": "zone",
+      "name": "희소 검색",
+      "around": [
+       "q"
+      ],
+      "tone": "teal",
+      "room": 11,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": "0이 많은 벡터"
+   },
+   "description": "검색어와 규정은 1만 칸 중 일부에만 값이 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 표현",
+   "role": "사례",
+   "title": "휴가와 연차는 칸이 다릅니다",
+   "body": "연차를 쓸 때 적용되는 규정을 휴가로 검색해 봅니다. 규정에는 연차가 두 번 있지만 휴가는 한 번도 없습니다. 뜻이 통해도 두 낱말이 차지하는 칸은 다릅니다.",
+   "takeaway": "휴가와 연차 두 칸에서 검색어와 규정의 수를 각각 대조하세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "규정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "BM25 · 출장비",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "출장비 · 30÷39.3 · 3÷3.75",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.76
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.8
+          ]
+         ],
+         "label": "0.80",
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "정산 규정",
+      "rows": [
+       "출장비 3",
+       "휴가 0",
+       "연차 2",
+       "1만 칸 중 9900칸 0"
+      ],
+      "w": 156,
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       1
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     },
+     "area": {
+      "type": "zone",
+      "name": "희소 검색",
+      "around": [
+       "q"
+      ],
+      "tone": "teal",
+      "room": 11,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": "휴가와 연차"
+   },
+   "description": "휴가는 1과 0이고 연차는 0과 2다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 질문",
+   "role": "정리",
+   "title": "낱말을 맞춘 뒤 순위를 정합니다",
+   "body": "출장비는 두 문서에 모두 있어서 BM25로 길이와 횟수를 따져 정산 규정을 먼저 보여 줄 수 있었습니다. 휴가는 규정에 없어서 연차라는 말만으로는 이 규정을 찾지 못합니다. 점수를 잘 매기는 일과 같은 뜻의 다른 낱말을 알아보는 일은 다릅니다.",
+   "takeaway": "출장비 막대와 같은 뜻이지만 칸이 달라 일치하지 않은 휴가를 대조하세요.",
+   "chips": [
+    [
+     "안내서 출장비 횟수",
+     "30"
+    ],
+    [
+     "규정 출장비 횟수",
+     "3"
+    ],
+    [
+     "출장비 1위",
+     "규정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "screen",
+      "name": "BM25 · 출장비",
+      "nameSide": "left",
+      "w": 245,
+      "h": 140,
+      "facing": "viewer",
+      "plot": {
+       "title": "출장비 · 30÷39.3 · 3÷3.75",
+       "x": {
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "안내서",
+         "2": "규정"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.76
+          ]
+         ],
+         "label": true,
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           0.8
+          ]
+         ],
+         "label": "0.80",
+         "tone": "sky"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "정산 규정",
+      "rows": [
+       "같은 뜻 · 다른 칸",
+       "휴가 일치 0",
+       "연차 2",
+       "공통 낱말 0"
+      ],
+      "w": 156,
+      "rowMarked": [
+       1,
+       3
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     },
+     "q": {
+      "type": "slots-row",
+      "icon": "shopping-bag",
+      "name": "검색어 · 나머지 0",
+      "nameSide": "below",
+      "labels": [
+       "출장비",
+       "휴가",
+       "연차"
+      ],
+      "cells": [
+       "0",
+       "1",
+       "0"
+      ],
+      "marked": [
+       1
+      ],
+      "labelW": 6.0,
+      "cellW": 3.4,
+      "cellSize": 16.5
+     },
+     "area": {
+      "type": "zone",
+      "name": "희소 검색",
+      "around": [
+       "q"
+      ],
+      "tone": "teal",
+      "room": 11,
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "top": {
+      "from": "q",
+      "to": "p",
+      "relation": true
+     },
+     "tog": {
+      "from": "q",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": "일치한 뒤 순위 비교"
+   },
+   "description": "출장비는 규정이 1위지만 휴가는 규정과 일치하는 칸이 없다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [0, 0], "p": [-15, 0], "g": [0, 17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>
