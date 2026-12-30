@@ -9182,6 +9182,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "reinforcement-learning/why-function-approximation"
+            },
+            {
+              "id": "37",
+              "ref": "reinforcement-learning/semi-gradient-features"
             }
           ]
         },
@@ -9193,7 +9197,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9206,15 +9210,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32872,6 +32876,24 @@ const courseCatalog = {
           "page": "reinforcement-learning/model-based-model-free.html"
         },
         {
+          "id": "semi-gradient-features",
+          "title": "준경사와 타일 코딩",
+          "titleEn": "Semi-gradients and tile coding",
+          "question": "산골짜기 차의 위치와 속도처럼 이어진 두 값을 특징 벡터로 바꿔 선형 모델로 가치를 배울 때, 고칠 쪽 값 안에 든 추정값까지 기울기를 셈해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/why-function-approximation",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "machine-learning/feature-vector",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/feature-crosses",
+            "math/dot-product",
+            "math/matrices",
+            "math/partial-gradient"
+          ],
+          "page": "reinforcement-learning/semi-gradient-features.html"
+        },
+        {
           "id": "dyna-planning",
           "title": "모의 경험",
           "titleEn": "Simulated experience",
@@ -35400,6 +35422,7 @@ const courseCatalog = {
     "reinforcement-learning/model-based-model-free": "reinforcement-learning",
     "reinforcement-learning/dyna-planning": "reinforcement-learning",
     "reinforcement-learning/why-function-approximation": "reinforcement-learning",
+    "reinforcement-learning/semi-gradient-features": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
