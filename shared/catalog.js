@@ -8529,6 +8529,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "robotics/numerical-inverse-kinematics"
+            },
+            {
+              "id": "18",
+              "ref": "robotics/open-closed-chains"
             }
           ]
         },
@@ -8540,31 +8544,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "robotics/friction"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "robotics/path-time-scaling"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "robotics/trapezoidal-profile"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "robotics/via-points"
             }
           ]
@@ -29903,6 +29907,20 @@ const courseCatalog = {
           "page": "robotics/inverse-kinematics.html"
         },
         {
+          "id": "open-closed-chains",
+          "title": "열린 사슬과 닫힌 사슬",
+          "titleEn": "Open and closed chains",
+          "question": "다리 여섯 개로 판을 떠받치는 비행 훈련 장치의 받침은, 관절이 한 줄로 이어진 팔과 견주어 무엇이 쉽고 무엇이 어려울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/forward-kinematics",
+            "robotics/inverse-kinematics",
+            "robotics/joints-dof-count",
+            "robotics/workspace-redundancy"
+          ],
+          "page": "robotics/open-closed-chains.html"
+        },
+        {
           "id": "numerical-inverse-kinematics",
           "title": "수치 역운동학",
           "titleEn": "Numerical inverse kinematics",
@@ -31638,6 +31656,7 @@ const courseCatalog = {
     "robotics/forward-kinematics": "robotics",
     "robotics/inverse-kinematics": "robotics",
     "robotics/numerical-inverse-kinematics": "robotics",
+    "robotics/open-closed-chains": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
