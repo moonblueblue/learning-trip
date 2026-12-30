@@ -8905,6 +8905,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "nlp-language-models/ppmi-cosine"
+            },
+            {
+              "id": "21",
+              "ref": "nlp-language-models/skip-gram"
             }
           ]
         },
@@ -8916,7 +8920,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "nlp-language-models/fixed-window-lm"
             }
           ]
@@ -8929,8 +8933,12 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/pretraining-data-filtering"
+            },
+            {
+              "id": "24",
+              "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
         },
@@ -8942,11 +8950,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "25",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "24",
+              "id": "26",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8959,7 +8967,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "27",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -32187,6 +32195,39 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "nlp-language-models/ngram-sampling.html"
+        },
+        {
+          "id": "corpus-provenance-deduplication",
+          "title": "합성 데이터",
+          "titleEn": "Synthetic data",
+          "question": "언어 모델이 지은 글로 다음 모델을 학습하고, 그 모델이 지은 글로 또 다음 모델을 학습하기를 되풀이하면, 학습 글에서 무엇부터 사라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/pretraining-data-filtering",
+            "nlp-language-models/ngram-sampling",
+            "math/random-variables",
+            "math/independence",
+            "computing-basics/metadata"
+          ],
+          "page": "nlp-language-models/corpus-provenance-deduplication.html"
+        },
+        {
+          "id": "skip-gram",
+          "title": "스킵그램",
+          "titleEn": "Skip-gram",
+          "question": "16억 낱말 말뭉치에서 낱말마다 수 300개짜리 짧은 벡터를 얻으려면, 동시 출현 행렬을 세는 대신 '이 두 낱말이 이웃인가'를 맞히게 하면 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/distributional-hypothesis",
+            "nlp-language-models/ppmi-cosine",
+            "deep-learning/embedding-layer",
+            "deep-learning/embedding-space",
+            "machine-learning/logistic-regression",
+            "math/dot-product",
+            "machine-learning/minibatch-epoch",
+            "deep-learning/contrastive-hard-negatives"
+          ],
+          "page": "nlp-language-models/skip-gram.html"
         }
       ]
     },
@@ -35276,8 +35317,10 @@ const courseCatalog = {
     "nlp-language-models/macro-average": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
+    "nlp-language-models/skip-gram": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
+    "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
