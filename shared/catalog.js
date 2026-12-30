@@ -9073,6 +9073,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "ai-systems/training-pipeline"
+            },
+            {
+              "id": "10",
+              "ref": "ai-systems/ml-system-tests"
             }
           ]
         },
@@ -9084,7 +9088,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -31929,6 +31933,21 @@ const courseCatalog = {
             "os/scheduler"
           ],
           "page": "ai-systems/training-pipeline.html"
+        },
+        {
+          "id": "ml-system-tests",
+          "title": "머신러닝 시스템 시험",
+          "titleEn": "ML tests",
+          "question": "판매 모델의 단위 테스트 120개가 모두 통과했는데 지난주 앱에서 예측이 전부 0개로 나왔다면, 무엇을 더 시험했어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/tdd",
+            "software-engineering/testing",
+            "machine-learning/data-validation",
+            "machine-learning/demand-distribution-shift",
+            "ai-systems/training-pipeline"
+          ],
+          "page": "ai-systems/ml-system-tests.html"
         }
       ]
     },
@@ -33635,6 +33654,7 @@ const courseCatalog = {
     "ai-systems/experiment-tracking": "ai-systems",
     "ai-systems/model-registry": "ai-systems",
     "ai-systems/training-pipeline": "ai-systems",
+    "ai-systems/ml-system-tests": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems"
   }
 };
