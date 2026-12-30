@@ -7030,6 +7030,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "devops/context-propagation"
+            },
+            {
+              "id": "42",
+              "ref": "devops/structured-logs"
             }
           ]
         },
@@ -7041,35 +7045,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/sli"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/slo"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/error-budget"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/alerts"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/on-call"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7082,39 +7086,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/incidents"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/command-post"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/postmortem"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/blameless"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/root-causes"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7127,23 +7131,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/toil"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7156,15 +7160,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "devops/throughput"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "devops/instability"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -8285,6 +8289,10 @@ const courseCatalog = {
             },
             {
               "id": "9",
+              "ref": "deep-learning/depth-advantage"
+            },
+            {
+              "id": "10",
               "ref": "deep-learning/entropy"
             }
           ]
@@ -8297,7 +8305,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -26728,6 +26736,22 @@ const courseCatalog = {
             "math/sampling-bias"
           ],
           "page": "devops/context-propagation.html"
+        },
+        {
+          "id": "structured-logs",
+          "title": "정형 로그",
+          "titleEn": "Structured logs",
+          "question": "서버 50대의 로그에서 '주문 7731 은 왜 실패했나'를 1분 안에 찾으려면, 로그를 어떤 모양으로 남기고 어디에 모아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/context-propagation",
+            "software-engineering/debugging",
+            "database/semi-structured",
+            "linux/system-logs",
+            "kubernetes/container-logs",
+            "computing-basics/personal-data"
+          ],
+          "page": "devops/structured-logs.html"
         }
       ]
     },
@@ -29674,6 +29698,20 @@ const courseCatalog = {
             "programming/libraries"
           ],
           "page": "deep-learning/layer-matrix.html"
+        },
+        {
+          "id": "depth-advantage",
+          "title": "깊이의 이점",
+          "titleEn": "The advantage of depth",
+          "question": "은닉층 하나에 ReLU 뉴런만 충분히 늘리면 어떤 굽은 선이든 원하는 만큼 가깝게 따라 그릴 수 있다면, 층을 여러 겹 쌓는 까닭은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/activation-neuron",
+            "deep-learning/layer-matrix",
+            "deep-learning/xor-hidden-layer",
+            "machine-learning/fit-diagnosis"
+          ],
+          "page": "deep-learning/depth-advantage.html"
         }
       ]
     },
@@ -32185,6 +32223,7 @@ const courseCatalog = {
     "devops/telemetry": "devops",
     "devops/distributed-tracing": "devops",
     "devops/context-propagation": "devops",
+    "devops/structured-logs": "devops",
     "devops/sli": "devops",
     "devops/slo": "devops",
     "devops/error-budget": "devops",
@@ -32410,6 +32449,7 @@ const courseCatalog = {
     "deep-learning/xor-hidden-layer": "deep-learning",
     "deep-learning/activation-neuron": "deep-learning",
     "deep-learning/layer-matrix": "deep-learning",
+    "deep-learning/depth-advantage": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
