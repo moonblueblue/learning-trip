@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="물건이 사진 어디에 어떤 크기로 있을지 모를 때, 검출기는 어떤 상자들을 미리 깔아 두고 무엇을 맞히게 할까요?">
+<title>앵커 상자</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ac37c239946eceda"></script>
+<script defer blocking="render" src="./anchor-boxes.en.js?v=21ee77a5e24a7292"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 검출기의 짜임</p>
+    <h1>앵커 상자</h1>
+    <p>물건이 사진 어디에 어떤 크기로 있을지 모를 때, 검출기는 어떤 상자들을 미리 깔아 두고 무엇을 맞히게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">미리 깔아 둔 상자에서 시작하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">미리 깔아 둔 상자에서 시작하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/anchor-boxes.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 자리 192곳과 80칸 옮긴 상자는 이 레슨이 만든 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "물건이 사진 어디에 어떤 크기로 있을지 모를 때, 검출기는 어떤 상자들을 미리 깔아 두고 무엇을 맞히게 할까요?",
+ "terms": [
+  {
+   "term": "앵커 상자",
+   "meaning": "객체 검출기가 사진의 자리마다 크기와 가로세로 비를 달리해 미리 깔아 두고, 상자마다 갈래와 정답 상자까지 얼마나 옮기고 늘릴지를 맞히게 하는 상자.",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어디에 있을까",
+   "role": "문제",
+   "title": "어디서부터 찾아야 할까요?",
+   "body": "가로 640칸, 세로 480칸 사진에 개가 한 마리 있습니다. 사람이 그린 정답 상자는 (120, 140, 520, 340)입니다. 검출기는 정답을 모른 채 상자를 내야 합니다. 물건이 어디에 어떤 크기로 있을지 모를 때 무엇에서 시작하면 좋을까요?",
+   "takeaway": "정답 상자가 사진의 어디쯤에 있는지 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "?"
+    ],
+    [
+     "기준",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "검출기가 모르는 것",
+       "자리 ?",
+       "크기 ?",
+       "모양 ?"
+      ],
+      "w": 184
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "사진",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 640,
+        "ticks": [
+         0,
+         320,
+         640
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 480,
+        "ticks": [
+         0,
+         480
+        ],
+        "labels": {
+         "0": "480",
+         "480": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           120,
+           340
+          ],
+          [
+           520,
+           340
+          ],
+          [
+           520,
+           140
+          ],
+          [
+           120,
+           140
+          ],
+          [
+           120,
+           340
+          ]
+         ],
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true,
+         "name": "정답: 개"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "640 × 480 사진에 정답 상자가 하나 있고 자리와 크기와 모양은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상자 하나 깔기",
+   "role": "해 보기",
+   "title": "한가운데에 상자 하나를 미리 깝니다",
+   "body": "정답을 보지 않고 한가운데에 상자를 하나 깝니다. 크기 s를 0.5로 정하면 너비는 640의 절반인 320칸, 높이는 480의 절반인 240칸입니다. 정답과의 IoU를 재 보면 0.690입니다. 우연히 꽤 겹쳤습니다.",
+   "takeaway": "깐 상자와 정답이 겹친 넓이를 눈으로 가늠해 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "1개"
+    ],
+    [
+     "기준",
+     "0.5"
+    ],
+    [
+     "결과",
+     "0.690"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "크기 s = 0.5",
+       "너비: 640 × 0.5 = 320",
+       "높이: 480 × 0.5 = 240",
+       "정답과 IoU 0.690"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "사진",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 640,
+        "ticks": [
+         0,
+         320,
+         640
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 480,
+        "ticks": [
+         0,
+         480
+        ],
+        "labels": {
+         "0": "480",
+         "480": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           120,
+           340
+          ],
+          [
+           520,
+           340
+          ],
+          [
+           520,
+           140
+          ],
+          [
+           120,
+           140
+          ],
+          [
+           120,
+           340
+          ]
+         ],
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true,
+         "name": "정답: 개"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           160.0,
+           360.0
+          ],
+          [
+           480.0,
+           360.0
+          ],
+          [
+           480.0,
+           120.0
+          ],
+          [
+           160.0,
+           120.0
+          ],
+          [
+           160.0,
+           360.0
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "깐 상자"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "상자 하나",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "크기 0.5인 상자는 320 × 240칸이고 정답과의 IoU가 0.690이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 바꾸기",
+   "role": "해 보기",
+   "title": "큰 물건과 작은 물건을 위해 더 깝니다",
+   "body": "물건은 크기도 여러 가지입니다. 같은 자리에 크기 0.75와 0.25인 상자를 더 깝니다. 큰 상자는 480 × 360칸이라 정답과의 IoU가 0.463이고, 작은 상자는 160 × 120칸이라 0.240입니다. 이 개에는 안 맞지만 다른 사진에서는 맞을 수 있습니다.",
+   "takeaway": "세 상자의 모양은 같고 무엇이 다른지 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "3개"
+    ],
+    [
+     "기준",
+     "크기 셋"
+    ],
+    [
+     "결과",
+     "0.690"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "같은 자리, 다른 크기",
+       "큰 것 0.75: 480 × 360",
+       "→ IoU 0.463",
+       "작은 것 0.25: 160 × 120",
+       "→ IoU 0.240"
+      ],
+      "w": 184
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "사진",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 640,
+        "ticks": [
+         0,
+         320,
+         640
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 480,
+        "ticks": [
+         0,
+         480
+        ],
+        "labels": {
+         "0": "480",
+         "480": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           120,
+           340
+          ],
+          [
+           520,
+           340
+          ],
+          [
+           520,
+           140
+          ],
+          [
+           120,
+           140
+          ],
+          [
+           120,
+           340
+          ]
+         ],
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true,
+         "name": "정답: 개"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           160.0,
+           360.0
+          ],
+          [
+           480.0,
+           360.0
+          ],
+          [
+           480.0,
+           120.0
+          ],
+          [
+           160.0,
+           120.0
+          ],
+          [
+           160.0,
+           360.0
+          ]
+         ],
+         "tone": "sky",
+         "dash": "2 4",
+         "reveal": true,
+         "name": "먼저 깐 것"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           80.0,
+           420.0
+          ],
+          [
+           560.0,
+           420.0
+          ],
+          [
+           560.0,
+           60.0
+          ],
+          [
+           80.0,
+           60.0
+          ],
+          [
+           80.0,
+           420.0
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "크기 둘"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           240.0,
+           300.0
+          ],
+          [
+           400.0,
+           300.0
+          ],
+          [
+           400.0,
+           180.0
+          ],
+          [
+           240.0,
+           180.0
+          ],
+          [
+           240.0,
+           300.0
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "크기 둘",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 자리의 크기 0.75 상자는 IoU 0.463, 크기 0.25 상자는 0.240이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비 바꾸기",
+   "role": "해 보기",
+   "title": "납작한 상자와 길쭉한 상자도 깝니다",
+   "body": "누운 개는 납작하고 서 있는 사람은 길쭉합니다. 가로세로 비 r을 바꾸면 너비에 √r을 곱하고 높이를 √r로 나눕니다. 비 2는 452.5 × 169.7칸, 비 0.5는 226.3 × 339.4칸입니다. 그림에는 크기 0.5인 상자 셋만 그렸습니다. 이렇게 크기와 비를 달리해 자리마다 미리 깔아 두는 상자를 앵커 상자라고 합니다.",
+   "takeaway": "새 상자 둘 가운데 정답과 모양이 비슷한 것을 골라 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "5개"
+    ],
+    [
+     "기준",
+     "크기 셋, 비 셋"
+    ],
+    [
+     "결과",
+     "0.763"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "비 r: 너비 × √r",
+       "높이 ÷ √r",
+       "납작 2: 452.5 × 169.7",
+       "길쭉 0.5: 226.3 × 339.4",
+       "3 + 3 − 1 = 5개"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "크기 0.5, 비 셋",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 640,
+        "ticks": [
+         0,
+         320,
+         640
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 480,
+        "ticks": [
+         0,
+         480
+        ],
+        "labels": {
+         "0": "480",
+         "480": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           120,
+           340
+          ],
+          [
+           520,
+           340
+          ],
+          [
+           520,
+           140
+          ],
+          [
+           120,
+           140
+          ],
+          [
+           120,
+           340
+          ]
+         ],
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true,
+         "name": "정답: 개"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           160.0,
+           360.0
+          ],
+          [
+           480.0,
+           360.0
+          ],
+          [
+           480.0,
+           120.0
+          ],
+          [
+           160.0,
+           120.0
+          ],
+          [
+           160.0,
+           360.0
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "앵커 상자"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           93.7,
+           324.9
+          ],
+          [
+           546.3,
+           324.9
+          ],
+          [
+           546.3,
+           155.10000000000002
+          ],
+          [
+           93.7,
+           155.10000000000002
+          ],
+          [
+           93.7,
+           324.9
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           206.9,
+           409.7
+          ],
+          [
+           433.1,
+           409.7
+          ],
+          [
+           433.1,
+           70.30000000000001
+          ],
+          [
+           206.9,
+           70.30000000000001
+          ],
+          [
+           206.9,
+           409.7
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "비 둘",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "비 2인 상자는 452.5 × 169.7칸으로 납작하고, 비 0.5인 상자는 226.3 × 339.4칸으로 길쭉하다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답 붙이기",
+   "role": "해 보기",
+   "title": "IoU가 큰 상자부터 정답을 붙입니다",
+   "body": "학습하려면 앵커 상자마다 답을 정해 주어야 합니다. 정답과 IoU가 가장 큰 0.763 상자에 먼저 개를 붙입니다. 나머지는 기준 0.5를 넘는지 봅니다. 0.690은 넘어서 개를 받습니다. 0.463, 0.406, 0.240은 못 넘어서 배경이 됩니다.",
+   "takeaway": "기준 0.5를 넘는 막대가 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "5개"
+    ],
+    [
+     "기준",
+     "기준 0.5"
+    ],
+    [
+     "결과",
+     "개 2, 배경 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "1. 가장 큰 0.763 → 개",
+       "2. 0.5 넘는 0.690 → 개",
+       "3. 못 넘으면 → 배경",
+       "0.463, 0.406, 0.240"
+      ],
+      "w": 184,
+      "rowMarked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "앵커 상자",
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "1": "납작",
+         "2": "처음",
+         "3": "큰 것",
+         "4": "길쭉",
+         "5": "작은 것"
+        }
+       },
+       "y": {
+        "name": "정답과 IoU",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.763
+          ],
+          [
+           2,
+           0.69
+          ]
+         ],
+         "tone": "green",
+         "name": "개",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           0.463
+          ],
+          [
+           4,
+           0.406
+          ],
+          [
+           5,
+           0.24
+          ]
+         ],
+         "tone": "amber",
+         "name": "배경",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1,
+           0.5
+          ],
+          [
+           5,
+           0.5
+          ]
+         ],
+         "tone": "sky",
+         "dash": "6 5",
+         "name": "기준 0.5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "IoU 다섯",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앵커 상자 다섯의 IoU는 0.763, 0.690, 0.463, 0.406, 0.240이고 0.5를 넘는 둘만 정답을 받는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맞히는 것 둘",
+   "role": "답",
+   "title": "갈래와, 옮기고 늘릴 양을 맞힙니다",
+   "body": "검출기는 앵커 상자마다 두 가지를 맞힙니다. 하나는 배경까지 넣은 갈래입니다. 또 하나는 정답까지 얼마나 옮기고 늘릴지입니다. 80칸 왼쪽 자리의 납작한 앵커 상자라면 답은 개, 오른쪽으로 80칸, 너비 0.88배, 높이 1.18배입니다. 빈 사진에서 상자를 지어내는 것보다 조금 고치는 쪽이 쉽습니다.",
+   "takeaway": "앵커 상자를 어느 쪽으로 옮기고 어떻게 늘려야 정답이 되는지 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "1개 고침"
+    ],
+    [
+     "기준",
+     "80칸 옮김"
+    ],
+    [
+     "결과",
+     "정답"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "1. 갈래: 개 (또는 배경)",
+       "2. 오른쪽으로 80칸",
+       "너비 × 0.88",
+       "높이 × 1.18"
+      ],
+      "w": 184
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "고치기",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 640,
+        "ticks": [
+         0,
+         320,
+         640
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 480,
+        "ticks": [
+         0,
+         480
+        ],
+        "labels": {
+         "0": "480",
+         "480": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           120,
+           340
+          ],
+          [
+           520,
+           340
+          ],
+          [
+           520,
+           140
+          ],
+          [
+           120,
+           140
+          ],
+          [
+           120,
+           340
+          ]
+         ],
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true,
+         "name": "정답: 개"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           13.7,
+           324.9
+          ],
+          [
+           466.3,
+           324.9
+          ],
+          [
+           466.3,
+           155.10000000000002
+          ],
+          [
+           13.7,
+           155.10000000000002
+          ],
+          [
+           13.7,
+           324.9
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "앵커 상자"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "갈래와 양",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앵커 상자를 미리 깔고, 상자마다 갈래와 정답까지 옮기고 늘릴 양을 맞히게 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자리마다 다섯",
+   "role": "사례",
+   "title": "자리마다 깔면 수가 아주 많아집니다",
+   "body": "물건이 어디 있을지 모르니 사진의 칸마다 앵커 상자를 깝니다. 크기 3가지와 비 3가지를 모두 엮으면 자리마다 9개지만, 첫 값 0.5와 1이 든 짝만 쓰면 3 + 3 − 1 = 5개입니다. 그래도 세로 561칸, 가로 728칸 사진이면 2,042,040개입니다. 그림의 점은 그 자리 가운데 몇 곳만 보인 것입니다.",
+   "takeaway": "점 하나마다 상자가 다섯씩 있다고 상상해 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "2,042,040개"
+    ],
+    [
+     "기준",
+     "칸마다 5개"
+    ],
+    [
+     "결과",
+     "대부분 빈 곳"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "자리마다 3 + 3 − 1 = 5",
+       "561 × 728자리",
+       "× 5 = 2,042,040개"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "앵커 상자",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 728,
+        "ticks": [
+         0,
+         364,
+         728
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 561,
+        "ticks": [
+         0,
+         561
+        ],
+        "labels": {
+         "0": "561",
+         "561": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           52,
+           56
+          ],
+          [
+           52,
+           168
+          ],
+          [
+           52,
+           280
+          ],
+          [
+           52,
+           392
+          ],
+          [
+           52,
+           504
+          ],
+          [
+           156,
+           56
+          ],
+          [
+           156,
+           168
+          ],
+          [
+           156,
+           280
+          ],
+          [
+           156,
+           392
+          ],
+          [
+           156,
+           504
+          ],
+          [
+           260,
+           56
+          ],
+          [
+           260,
+           168
+          ],
+          [
+           260,
+           280
+          ],
+          [
+           260,
+           392
+          ],
+          [
+           260,
+           504
+          ],
+          [
+           364,
+           56
+          ],
+          [
+           364,
+           168
+          ],
+          [
+           364,
+           280
+          ],
+          [
+           364,
+           392
+          ],
+          [
+           364,
+           504
+          ],
+          [
+           468,
+           56
+          ],
+          [
+           468,
+           168
+          ],
+          [
+           468,
+           280
+          ],
+          [
+           468,
+           392
+          ],
+          [
+           468,
+           504
+          ],
+          [
+           572,
+           56
+          ],
+          [
+           572,
+           168
+          ],
+          [
+           572,
+           280
+          ],
+          [
+           572,
+           392
+          ],
+          [
+           572,
+           504
+          ],
+          [
+           676,
+           56
+          ],
+          [
+           676,
+           168
+          ],
+          [
+           676,
+           280
+          ],
+          [
+           676,
+           392
+          ],
+          [
+           676,
+           504
+          ]
+         ],
+         "tone": "green",
+         "mark": "round",
+         "name": "자리 일부, 5개씩",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "칸마다 5개",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "자리마다 5개면 561 × 728 × 5 = 2,042,040개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "배경이 대부분",
+   "role": "사례",
+   "title": "앵커 상자는 거의 다 배경입니다",
+   "body": "앞의 개 사진에 40칸마다 자리를 두면 192자리에 960개를 깝니다. IoU 0.5를 넘어 개를 받는 것은 20개뿐이고 940개는 배경입니다. 언제나 배경이라고만 답해도 98%를 맞힙니다. 머신러닝에서 본 불균형 데이터입니다. 그래서 학습할 때 배경 상자는 일부만 골라 씁니다.",
+   "takeaway": "두 막대의 높이를 견주어 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "960개"
+    ],
+    [
+     "기준",
+     "개 20"
+    ],
+    [
+     "결과",
+     "배경 98%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "192자리 × 5 = 960개",
+       "개 20 · 배경 940",
+       "배경이라고만 해도 98% ✕",
+       "→ 불균형 데이터"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ],
+      "rowTone": {
+       "2": "red"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "앵커 상자",
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "개",
+         "2": "배경"
+        }
+       },
+       "y": {
+        "name": "개수",
+        "min": 0,
+        "max": 1150,
+        "ticks": [
+         0,
+         500,
+         1000
+        ],
+        "labels": {
+         "0": "0",
+         "500": "500",
+         "1000": "1,000"
+        }
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           20
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           940
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "960개",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "960개 가운데 개는 20개, 배경은 940개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "깔고, 짝짓고, 고칩니다",
+   "body": "물건이 어디 있을지 모르므로 크기와 비가 다른 앵커 상자를 자리마다 깔아 둡니다. 학습할 때는 IoU로 정답이나 배경을 붙입니다. 검출기는 상자마다 갈래와, 옮기고 늘릴 양을 맞힙니다. 도로 사진의 차와 사람처럼 모양이 다른 물건을 한 번에 찾을 수 있습니다. 배경이 훨씬 많다는 것은 늘 따져야 합니다.",
+   "takeaway": "노트의 세 차례를 그림의 상자에서 짚어 보세요.",
+   "chips": [
+    [
+     "깐 수",
+     "자리마다 5개"
+    ],
+    [
+     "기준",
+     "IoU 0.5"
+    ],
+    [
+     "결과",
+     "갈래와 고침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "셈 노트",
+      "icon": "calculator",
+      "rows": [
+       "1. 크기 · 비를 달리해 깖",
+       "2. IoU로 정답 · 배경",
+       "3. 갈래와 고칠 양",
+       "대부분은 배경"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 222,
+      "plot": {
+       "title": "고치기",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "가로 칸",
+        "min": 0,
+        "max": 640,
+        "ticks": [
+         0,
+         320,
+         640
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "세로 칸",
+        "min": 0,
+        "max": 480,
+        "ticks": [
+         0,
+         480
+        ],
+        "labels": {
+         "0": "480",
+         "480": "0"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           120,
+           340
+          ],
+          [
+           520,
+           340
+          ],
+          [
+           520,
+           140
+          ],
+          [
+           120,
+           140
+          ],
+          [
+           120,
+           340
+          ]
+         ],
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true,
+         "name": "정답: 개"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           13.7,
+           324.9
+          ],
+          [
+           466.3,
+           324.9
+          ],
+          [
+           466.3,
+           155.10000000000002
+          ],
+          [
+           13.7,
+           155.10000000000002
+          ],
+          [
+           13.7,
+           324.9
+          ]
+         ],
+         "tone": "amber",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "앵커 상자"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "차례",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "앵커 상자를 깔고, IoU로 정답이나 배경을 붙이고, 갈래와 고칠 양을 맞힌다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 23.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -8798,6 +8798,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "computer-vision/two-boxes"
+            },
+            {
+              "id": "38",
+              "ref": "computer-vision/anchor-boxes"
             }
           ]
         },
@@ -8809,11 +8813,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "computer-vision/video-compression"
             }
           ]
@@ -8826,7 +8830,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -31974,6 +31978,19 @@ const courseCatalog = {
             "machine-learning/demand-distribution-shift"
           ],
           "page": "computer-vision/video-compression.html"
+        },
+        {
+          "id": "anchor-boxes",
+          "title": "앵커 상자",
+          "titleEn": "Anchor box",
+          "question": "물건이 사진 어디에 어떤 크기로 있을지 모를 때, 검출기는 어떤 상자들을 미리 깔아 두고 무엇을 맞히게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/intersection-over-union",
+            "computer-vision/bounding-box",
+            "machine-learning/imbalanced-data"
+          ],
+          "page": "computer-vision/anchor-boxes.html"
         }
       ]
     },
@@ -35520,6 +35537,7 @@ const courseCatalog = {
     "computer-vision/bounding-box": "computer-vision",
     "computer-vision/intersection-over-union": "computer-vision",
     "computer-vision/two-boxes": "computer-vision",
+    "computer-vision/anchor-boxes": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
