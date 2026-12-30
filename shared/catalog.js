@@ -9129,6 +9129,19 @@ const courseCatalog = {
               "ref": "ai-systems/batch-vs-online"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "모델 모니터링과 다시 학습",
+          "titleEn": "Monitoring",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "12",
+              "ref": "ai-systems/silent-failures"
+            }
+          ]
         }
       ]
     }
@@ -32092,6 +32105,20 @@ const courseCatalog = {
             "ai-systems/training-pipeline"
           ],
           "page": "ai-systems/ml-system-tests.html"
+        },
+        {
+          "id": "silent-failures",
+          "title": "조용한 고장",
+          "titleEn": "Silent failure",
+          "question": "판매 예측기 서버는 한 달 내내 오류 0건, 답이 오기까지 50 ms 였는데 그사이 예측이 실제 판매와 30% 나 어긋났다면, 어떤 일이 일어난 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/batch-vs-online",
+            "os/observe",
+            "machine-learning/demand-distribution-shift",
+            "ai-systems/ml-system-tests"
+          ],
+          "page": "ai-systems/silent-failures.html"
         }
       ]
     },
@@ -33806,6 +33833,7 @@ const courseCatalog = {
     "ai-systems/model-registry": "ai-systems",
     "ai-systems/training-pipeline": "ai-systems",
     "ai-systems/ml-system-tests": "ai-systems",
-    "ai-systems/batch-vs-online": "ai-systems"
+    "ai-systems/batch-vs-online": "ai-systems",
+    "ai-systems/silent-failures": "ai-systems"
   }
 };
