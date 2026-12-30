@@ -8350,6 +8350,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "13",
+              "ref": "deep-learning/training-step"
+            },
+            {
+              "id": "14",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8362,15 +8366,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8383,7 +8387,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8396,11 +8400,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "deep-learning/convolution"
             }
           ]
@@ -30123,6 +30127,25 @@ const courseCatalog = {
           "page": "deep-learning/cross-entropy.html"
         },
         {
+          "id": "training-step",
+          "title": "학습 한 걸음과 최적화 알고리즘",
+          "titleEn": "One training step and the optimizer",
+          "question": "손글씨 숫자 6만 장으로 신경망을 학습할 때, 프로그램은 한 걸음 안에서 어떤 일을 어떤 차례로 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/cross-entropy",
+            "deep-learning/xor-hidden-layer",
+            "deep-learning/activation-neuron",
+            "machine-learning/gradient-descent",
+            "machine-learning/logistic-regression",
+            "machine-learning/squared-error",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/learning-rate",
+            "programming/libraries"
+          ],
+          "page": "deep-learning/training-step.html"
+        },
+        {
           "id": "convolution",
           "title": "합성곱",
           "titleEn": "Convolution",
@@ -33023,6 +33046,7 @@ const courseCatalog = {
     "deep-learning/output-layer": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "deep-learning/cross-entropy": "deep-learning",
+    "deep-learning/training-step": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
