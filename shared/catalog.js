@@ -9600,7 +9600,15 @@ const courseCatalog = {
             },
             {
               "id": "46",
+              "ref": "robotics/form-force-closure"
+            },
+            {
+              "id": "47",
               "ref": "robotics/reactive-subsumption"
+            },
+            {
+              "id": "48",
+              "ref": "robotics/robot-software-ros"
             }
           ]
         }
@@ -34164,6 +34172,37 @@ const courseCatalog = {
             "ai-intro/goal-based"
           ],
           "page": "robotics/reactive-subsumption.html"
+        },
+        {
+          "id": "robot-software-ros",
+          "title": "로봇 소프트웨어",
+          "titleEn": "ROS",
+          "question": "라이다를 읽는 프로그램, 자리를 추정하는 프로그램, 모터를 돌리는 프로그램이 따로 돌 때, 이들은 서로 값을 어떻게 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/reactive-subsumption",
+            "robotics/via-points",
+            "robotics/range-sensors",
+            "robotics/body-sensors",
+            "os/ipc",
+            "os/process",
+            "computing-basics/client-server",
+            "programming/libraries"
+          ],
+          "page": "robotics/robot-software-ros.html"
+        },
+        {
+          "id": "form-force-closure",
+          "title": "형태 닫힘과 힘 닫힘",
+          "titleEn": "Form and force closure",
+          "question": "마찰이 전혀 없다고 해도 물건이 빠져나가지 못하게 하려면 손가락이 몇 개 있어야 하고, 마찰이 있으면 몇 개로 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/friction-cone-grip",
+            "robotics/robot-bodies",
+            "robotics/configuration-dof"
+          ],
+          "page": "robotics/form-force-closure.html"
         }
       ]
     },
@@ -36331,7 +36370,9 @@ const courseCatalog = {
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
     "robotics/friction-cone-grip": "robotics",
+    "robotics/form-force-closure": "robotics",
     "robotics/reactive-subsumption": "robotics",
+    "robotics/robot-software-ros": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
