@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다섯 칸 길의 가운데에서 출발해 왼쪽·오른쪽으로 같은 확률로 걷다가 오른쪽 끝에서만 +1 을 받는다면, 몬테카를로 방법과 시간차 학습 가운데 어느 쪽이 칸마다의 참값 1/6~5/6 에 먼저 다가갈까요?">
+<title>기대·표본 갱신</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3de88cc2bdb8b9ba"></script>
+<script defer blocking="render" src="./td-mc-dp-compare.en.js?v=8b4f48cdec88a0b1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 끝나기 전에 고치기: 시간차 학습</p>
+    <h1>기대·표본 갱신</h1>
+    <p>다섯 칸 길의 가운데에서 출발해 왼쪽·오른쪽으로 같은 확률로 걷다가 오른쪽 끝에서만 +1 을 받는다면, 몬테카를로 방법과 시간차 학습 가운데 어느 쪽이 칸마다의 참값 1/6~5/6 에 먼저 다가갈까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">다섯 칸 걷기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">다섯 칸 걷기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/td-mc-dp-compare.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 서튼과 바토 예제 6.2 오른쪽 그래프의 실험을 난수 시드 72로 다시 돌린 결과입니다. 매 방문마다 고치며 다섯 판 간격으로 그렸습니다. 갱신 구분은 8.5절을 따릅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "다섯 칸 길의 가운데에서 출발해 왼쪽·오른쪽으로 같은 확률로 걷다가 오른쪽 끝에서만 +1 을 받는다면, 몬테카를로 방법과 시간차 학습 가운데 어느 쪽이 칸마다의 참값 1/6~5/6 에 먼저 다가갈까요?",
+ "terms": [
+  {
+   "term": "기대 갱신",
+   "meaning": "모델로 모든 갈래의 목표를 확률에 따라 평균 내어 고치는 방법",
+   "step": 6
+  },
+  {
+   "term": "표본 갱신",
+   "meaning": "실제로 겪은 한 갈래나 경로로 고치는 방법",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 출발",
+   "role": "문제",
+   "title": "가운데 칸에서 걷습니다",
+   "body": "A부터 E까지 다섯 칸이 있습니다. C에서 출발해 매번 왼쪽이나 오른쪽으로 반반의 확률로 움직입니다. 양 끝 바깥에 닿으면 판이 끝납니다. 오른쪽으로 나갈 때만 보상이 1이고 나머지는 0입니다. 할인이 없으므로 각 칸의 가치는 오른쪽으로 나갈 확률입니다.",
+   "takeaway": "아래 줄의 수를 6으로 나누어 처음 값 0.5와 참값이 같은 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "가운데 C"
+    ],
+    [
+     "계산·조건",
+     "좌우 반반"
+    ],
+    [
+     "결과",
+     "3/6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걷기 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "왼쪽 끝 0 · 오른쪽 끝 1",
+       "각 방향 확률 1/2",
+       "할인율 1",
+       "C → D → E → 끝 +1",
+       "처음 모두 0.5",
+       "학습률 0.1"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "table",
+      "name": "상태 가치 함수",
+      "sub": "아래 수 ÷ 6 = 참값",
+      "nameSide": "below",
+      "wider": true,
+      "at": "grid",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "C",
+         "colour": "yellow"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        },
+        {
+         "value": "E",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "sky"
+        },
+        {
+         "value": "3",
+         "colour": "sky"
+        },
+        {
+         "value": "4",
+         "colour": "sky"
+        },
+        {
+         "value": "5",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 C의 참값은 3/6이고 오른쪽에 가까울수록 참값이 커진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 걸음",
+   "role": "해 보기",
+   "title": "다음 칸의 값을 씁니다",
+   "body": "첫 판은 C에서 D와 E를 거쳐 곧장 오른쪽으로 나갔습니다. 시간차 학습(TD)은 한 걸음마다 바로 고칩니다. C와 D에서는 보상 0에 다음 값 0.5를 더해도 처음 값과 같습니다. E에서만 목표가 1이라 차이 0.5의 십분의 일을 더합니다.",
+   "takeaway": "세 칸의 목표를 처음 값과 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "시간차 학습"
+    ],
+    [
+     "계산·조건",
+     "0.5 + 0.05"
+    ],
+    [
+     "결과",
+     "E 0.55"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걷기 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "TD · 한 걸음마다",
+       "C → D · 0 + 0.5",
+       "D → E · 0 + 0.5",
+       "E → 끝 · 1 + 0",
+       "0.5 + 0.1 × (1 − 0.5)",
+       "C 0.5 · D 0.5 · E 0.55"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "table",
+      "name": "상태 가치 함수",
+      "sub": "아래 수 ÷ 6 = 참값",
+      "nameSide": "below",
+      "wider": true,
+      "at": "grid",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "C",
+         "colour": "yellow"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        },
+        {
+         "value": "E",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "sky"
+        },
+        {
+         "value": "3",
+         "colour": "sky"
+        },
+        {
+         "value": "4",
+         "colour": "sky"
+        },
+        {
+         "value": "5",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 걸음 뒤의 목표로 고치면 E만 0.55가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지",
+   "role": "해 보기",
+   "title": "도착 보상을 세 칸 모두에 씁니다",
+   "body": "같은 첫 판을 몬테카를로 방법(MC)으로 다시 봅니다. 끝까지 기다리면 C와 D와 E에서 얻은 수익이 모두 1입니다. 세 칸 모두 처음 값 0.5에 0.05를 더합니다. 그런데 C는 이미 처음 값이 참값이었습니다.",
+   "takeaway": "0.55로 옮긴 뒤 참값에서 오히려 멀어진 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "몬테카를로"
+    ],
+    [
+     "계산·조건",
+     "수익 1"
+    ],
+    [
+     "결과",
+     "셋 다 0.55"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걷기 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "C → D → E → 끝 +1",
+       "MC · 끝에서 수익 1",
+       "0.5 + 0.1 × (1 − 0.5)",
+       "MC 세 칸 모두 0.55",
+       "TD는 E만 0.55",
+       "C 참값 0.5"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "table",
+      "name": "상태 가치 함수",
+      "sub": "아래 수 ÷ 6 = 참값",
+      "nameSide": "below",
+      "wider": true,
+      "at": "grid",
+      "cells": [
+       [
+        {
+         "value": "A",
+         "colour": "white"
+        },
+        {
+         "value": "B",
+         "colour": "white"
+        },
+        {
+         "value": "C",
+         "colour": "yellow"
+        },
+        {
+         "value": "D",
+         "colour": "yellow"
+        },
+        {
+         "value": "E",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "sky"
+        },
+        {
+         "value": "3",
+         "colour": "sky"
+        },
+        {
+         "value": "4",
+         "colour": "sky"
+        },
+        {
+         "value": "5",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "많은 칸을 고친다고 참값에 더 빨리 다가가는 것은 아니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반복 실험",
+   "role": "해 보기",
+   "title": "다섯 칸의 오차를 한 수로 모읍니다",
+   "body": "각 칸의 예상에서 참값을 빼고 그 차이를 제곱합니다. 다섯 제곱의 평균에 제곱근을 씌우면 처음 오차는 약 0.236입니다. 같은 걷기를 네 학습률 설정에 적용해 백 판씩 백 번 실험했습니다. 그래프에는 TD 0.1과 MC 0.03을 그렸습니다.",
+   "takeaway": "다섯 판부터 그린 두 선에서 먼저 낮아진 쪽을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "다섯 칸"
+    ],
+    [
+     "계산·조건",
+     "제곱 평균"
+    ],
+    [
+     "결과",
+     "첫 오차 0.236"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걷기 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "C → D → E → 끝 +1",
+       "MC · 끝에서 수익 1",
+       "0.5 + 0.1 × (1 − 0.5)",
+       "MC 세 칸 모두 0.55",
+       "TD는 E만 0.55",
+       "C 참값 0.5"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "S&B 예 6.2 오른쪽 · 재현",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100
+        ],
+        "name": "판 수"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.26,
+        "ticks": [
+         0,
+         0.1,
+         0.2
+        ],
+        "name": "오차"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "TD .1",
+         "tone": "sky",
+         "points": [
+          [
+           5,
+           0.175
+          ],
+          [
+           10,
+           0.128
+          ],
+          [
+           15,
+           0.094
+          ],
+          [
+           20,
+           0.071
+          ],
+          [
+           25,
+           0.057
+          ],
+          [
+           30,
+           0.051
+          ],
+          [
+           35,
+           0.049
+          ],
+          [
+           40,
+           0.052
+          ],
+          [
+           45,
+           0.054
+          ],
+          [
+           50,
+           0.054
+          ],
+          [
+           55,
+           0.053
+          ],
+          [
+           60,
+           0.051
+          ],
+          [
+           65,
+           0.054
+          ],
+          [
+           70,
+           0.056
+          ],
+          [
+           75,
+           0.058
+          ],
+          [
+           80,
+           0.053
+          ],
+          [
+           85,
+           0.054
+          ],
+          [
+           90,
+           0.053
+          ],
+          [
+           95,
+           0.055
+          ],
+          [
+           100,
+           0.059
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "MC .03",
+         "tone": "amber",
+         "points": [
+          [
+           5,
+           0.215
+          ],
+          [
+           10,
+           0.19
+          ],
+          [
+           15,
+           0.168
+          ],
+          [
+           20,
+           0.149
+          ],
+          [
+           25,
+           0.139
+          ],
+          [
+           30,
+           0.125
+          ],
+          [
+           35,
+           0.115
+          ],
+          [
+           40,
+           0.115
+          ],
+          [
+           45,
+           0.114
+          ],
+          [
+           50,
+           0.104
+          ],
+          [
+           55,
+           0.103
+          ],
+          [
+           60,
+           0.105
+          ],
+          [
+           65,
+           0.098
+          ],
+          [
+           70,
+           0.1
+          ],
+          [
+           75,
+           0.096
+          ],
+          [
+           80,
+           0.094
+          ],
+          [
+           85,
+           0.09
+          ],
+          [
+           90,
+           0.092
+          ],
+          [
+           95,
+           0.093
+          ],
+          [
+           100,
+           0.094
+          ]
+         ],
+         "dash": "6 4"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 걸음과 같은 처음 값을 써야 오차의 변화를 견주기 쉽다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "속도 비교",
+   "role": "답",
+   "title": "스무 판에서 시간차 학습의 오차가 더 작습니다",
+   "body": "스무 판에서 시간차 학습의 평균 오차는 0.071과 0.128입니다. 몬테카를로 방법은 0.149와 0.165입니다. 이 실험에서는 시간차 학습이 먼저 참값 가까이 갔습니다. 백 판에서는 시간차 학습 안에서도 학습률 0.05가 0.1보다 오차가 작습니다.",
+   "takeaway": "그래프의 두 설정과 기록에만 있는 두 설정을 구분하세요.",
+   "chips": [
+    [
+     "대상",
+     "20판"
+    ],
+    [
+     "계산·조건",
+     "학습률 4개"
+    ],
+    [
+     "결과",
+     "TD"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "걷기 기록",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "20판 · 100회 평균",
+       "TD .1 → 0.071",
+       "TD .05 → 0.128",
+       "MC .03 → 0.149",
+       "MC .02 → 0.165",
+       "100판 TD .05 → 0.036"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "S&B 예 6.2 오른쪽 · 재현",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100
+        ],
+        "name": "판 수"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.26,
+        "ticks": [
+         0,
+         0.1,
+         0.2
+        ],
+        "name": "오차"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "TD .1",
+         "tone": "sky",
+         "points": [
+          [
+           5,
+           0.175
+          ],
+          [
+           10,
+           0.128
+          ],
+          [
+           15,
+           0.094
+          ],
+          [
+           20,
+           0.071
+          ],
+          [
+           25,
+           0.057
+          ],
+          [
+           30,
+           0.051
+          ],
+          [
+           35,
+           0.049
+          ],
+          [
+           40,
+           0.052
+          ],
+          [
+           45,
+           0.054
+          ],
+          [
+           50,
+           0.054
+          ],
+          [
+           55,
+           0.053
+          ],
+          [
+           60,
+           0.051
+          ],
+          [
+           65,
+           0.054
+          ],
+          [
+           70,
+           0.056
+          ],
+          [
+           75,
+           0.058
+          ],
+          [
+           80,
+           0.053
+          ],
+          [
+           85,
+           0.054
+          ],
+          [
+           90,
+           0.053
+          ],
+          [
+           95,
+           0.055
+          ],
+          [
+           100,
+           0.059
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "MC .03",
+         "tone": "amber",
+         "points": [
+          [
+           5,
+           0.215
+          ],
+          [
+           10,
+           0.19
+          ],
+          [
+           15,
+           0.168
+          ],
+          [
+           20,
+           0.149
+          ],
+          [
+           25,
+           0.139
+          ],
+          [
+           30,
+           0.125
+          ],
+          [
+           35,
+           0.115
+          ],
+          [
+           40,
+           0.115
+          ],
+          [
+           45,
+           0.114
+          ],
+          [
+           50,
+           0.104
+          ],
+          [
+           55,
+           0.103
+          ],
+          [
+           60,
+           0.105
+          ],
+          [
+           65,
+           0.098
+          ],
+          [
+           70,
+           0.1
+          ],
+          [
+           75,
+           0.096
+          ],
+          [
+           80,
+           0.094
+          ],
+          [
+           85,
+           0.09
+          ],
+          [
+           90,
+           0.092
+          ],
+          [
+           95,
+           0.093
+          ],
+          [
+           100,
+           0.094
+          ]
+         ],
+         "dash": "6 4"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이 걷기 실험에서는 여러 학습률에서 시간차 학습이 먼저 작은 오차에 이르렀다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모든 갈래",
+   "role": "사례",
+   "title": "동적 계획법은 두 갈래를 다 셉니다",
+   "body": "E에서는 D로 돌아가거나 오른쪽으로 나갑니다. 동적 계획법(DP)은 모델이 알려 주는 확률 p로 모든 갈래의 목표를 평균 냅니다. 이것이 기대 갱신입니다. 반면 시간차 학습과 몬테카를로 방법처럼 실제로 겪은 한 갈래나 한 경로를 쓰는 것이 표본 갱신입니다.",
+   "takeaway": "처음 값으로 E에서 왼쪽과 오른쪽 목표의 평균을 구하세요.",
+   "chips": [
+    [
+     "대상",
+     "E"
+    ],
+    [
+     "계산·조건",
+     "(0.5 + 1) ÷ 2"
+    ],
+    [
+     "결과",
+     "0.75"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "S&B 8.5 갱신",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "기대 갱신 DP",
+       "모델 p · 양쪽 1/2",
+       "D 0.5 · 오른쪽 끝 1",
+       "0.5 × 0.5 + 0.5 × 1",
+       "표본 갱신 TD · MC",
+       "오른쪽 한 번 → 1"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "S&B 예 6.2 오른쪽 · 재현",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100
+        ],
+        "name": "판 수"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.26,
+        "ticks": [
+         0,
+         0.1,
+         0.2
+        ],
+        "name": "오차"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "TD .1",
+         "tone": "sky",
+         "points": [
+          [
+           5,
+           0.175
+          ],
+          [
+           10,
+           0.128
+          ],
+          [
+           15,
+           0.094
+          ],
+          [
+           20,
+           0.071
+          ],
+          [
+           25,
+           0.057
+          ],
+          [
+           30,
+           0.051
+          ],
+          [
+           35,
+           0.049
+          ],
+          [
+           40,
+           0.052
+          ],
+          [
+           45,
+           0.054
+          ],
+          [
+           50,
+           0.054
+          ],
+          [
+           55,
+           0.053
+          ],
+          [
+           60,
+           0.051
+          ],
+          [
+           65,
+           0.054
+          ],
+          [
+           70,
+           0.056
+          ],
+          [
+           75,
+           0.058
+          ],
+          [
+           80,
+           0.053
+          ],
+          [
+           85,
+           0.054
+          ],
+          [
+           90,
+           0.053
+          ],
+          [
+           95,
+           0.055
+          ],
+          [
+           100,
+           0.059
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "MC .03",
+         "tone": "amber",
+         "points": [
+          [
+           5,
+           0.215
+          ],
+          [
+           10,
+           0.19
+          ],
+          [
+           15,
+           0.168
+          ],
+          [
+           20,
+           0.149
+          ],
+          [
+           25,
+           0.139
+          ],
+          [
+           30,
+           0.125
+          ],
+          [
+           35,
+           0.115
+          ],
+          [
+           40,
+           0.115
+          ],
+          [
+           45,
+           0.114
+          ],
+          [
+           50,
+           0.104
+          ],
+          [
+           55,
+           0.103
+          ],
+          [
+           60,
+           0.105
+          ],
+          [
+           65,
+           0.098
+          ],
+          [
+           70,
+           0.1
+          ],
+          [
+           75,
+           0.096
+          ],
+          [
+           80,
+           0.094
+          ],
+          [
+           85,
+           0.09
+          ],
+          [
+           90,
+           0.092
+          ],
+          [
+           95,
+           0.093
+          ],
+          [
+           100,
+           0.094
+          ]
+         ],
+         "dash": "6 4"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 갈래를 평균 낸 목표는 0.75이고 실제로 오른쪽으로 나간 표본의 목표는 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 질문",
+   "role": "사례",
+   "title": "모델과 기다림과 다음 값을 따져 봅니다",
+   "body": "각 줄에서 첫째는 모델이 필요한지, 둘째는 판이 끝날 때까지 기다리는지, 셋째는 다음 가치 추정값을 쓰는지입니다. 시간차 학습은 몬테카를로 방법처럼 경험을 쓰면서 동적 계획법처럼 다음 가치에 기댑니다.",
+   "takeaway": "모델도 기다림도 필요 없는 줄을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "세 방법"
+    ],
+    [
+     "계산·조건",
+     "모델 · 끝"
+    ],
+    [
+     "결과",
+     "TD"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "S&B 8.5 갱신",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "모델 · 끝 대기 · 다음 값",
+       "기대 갱신 · 동적 계획법 DP",
+       "DP    예 · 아니요 · 예",
+       "표본 갱신",
+       "TD    아니요 · 아니요 · 예",
+       "MC    아니요 · 예 · 아니요"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "S&B 예 6.2 오른쪽 · 재현",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100
+        ],
+        "name": "판 수"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.26,
+        "ticks": [
+         0,
+         0.1,
+         0.2
+        ],
+        "name": "오차"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "TD .1",
+         "tone": "sky",
+         "points": [
+          [
+           5,
+           0.175
+          ],
+          [
+           10,
+           0.128
+          ],
+          [
+           15,
+           0.094
+          ],
+          [
+           20,
+           0.071
+          ],
+          [
+           25,
+           0.057
+          ],
+          [
+           30,
+           0.051
+          ],
+          [
+           35,
+           0.049
+          ],
+          [
+           40,
+           0.052
+          ],
+          [
+           45,
+           0.054
+          ],
+          [
+           50,
+           0.054
+          ],
+          [
+           55,
+           0.053
+          ],
+          [
+           60,
+           0.051
+          ],
+          [
+           65,
+           0.054
+          ],
+          [
+           70,
+           0.056
+          ],
+          [
+           75,
+           0.058
+          ],
+          [
+           80,
+           0.053
+          ],
+          [
+           85,
+           0.054
+          ],
+          [
+           90,
+           0.053
+          ],
+          [
+           95,
+           0.055
+          ],
+          [
+           100,
+           0.059
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "MC .03",
+         "tone": "amber",
+         "points": [
+          [
+           5,
+           0.215
+          ],
+          [
+           10,
+           0.19
+          ],
+          [
+           15,
+           0.168
+          ],
+          [
+           20,
+           0.149
+          ],
+          [
+           25,
+           0.139
+          ],
+          [
+           30,
+           0.125
+          ],
+          [
+           35,
+           0.115
+          ],
+          [
+           40,
+           0.115
+          ],
+          [
+           45,
+           0.114
+          ],
+          [
+           50,
+           0.104
+          ],
+          [
+           55,
+           0.103
+          ],
+          [
+           60,
+           0.105
+          ],
+          [
+           65,
+           0.098
+          ],
+          [
+           70,
+           0.1
+          ],
+          [
+           75,
+           0.096
+          ],
+          [
+           80,
+           0.094
+          ],
+          [
+           85,
+           0.09
+          ],
+          [
+           90,
+           0.092
+          ],
+          [
+           95,
+           0.093
+          ],
+          [
+           100,
+           0.094
+          ]
+         ],
+         "dash": "6 4"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시간차 학습은 표본 하나로 끝을 기다리지 않고 다음 가치에 기대어 고친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "편향과 분산",
+   "role": "사례",
+   "title": "E에서 왼쪽으로 가도 다시 돌아올 수 있습니다",
+   "body": "E에서 시작한 몬테카를로 수익은 0이나 1입니다. 평균은 참값 5/6이지만 판마다 흔들립니다. 첫 시간차 목표는 0.5나 1이라 덜 흔들리지만 평균 0.75는 참값보다 작습니다. 머신러닝에서 본 편향과 분산의 상충이 여기서도 나타납니다.",
+   "takeaway": "기대 갱신의 0.75와 두 표본 목표의 평균을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "E 참값 5/6"
+    ],
+    [
+     "계산·조건",
+     "편향·분산 상충"
+    ],
+    [
+     "결과",
+     "TD 0.75"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "머신러닝 · 편향과 분산",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "기대 갱신 DP 0.75",
+       "표본 갱신 · E",
+       "MC 0 또는 1 · 평균 5/6",
+       "TD 0.5 또는 1 · 평균 0.75",
+       "MC 편향 0 · 큰 분산",
+       "TD 편향 −1/12 · 작은 분산"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "S&B 예 6.2 오른쪽 · 재현",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100
+        ],
+        "name": "판 수"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.26,
+        "ticks": [
+         0,
+         0.1,
+         0.2
+        ],
+        "name": "오차"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "TD .1",
+         "tone": "sky",
+         "points": [
+          [
+           5,
+           0.175
+          ],
+          [
+           10,
+           0.128
+          ],
+          [
+           15,
+           0.094
+          ],
+          [
+           20,
+           0.071
+          ],
+          [
+           25,
+           0.057
+          ],
+          [
+           30,
+           0.051
+          ],
+          [
+           35,
+           0.049
+          ],
+          [
+           40,
+           0.052
+          ],
+          [
+           45,
+           0.054
+          ],
+          [
+           50,
+           0.054
+          ],
+          [
+           55,
+           0.053
+          ],
+          [
+           60,
+           0.051
+          ],
+          [
+           65,
+           0.054
+          ],
+          [
+           70,
+           0.056
+          ],
+          [
+           75,
+           0.058
+          ],
+          [
+           80,
+           0.053
+          ],
+          [
+           85,
+           0.054
+          ],
+          [
+           90,
+           0.053
+          ],
+          [
+           95,
+           0.055
+          ],
+          [
+           100,
+           0.059
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "MC .03",
+         "tone": "amber",
+         "points": [
+          [
+           5,
+           0.215
+          ],
+          [
+           10,
+           0.19
+          ],
+          [
+           15,
+           0.168
+          ],
+          [
+           20,
+           0.149
+          ],
+          [
+           25,
+           0.139
+          ],
+          [
+           30,
+           0.125
+          ],
+          [
+           35,
+           0.115
+          ],
+          [
+           40,
+           0.115
+          ],
+          [
+           45,
+           0.114
+          ],
+          [
+           50,
+           0.104
+          ],
+          [
+           55,
+           0.103
+          ],
+          [
+           60,
+           0.105
+          ],
+          [
+           65,
+           0.098
+          ],
+          [
+           70,
+           0.1
+          ],
+          [
+           75,
+           0.096
+          ],
+          [
+           80,
+           0.094
+          ],
+          [
+           85,
+           0.09
+          ],
+          [
+           90,
+           0.092
+          ],
+          [
+           95,
+           0.093
+          ],
+          [
+           100,
+           0.094
+          ]
+         ],
+         "dash": "6 4"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처음의 부정확한 다음 가치는 목표의 흔들림을 줄이면서 편향을 만들 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판단",
+   "role": "정리",
+   "title": "모델 없이 한 걸음씩 배웁니다",
+   "body": "한 판에 몇 칸을 고쳤는지만으로는 어느 쪽이 빠른지 알기 어렵습니다. 이 길에서 시간차 학습은 처음에 치우친 목표를 써도 여러 판을 거치며 오차를 빨리 줄였습니다. 다른 문제에서도 같은 순서인지는 같은 조건에서 다시 재야 합니다.",
+   "takeaway": "첫 판에 E만 고친 방법의 TD .1 선을 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "무작위 걷기"
+    ],
+    [
+     "계산·조건",
+     "100회 평균"
+    ],
+    [
+     "결과",
+     "TD"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "S&B 8.5 갱신",
+      "icon": "table",
+      "w": 179,
+      "rows": [
+       "기대 갱신 · 모든 갈래",
+       "DP 모델 사용",
+       "표본 갱신 · 한 경로",
+       "MC 끝까지 대기",
+       "TD 한 걸음과 다음 값",
+       "20판 오차 TD가 작음"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "S&B 예 6.2 오른쪽 · 재현",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100
+        ],
+        "name": "판 수"
+       },
+       "y": {
+        "min": 0,
+        "max": 0.26,
+        "ticks": [
+         0,
+         0.1,
+         0.2
+        ],
+        "name": "오차"
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "TD .1",
+         "tone": "sky",
+         "points": [
+          [
+           5,
+           0.175
+          ],
+          [
+           10,
+           0.128
+          ],
+          [
+           15,
+           0.094
+          ],
+          [
+           20,
+           0.071
+          ],
+          [
+           25,
+           0.057
+          ],
+          [
+           30,
+           0.051
+          ],
+          [
+           35,
+           0.049
+          ],
+          [
+           40,
+           0.052
+          ],
+          [
+           45,
+           0.054
+          ],
+          [
+           50,
+           0.054
+          ],
+          [
+           55,
+           0.053
+          ],
+          [
+           60,
+           0.051
+          ],
+          [
+           65,
+           0.054
+          ],
+          [
+           70,
+           0.056
+          ],
+          [
+           75,
+           0.058
+          ],
+          [
+           80,
+           0.053
+          ],
+          [
+           85,
+           0.054
+          ],
+          [
+           90,
+           0.053
+          ],
+          [
+           95,
+           0.055
+          ],
+          [
+           100,
+           0.059
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "MC .03",
+         "tone": "amber",
+         "points": [
+          [
+           5,
+           0.215
+          ],
+          [
+           10,
+           0.19
+          ],
+          [
+           15,
+           0.168
+          ],
+          [
+           20,
+           0.149
+          ],
+          [
+           25,
+           0.139
+          ],
+          [
+           30,
+           0.125
+          ],
+          [
+           35,
+           0.115
+          ],
+          [
+           40,
+           0.115
+          ],
+          [
+           45,
+           0.114
+          ],
+          [
+           50,
+           0.104
+          ],
+          [
+           55,
+           0.103
+          ],
+          [
+           60,
+           0.105
+          ],
+          [
+           65,
+           0.098
+          ],
+          [
+           70,
+           0.1
+          ],
+          [
+           75,
+           0.096
+          ],
+          [
+           80,
+           0.094
+          ],
+          [
+           85,
+           0.09
+          ],
+          [
+           90,
+           0.092
+          ],
+          [
+           95,
+           0.093
+          ],
+          [
+           100,
+           0.094
+          ]
+         ],
+         "dash": "6 4"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이 실험에서는 한 걸음의 경험과 다음 추정값을 쓴 시간차 학습이 먼저 참값에 다가갔다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 23], "grid": [0, 26]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.74});
+</script>
+</body>
+</html>

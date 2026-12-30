@@ -8847,6 +8847,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "reinforcement-learning/temporal-difference-bootstrap"
+            },
+            {
+              "id": "28",
+              "ref": "reinforcement-learning/td-mc-dp-compare"
             }
           ]
         },
@@ -8858,7 +8862,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8871,11 +8875,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             }
           ]
@@ -31522,6 +31526,23 @@ const courseCatalog = {
           "page": "reinforcement-learning/temporal-difference-bootstrap.html"
         },
         {
+          "id": "td-mc-dp-compare",
+          "title": "기대·표본 갱신",
+          "titleEn": "Updates",
+          "question": "다섯 칸 길의 가운데에서 출발해 왼쪽·오른쪽으로 같은 확률로 걷다가 오른쪽 끝에서만 +1 을 받는다면, 몬테카를로 방법과 시간차 학습 가운데 어느 쪽이 칸마다의 참값 1/6~5/6 에 먼저 다가갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/iterative-policy-evaluation",
+            "algorithms/dynamic",
+            "machine-learning/learn-from-examples",
+            "machine-learning/bias-variance",
+            "math/variance"
+          ],
+          "page": "reinforcement-learning/td-mc-dp-compare.html"
+        },
+        {
           "id": "policy-success-collision-seeds",
           "title": "난수 시드와 구간",
           "titleEn": "Random seeds and intervals",
@@ -33953,6 +33974,7 @@ const courseCatalog = {
     "reinforcement-learning/off-policy-behavior-target": "reinforcement-learning",
     "reinforcement-learning/importance-sampling": "reinforcement-learning",
     "reinforcement-learning/temporal-difference-bootstrap": "reinforcement-learning",
+    "reinforcement-learning/td-mc-dp-compare": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
