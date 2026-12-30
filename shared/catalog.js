@@ -8376,6 +8376,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "실전 방법론",
+          "titleEn": "Practice",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "17",
+              "ref": "deep-learning/stable-softmax-logits"
+            }
+          ]
+        },
+        {
           "id": "06",
           "title": "임베딩과 합성곱",
           "titleEn": "Embeddings & CNNs",
@@ -8383,11 +8396,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/convolution"
             }
           ]
@@ -30074,6 +30087,22 @@ const courseCatalog = {
           "page": "deep-learning/adversarial-examples.html"
         },
         {
+          "id": "stable-softmax-logits",
+          "title": "안전한 소프트맥스",
+          "titleEn": "Stable softmax",
+          "question": "로짓이 (1000, 999, 998) 인 예시에 소프트맥스 함수를 적힌 그대로 셈하면 무엇이 나오고, 어떻게 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/output-layer",
+            "deep-learning/cross-entropy",
+            "computing-basics/overflow",
+            "machine-learning/multiclass-softmax",
+            "machine-learning/logistic-log-loss",
+            "programming/values-types"
+          ],
+          "page": "deep-learning/stable-softmax-logits.html"
+        },
+        {
           "id": "cross-entropy",
           "title": "교차 엔트로피와 KL 발산",
           "titleEn": "Cross-entropy and KL divergence",
@@ -32979,6 +33008,7 @@ const courseCatalog = {
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
+    "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
     "deep-learning/convolution": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
