@@ -8127,6 +8127,10 @@ const courseCatalog = {
             {
               "id": "55",
               "ref": "machine-learning/hierarchical-clustering"
+            },
+            {
+              "id": "56",
+              "ref": "machine-learning/pca"
             }
           ]
         },
@@ -8138,7 +8142,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "machine-learning/time-series-patterns"
             }
           ]
@@ -29052,6 +29056,22 @@ const courseCatalog = {
           "page": "machine-learning/hierarchical-clustering.html"
         },
         {
+          "id": "pca",
+          "title": "주성분 분석",
+          "titleEn": "Principal component analysis",
+          "question": "손님마다 적힌 특징 10개를 그래프 한 장에 그리려면 두 칸으로 줄여야 하는데, 어떤 두 방향을 남기면 정보를 가장 덜 잃을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/feature-scaling",
+            "machine-learning/curse-of-dimensionality",
+            "math/eigen",
+            "math/svd",
+            "math/correlation",
+            "math/orthogonal-projection"
+          ],
+          "page": "machine-learning/pca.html"
+        },
+        {
           "id": "time-series-patterns",
           "title": "시계열의 추세와 계절성",
           "titleEn": "Trend and seasonality",
@@ -31700,6 +31720,7 @@ const courseCatalog = {
     "machine-learning/k-means": "machine-learning",
     "machine-learning/mixture-em": "machine-learning",
     "machine-learning/hierarchical-clustering": "machine-learning",
+    "machine-learning/pca": "machine-learning",
     "machine-learning/time-series-patterns": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
