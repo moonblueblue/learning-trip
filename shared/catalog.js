@@ -8827,6 +8827,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "computer-vision/video-compression"
+            },
+            {
+              "id": "43",
+              "ref": "computer-vision/action-recognition"
             }
           ]
         },
@@ -8838,7 +8842,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -31933,6 +31937,19 @@ const courseCatalog = {
           "page": "computer-vision/optical-flow.html"
         },
         {
+          "id": "action-recognition",
+          "title": "동작 인식",
+          "titleEn": "Action recognition",
+          "question": "'의자에 앉는 중'과 '의자에서 일어서는 중'을 찍은 동영상을 한 장씩만 보면 같은 사진이 나오는데, 둘을 가르려면 신경망이 무엇을 더 보아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/optical-flow",
+            "deep-learning/convolution",
+            "deep-learning/pooling-receptive-field"
+          ],
+          "page": "computer-vision/action-recognition.html"
+        },
+        {
           "id": "panorama-stitching",
           "title": "파노라마",
           "titleEn": "Panoramas",
@@ -35599,6 +35616,7 @@ const courseCatalog = {
     "computer-vision/nonmaximum-suppression": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
+    "computer-vision/action-recognition": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
