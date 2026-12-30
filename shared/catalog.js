@@ -9211,6 +9211,10 @@ const courseCatalog = {
             },
             {
               "id": "14",
+              "ref": "ai-systems/what-to-watch"
+            },
+            {
+              "id": "15",
               "ref": "ai-systems/shadow-deployment"
             }
           ]
@@ -32486,6 +32490,23 @@ const courseCatalog = {
             "machine-learning/holdout-test"
           ],
           "page": "ai-systems/detect-shift.html"
+        },
+        {
+          "id": "what-to-watch",
+          "title": "무엇을 지켜볼까",
+          "titleEn": "What to watch",
+          "question": "정답이 30일 뒤에야 오는 '손님 떠남' 예측 모델이라면, 그 30일 동안 무엇을 지켜봐야 나빠진 것을 일찍 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/silent-failures",
+            "ai-systems/detect-shift",
+            "ai-systems/natural-labels",
+            "machine-learning/regression-metrics",
+            "machine-learning/label-sources",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/squared-error"
+          ],
+          "page": "ai-systems/what-to-watch.html"
         }
       ]
     },
@@ -34219,6 +34240,7 @@ const courseCatalog = {
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
+    "ai-systems/what-to-watch": "ai-systems",
     "ai-systems/shadow-deployment": "ai-systems"
   }
 };
