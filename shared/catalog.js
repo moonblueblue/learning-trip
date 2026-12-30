@@ -8150,6 +8150,19 @@ const courseCatalog = {
               "ref": "machine-learning/seasonal-autocorrelation"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "책임·운영·졸업 과제",
+          "titleEn": "Responsible ML",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "59",
+              "ref": "machine-learning/sliced-evaluation"
+            }
+          ]
         }
       ]
     },
@@ -8196,6 +8209,10 @@ const courseCatalog = {
             },
             {
               "id": "6",
+              "ref": "deep-learning/xor-hidden-layer"
+            },
+            {
+              "id": "7",
               "ref": "deep-learning/entropy"
             }
           ]
@@ -29133,6 +29150,22 @@ const courseCatalog = {
             "math/least-squares"
           ],
           "page": "machine-learning/seasonal-autocorrelation.html"
+        },
+        {
+          "id": "sliced-evaluation",
+          "title": "민감 속성과 재현율",
+          "titleEn": "Sensitive attributes and recall",
+          "question": "대출 심사 모델이 시골에 사는 사람의 재현율을 70% 로 낮게 낸다면, 사는 곳 칸을 특징에서 빼고 다시 학습하면 시골의 재현율이 올라갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/confusion-matrix",
+            "ai-intro/evaluation-bias",
+            "algorithms/fair-algorithms",
+            "computing-basics/data-bias",
+            "computing-basics/algorithmic-bias"
+          ],
+          "page": "machine-learning/sliced-evaluation.html"
         }
       ]
     },
@@ -29199,6 +29232,19 @@ const courseCatalog = {
             "math/dot-product"
           ],
           "page": "deep-learning/perceptron.html"
+        },
+        {
+          "id": "xor-hidden-layer",
+          "title": "은닉층",
+          "titleEn": "Hidden layer",
+          "question": "계단 아래와 위의 두 스위치 가운데 하나만 올라가 있으면 켜지고, 둘 다 올라가 있거나 둘 다 내려가 있으면 꺼지는 전등을 퍼셉트론 하나로 흉내 낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/perceptron",
+            "machine-learning/decision-boundary",
+            "programming/booleans"
+          ],
+          "page": "deep-learning/xor-hidden-layer.html"
         },
         {
           "id": "where-deep-learning",
@@ -31867,11 +31913,13 @@ const courseCatalog = {
     "machine-learning/pca": "machine-learning",
     "machine-learning/time-series-patterns": "machine-learning",
     "machine-learning/seasonal-autocorrelation": "machine-learning",
+    "machine-learning/sliced-evaluation": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "deep-learning/where-deep-learning": "deep-learning",
     "deep-learning/perceptron": "deep-learning",
+    "deep-learning/xor-hidden-layer": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
