@@ -8490,6 +8490,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "deep-learning/number-formats"
+            },
+            {
+              "id": "29",
+              "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
         },
@@ -8501,35 +8505,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8542,7 +8546,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/sequence-models"
             }
           ]
@@ -30947,6 +30951,22 @@ const courseCatalog = {
           "page": "deep-learning/weight-decay.html"
         },
         {
+          "id": "training-checkpoint-rng",
+          "title": "학습 체크포인트",
+          "titleEn": "Training checkpoint",
+          "question": "사흘째 돌던 학습이 정전으로 멈췄다면, 가중치만 저장해 둔 것과 무엇을 더 저장해 둔 것은 다시 시작할 때 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/adam",
+            "deep-learning/lr-schedule",
+            "deep-learning/training-step",
+            "machine-learning/seeds-repeated-runs",
+            "programming/random",
+            "programming/dictionaries"
+          ],
+          "page": "deep-learning/training-checkpoint-rng.html"
+        },
+        {
           "id": "deep-generalization",
           "title": "깊은 신경망의 일반화 성능",
           "titleEn": "Generalization in deep networks",
@@ -34348,6 +34368,7 @@ const courseCatalog = {
     "deep-learning/deep-generalization": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/number-formats": "deep-learning",
+    "deep-learning/training-checkpoint-rng": "deep-learning",
     "deep-learning/embedding-layer": "deep-learning",
     "deep-learning/embedding-space": "deep-learning",
     "deep-learning/obtaining-embeddings": "deep-learning",
