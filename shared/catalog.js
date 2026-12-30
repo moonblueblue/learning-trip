@@ -8871,6 +8871,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "reinforcement-learning/td-mc-dp-compare"
+            },
+            {
+              "id": "29",
+              "ref": "reinforcement-learning/sarsa-q-learning"
             }
           ]
         },
@@ -8882,7 +8886,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8895,15 +8899,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -31731,6 +31735,23 @@ const courseCatalog = {
           "page": "reinforcement-learning/importance-sampling.html"
         },
         {
+          "id": "sarsa-q-learning",
+          "title": "SARSA와 Q 학습",
+          "titleEn": "SARSA and Q-learning",
+          "question": "절벽 옆 지름길과 위쪽 먼 길이 있는 격자에서 열 번에 한 번은 아무 방향으로나 움직이는 로봇을 학습시키면, 다음에 실제로 고를 행동의 값으로 고치는 방법과 가장 큰 행동의 값으로 고치는 방법은 각각 어느 길을 배울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/mc-control-exploration",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/optimal-policy-value",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/explore-exploit"
+          ],
+          "page": "reinforcement-learning/sarsa-q-learning.html"
+        },
+        {
           "id": "off-policy-evaluation",
           "title": "오프폴리시 정책 평가",
           "titleEn": "Off-policy evaluation",
@@ -34146,6 +34167,7 @@ const courseCatalog = {
     "reinforcement-learning/importance-sampling": "reinforcement-learning",
     "reinforcement-learning/temporal-difference-bootstrap": "reinforcement-learning",
     "reinforcement-learning/td-mc-dp-compare": "reinforcement-learning",
+    "reinforcement-learning/sarsa-q-learning": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
