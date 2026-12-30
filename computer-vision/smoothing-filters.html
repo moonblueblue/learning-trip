@@ -1,0 +1,2095 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="칸마다 작은 흔들림이 섞인 사진과 군데군데 0 과 255 가 튀어 있는 사진에서, 칸마다 주변 3 × 3 칸의 평균으로 바꾸는 것과 크기순 가운데 값으로 바꾸는 것은 각각 어떻게 될까요?">
+<title>흐리기 필터</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=be5ffcfc26ee33f4"></script>
+<script defer blocking="render" src="./smoothing-filters.en.js?v=f3008734003b08ab"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 숫자 격자 다듬기: 영상 처리</p>
+    <h1>흐리기 필터</h1>
+    <p>칸마다 작은 흔들림이 섞인 사진과 군데군데 0 과 255 가 튀어 있는 사진에서, 칸마다 주변 3 × 3 칸의 평균으로 바꾸는 것과 크기순 가운데 값으로 바꾸는 것은 각각 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">둘레 칸으로 새 값 정하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">둘레 칸으로 새 값 정하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/smoothing-filters.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 사진 밖의 칸은 가장 가까운 칸과 값이 같다고 보고 셈했다. 칸의 회색은 칸 값 그대로이고, 초록은 중앙값 필터가 고른 칸이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "칸마다 작은 흔들림이 섞인 사진과 군데군데 0 과 255 가 튀어 있는 사진에서, 칸마다 주변 3 × 3 칸의 평균으로 바꾸는 것과 크기순 가운데 값으로 바꾸는 것은 각각 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "저역 통과 필터",
+   "meaning": "천천히 바뀌는 밝기는 남기고 빨리 바뀌는 몫은 줄여 사진을 흐리게 하는 합성곱 필터",
+   "step": 3
+  },
+  {
+   "term": "중앙값 필터",
+   "meaning": "칸마다 둘레 창의 값을 크기순으로 놓아 가운데 값으로 바꾸는 셈",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "튄 칸 보기",
+   "role": "문제",
+   "title": "두 칸이 엉뚱하게 튀었습니다",
+   "body": "원래 100쯤이던 칸들인데 둘이 255와 0으로 튀었습니다. 한가운데 칸을 둘레 3 × 3칸의 평균으로 바꾸거나, 아홉 칸을 크기순으로 놓아 가운데 값으로 바꿔 봅니다. 먼저 값이 조금씩 흔들린 사진부터 고쳐 봅시다.",
+   "takeaway": "한 사진에서 두 방법으로 갈라지는 길을 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "255와 0"
+    ],
+    [
+     "방법",
+     "?"
+    ],
+    [
+     "새 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "255"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        },
+        {
+         "colour": {
+          "gray": 0
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        },
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "튄 사진",
+      "sub": "두 칸이 255와 0",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ]
+      ],
+      "name": "아홉 칸의 평균",
+      "sub": "?",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ]
+      ],
+      "name": "크기순 가운데 값",
+      "sub": "?",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        ""
+       ]
+      ],
+      "name": "새 값",
+      "sub": "?",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        ""
+       ]
+      ],
+      "name": "새 값",
+      "sub": "?",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "via": [
+       [
+        0,
+        9
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        12.3,
+        -12
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "waiting": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "255와 0이 섞인 아홉 칸 사진이 평균 판과 크기순 가운데 값 판으로 갈라져 가고, 새 칸은 둘 다 비어 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 내기",
+   "role": "해 보기",
+   "title": "작은 흔들림은 평균에서 지워집니다",
+   "body": "원래 모두 100이던 칸이 96에서 104까지 조금씩 흔들린 사진입니다. 아홉 칸에 무게 1/9을 곱해 더하면 평균 100이 되어, 104였던 가운데 칸이 제값으로 돌아옵니다. 무게를 사람이 정한 합성곱 필터입니다.",
+   "takeaway": "가운데 칸 104가 어떤 값이 되는지 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "96~104"
+    ],
+    [
+     "방법",
+     "평균"
+    ],
+    [
+     "새 값",
+     "100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "at": "p1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        },
+        {
+         "colour": {
+          "gray": 97
+         },
+         "value": "97"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": {
+          "gray": 104
+         },
+         "value": "104"
+        },
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 96
+         },
+         "value": "96"
+        },
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        }
+       ]
+      ],
+      "name": "흔들린 사진",
+      "sub": "원래는 모두 100",
+      "nameSide": "below"
+     },
+     "f": {
+      "at": "f1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ]
+      ],
+      "name": "같은 무게 판",
+      "sub": "모두 1/9, 더하면 평균",
+      "nameSide": "below"
+     },
+     "r": {
+      "at": "r5",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "새 값",
+      "sub": "104 → 100",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "100",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "96부터 104까지 흔들린 아홉 칸이 모두 1/9인 무게 판을 지나 새 칸 100이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테두리 넣기",
+   "role": "해 보기",
+   "title": "테두리도 함께 번집니다",
+   "body": "같은 판을 100과 200이 맞닿은 테두리에 씁니다. 갑자기 바뀌던 밝기가 133과 167을 거쳐 천천히 바뀝니다. 이렇게 천천히 바뀌는 밝기만 남기는 합성곱 필터를 저역 통과 필터라고 합니다.",
+   "takeaway": "100과 200 사이에 새로 생긴 두 값을 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "100, 200"
+    ],
+    [
+     "방법",
+     "평균"
+    ],
+    [
+     "새 값",
+     "133, 167"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "at": "p1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "name": "테두리 사진",
+      "nameSide": "below"
+     },
+     "f": {
+      "at": "f1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ]
+      ],
+      "name": "저역 통과 필터",
+      "sub": "모두 1/9, 더하면 평균",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "r": {
+      "at": "r1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 133
+         },
+         "value": "133"
+        },
+        {
+         "colour": {
+          "gray": 167
+         },
+         "value": "167"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "name": "새 줄",
+      "sub": "번짐",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "133, 167",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "100 두 열과 200 두 열인 사진이 저역 통과 필터를 지나 가운데 줄이 100, 133, 167, 200이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가운데 무겁게",
+   "role": "해 보기",
+   "title": "가운데에 무게를 주면 덜 번집니다",
+   "body": "한 줄을 1 2 1로 놓고 위아래로도 같은 비율로 무게를 준 판입니다. 자기 칸을 더 믿으므로 테두리가 125와 175로 덜 번집니다. OpenCV의 GaussianBlur 함수가 이런 꼴의 무게를 씁니다.",
+   "takeaway": "새 값 125, 175를 평균일 때의 133, 167과 견주어 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "100, 200"
+    ],
+    [
+     "방법",
+     "1 2 1"
+    ],
+    [
+     "새 값",
+     "125, 175"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "at": "p1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "name": "테두리 사진",
+      "nameSide": "below"
+     },
+     "f": {
+      "at": "f1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "skin",
+         "value": "2"
+        },
+        {
+         "colour": "white",
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "2"
+        },
+        {
+         "colour": "orange",
+         "value": "4"
+        },
+        {
+         "colour": "skin",
+         "value": "2"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "1"
+        },
+        {
+         "colour": "skin",
+         "value": "2"
+        },
+        {
+         "colour": "white",
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "저역 통과 필터",
+      "sub": "가운데 무겁게, 합 16",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "r": {
+      "at": "r1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 125
+         },
+         "value": "125"
+        },
+        {
+         "colour": {
+          "gray": 175
+         },
+         "value": "175"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "name": "새 줄",
+      "sub": "평균은 133, 167",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "125, 175",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데가 4이고 둘레가 2와 1인 저역 통과 필터를 지나 가운데 줄이 100, 125, 175, 200이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "튐에 평균",
+   "role": "해 보기",
+   "title": "튄 값은 평균을 끌고 갑니다",
+   "body": "첫 사진으로 돌아와 평균을 씁니다. 255와 0까지 1/9씩 섞이므로 새 칸은 106.4가 됩니다. 원래 값인 100쯤으로 돌아오지 못하고 튄 값에 끌려갑니다.",
+   "takeaway": "새 칸이 둘레의 보통 칸과 얼마나 다른지 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "255와 0"
+    ],
+    [
+     "방법",
+     "평균"
+    ],
+    [
+     "새 값",
+     "106.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "at": "p1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "255"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        },
+        {
+         "colour": {
+          "gray": 0
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        },
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "튄 사진",
+      "sub": "두 칸이 255와 0",
+      "nameSide": "below"
+     },
+     "f": {
+      "at": "f1",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ]
+      ],
+      "name": "저역 통과 필터",
+      "sub": "모두 1/9, 더하면 평균",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "r": {
+      "at": "r5",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 106
+         },
+         "value": "106.4"
+        }
+       ]
+      ],
+      "name": "새 값",
+      "sub": "끌려감",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "106.4",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "255와 0이 섞인 아홉 칸이 모두 1/9인 저역 통과 필터를 지나 새 칸 106.4가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기순 가운데",
+   "role": "답",
+   "title": "가운데 값은 튐에 끌려가지 않습니다",
+   "body": "아홉 칸을 크기순으로 놓으면 0은 맨 앞, 255는 맨 뒤로 가고 다섯째는 100입니다. 이렇게 창 안의 가운데 값을 고르는 셈이 중앙값 필터입니다. OpenCV에서는 medianBlur 함수가 합니다.",
+   "takeaway": "0과 255가 크기순 판의 어디로 갔는지 찾아보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "255와 0"
+    ],
+    [
+     "방법",
+     "평균, 가운데"
+    ],
+    [
+     "새 값",
+     "106.4, 100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "255"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        },
+        {
+         "colour": {
+          "gray": 0
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        },
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": "green",
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "튄 사진",
+      "sub": "고른 칸: 맨 아래",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ]
+      ],
+      "name": "저역 통과 필터",
+      "sub": "모두 1/9인 평균",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 0
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        },
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": "green",
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "255"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 106
+         },
+         "value": "106.4"
+        }
+       ]
+      ],
+      "name": "새 값",
+      "sub": "끌려감",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "s": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "새 값",
+      "sub": "튐 없음",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "icon": "list-filter",
+      "around": [
+       "m"
+      ],
+      "name": "중앙값 필터: 크기순 가운데",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "via": [
+       [
+        0,
+        9
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        12.3,
+        -12
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "106.4",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "100",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "튄 사진에서 갈라져, 저역 통과 필터 쪽 새 칸은 106.4이고, 크기순으로 놓아 다섯째를 고르는 중앙값 필터 쪽 새 칸은 100이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테두리 견주기",
+   "role": "사례",
+   "title": "중앙값 필터는 테두리를 덜 번지게 합니다",
+   "body": "건물 윤곽처럼 밝기가 갑자기 바뀌는 사진에 둘 다 씁니다. 저역 통과 필터는 133과 167을 새로 만들지만, 중앙값 필터는 있던 값에서 고르므로 100과 200이 그대로 맞닿습니다.",
+   "takeaway": "두 결과의 두 칸 밝기가 얼마나 다른지 견주어 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "100, 200"
+    ],
+    [
+     "방법",
+     "평균, 가운데"
+    ],
+    [
+     "새 값",
+     "번짐, 그대로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "name": "테두리 사진",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ]
+      ],
+      "name": "저역 통과 필터",
+      "sub": "모두 1/9인 평균",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": "green",
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 133
+         },
+         "value": "133"
+        },
+        {
+         "colour": {
+          "gray": 167
+         },
+         "value": "167"
+        }
+       ]
+      ],
+      "name": "가운데 두 칸",
+      "sub": "번짐",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "s": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        }
+       ]
+      ],
+      "name": "가운데 두 칸",
+      "sub": "그대로",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "icon": "list-filter",
+      "around": [
+       "m"
+      ],
+      "name": "중앙값 필터: 크기순 가운데",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "via": [
+       [
+        0,
+        9
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        12.3,
+        -12
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "133, 167",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "100, 200",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "테두리 사진에서 갈라져, 테두리에 닿은 가운데 두 칸이 저역 통과 필터 쪽은 133, 167이고 중앙값 필터 쪽은 100, 200이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흔들림에 둘 다",
+   "role": "정리",
+   "title": "흔들림에는 둘 다, 튐에는 중앙값 필터",
+   "body": "작은 흔들림에는 두 방법 모두 100을 냅니다. 저역 통과 필터는 고정된 무게를 곱해 더하는 합성곱입니다. 중앙값 필터가 고르는 칸은 튄 사진에서는 맨 아래, 여기서는 맨 위입니다. 자리가 사진마다 바뀌므로 고정된 무게 판으로 적을 수 없습니다.",
+   "takeaway": "초록 칸의 자리를 6단계 사진과 견주어 보세요.",
+   "chips": [
+    [
+     "사진의 값",
+     "96~104"
+    ],
+    [
+     "방법",
+     "더함, 고름"
+    ],
+    [
+     "새 값",
+     "100, 100"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "green",
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        },
+        {
+         "colour": {
+          "gray": 97
+         },
+         "value": "97"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": {
+          "gray": 104
+         },
+         "value": "104"
+        },
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 96
+         },
+         "value": "96"
+        },
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        }
+       ]
+      ],
+      "name": "흔들린 사진",
+      "sub": "고른 칸: 맨 위",
+      "nameSide": "below"
+     },
+     "f": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ],
+       [
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        },
+        {
+         "colour": "skin",
+         "value": "1/9"
+        }
+       ]
+      ],
+      "name": "저역 통과 필터",
+      "sub": "합성곱: 무게 고정",
+      "tone": "teal",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 96
+         },
+         "value": "96"
+        },
+        {
+         "colour": {
+          "gray": 97
+         },
+         "value": "97"
+        },
+        {
+         "colour": {
+          "gray": 98
+         },
+         "value": "98"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 99
+         },
+         "value": "99"
+        },
+        {
+         "colour": "green",
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 101
+         },
+         "value": "101"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 102
+         },
+         "value": "102"
+        },
+        {
+         "colour": {
+          "gray": 103
+         },
+         "value": "103"
+        },
+        {
+         "colour": {
+          "gray": 104
+         },
+         "value": "104"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "새 값",
+      "sub": "더한 값",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "s": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "100"
+        }
+       ]
+      ],
+      "name": "새 값",
+      "sub": "고른 값",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "icon": "list-filter",
+      "around": [
+       "m"
+      ],
+      "name": "중앙값 필터: 합성곱 아님",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "pf": {
+      "from": "p",
+      "to": "f",
+      "via": [
+       [
+        0,
+        9
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "via": [
+       [
+        12.3,
+        -12
+       ]
+      ],
+      "carry": {
+       "value": "아홉 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fr": {
+      "from": "f",
+      "to": "r",
+      "carry": {
+       "value": "100",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "100",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "흔들린 사진에서 갈라져, 무게가 고정된 저역 통과 필터와 가운데를 고르는 중앙값 필터가 모두 100을 낸다. 고른 칸은 6단계의 튄 사진에서는 맨 아래였고 여기서는 맨 위다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -12], "f": [-11.6, 9], "r": [-11.6, 23.4], "m": [12.3, 0.8], "s": [12.3, 15], "p1": [-22.45, 0], "f1": [0, 0], "r1": [0, 13], "r5": [0, 14.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

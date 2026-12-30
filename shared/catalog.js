@@ -8378,6 +8378,10 @@ const courseCatalog = {
             },
             {
               "id": "15",
+              "ref": "deep-learning/chain-rule-backprop"
+            },
+            {
+              "id": "16",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8390,15 +8394,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8411,7 +8415,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8424,15 +8428,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "deep-learning/padding-stride"
             }
           ]
@@ -8520,6 +8524,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "computer-vision/point-operations-histogram"
+            },
+            {
+              "id": "14",
+              "ref": "computer-vision/smoothing-filters"
             }
           ]
         }
@@ -30360,6 +30368,22 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "deep-learning/padding-stride.html"
+        },
+        {
+          "id": "chain-rule-backprop",
+          "title": "역전파와 활성값",
+          "titleEn": "Backpropagation and activations",
+          "question": "4.2 의 손실을 w 와 b 로 편미분한 값을, 손실 쪽에서 입력 쪽으로 정점마다 한 칸씩 곱해 오면 어떻게 구할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/computation-graph",
+            "math/function-composition",
+            "math/chain-rule",
+            "math/partial-gradient",
+            "machine-learning/gradient-descent",
+            "math/matrices"
+          ],
+          "page": "deep-learning/chain-rule-backprop.html"
         }
       ]
     },
@@ -30538,6 +30562,20 @@ const courseCatalog = {
             "computing-basics/overflow"
           ],
           "page": "computer-vision/point-operations-histogram.html"
+        },
+        {
+          "id": "smoothing-filters",
+          "title": "흐리기 필터",
+          "titleEn": "Smoothing filters",
+          "question": "칸마다 작은 흔들림이 섞인 사진과 군데군데 0 과 255 가 튀어 있는 사진에서, 칸마다 주변 3 × 3 칸의 평균으로 바꾸는 것과 크기순 가운데 값으로 바꾸는 것은 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/point-operations-histogram",
+            "computer-vision/sensor-color-channels",
+            "deep-learning/convolution",
+            "math/center"
+          ],
+          "page": "computer-vision/smoothing-filters.html"
         }
       ]
     },
@@ -33361,6 +33399,7 @@ const courseCatalog = {
     "deep-learning/cross-entropy": "deep-learning",
     "deep-learning/training-step": "deep-learning",
     "deep-learning/computation-graph": "deep-learning",
+    "deep-learning/chain-rule-backprop": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
@@ -33382,6 +33421,7 @@ const courseCatalog = {
     "computer-vision/color-constancy-white-balance": "computer-vision",
     "computer-vision/sensor-color-channels": "computer-vision",
     "computer-vision/point-operations-histogram": "computer-vision",
+    "computer-vision/smoothing-filters": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
