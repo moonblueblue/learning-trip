@@ -7059,6 +7059,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "devops/root-causes"
+            },
+            {
+              "id": "55",
+              "ref": "devops/learning-culture"
             }
           ]
         },
@@ -7070,15 +7074,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/throughput"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/instability"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26084,6 +26088,19 @@ const courseCatalog = {
             "storage/at-rest-encryption"
           ],
           "page": "devops/secrets.html"
+        },
+        {
+          "id": "learning-culture",
+          "title": "배우는 문화",
+          "titleEn": "Culture",
+          "question": "나쁜 소식을 전한 사람을 꾸짖는 조직과 그 사람에게 고마워하는 조직에서, 사고의 정보는 어떻게 다르게 흐를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/blameless",
+            "devops/postmortem",
+            "software-engineering/team-decisions"
+          ],
+          "page": "devops/learning-culture.html"
         }
       ]
     },
@@ -30766,6 +30783,7 @@ const courseCatalog = {
     "devops/postmortem": "devops",
     "devops/blameless": "devops",
     "devops/root-causes": "devops",
+    "devops/learning-culture": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
