@@ -6768,6 +6768,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "kubernetes/pod-security"
+            },
+            {
+              "id": "61",
+              "ref": "kubernetes/resource-quotas"
             }
           ]
         }
@@ -25359,6 +25363,21 @@ const courseCatalog = {
             "linux/accounts"
           ],
           "page": "kubernetes/service-accounts.html"
+        },
+        {
+          "id": "resource-quotas",
+          "title": "팀마다 정해 둔 합의 상한",
+          "titleEn": "A cap on what each team may use",
+          "question": "한 팀이 잘못해서 파드 500 개를 띄워 클러스터의 CPU 를 다 써 버리지 않게 하려면, 무엇을 걸어 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/namespaces",
+            "kubernetes/resource-requests",
+            "kubernetes/resource-limits",
+            "kubernetes/api-access",
+            "server-cloud/resource-hierarchy"
+          ],
+          "page": "kubernetes/resource-quotas.html"
         }
       ]
     },
@@ -30935,6 +30954,7 @@ const courseCatalog = {
     "kubernetes/rbac": "kubernetes",
     "kubernetes/service-accounts": "kubernetes",
     "kubernetes/pod-security": "kubernetes",
+    "kubernetes/resource-quotas": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",

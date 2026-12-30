@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 팀이 잘못해서 파드 500 개를 띄워 클러스터의 CPU 를 다 써 버리지 않게 하려면, 무엇을 걸어 두어야 할까요?">
+<title>팀마다 정해 둔 합의 상한</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=757fa04cc189eb38"></script>
+<script defer blocking="render" src="./resource-quotas.en.js?v=b63584935cc77a90"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 팀끼리 나눠 쓰기</p>
+    <h1>팀마다 정해 둔 합의 상한</h1>
+    <p>한 팀이 잘못해서 파드 500 개를 띄워 클러스터의 CPU 를 다 써 버리지 않게 하려면, 무엇을 걸어 두어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">파드 500개와 클러스터의 16코어</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">파드 500개와 클러스터의 16코어</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/resource-quotas.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 자원 할당량은 ResourceQuota라는 종류의 API 오브젝트다. requests.cpu는 CPU 자원 요청의 합, limits.memory는 메모리 자원 상한의 합, count/pods는 파드 개수에 거는 상한이다. 파드를 여럿 띄우면 컨트롤러가 하나씩 만들기 요청을 보내므로, 넘는 순간의 요청부터 거절된다. 자원 할당량은 자리를 미리 떼어 두지 않고 새로 만드는 것만 막는다. 이미 있는 파드는 끝내지 않는다. 팀, 수, 크기는 예로 든 값이고, 워커 노드가 스스로 쓰는 몫은 셈에서 뺐다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "한 팀이 잘못해서 파드 500 개를 띄워 클러스터의 CPU 를 다 써 버리지 않게 하려면, 무엇을 걸어 두어야 할까요?",
+ "terms": [
+  {
+   "term": "자원 할당량",
+   "meaning": "쿠버네티스 네임스페이스마다 자원 요청과 상한의 합, API 오브젝트 개수에 거는 상한. 넘는 만들기 요청은 어드미션 제어에서 거절된다",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "500개 보내기",
+   "role": "문제",
+   "title": "한 팀의 실수로 클러스터가 다 찼습니다",
+   "body": "팀 A가 파드 5개를 띄우려다 500개로 적었습니다. 파드 하나가 0.5코어(500m)를 요청하므로 32개에서 16코어가 다 찹니다. 그 뒤에 온 팀 B의 파드는 놓일 자리가 없습니다.",
+   "takeaway": "여덟 칸이 누구의 파드로 찼는지 세어 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "500개"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "16코어"
+    ],
+    [
+     "결과",
+     "팀 B 못 뜸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 500개",
+       "requests.cpu: 500m",
+       "limits.memory: 1Gi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "모두 통과",
+      "tagTone": "green",
+      "sub": "어드미션 제어"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "A"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "걸어 둘 것",
+      "tabTone": "paper",
+      "rows": [
+       "?"
+      ],
+      "w": 158
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "팀 B 파드",
+      "nameSide": "below",
+      "nameShift": null,
+      "done": null,
+      "harmed": true,
+      "reveal": null,
+      "tag": "자리 없음",
+      "tagTone": "red",
+      "sub": "2코어 요청"
+     }
+    },
+    "links": {
+     "rs": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파드 500개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "s"
+     },
+     "sb": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "32개",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "s",
+      "to": "b"
+     },
+     "pb": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "b",
+      "toPart": "cell-5"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위 팀 A의 파드 요청 종이에 파드 500개라고 적혀 있고, 화살표가 API 서버를 거쳐 클러스터 CPU 판으로 갑니다. 여덟 칸이 모두 초록 A로 찹니다. 판 오른쪽의 팀 B 파드는 붉은색이고 자리 없음이라고 떠 있습니다. 위쪽 team-a 구역의 종이에는 물음표가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상한 걸기",
+   "role": "해 보기",
+   "title": "팀 A의 쿠버네티스 네임스페이스에 자원 할당량을 겁니다",
+   "body": "팀 A가 쓰는 team-a에 자원 할당량(ResourceQuota)을 적습니다. requests.cpu는 CPU 요청의 합, limits.memory는 메모리 상한의 합, count/pods는 파드 개수가 넘지 못할 값입니다. 이미 뜬 파드는 끝내지 않으므로 칸은 아직 그대로입니다.",
+   "takeaway": "team-a에 새로 적힌 세 줄을 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "500개"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "10까지로 정함"
+    ],
+    [
+     "결과",
+     "아직 그대로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 500개",
+       "requests.cpu: 500m",
+       "limits.memory: 1Gi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "done": true,
+      "harmed": null,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "모두 통과",
+      "tagTone": "green",
+      "sub": "어드미션 제어"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "A"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "팀 B 파드",
+      "nameSide": "below",
+      "nameShift": null,
+      "done": null,
+      "harmed": true,
+      "reveal": null,
+      "tag": "자리 없음",
+      "tagTone": "red",
+      "sub": "2코어 요청"
+     }
+    },
+    "links": {
+     "rs": {
+      "reference": true,
+      "from": "r",
+      "to": "s"
+     },
+     "sb": {
+      "reference": true,
+      "from": "s",
+      "to": "b"
+     },
+     "pb": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "b",
+      "toPart": "cell-5"
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "위쪽 team-a 구역의 물음표 종이가 자원 할당량으로 바뀌고 requests.cpu: 10, limits.memory: 20Gi, count/pods: 30이라고 적혀 있습니다. API 서버와 선으로 이어지고 합 견주기라고 적혀 있습니다. 클러스터 CPU의 여덟 칸은 모두 A 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "20개까지",
+   "role": "해 보기",
+   "title": "스무 개까지는 합이 10코어라 들어갑니다",
+   "body": "팀 A가 파드를 모두 지우고 같은 500개를 다시 보냅니다. 요청은 하나씩 오고, 어드미션 제어는 그때마다 합을 자원 할당량과 견줍니다. 20개면 0.5코어씩 10코어, 1GiB씩 20GiB라 꼭 맞게 통과합니다.",
+   "takeaway": "찬 칸의 코어를 더해 자원 할당량의 첫 줄과 견줘 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "1~20번째"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "10코어"
+    ],
+    [
+     "결과",
+     "통과"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "1~20번째 파드",
+       "requests.cpu: 500m",
+       "limits.memory: 1Gi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ],
+      "tag": "통과, 합 10",
+      "tagTone": "green",
+      "sub": "어드미션 제어"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "20개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "20개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 A의 파드 요청 1~20번째에서 API 서버를 거쳐 클러스터 CPU 판으로 화살표가 가고, 앞의 다섯 칸이 A로 찹니다. API 서버는 초록이고 통과라고 뜹니다. team-a의 자원 할당량에는 requests.cpu 10이라고 적혀 있고 API 서버와 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "21번째",
+   "role": "해 보기",
+   "title": "스물한 번째부터는 403으로 거절됩니다",
+   "body": "21번째를 받으면 CPU 합은 10.5코어, 메모리 합은 21GiB가 됩니다. 둘 다 자원 할당량을 넘으므로 어드미션 제어가 403 Forbidden으로 거절합니다. 나머지 요청도 같은 까닭으로 만들어지지 않습니다.",
+   "takeaway": "자원 할당량의 붉은 두 줄과 끊긴 선을 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "21번째"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "10.5코어"
+    ],
+    [
+     "결과",
+     "403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "21번째 파드",
+       "requests.cpu: 500m",
+       "limits.memory: 1Gi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "403, 10.5 > 10",
+      "tagTone": "red",
+      "sub": "어드미션 제어",
+      "harmed": true
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "reveal": null,
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      },
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "21번째",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "cut": true
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 A의 21번째 파드 요청이 API 서버로 가고 API 서버가 붉어지며 403, 10.5 > 10이라고 뜹니다. API 서버에서 클러스터로 가는 선에는 가위표가 있고 찬 칸은 다섯 그대로입니다. 자원 할당량의 requests.cpu와 limits.memory 줄이 붉습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "팀 B 다시",
+   "role": "답",
+   "title": "자원 할당량이 다른 팀이 쓸 자리를 남겼습니다",
+   "body": "1단계와 똑같이 500개를 보냈지만 팀 A의 파드는 20개, 10코어에서 멈췄습니다. 그래서 6코어가 비어 있고, 뒤에 온 팀 B의 파드도 바로 뜹니다. 미리 걸어 둔 것은 team-a의 자원 할당량 하나입니다.",
+   "takeaway": "1단계와 견줘 팀 B 파드의 색과 빈칸을 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "500개"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "10코어"
+    ],
+    [
+     "결과",
+     "팀 B도 뜸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 500개",
+       "requests.cpu: 500m",
+       "limits.memory: 1Gi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "403, 10.5 > 10",
+      "tagTone": "red",
+      "sub": "어드미션 제어",
+      "harmed": true
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "B",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       5
+      ],
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      },
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "팀 B 파드",
+      "nameSide": "below",
+      "nameShift": null,
+      "done": true,
+      "harmed": null,
+      "reveal": null,
+      "tag": "자리 있음",
+      "tagTone": "green",
+      "sub": "2코어 요청"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "reference": true
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "cut": true
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     },
+     "pb": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "b",
+      "toPart": "cell-5"
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 B 파드가 초록이고 자리 있음이라고 떠 있으며, 화살표가 클러스터 CPU 판의 여섯째 칸으로 가서 B가 나타납니다. 앞의 다섯 칸은 A이고 두 칸은 비어 있습니다. API 서버에는 403이 그대로 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안 적은 파드",
+   "role": "사례",
+   "title": "요청을 적지 않은 파드는 자리가 남아도 못 들어옵니다",
+   "body": "팀 A가 파드를 8개로 줄여 6코어를 더 쓸 수 있습니다. 그런데 자원 요청과 상한을 적지 않은 파드를 보내면 403이 옵니다. 얼마를 더할지 알 수 없어 합을 셀 수 없기 때문입니다.",
+   "takeaway": "파드 요청의 붉은 두 줄과 비어 있는 칸을 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "1개"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "4코어 + ?"
+    ],
+    [
+     "결과",
+     "403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "9번째 파드",
+       "requests.cpu: 없음",
+       "limits.memory: 없음"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "403, 합 모름",
+      "tagTone": "red",
+      "sub": "어드미션 제어",
+      "harmed": true
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       5
+      ],
+      "reveal": null,
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "값 없음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "cut": true
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 A의 파드 요청에 requests.cpu 없음, limits.memory 없음이라고 붉게 적혀 있습니다. API 서버가 붉고 403, 합 모름이라고 뜹니다. 클러스터로 가는 선에는 가위표가 있고 칸은 A 두 칸과 B 한 칸뿐입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 파드",
+   "role": "사례",
+   "title": "아주 작은 파드는 개수로 막습니다",
+   "body": "이번에는 팀 A가 0.01코어(10m)짜리 파드를 보냅니다. 30개를 띄워도 합은 0.3코어뿐이지만, 31번째는 count/pods: 30에 걸려 403이 됩니다. 파드 말고 다른 API 오브젝트에도 이렇게 개수를 정할 수 있습니다.",
+   "takeaway": "CPU 칸은 거의 비었는데 자원 할당량의 어느 줄이 붉은지 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "31번째"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "0.31코어"
+    ],
+    [
+     "결과",
+     "403"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "31번째 파드",
+       "requests.cpu: 10m",
+       "limits.memory: 32Mi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "reveal": [
+       "harmed",
+       "tag"
+      ],
+      "tag": "403, 31 > 30",
+      "tagTone": "red",
+      "sub": "어드미션 제어",
+      "harmed": true
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "",
+       "",
+       "",
+       "",
+       "B",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       5
+      ],
+      "reveal": null,
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "테두리만 초록이면 0.3코어만 씀",
+      "nameSide": "below",
+      "framed": [
+       0
+      ]
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": {
+       "2": "red"
+      },
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "31번째",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "cut": true
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 A의 31번째 파드 요청에 requests.cpu 10m이라고 적혀 있습니다. API 서버가 붉고 403, 31 > 30이라고 뜹니다. 자원 할당량에서는 count/pods 줄만 붉습니다. 클러스터에는 초록 테두리만 있는 A 한 칸과 초록 B 한 칸뿐이고, 이름표에 테두리만 초록이면 0.3코어만 씀이라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나누는 셈",
+   "role": "사례",
+   "title": "두 팀의 몫과 예비를 더하면 클러스터와 꼭 맞습니다",
+   "body": "팀 B에는 team-b의 자원 할당량으로 4코어, 10GiB를 적고, 2코어, 2GiB는 어느 팀에도 주지 않고 예비로 남깁니다. 여덟 칸에 대어 보면 팀 A가 다섯 칸, 팀 B가 두 칸, 예비가 한 칸입니다. 메모리도 20, 10, 2를 더하면 32GiB입니다.",
+   "takeaway": "A 다섯 칸, B 두 칸, 예비 한 칸을 세 종이의 값과 짝짓고 더해 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "없음"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "10까지"
+    ],
+    [
+     "결과",
+     "몫 셋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "tag": "통과, 합 10",
+      "tagTone": "green",
+      "sub": "어드미션 제어",
+      "done": true
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "B",
+       "B",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "reveal": [
+       5,
+       6
+      ],
+      "icon": "boxes",
+      "name": "클러스터 16코어, 32GiB",
+      "sub": "코어 10+4+2, 메모리 20+10+2",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "u": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 4",
+       "limits.memory: 10Gi",
+       "count/pods: 12"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "예비 한 칸",
+      "tabTone": "paper",
+      "rows": [
+       "2코어",
+       "2GiB"
+      ],
+      "w": 90
+     },
+     "y": {
+      "type": "zone",
+      "around": [
+       "u"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-b",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "reference": true
+     },
+     "sq": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "합 견주기",
+      "labelTone": null,
+      "from": "s",
+      "to": "q"
+     },
+     "ub": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "몫",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "u",
+      "to": "b",
+      "toPart": "cell-5"
+     },
+     "vb": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "몫",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "v",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래 team-b의 자원 할당량에 requests.cpu: 4, limits.memory: 10Gi라고 적혀 있고, 오른쪽 위 예비 한 칸이라는 종이에 2코어, 2GiB라고 적혀 있습니다. 둘에서 클러스터 CPU 판으로 화살표가 가서 여섯째와 일곱째 칸이 B가 되고 여덟째 칸은 예비로 비어 있습니다. 앞의 다섯 칸은 A이고 위쪽 team-a의 자원 할당량은 10과 20Gi입니다. 클러스터 이름표에는 16코어, 32GiB와 코어 10+4+2, 메모리 20+10+2가 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "팀마다 합과 개수에 상한을 걸어 둡니다",
+   "body": "자원 할당량은 쿠버네티스 네임스페이스마다 요청과 상한의 합, 파드 개수를 막습니다. 넘는 만들기 요청은 어드미션 제어에서 403으로 끝납니다. 그래서 500개를 보내도 20개만 뜨고 다른 팀의 자리가 남습니다.",
+   "takeaway": "보낸 500개 가운데 클러스터에 닿은 것이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "보낸 파드",
+     "500개"
+    ],
+    [
+     "팀 A의 CPU 합",
+     "10코어"
+    ],
+    [
+     "결과",
+     "20개만 뜸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": -19,
+      "tag": "20개만 통과",
+      "tagTone": "green",
+      "sub": "어드미션 제어",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "A",
+       "A",
+       "A",
+       "A",
+       "A",
+       "B",
+       "",
+       ""
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "icon": "boxes",
+      "name": "클러스터 CPU 16코어",
+      "sub": "한 칸 2코어, A와 B는 팀",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "자원 할당량",
+      "tabTone": "teal",
+      "icon": "proportions",
+      "rows": [
+       "requests.cpu: 10",
+       "limits.memory: 20Gi",
+       "count/pods: 30"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "q"
+      ],
+      "name": "쿠버네티스 네임스페이스 team-a",
+      "icon": "folder",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "팀 A의 파드 요청",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 500개",
+       "requests.cpu: 500m",
+       "limits.memory: 1Gi"
+      ],
+      "rowTone": null,
+      "w": 158,
+      "rowGap": -2
+     }
+    },
+    "links": {
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "20개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sq": {
+      "reference": true,
+      "label": "합 견주기",
+      "from": "s",
+      "to": "q"
+     },
+     "rs": {
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파드 500개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "r",
+      "to": "s"
+     }
+    },
+    "memo": null
+   },
+   "description": "팀 A의 파드 500개 요청이 API 서버로 가고, API 서버에는 20개만 통과라고 떠 있습니다. 거기서 클러스터 CPU 판으로 화살표가 가서 다섯 칸이 A로 찹니다. B는 그대로이고 두 칸이 비어 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [-15, 0], "s": [0, 0], "b": [14.6, 0], "q": [0, 15.1], "p": [26.4, 4.35], "v": [14.6, 24.3], "u": [29.8, 4.35], "z": [0, 0], "y": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
