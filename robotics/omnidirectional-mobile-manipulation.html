@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="자동차는 옆 칸으로 1 m 옮기려면 앞뒤로 여러 번 움직여야 하는데, 바퀴에 작은 롤러를 단 운반 로봇은 어떻게 바로 옆으로 갈까요?">
+<title>이동 머니퓰레이터</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=150fd492b7d83c76"></script>
+<script defer blocking="render" src="./omnidirectional-mobile-manipulation.en.js?v=0abe2c8545ac7be1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 바퀴와 손: 이동 로봇과 잡기</p>
+    <h1>이동 머니퓰레이터</h1>
+    <p>자동차는 옆 칸으로 1 m 옮기려면 앞뒤로 여러 번 움직여야 하는데, 바퀴에 작은 롤러를 단 운반 로봇은 어떻게 바로 옆으로 갈까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">옆으로 가는 바퀴와 팔 얹은 몸</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">옆으로 가는 바퀴와 팔 얹은 몸</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/omnidirectional-mobile-manipulation.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 자동차의 회전 반지름 5 m와 위에서 본 팔 길이 0.6 m, 0.45 m는 이 레슨이 만든 예다. 그림의 로봇은 롤러를 곧게 단 바퀴 셋을 쓰고, 메카넘 바퀴는 롤러를 비스듬히 단 다른 종류다. 이동 머니퓰레이터의 몸에는 여러 바퀴를 쓰며, 자리와 방향으로 세는 자유도 3은 같다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "자동차는 옆 칸으로 1 m 옮기려면 앞뒤로 여러 번 움직여야 하는데, 바퀴에 작은 롤러를 단 운반 로봇은 어떻게 바로 옆으로 갈까요?",
+ "terms": [
+  {
+   "term": "전방향 이동 로봇",
+   "meaning": "앞쪽 x, 옆쪽 y, 방향 θ를 따로 움직여 어느 방향으로든 바로 가고 도는 이동 로봇.",
+   "step": 4
+  },
+  {
+   "term": "이동 머니퓰레이터",
+   "meaning": "이동 로봇에 머니퓰레이터를 얹어 몸과 팔의 자유도를 함께 쓰는 로봇.",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옆 칸 1 m",
+   "role": "문제",
+   "title": "옆 칸으로 바로 갈 수 있을까요",
+   "body": "자동차를 방향은 그대로 두고 옆 칸으로 1 m 옮기려 합니다. 앞에서 본 차동 구동처럼 자동차 바퀴도 옆으로는 미끄러지지 않습니다. 바로 옆으로 가는 로봇은 바퀴가 어떻게 다를까요?",
+   "takeaway": "화면에서 지금 자리와 옆 1 m 자리를 찾아보세요.",
+   "chips": [
+    [
+     "무엇",
+     "자동차"
+    ],
+    [
+     "움직임",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "car",
+      "name": "자동차",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "위에서 본 바닥",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -2.4,
+        "max": 2.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.45,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true,
+         "tag": "지금 자리"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "mark": "diamond",
+         "reveal": true,
+         "tag": "옆 1 m ?"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "옆 1 m",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "자동차가 옆 1 m 자리로 바로 갈 수 있는지 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "굽은 길 넷",
+   "role": "해 보기",
+   "title": "자동차는 앞뒤로 네 번 움직입니다",
+   "body": "앞바퀴를 꺾는 자동차는 비홀로노믹 제약 조건 때문에 바로 옆으로 못 갑니다. 그래서 짧은 굽은 길을 이어 갑니다. 반지름 5 m로 돌 수 있으면 앞, 뒤, 뒤, 앞으로 네 번, 모두 6.2 m입니다. 앞뒤로 움직이는 차의 가장 짧은 길 꼴을 Reeds–Shepp 길이라고 부릅니다.",
+   "takeaway": "지금 자리에서 나온 화살표 넷을 차례로 따라가세요.",
+   "chips": [
+    [
+     "무엇",
+     "자동차"
+    ],
+    [
+     "움직임",
+     "앞·뒤·뒤·앞"
+    ],
+    [
+     "결과",
+     "길 6.2 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "car",
+      "name": "자동차",
+      "nameSide": "below",
+      "role": "비홀로노믹 제약 조건",
+      "tag": "바로 옆으로 못 감 ✕",
+      "tagTone": "red",
+      "tagGap": 34
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -2.4,
+        "max": 2.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.45,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.1229,
+           -0.0015
+          ],
+          [
+           0.2457,
+           -0.006
+          ],
+          [
+           0.3683,
+           -0.0136
+          ],
+          [
+           0.4908,
+           -0.0241
+          ],
+          [
+           0.6129,
+           -0.0377
+          ],
+          [
+           0.7347,
+           -0.0543
+          ],
+          [
+           0.856,
+           -0.0738
+          ],
+          [
+           0.9768,
+           -0.0963
+          ],
+          [
+           1.097,
+           -0.1218
+          ],
+          [
+           1.2166,
+           -0.1503
+          ],
+          [
+           1.3354,
+           -0.1816
+          ],
+          [
+           1.4534,
+           -0.2159
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "Reeds–Shepp 길",
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1.4534,
+           -0.2159
+          ],
+          [
+           1.3242,
+           -0.1747
+          ],
+          [
+           1.1962,
+           -0.1301
+          ],
+          [
+           1.0694,
+           -0.0819
+          ],
+          [
+           0.944,
+           -0.0304
+          ],
+          [
+           0.82,
+           0.0245
+          ],
+          [
+           0.6975,
+           0.0828
+          ],
+          [
+           0.5767,
+           0.1443
+          ],
+          [
+           0.4576,
+           0.2092
+          ],
+          [
+           0.3403,
+           0.2772
+          ],
+          [
+           0.2248,
+           0.3484
+          ],
+          [
+           0.1114,
+           0.4227
+          ],
+          [
+           0.0,
+           0.5
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.0,
+           0.5
+          ],
+          [
+           -0.1114,
+           0.5773
+          ],
+          [
+           -0.2248,
+           0.6516
+          ],
+          [
+           -0.3403,
+           0.7228
+          ],
+          [
+           -0.4576,
+           0.7908
+          ],
+          [
+           -0.5767,
+           0.8557
+          ],
+          [
+           -0.6975,
+           0.9172
+          ],
+          [
+           -0.82,
+           0.9755
+          ],
+          [
+           -0.944,
+           1.0304
+          ],
+          [
+           -1.0694,
+           1.0819
+          ],
+          [
+           -1.1962,
+           1.1301
+          ],
+          [
+           -1.3242,
+           1.1747
+          ],
+          [
+           -1.4534,
+           1.2159
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           -1.4534,
+           1.2159
+          ],
+          [
+           -1.3354,
+           1.1816
+          ],
+          [
+           -1.2166,
+           1.1503
+          ],
+          [
+           -1.097,
+           1.1218
+          ],
+          [
+           -0.9768,
+           1.0963
+          ],
+          [
+           -0.856,
+           1.0738
+          ],
+          [
+           -0.7347,
+           1.0543
+          ],
+          [
+           -0.6129,
+           1.0377
+          ],
+          [
+           -0.4908,
+           1.0241
+          ],
+          [
+           -0.3683,
+           1.0136
+          ],
+          [
+           -0.2457,
+           1.006
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "arrow": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true,
+         "name": "출발"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "tone": "green",
+         "mark": "diamond",
+         "reveal": true,
+         "name": "도착"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "굽은 길 넷",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "자동차는 굽은 길 넷, 모두 6.2 m를 움직여야 옆 1 m에 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "롤러 바퀴",
+   "role": "해 보기",
+   "title": "롤러 바퀴는 옆으로도 구릅니다",
+   "body": "이 운반 로봇은 바퀴 테두리에 작은 롤러를 둘러 달았습니다. 롤러가 옆으로 굴러 바퀴가 옆으로도 움직입니다. 그래서 1 m 옆으로 곧장 갑니다. 롤러를 비스듬히 단 바퀴는 메카넘 바퀴라고 합니다.",
+   "takeaway": "로봇의 바퀴 둘레에서 작은 롤러를 찾아보세요.",
+   "chips": [
+    [
+     "무엇",
+     "롤러 바퀴 로봇"
+    ],
+    [
+     "움직임",
+     "옆으로 곧장"
+    ],
+    [
+     "결과",
+     "길 1 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "롤러 바퀴 로봇",
+      "nameSide": "below",
+      "role": "둘레 롤러가 옆으로 구름",
+      "tag": "바로 옆으로 감 ✓",
+      "tagTone": "green",
+      "tagGap": 34
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -2.4,
+        "max": 2.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.45,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           0.84
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "간 길",
+         "arrow": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "mark": "round",
+         "reveal": true,
+         "name": "출발"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           1
+          ]
+         ],
+         "tone": "green",
+         "mark": "diamond",
+         "reveal": true,
+         "name": "도착"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "옆으로 곧장",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "롤러가 옆으로 굴러 로봇이 1 m 옆으로 곧장 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "셋 따로",
+   "role": "해 보기",
+   "title": "앞, 옆, 돌기를 따로 움직입니다",
+   "body": "롤러 바퀴를 여러 방향으로 달고 속도를 맞추면 앞쪽 x, 옆쪽 y, 방향 θ를 따로 움직일 수 있습니다. 하나만 바꾸거나 셋을 섞을 수도 있습니다. 이렇게 어느 방향으로든 바로 가고 도는 로봇을 전방향 이동 로봇이라고 합니다.",
+   "takeaway": "한 점에서 나온 세 화살표가 무엇을 바꾸는지 보세요.",
+   "chips": [
+    [
+     "무엇",
+     "롤러 바퀴"
+    ],
+    [
+     "움직임",
+     "x · y · θ 따로"
+    ],
+    [
+     "결과",
+     "셋 다 바로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "전방향 이동 로봇",
+      "nameSide": "below",
+      "role": "x · y · θ: 자유도 3"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -2.4,
+        "max": 2.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.45,
+        "max": 1.35,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "x 앞",
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           1
+          ]
+         ],
+         "tone": "green",
+         "dash": "7 4",
+         "reveal": true,
+         "name": "y 옆",
+         "arrow": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.5313,
+           0.1424
+          ],
+          [
+           0.5231,
+           0.17
+          ],
+          [
+           0.5135,
+           0.1971
+          ],
+          [
+           0.5025,
+           0.2237
+          ],
+          [
+           0.4901,
+           0.2497
+          ],
+          [
+           0.4763,
+           0.275
+          ],
+          [
+           0.4613,
+           0.2996
+          ],
+          [
+           0.445,
+           0.3233
+          ],
+          [
+           0.4274,
+           0.3461
+          ],
+          [
+           0.4087,
+           0.368
+          ],
+          [
+           0.3889,
+           0.3889
+          ],
+          [
+           0.368,
+           0.4087
+          ],
+          [
+           0.3461,
+           0.4274
+          ],
+          [
+           0.3233,
+           0.445
+          ],
+          [
+           0.2996,
+           0.4613
+          ],
+          [
+           0.275,
+           0.4763
+          ],
+          [
+           0.2497,
+           0.4901
+          ],
+          [
+           0.2237,
+           0.5025
+          ],
+          [
+           0.1971,
+           0.5135
+          ],
+          [
+           0.17,
+           0.5231
+          ],
+          [
+           0.1424,
+           0.5313
+          ]
+         ],
+         "tone": "amber",
+         "dash": "2 4",
+         "reveal": true,
+         "name": "θ 돌기",
+         "arrow": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "x · y · θ",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "전방향 이동 로봇은 x, y, θ를 따로 움직인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길 견주기",
+   "role": "답",
+   "title": "굽은 길 넷과 곧은 길 하나입니다",
+   "body": "같은 1 m 옆자리에 자동차는 굽은 길 넷으로 6.2 m, 전방향 이동 로봇은 곧은 길 하나로 1 m를 갑니다. 자동차 바퀴는 옆 속도가 막혀 있고, 롤러 바퀴는 롤러가 옆으로 굴러 막히지 않기 때문입니다.",
+   "takeaway": "두 줄에서 막대의 수와 끝나는 곳을 견주어 보세요.",
+   "chips": [
+    [
+     "무엇",
+     "차와 로봇"
+    ],
+    [
+     "움직임",
+     "넷 · 하나"
+    ],
+    [
+     "결과",
+     "6.2 m · 1 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "전방향 이동 로봇",
+      "nameSide": "below",
+      "role": "x · y · θ: 자유도 3"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "움직인 거리",
+       "legend": "near",
+       "x": {
+        "name": "거리 (m)",
+        "min": 0,
+        "max": 6.4,
+        "ticks": [
+         0,
+         1,
+         6.2
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": 0.3,
+        "max": 2.7,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": [
+         "",
+         "로봇",
+         "자동차"
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           1.435,
+           2
+          ],
+          [
+           1.515,
+           3.062,
+           2
+          ],
+          [
+           3.142,
+           4.689,
+           2
+          ],
+          [
+           4.769,
+           6.164,
+           2
+          ]
+         ],
+         "tone": "amber",
+         "name": "굽은 길",
+         "reveal": true
+        },
+        {
+         "kind": "interval",
+         "intervals": [
+          [
+           0,
+           1,
+           1
+          ]
+         ],
+         "tone": "sky",
+         "name": "곧은 길",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "1 m",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "롤러가 옆으로 굴러 옆 속도가 막히지 않으므로, 자동차가 굽은 길 6.2 m로 가는 옆자리에 전방향 이동 로봇은 1 m 곧장 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "턱과 흙길",
+   "role": "사례",
+   "title": "대신 턱과 흙길에 약합니다",
+   "body": "작은 롤러는 턱을 넘기 어렵고, 흙이 끼면 잘 구르지 않습니다. 큰 바퀴를 단 자동차는 둘 다 잘 지납니다. 그래서 전방향 이동 로봇은 공장이나 창고처럼 바닥이 매끈한 곳에서 주로 씁니다.",
+   "takeaway": "두 줄에서 표시가 달라지는 바닥을 찾아보세요.",
+   "chips": [
+    [
+     "무엇",
+     "바퀴 둘"
+    ],
+    [
+     "움직임",
+     "바닥 셋"
+    ],
+    [
+     "결과",
+     "턱·흙에 약함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "전방향 이동 로봇",
+      "nameSide": "below",
+      "role": "x · y · θ: 자유도 3"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0.4,
+        "max": 3.6,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": [
+         "",
+         "매끈한 바닥",
+         "턱",
+         "흙길"
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": 0.3,
+        "max": 2.7,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": [
+         "",
+         "로봇",
+         "자동차"
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "tone": "green",
+         "mark": "round",
+         "reveal": true,
+         "name": "잘 감"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ]
+         ],
+         "tone": "red",
+         "mark": "diamond",
+         "reveal": true,
+         "name": "약함"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "바닥 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "전방향 이동 로봇은 매끈한 바닥에서는 잘 가지만 턱과 흙길에서는 약하다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "팔 얹기",
+   "role": "사례",
+   "title": "움직이는 몸에 팔을 얹습니다",
+   "body": "이동 로봇에 머니퓰레이터를 얹은 로봇을 이동 머니퓰레이터라고 합니다. 몸은 x, y, θ 셋, 팔은 관절 여섯을 움직여 모두 9입니다. 손끝의 자리와 방향을 정하는 데는 6이면 되므로 여유 자유도가 3 남습니다.",
+   "takeaway": "왼쪽 몸의 3과 오른쪽 팔의 6이 모이는 곳을 보세요.",
+   "chips": [
+    [
+     "무엇",
+     "몸과 팔"
+    ],
+    [
+     "움직임",
+     "3 + 6 = 9"
+    ],
+    [
+     "결과",
+     "여유 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "전방향 이동 로봇",
+      "nameSide": "left",
+      "role": "x · y · θ: 자유도 3"
+     },
+     "c": {
+      "type": "robot-arm",
+      "name": "머니퓰레이터",
+      "nameSide": "right",
+      "role": "관절 여섯: 자유도 6"
+     },
+     "b": {
+      "type": "mobile-manipulator",
+      "name": "이동 머니퓰레이터",
+      "nameSide": "below",
+      "tag": "3 + 6 − 손끝 6 = 여유 자유도 3",
+      "tagTone": "green",
+      "reveal": true,
+      "at": "m"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "3",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "6",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "몸 3과 팔 6을 더한 9에서 손끝에 드는 6을 빼면 여유 자유도 3이 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "몸 옮기기",
+   "role": "사례",
+   "title": "컵을 잡은 채 몸을 옮길 수 있습니다",
+   "body": "전방향 이동 로봇에 팔을 얹고 위에서 봅니다. 몸이 왼쪽에 있든 오른쪽에 있든 손끝은 같은 컵에 있습니다. 여유 자유도 덕분에 몸과 팔을 함께 움직여 손끝을 그대로 둘 수 있습니다. 그래서 기둥을 피하는 자세를 고를 수 있습니다.",
+   "takeaway": "두 몸에서 나온 팔이 어디서 만나는지 보세요.",
+   "chips": [
+    [
+     "무엇",
+     "몸 자리 둘"
+    ],
+    [
+     "움직임",
+     "손끝 그대로"
+    ],
+    [
+     "결과",
+     "같은 컵"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "전방향 이동 로봇",
+      "nameSide": "below",
+      "role": "x · y · θ: 자유도 3"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 424,
+      "h": 212,
+      "plot": {
+       "title": "이동 머니퓰레이터",
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "앞쪽 (m)",
+        "min": -0.2,
+        "max": 1.9,
+        "ticks": [
+         0,
+         1
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "옆쪽 (m)",
+        "min": -0.2,
+        "max": 0.95,
+        "ticks": [
+         0,
+         0.6
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.2,
+           0
+          ],
+          [
+           0.4013,
+           0.5652
+          ],
+          [
+           0.85,
+           0.6
+          ]
+         ],
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true,
+         "name": "팔"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1.5,
+           0
+          ],
+          [
+           1.2987,
+           0.5652
+          ],
+          [
+           0.85,
+           0.6
+          ]
+         ],
+         "tone": "sky",
+         "dash": "6 4",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.2,
+           0
+          ],
+          [
+           1.5,
+           0
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true,
+         "name": "몸"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0.85,
+           0.6
+          ]
+         ],
+         "tone": "green",
+         "mark": "diamond",
+         "reveal": true,
+         "name": "컵"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "손끝 그대로",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "몸 자리가 달라도 팔을 다르게 굽혀 손끝을 같은 컵에 둔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "옆으로 바로 가고, 몸과 팔을 함께 씁니다",
+   "body": "롤러 바퀴는 옆 속도를 막지 않아 전방향 이동 로봇이 x, y, θ를 따로 움직입니다. 대신 턱과 흙길에 약합니다. 여기에 팔을 얹은 이동 머니퓰레이터는 자유도가 남아 같은 물건을 여러 자세로 잡습니다.",
+   "takeaway": "두 이름과 그 위에 적힌 할 수 있는 일을 짝지어 보세요.",
+   "chips": [
+    [
+     "무엇",
+     "두 이름"
+    ],
+    [
+     "움직임",
+     "가며 집기"
+    ],
+    [
+     "결과",
+     "자세 여럿"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "omni-robot",
+      "name": "전방향 이동 로봇",
+      "nameSide": "left",
+      "role": "옆으로 바로 · 턱에 약함"
+     },
+     "c": {
+      "type": "robot-arm",
+      "name": "머니퓰레이터",
+      "nameSide": "right",
+      "role": "닿는 곳만 집음"
+     },
+     "b": {
+      "type": "mobile-manipulator",
+      "name": "이동 머니퓰레이터",
+      "nameSide": "below",
+      "tag": "가서 여러 자세로 집음",
+      "tagTone": "green",
+      "reveal": true,
+      "at": "m"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "옆으로",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "cb": {
+      "from": "c",
+      "to": "b",
+      "carry": {
+       "value": "집기",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "롤러 바퀴로 바로 옆으로 가고, 팔을 얹으면 자유도가 남아 여러 자세로 잡는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["car", "mobile-manipulator", "omni-robot", "robot-arm", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 24.8], "m": [19.2, 0], "c": [19.2, 19.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

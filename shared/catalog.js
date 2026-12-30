@@ -9588,6 +9588,10 @@ const courseCatalog = {
             },
             {
               "id": "43",
+              "ref": "robotics/omnidirectional-mobile-manipulation"
+            },
+            {
+              "id": "44",
               "ref": "robotics/friction-cone-grip"
             }
           ]
@@ -34065,6 +34069,21 @@ const courseCatalog = {
           "page": "robotics/force-impedance-control.html"
         },
         {
+          "id": "omnidirectional-mobile-manipulation",
+          "title": "이동 머니퓰레이터",
+          "titleEn": "Mobile manipulator",
+          "question": "자동차는 옆 칸으로 1 m 옮기려면 앞뒤로 여러 번 움직여야 하는데, 바퀴에 작은 롤러를 단 운반 로봇은 어떻게 바로 옆으로 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/differential-drive",
+            "robotics/robot-bodies",
+            "robotics/workspace-redundancy",
+            "robotics/configuration-dof",
+            "robotics/motion-planning-problem"
+          ],
+          "page": "robotics/omnidirectional-mobile-manipulation.html"
+        },
+        {
           "id": "feedforward-computed-torque",
           "title": "계산 토크 제어",
           "titleEn": "Computed torque",
@@ -36241,6 +36260,7 @@ const courseCatalog = {
     "robotics/control-period-latency": "robotics",
     "robotics/dead-reckoning": "robotics",
     "robotics/differential-drive": "robotics",
+    "robotics/omnidirectional-mobile-manipulation": "robotics",
     "robotics/friction-cone-grip": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
