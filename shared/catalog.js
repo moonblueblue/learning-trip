@@ -8144,6 +8144,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "machine-learning/time-series-patterns"
+            },
+            {
+              "id": "58",
+              "ref": "machine-learning/seasonal-autocorrelation"
             }
           ]
         }
@@ -8341,6 +8345,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "nlp-language-models/pos-tagging"
+            },
+            {
+              "id": "11",
+              "ref": "nlp-language-models/constituency-cky"
             }
           ]
         }
@@ -29091,6 +29099,19 @@ const courseCatalog = {
             "machine-learning/explore-data"
           ],
           "page": "machine-learning/time-series-patterns.html"
+        },
+        {
+          "id": "seasonal-autocorrelation",
+          "title": "자기상관과 백색 잡음",
+          "titleEn": "Autocorrelation and white noise",
+          "question": "오늘 판매가 어제 판매와 닮은 정도와 7일 전 판매와 닮은 정도를 수로 재면, 어느 쪽이 더 닮았을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/time-series-patterns",
+            "math/correlation",
+            "math/least-squares"
+          ],
+          "page": "machine-learning/seasonal-autocorrelation.html"
         }
       ]
     },
@@ -29470,6 +29491,21 @@ const courseCatalog = {
             "machine-learning/accuracy-precision-recall"
           ],
           "page": "nlp-language-models/pos-tagging.html"
+        },
+        {
+          "id": "constituency-cky",
+          "title": "CKY 알고리즘",
+          "titleEn": "CKY algorithm",
+          "question": "'I shot an elephant in my pajamas'는 '잠옷을 입은 내가 코끼리를 쐈다'와 '잠옷 속의 코끼리를 쐈다' 두 가지로 읽히는데, 컴퓨터는 문장의 짜임을 어떻게 둘 다 찾고 하나를 고를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/pos-tagging",
+            "nlp-language-models/ambiguity",
+            "algorithms/context-free",
+            "algorithms/dynamic",
+            "math/trees-math"
+          ],
+          "page": "nlp-language-models/constituency-cky.html"
         }
       ]
     },
@@ -31761,6 +31797,7 @@ const courseCatalog = {
     "machine-learning/hierarchical-clustering": "machine-learning",
     "machine-learning/pca": "machine-learning",
     "machine-learning/time-series-patterns": "machine-learning",
+    "machine-learning/seasonal-autocorrelation": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
@@ -31787,6 +31824,7 @@ const courseCatalog = {
     "nlp-language-models/tf-idf": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
+    "nlp-language-models/constituency-cky": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
