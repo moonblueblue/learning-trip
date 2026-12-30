@@ -7202,6 +7202,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "devops/platform"
+            },
+            {
+              "id": "71",
+              "ref": "devops/well-being"
             }
           ]
         }
@@ -27135,6 +27139,21 @@ const courseCatalog = {
             "software-engineering/platforms"
           ],
           "page": "devops/platform.html"
+        },
+        {
+          "id": "well-being",
+          "title": "번아웃",
+          "titleEn": "Burnout",
+          "question": "배포하는 날마다 밤을 새우고 일주일의 절반을 고장 수습에 쓰는 팀에서, 무엇이 닳고 그것을 무엇으로 알아챌까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/instability",
+            "devops/learning-culture",
+            "devops/on-call",
+            "devops/toil",
+            "devops/cd-vs-deploy"
+          ],
+          "page": "devops/well-being.html"
         }
       ]
     },
@@ -33226,6 +33245,7 @@ const courseCatalog = {
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
     "devops/platform": "devops",
+    "devops/well-being": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
