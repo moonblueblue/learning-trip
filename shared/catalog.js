@@ -8385,6 +8385,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "deep-learning/why-convolution"
+            },
+            {
+              "id": "18",
+              "ref": "deep-learning/convolution"
             }
           ]
         }
@@ -8454,6 +8458,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "computer-vision/color-constancy-white-balance"
+            },
+            {
+              "id": "12",
+              "ref": "computer-vision/sensor-color-channels"
             }
           ]
         }
@@ -30076,6 +30084,20 @@ const courseCatalog = {
             "math/expectation"
           ],
           "page": "deep-learning/cross-entropy.html"
+        },
+        {
+          "id": "convolution",
+          "title": "합성곱",
+          "titleEn": "Convolution",
+          "question": "왼쪽 세 줄은 밝고(1) 오른쪽 한 줄은 어두운(0) 4 × 4 그림 위로, 세 줄 모두 [1 0 −1] 인 3 × 3 창을 한 칸씩 옮기며 겹친 칸끼리 곱해 더하면 결과 판에는 무엇이 나타날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/why-convolution",
+            "deep-learning/activation-neuron",
+            "math/dot-product",
+            "math/matrices"
+          ],
+          "page": "deep-learning/convolution.html"
         }
       ]
     },
@@ -30225,6 +30247,21 @@ const courseCatalog = {
             "computer-vision/pinhole-focal-length"
           ],
           "page": "computer-vision/calibration-distortion.html"
+        },
+        {
+          "id": "sensor-color-channels",
+          "title": "촬상 소자",
+          "titleEn": "Image sensor",
+          "question": "휴대폰 카메라에서 빛을 재는 작은 칸 하나는 빛의 세기만 잴 수 있는데, 어떻게 칸마다 R·G·B 세 값을 가진 사진이 나오고, 어두운 방에서 찍은 사진은 왜 지글지글할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/color-constancy-white-balance",
+            "computing-basics/media",
+            "computing-basics/sound-depth",
+            "math/variance",
+            "machine-learning/seeds-repeated-runs"
+          ],
+          "page": "computer-vision/sensor-color-channels.html"
         }
       ]
     },
@@ -32926,6 +32963,7 @@ const courseCatalog = {
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/why-convolution": "deep-learning",
+    "deep-learning/convolution": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
@@ -32937,6 +32975,7 @@ const courseCatalog = {
     "computer-vision/calibration-distortion": "computer-vision",
     "computer-vision/shading-reflectance": "computer-vision",
     "computer-vision/color-constancy-white-balance": "computer-vision",
+    "computer-vision/sensor-color-channels": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
