@@ -8918,6 +8918,19 @@ const courseCatalog = {
               "ref": "ai-systems/feature-store"
             }
           ]
+        },
+        {
+          "id": "02",
+          "title": "실험과 판 관리",
+          "titleEn": "Experiments",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "5",
+              "ref": "ai-systems/experiment-tracking"
+            }
+          ]
         }
       ]
     }
@@ -31288,6 +31301,25 @@ const courseCatalog = {
           "page": "ai-systems/data-sources-flows.html"
         },
         {
+          "id": "experiment-tracking",
+          "title": "실험 기록",
+          "titleEn": "Experiment log",
+          "question": "지난주 검증 세트 평균 절대 오차가 9.8개였던 판매 모델을 같은 코드로 다시 학습했더니 11.3개가 나왔다면, 무엇이 달라졌는지 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "software-engineering/version-control",
+            "security/crypto-hash",
+            "machine-learning/hyperparameters",
+            "machine-learning/seeds-repeated-runs",
+            "machine-learning/squared-error",
+            "machine-learning/validation-set",
+            "os/virtualization",
+            "software-engineering/builds",
+            "programming/libraries"
+          ],
+          "page": "ai-systems/experiment-tracking.html"
+        },
+        {
           "id": "feature-store",
           "title": "특징 저장소",
           "titleEn": "Feature store",
@@ -32977,6 +33009,7 @@ const courseCatalog = {
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/data-sources-flows": "ai-systems",
-    "ai-systems/feature-store": "ai-systems"
+    "ai-systems/feature-store": "ai-systems",
+    "ai-systems/experiment-tracking": "ai-systems"
   }
 };

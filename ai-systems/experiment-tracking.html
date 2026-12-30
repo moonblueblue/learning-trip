@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="지난주 검증 세트 평균 절대 오차가 9.8개였던 판매 모델을 같은 코드로 다시 학습했더니 11.3개가 나왔다면, 무엇이 달라졌는지 어떻게 찾을까요?">
+<title>실험 기록</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=478148b0e6db8660"></script>
+<script defer blocking="render" src="./experiment-tracking.en.js?v=310b454c9ad7d01b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 다시 만들 수 있게</p>
+    <h1>실험 기록</h1>
+    <p>지난주 검증 세트 평균 절대 오차가 9.8개였던 판매 모델을 같은 코드로 다시 학습했더니 11.3개가 나왔다면, 무엇이 달라졌는지 어떻게 찾을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 번의 학습 견주기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 번의 학습 견주기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/experiment-tracking.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 판매 모델과 오차는 지어낸 예다. 해시값은 앞 네 글자만 적었다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "지난주 검증 세트 평균 절대 오차가 9.8개였던 판매 모델을 같은 코드로 다시 학습했더니 11.3개가 나왔다면, 무엇이 달라졌는지 어떻게 찾을까요?",
+ "terms": [
+  {
+   "term": "실험 기록",
+   "meaning": "학습을 한 번 돌릴 때마다 들어간 코드·데이터·설정과 나온 결과·파일을 함께 적어 둔 것",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번의 결과",
+   "role": "문제",
+   "title": "같은 코드인데 오차가 커졌습니다",
+   "body": "아이스크림 판매를 예측하는 모델이 지난주 검증 세트에서 평균 절대 오차 9.8개를 냈습니다. 같은 코드로 다시 학습했더니 11.3개가 나왔습니다. 무엇이 달라졌는지 어떻게 찾을까요?",
+   "takeaway": "두 종이에서 오차 말고 아는 것이 있는지 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "11.3"
+    ],
+    [
+     "다른 줄",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "같은 코드로 두 번",
+       "지난주 오차 9.8개",
+       "다시 하니 11.3개",
+       "1.5개 커짐",
+       "무엇이 달라졌나 ?"
+      ],
+      "w": 172
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 ?",
+       "데이터 ?",
+       "학습률 ?",
+       "시드 ?",
+       "라이브러리 ?",
+       "오차 9.8개",
+       "파일 ?"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray",
+       "6": "gray"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 ?",
+       "데이터 ?",
+       "학습률 ?",
+       "시드 ?",
+       "라이브러리 ?",
+       "오차 11.3개",
+       "파일 ?"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray",
+       "6": "gray"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "waiting": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 코드로 두 번 학습한 오차가 9.8개와 11.3개로 다르고 까닭은 적혀 있지 않다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 적기",
+   "role": "해 보기",
+   "title": "학습할 때마다 일곱 줄을 적습니다",
+   "body": "다행히 지난주에는 학습을 돌릴 때마다 들어간 것과 나온 것을 함께 적어 두었습니다. 코드 커밋, 데이터의 판, 학습률 같은 하이퍼파라미터, 난수 시드, 라이브러리 판, 오차, 만들어진 모델 파일입니다. 이렇게 실행마다 남기는 것이 실험 기록입니다.",
+   "takeaway": "지난주 종이에 채워진 줄을 세어 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "11.3"
+    ],
+    [
+     "다른 줄",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "코드 커밋·데이터 판",
+       "하이퍼파라미터·시드",
+       "라이브러리 판",
+       "지표·모델 파일",
+       "= 실험 기록"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 ?",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "1": "gray"
+      },
+      "reveal": [
+       0,
+       2,
+       3,
+       4,
+       6
+      ],
+      "before": [
+       "커밋 ?",
+       "데이터 ?",
+       "학습률 ?",
+       "시드 ?",
+       "라이브러리 ?",
+       "오차 9.8개",
+       "파일 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 ?",
+       "데이터 ?",
+       "학습률 ?",
+       "시드 ?",
+       "라이브러리 ?",
+       "오차 11.3개",
+       "파일 ?"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray",
+       "6": "gray"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "지난주 실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "실행마다 들어간 것과 나온 것을 함께 적은 것이 실험 기록이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "데이터의 지문",
+   "role": "해 보기",
+   "title": "데이터의 판은 해시값으로 적습니다",
+   "body": "데이터 파일은 커서 기록에 통째로 넣을 수 없습니다. 대신 파일 전체를 넣어 셈한 해시값의 앞 네 글자를 적습니다. 3만 줄 가운데 한 줄만 달라도 해시값이 바뀌니, 파일을 가려내는 지문이 됩니다.",
+   "takeaway": "한 줄을 고치기 전과 뒤의 해시값을 견주어 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "11.3"
+    ],
+    [
+     "다른 줄",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "데이터 파일 3만 줄",
+       "→ 해시값 5c1e",
+       "한 줄만 고치면",
+       "→ 해시값 9b07",
+       "해시값 = 파일의 지문"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {},
+      "reveal": [
+       1
+      ],
+      "before": [
+       "커밋 a3f1",
+       "데이터 ?",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 ?",
+       "데이터 ?",
+       "학습률 ?",
+       "시드 ?",
+       "라이브러리 ?",
+       "오차 11.3개",
+       "파일 ?"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray",
+       "6": "gray"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "5c1e",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "데이터 파일의 해시값 5c1e가 지난주 기록에 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 한 실행",
+   "role": "해 보기",
+   "title": "이번 실행도 같은 줄로 적습니다",
+   "body": "이번에 다시 한 실행도 똑같은 일곱 줄로 적습니다. 줄의 이름과 차례가 같아야 나란히 놓고 볼 수 있습니다. 이제 결과뿐 아니라 들어간 것까지 두 장이 모두 찼습니다.",
+   "takeaway": "두 종이의 줄 이름이 같은 차례인지 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "11.3"
+    ],
+    [
+     "다른 줄",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "다시 한 실행도 적음",
+       "들어간 것 다섯 줄",
+       "나온 것 두 줄",
+       "줄의 차례가 같음",
+       "→ 견줄 수 있음"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {}
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "실험 기록: 다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 9b07",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.4",
+       "오차 11.3개",
+       "파일 m-19"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {},
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       6
+      ],
+      "before": [
+       "커밋 ?",
+       "데이터 ?",
+       "학습률 ?",
+       "시드 ?",
+       "라이브러리 ?",
+       "오차 11.3개",
+       "파일 ?"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "다시 한 실행",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "다시 한 실행도 같은 일곱 줄의 실험 기록으로 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "줄마다 견주기",
+   "role": "해 보기",
+   "title": "들어간 것 가운데 두 줄이 다릅니다",
+   "body": "들어간 것 다섯 줄을 하나씩 견줍니다. 커밋, 학습률, 시드는 같습니다. 데이터는 5c1e에서 9b07로, 라이브러리는 2.3에서 2.4로 바뀌었습니다. 코드는 그대로여도 이 둘이 결과를 바꿀 수 있습니다.",
+   "takeaway": "아래 종이에서 ≠ 가 붙은 줄을 지난주의 같은 줄과 견주어 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "11.3"
+    ],
+    [
+     "다른 줄",
+     "2줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "커밋 같음",
+       "데이터 다름",
+       "학습률·시드 같음",
+       "라이브러리 다름",
+       "→ 다른 줄 둘"
+      ],
+      "w": 172,
+      "rowTone": {
+       "1": "red",
+       "3": "red"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {}
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "실험 기록: 다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "≠ 데이터 9b07",
+       "학습률 0.1",
+       "시드 1",
+       "≠ 라이브러리 2.4",
+       "오차 11.3개",
+       "파일 m-19"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "green",
+       "2": "green",
+       "3": "green",
+       "1": "red",
+       "4": "red"
+      },
+      "reveal": [
+       1,
+       4
+      ],
+      "before": [
+       "커밋 a3f1",
+       "데이터 9b07",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.4",
+       "오차 11.3개",
+       "파일 m-19"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "다른 줄 둘",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 실험 기록에서 데이터와 라이브러리 두 줄만 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "데이터 되돌리기",
+   "role": "해 보기",
+   "title": "데이터만 되돌려 다시 학습합니다",
+   "body": "둘을 한꺼번에 되돌리면 무엇 때문이었는지 모릅니다. 그래서 라이브러리는 2.4로 두고 데이터만 5c1e로 되돌려 학습합니다. 오차가 11.3개에서 10.0개로 줄었으니 1.3개는 데이터 때문입니다.",
+   "takeaway": "아래 종이에서 ≠ 가 붙은 줄이 하나로 줄었는지 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "10.0"
+    ],
+    [
+     "다른 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "라이브러리 2.4 그대로",
+       "데이터만 5c1e로",
+       "다시 학습 → 10.0개",
+       "11.3 − 10.0 = 1.3",
+       "→ 데이터 몫 1.3"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {}
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "실험 기록: 다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "≠ 라이브러리 2.4",
+       "오차 10.0개",
+       "파일 m-20"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "green",
+       "2": "green",
+       "3": "green",
+       "1": "green",
+       "4": "red"
+      },
+      "reveal": [
+       1,
+       5,
+       6
+      ],
+      "before": [
+       "커밋 a3f1",
+       "데이터 9b07",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.4",
+       "오차 11.3개",
+       "파일 m-19"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "데이터만",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "데이터만 되돌리면 오차가 10.0개로 줄어 1.3개가 데이터의 몫이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "라이브러리도",
+   "role": "답",
+   "title": "하나씩 되돌리면 까닭이 갈립니다",
+   "body": "이번에는 데이터를 9b07로 두고 라이브러리만 2.3으로 되돌립니다. 오차는 11.1개라 라이브러리의 몫은 0.2개입니다. 커진 1.5개 가운데 1.3개는 데이터, 0.2개는 라이브러리에서 왔습니다. 두 실험 기록을 줄마다 견주고 다른 줄을 하나씩 되돌려 찾은 답입니다.",
+   "takeaway": "두 몫을 더하면 커진 1.5개가 되는지 셈해 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "11.1"
+    ],
+    [
+     "다른 줄",
+     "1줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "라이브러리만 2.3으로",
+       "다시 학습 → 11.1개",
+       "11.3 − 11.1 = 0.2",
+       "→ 라이브러리 몫 0.2",
+       "1.3 + 0.2 = 1.5"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {}
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "실험 기록: 다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "≠ 데이터 9b07",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 11.1개",
+       "파일 m-21"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "green",
+       "2": "green",
+       "3": "green",
+       "1": "red",
+       "4": "green"
+      },
+      "reveal": [
+       1,
+       4,
+       5,
+       6
+      ],
+      "before": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.4",
+       "오차 10.0개",
+       "파일 m-20"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "라이브러리만",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 실험 기록에서 다른 줄을 찾고 하나씩 되돌려, 커진 1.5개가 데이터 1.3개와 라이브러리 0.2개임을 안다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 컴퓨터",
+   "role": "사례",
+   "title": "컨테이너에 판을 고정해 담습니다",
+   "body": "데이터 판은 해시값으로 맞췄지만, 다른 컴퓨터에는 라이브러리 2.4가 깔려 있을 수 있습니다. 그래서 라이브러리 2.3을 컨테이너에 담아 함께 옮깁니다. 어느 컴퓨터에서 돌려도 다섯 줄이 모두 같으니 오차도 9.8개로 다시 나옵니다. 이것이 재현 가능한 학습입니다.",
+   "takeaway": "아래 종이의 다섯 줄이 지난주와 모두 같은지 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "9.8"
+    ],
+    [
+     "다른 줄",
+     "0줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "다른 컴퓨터는 2.4",
+       "컨테이너에 2.3 고정",
+       "통째로 옮겨 감",
+       "어디서나 같은 2.3",
+       "→ 다시 9.8개"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {}
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "실험 기록: 다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-22"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "green",
+       "2": "green",
+       "3": "green",
+       "1": "green",
+       "4": "green"
+      },
+      "reveal": [
+       1,
+       5,
+       6
+      ],
+      "before": [
+       "커밋 a3f1",
+       "데이터 9b07",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 11.1개",
+       "파일 m-21"
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "컨테이너째",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "라이브러리 판을 컨테이너에 고정하면 다른 컴퓨터에서도 오차 9.8개가 다시 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "적어 둔 만큼만 되짚을 수 있습니다",
+   "body": "실험 기록이 없었다면 같은 코드인데 왜 다른지 알 길이 없었습니다. 실행마다 같은 줄로 적고, 결과가 다르면 줄마다 견주고, 다른 줄을 하나씩 되돌립니다. 라이브러리 판은 컨테이너에 담아 같게 맞춥니다.",
+   "takeaway": "작업 노트의 네 줄을 두 실험 기록에서 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "지난주 오차",
+     "9.8"
+    ],
+    [
+     "다시 한 오차",
+     "9.8"
+    ],
+    [
+     "다른 줄",
+     "0줄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "작업 노트",
+      "icon": "notebook-text",
+      "rows": [
+       "1 실행마다 적기",
+       "2 줄마다 견주기",
+       "3 하나씩 되돌리기",
+       "4 컨테이너에 담기",
+       "→ 다시 만들 수 있음"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "실험 기록: 지난주",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-12"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {}
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "실험 기록: 다시",
+      "icon": "flask-conical",
+      "rows": [
+       "커밋 a3f1",
+       "데이터 5c1e",
+       "학습률 0.1",
+       "시드 1",
+       "라이브러리 2.3",
+       "오차 9.8개",
+       "파일 m-22"
+      ],
+      "w": 128,
+      "rowGap": -2,
+      "rowTone": {
+       "0": "green",
+       "2": "green",
+       "3": "green",
+       "1": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "reference": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 줄로 적고, 견주고, 하나씩 되돌리고, 판을 담아 맞춘다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 20.4], "c": [20.4, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
