@@ -8763,6 +8763,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
+            },
+            {
+              "id": "26",
+              "ref": "reinforcement-learning/paired-navigation-policy-tests"
             }
           ]
         }
@@ -31091,6 +31095,22 @@ const courseCatalog = {
             "reinforcement-learning/epsilon-greedy-exploration"
           ],
           "page": "reinforcement-learning/policy-success-collision-seeds.html"
+        },
+        {
+          "id": "paired-navigation-policy-tests",
+          "title": "짝지은 시험",
+          "titleEn": "Paired tests",
+          "question": "창고 로봇의 길 찾기 정책이 학습에 쓴 지도 10장에서는 성공률 98% 인데 처음 보는 지도에서는 몇 % 일까요, 그리고 '다음 칸이 열려 있으면 목표 칸 쪽으로' 같은 규칙 정책과는 무엇을 똑같이 맞춰 견주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/holdout-test",
+            "machine-learning/fit-diagnosis",
+            "machine-learning/regression-metrics",
+            "machine-learning/seeds-repeated-runs",
+            "ai-search-reasoning/think-before-moving",
+            "reinforcement-learning/policy-success-collision-seeds"
+          ],
+          "page": "reinforcement-learning/paired-navigation-policy-tests.html"
         }
       ]
     },
@@ -33399,6 +33419,7 @@ const courseCatalog = {
     "reinforcement-learning/monte-carlo-episode-return": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
+    "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
