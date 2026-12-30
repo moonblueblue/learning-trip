@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="인터넷에서 모은 글 1억 편을 그대로 언어 모델 학습에 넣는다면, 무엇을 먼저 거르고 지워야 할까요?">
+<title>학습 말뭉치 거르기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=092381f6e5be7ebf"></script>
+<script defer blocking="render" src="./pretraining-data-filtering.en.js?v=8ed01a39df995b08"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 크게 먼저 배우기: 사전 학습과 규모</p>
+    <h1>학습 말뭉치 거르기</h1>
+    <p>인터넷에서 모은 글 1억 편을 그대로 언어 모델 학습에 넣는다면, 무엇을 먼저 거르고 지워야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모은 글에서 배울 글 고르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모은 글에서 배울 글 고르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/pretraining-data-filtering.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 많이 모으는 것만큼 고르는 것이 중요하다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "인터넷에서 모은 글 1억 편을 그대로 언어 모델 학습에 넣는다면, 무엇을 먼저 거르고 지워야 할까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모은 그대로",
+   "role": "문제",
+   "title": "모은 글을 그대로 넣어도 될까요?",
+   "body": "언어 모델을 학습하려고 인터넷에서 글 1억 편을 모았습니다. 열어 보니 메뉴와 광고, 뜻 모를 글자, 똑같은 기사가 섞여 있습니다. 무엇부터 거르고 지워야 할까요?",
+   "takeaway": "모은 글에 섞인 것 가운데 배울 필요가 없는 것은 무엇인가요?",
+   "chips": [
+    [
+     "지금",
+     "1 모으기"
+    ],
+    [
+     "수",
+     "글 1억 편"
+    ],
+    [
+     "결과",
+     "거를 것 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "웹 글 1억 편",
+       "메뉴, 광고, 이상한 글자",
+       "같은 기사 두 번"
+      ],
+      "w": 172
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "모은 웹 글 1억 편에 메뉴와 광고, 뜻 모를 글자, 같은 기사가 섞여 있고 아직 고르지 않았다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "본문만",
+   "role": "해 보기",
+   "title": "글이 아닌 것부터 떼어 냅니다",
+   "body": "웹 페이지 하나에는 메뉴, 로그인 단추, 광고가 본문과 함께 있습니다. 이 글들은 페이지마다 되풀이되고 이어지는 뜻이 없습니다. 그래서 본문만 뽑아 남기고 나머지는 떼어 냅니다.",
+   "takeaway": "페이지의 세 줄 가운데 본문은 어느 줄인가요?",
+   "chips": [
+    [
+     "지금",
+     "2 본문 뽑기"
+    ],
+    [
+     "수",
+     "세 줄 → 한 줄"
+    ],
+    [
+     "결과",
+     "메뉴 떼어 냄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "홈 · 로그인 · 메뉴",
+       "비가 와서 우산을 썼다",
+       "지금 사면 반값!"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "비가 와서 우산을 썼다"
+      ],
+      "w": 172,
+      "reveal": [
+       0
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 홈 · 로그인 · 메뉴",
+       "✕ 지금 사면 반값!"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "본문만 뽑기"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "페이지에서 본문 한 줄만 남고 메뉴와 광고 두 줄은 떼어 냈다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "품질",
+   "role": "해 보기",
+   "title": "이상한 글을 규칙과 점수로 거릅니다",
+   "body": "같은 글자만 되풀이되는 글은 간단한 규칙으로 지웁니다. 낱말이 뒤섞인 글은 규칙에 걸리지 않지만, 작은 언어 모델로 퍼플렉서티를 재면 900으로 아주 큽니다. 자연스러운 글은 20입니다. 좋은 글과 나쁜 글을 가르도록 학습한 분류기를 함께 쓰기도 합니다.",
+   "takeaway": "퍼플렉서티가 큰 글은 어떤 글인가요?",
+   "chips": [
+    [
+     "지금",
+     "3 품질"
+    ],
+    [
+     "수",
+     "20 대 900"
+    ],
+    [
+     "결과",
+     "작은 모델로 잼"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "비가 와서 우산을 썼다",
+       "아아아아 ###",
+       "썼다 비가 우산을 와서"
+      ],
+      "w": 172,
+      "rowMarked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "퍼플렉서티 20",
+       "분류기: 좋은 글"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 글자 되풀이: 규칙",
+       "✕ 퍼플렉서티 900",
+       "✕ 분류기: 나쁜 글"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "품질 거르기"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "자연스러운 글은 퍼플렉서티 20으로 남고, 글자 되풀이는 규칙으로, 뒤섞인 글은 퍼플렉서티 900으로 지워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 글",
+   "role": "해 보기",
+   "title": "거의 같은 글도 찾아 하나만 남깁니다",
+   "body": "똑같은 글은 바로 찾지만, 첫 낱말만 바꾼 글은 다른 글처럼 보입니다. MinHash는 글마다 짧은 값 열 개를 뽑아 그 값끼리만 견줍니다. 글 3은 글 1과 열 개 중 아홉 개가 같아 지우고, 하나도 같지 않은 글 4는 남깁니다.",
+   "takeaway": "글 3과 글 4는 글 1과 짧은 값이 몇 개씩 같은가요?",
+   "chips": [
+    [
+     "지금",
+     "4 같은 글"
+    ],
+    [
+     "수",
+     "10개 중 9개"
+    ],
+    [
+     "결과",
+     "하나만 남김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "글 1과 글 2: 똑같음",
+       "글 3: 첫 낱말만 다름",
+       "글 4: 다른 이야기"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "글 1: 하나만 남김",
+       "글 4: 짧은 값 0개 같음"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowMarked": [
+       1
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 글 2: 짧은 값 10개 같음",
+       "✕ 글 3: 짧은 값 9개 같음",
+       "MinHash로 글 1과 견줌"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "같은 글 지우기"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "글 2는 10개 모두, 글 3은 10개 중 9개가 글 1과 같아 지우고 글 4는 0개라 남긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록",
+   "role": "해 보기",
+   "title": "출처, 라이선스, 개인정보를 적습니다",
+   "body": "남긴 글마다 어디서 왔는지, 학습에 써도 되는 라이선스인지, 개인정보가 있는지 적어 둡니다. 전화번호가 든 글과 허락 없이 베끼면 안 되는 책은 뺍니다. 기록이 있어야 나중에 지워 달라는 요청이 와도 찾을 수 있습니다.",
+   "takeaway": "빠진 두 글은 기록의 어느 줄에서 걸렸나요?",
+   "chips": [
+    [
+     "지금",
+     "5 기록"
+    ],
+    [
+     "수",
+     "적을 것 셋"
+    ],
+    [
+     "결과",
+     "되찾을 수 있음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "날씨 누리집 글",
+       "전화번호가 든 글",
+       "베끼면 안 되는 책"
+      ],
+      "w": 172,
+      "rowMarked": [
+       0
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "출처: 날씨 누리집",
+       "라이선스: 써도 됨",
+       "개인정보: 없음"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 전화번호: 개인정보",
+       "✕ 책: 라이선스 없음"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "기록하기"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "날씨 글은 세 줄의 기록과 함께 남고, 전화번호가 든 글과 라이선스가 없는 책은 빠진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비율",
+   "role": "답",
+   "title": "남은 글을 분야별 비율로 섞습니다",
+   "body": "걸러 낸 뒤에도 웹 글이 90%로 가장 많습니다. 그대로 넣으면 백과사전과 코드는 조금밖에 못 배웁니다. 그래서 웹 60%, 백과사전 20%, 코드 20%처럼 비율을 정해 섞습니다. 여기까지가 학습 전에 글을 고르는 여섯 걸음입니다.",
+   "takeaway": "비율이 커진 분야는 무엇인가요?",
+   "chips": [
+    [
+     "지금",
+     "6 섞기"
+    ],
+    [
+     "수",
+     "90% → 60%"
+    ],
+    [
+     "결과",
+     "고른 글 완성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "거른 글",
+      "icon": "file-text",
+      "rows": [
+       "웹 글 90%",
+       "백과사전 6%",
+       "코드 4%"
+      ],
+      "w": 172
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "웹 글 60%",
+       "백과사전 20%",
+       "코드 20%"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowMarked": [
+       1
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "그대로 쓴 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 웹 글 90%: 너무 많음",
+       "✕ 코드 4%: 너무 적음"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "비율",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "비율 정해 섞기"
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "그대로",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "본문이 아닌 것, 이상한 글, 같은 글, 개인정보나 허락 없는 글을 차례로 지운 뒤 웹 90%, 백과사전 6%, 코드 4%를 60%, 20%, 20%로 섞는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "중복이 남으면",
+   "role": "사례",
+   "title": "같은 글이 많으면 외우고 점수가 부풉니다",
+   "body": "같은 글이 100번 들어 있으면 모델은 그 글을 통째로 외웁니다. 시험 문제와 답이 학습 글에 섞여 있으면 이미 본 문제라 점수가 실력보다 높게 나옵니다. 이것도 데이터 누수입니다. 그래서 시험 문제와 겹치는 글도 같은 방법으로 찾아 지웁니다.",
+   "takeaway": "중복을 남긴 쪽과 지운 쪽의 첫 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "지금",
+     "시험 문제 섞임"
+    ],
+    [
+     "수",
+     "100번 대 1번"
+    ],
+    [
+     "결과",
+     "점수를 못 믿음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "같은 글 100번",
+       "시험 문제와 답"
+      ],
+      "w": 172
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "중복을 지운 글",
+      "icon": "file-text",
+      "rows": [
+       "같은 글 한 번만",
+       "시험 문제 없음"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "중복이 남은 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 같은 글 100번: 외움",
+       "✕ 시험 문제: 점수 오름"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "중복을 남기면 글을 외우고 시험 점수가 부풀며, 지우면 한 번만 배우고 처음 보는 문제로 시험한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사투리",
+   "role": "사례",
+   "title": "규칙이 특정한 사람들의 글을 지웁니다",
+   "body": "낯선 낱말이 많으면 지우는 규칙을 썼더니 표준어 글은 5%만, 사투리 글은 80%가 지워졌습니다. 사투리의 몫은 9%에서 2%로 줄었습니다. 이렇게 수가 적은 집단의 글이 빠지면 데이터 편향이 생겨, 모델이 그 말을 잘 알아듣지 못합니다.",
+   "takeaway": "두 가지 글은 각각 몇 퍼센트가 지워졌나요?",
+   "chips": [
+    [
+     "지금",
+     "같은 규칙"
+    ],
+    [
+     "수",
+     "5% 대 80%"
+    ],
+    [
+     "결과",
+     "데이터 편향"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모은 글",
+      "icon": "file-text",
+      "rows": [
+       "표준어 글 1,000편",
+       "사투리 글 100편",
+       "규칙: 낯선 말이면 지움"
+      ],
+      "w": 172
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "표준어 950편",
+       "사투리 9% → 2%"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowMarked": [
+       1
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 표준어 50편: 5%",
+       "✕ 사투리 80편: 80%",
+       "데이터 편향"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 규칙이 표준어 글은 5%, 사투리 글은 80%를 지워 사투리의 몫이 9%에서 2%로 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "여섯 걸음으로 고르고, 지운 글도 봅니다",
+   "body": "모으고, 본문만 뽑고, 품질을 거르고, 같은 글을 지우고, 기록하고, 비율을 정해 섞습니다. 중복을 지워야 외우기와 시험 문제가 섞이는 일을 줄입니다. 거르는 규칙이 누구의 글을 지우는지도 함께 살펴야 합니다.",
+   "takeaway": "광고와 똑같은 기사는 각각 몇 번째 걸음에서 지워졌나요?",
+   "chips": [
+    [
+     "지금",
+     "여섯 걸음"
+    ],
+    [
+     "수",
+     "1 → 6"
+    ],
+    [
+     "결과",
+     "지운 글도 봄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "거르는 차례",
+      "icon": "file-text",
+      "rows": [
+       "1 모으기 → 2 본문",
+       "3 품질 → 4 같은 글",
+       "5 기록 → 6 섞기"
+      ],
+      "w": 172
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "학습할 글",
+      "icon": "file-text",
+      "rows": [
+       "고른 글만 학습",
+       "출처를 다시 찾음"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "지운 글",
+      "icon": "file-text",
+      "rows": [
+       "✕ 광고, 이상한 글, 중복",
+       "지운 글도 살펴봄"
+      ],
+      "w": 172,
+      "reveal": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "0": "red"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "남김",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ac": {
+      "from": "a",
+      "to": "c",
+      "carry": {
+       "value": "지움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "거르는 규칙도 살펴보기"
+   },
+   "description": "여섯 걸음을 차례로 거친 글만 학습에 쓰고, 지운 글도 살펴본다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 20.4], "c": [-20.4, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.685});
+</script>
+</body>
+</html>

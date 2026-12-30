@@ -8905,6 +8905,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "트랜스포머와 사전 학습",
+          "titleEn": "Pretrained transformers",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "22",
+              "ref": "nlp-language-models/pretraining-data-filtering"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "문장 짜임과 정보 추출",
           "titleEn": "Syntax & extraction",
@@ -8912,11 +8925,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8929,7 +8942,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -32074,6 +32087,24 @@ const courseCatalog = {
           "page": "nlp-language-models/perplexity.html"
         },
         {
+          "id": "pretraining-data-filtering",
+          "title": "학습 말뭉치 거르기",
+          "titleEn": "Filtering training text",
+          "question": "인터넷에서 모은 글 1억 편을 그대로 언어 모델 학습에 넣는다면, 무엇을 먼저 거르고 지워야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/perplexity",
+            "computing-basics/data-cleaning",
+            "computing-basics/data-bias",
+            "computing-basics/intellectual-property",
+            "computing-basics/personal-data",
+            "computing-basics/metadata",
+            "machine-learning/future-leakage"
+          ],
+          "page": "nlp-language-models/pretraining-data-filtering.html"
+        },
+        {
           "id": "fixed-window-lm",
           "title": "신경망 언어 모델",
           "titleEn": "Neural language model",
@@ -35178,6 +35209,7 @@ const courseCatalog = {
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
+    "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
