@@ -7908,6 +7908,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "machine-learning/explore-data"
+            },
+            {
+              "id": "9",
+              "ref": "machine-learning/capstone-review"
             }
           ]
         },
@@ -7919,35 +7923,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "machine-learning/linear-regression"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "machine-learning/squared-error"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "machine-learning/feature-vector"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "machine-learning/least-loss"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "machine-learning/gradient-descent"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "machine-learning/learning-rate"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "machine-learning/minibatch-epoch"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "machine-learning/hyperparameters"
             }
           ]
@@ -7960,23 +7964,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "machine-learning/feature-scaling"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "machine-learning/clipping"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "machine-learning/missing-readings"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "machine-learning/categorical-encoding"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "machine-learning/feature-crosses"
             }
           ]
@@ -7989,43 +7993,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "machine-learning/holdout-test"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "machine-learning/validation-set"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "machine-learning/fit-diagnosis"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "machine-learning/bias-variance"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "machine-learning/future-leakage"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "machine-learning/l2-regularization"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "machine-learning/l1-feature-selection"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "machine-learning/early-stopping"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "machine-learning/cross-validation"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "machine-learning/hyperparameter-search"
             }
           ]
@@ -8038,43 +8042,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "machine-learning/logistic-regression"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "machine-learning/logistic-log-loss"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "machine-learning/decision-boundary"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "machine-learning/multiclass-softmax"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "machine-learning/confusion-matrix"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "machine-learning/accuracy-precision-recall"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "machine-learning/threshold-precision-recall"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "machine-learning/roc-auc"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "machine-learning/imbalanced-data"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "machine-learning/regression-metrics"
             }
           ]
@@ -8087,35 +8091,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "machine-learning/naive-bayes-counts"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "machine-learning/generative-discriminative"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "machine-learning/likelihood-losses"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "machine-learning/prior-regularization"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "machine-learning/nearest-neighbors"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "machine-learning/curse-of-dimensionality"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "machine-learning/svm-margin"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "machine-learning/kernel-trick"
             }
           ]
@@ -8128,19 +8132,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "machine-learning/decision-tree"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "machine-learning/random-forest"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "machine-learning/gradient-boosting"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "machine-learning/ensembles"
             }
           ]
@@ -8153,19 +8157,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "machine-learning/k-means"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "machine-learning/mixture-em"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "machine-learning/hierarchical-clustering"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "machine-learning/pca"
             }
           ]
@@ -8178,31 +8182,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "machine-learning/time-series-patterns"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "machine-learning/seasonal-autocorrelation"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "machine-learning/moving-average-smoothing"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "machine-learning/seasonal-naive-demand"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "machine-learning/lag-rolling-features"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "machine-learning/rolling-origin-validation"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "machine-learning/smoothing-arima"
             }
           ]
@@ -8215,47 +8219,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "machine-learning/sliced-evaluation"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "machine-learning/fairness-metrics"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "machine-learning/counterfactual-fairness"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "machine-learning/training-data-rights"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "machine-learning/explain-decision"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "machine-learning/static-dynamic-training"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "machine-learning/demand-distribution-shift"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "machine-learning/data-validation"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "machine-learning/seeds-repeated-runs"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "machine-learning/release-and-monitor"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "machine-learning/capstone-design"
             }
           ]
@@ -29722,6 +29726,25 @@ const courseCatalog = {
             "machine-learning/squared-error"
           ],
           "page": "machine-learning/release-and-monitor.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "고장 예측기 운영 점검",
+          "titleEn": "Auditing the failure predictor",
+          "question": "그 고장 예측기를 한 달 돌린 기록으로, 누수·지표·분류 임곗값·무리별 성능·바뀜·되풀이한 학습·근거·사람의 결정을 묻는 점검표 여덟 줄을 모두 통과할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/future-leakage",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/explain-decision",
+            "machine-learning/demand-distribution-shift",
+            "machine-learning/seeds-repeated-runs",
+            "machine-learning/capstone-design",
+            "ai-intro/decision-owner"
+          ],
+          "page": "machine-learning/capstone-review.html"
         }
       ]
     },
@@ -32663,6 +32686,7 @@ const courseCatalog = {
     "machine-learning/prediction-row": "machine-learning",
     "machine-learning/label-sources": "machine-learning",
     "machine-learning/explore-data": "machine-learning",
+    "machine-learning/capstone-review": "machine-learning",
     "machine-learning/linear-regression": "machine-learning",
     "machine-learning/squared-error": "machine-learning",
     "machine-learning/feature-vector": "machine-learning",
