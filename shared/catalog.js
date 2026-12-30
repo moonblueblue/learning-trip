@@ -8896,6 +8896,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "reinforcement-learning/sarsa-q-learning"
+            },
+            {
+              "id": "30",
+              "ref": "reinforcement-learning/maximization-bias-double"
             }
           ]
         },
@@ -8907,7 +8911,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8920,15 +8924,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -31838,6 +31842,22 @@ const courseCatalog = {
             "math/confidence-intervals"
           ],
           "page": "reinforcement-learning/off-policy-evaluation.html"
+        },
+        {
+          "id": "maximization-bias-double",
+          "title": "이중 학습",
+          "titleEn": "Double learning",
+          "question": "참값이 모두 0 인 행동 열 개의 추정값에 잡음이 섞여 있을 때 그 가운데 가장 큰 값을 다음 상태의 값으로 쓰면, 그 값은 0 보다 크게 기울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/sarsa-q-learning",
+            "reinforcement-learning/bandit-sample-average",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "math/continuous-normal",
+            "math/variance",
+            "math/expectation"
+          ],
+          "page": "reinforcement-learning/maximization-bias-double.html"
         }
       ]
     },
@@ -34275,6 +34295,7 @@ const courseCatalog = {
     "reinforcement-learning/temporal-difference-bootstrap": "reinforcement-learning",
     "reinforcement-learning/td-mc-dp-compare": "reinforcement-learning",
     "reinforcement-learning/sarsa-q-learning": "reinforcement-learning",
+    "reinforcement-learning/maximization-bias-double": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
