@@ -9534,6 +9534,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "제어",
+          "titleEn": "Control",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "36",
+              "ref": "robotics/feedback-control"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "추정·SLAM·탐사",
           "titleEn": "Estimation",
@@ -9541,7 +9554,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "robotics/dead-reckoning"
             }
           ]
@@ -33913,6 +33926,20 @@ const courseCatalog = {
           "page": "robotics/body-sensors.html"
         },
         {
+          "id": "feedback-control",
+          "title": "되먹임 제어",
+          "titleEn": "Feedback control",
+          "question": "관절을 30° 돌리려고 '모터를 0.5초 켜기'로 명령한 팔과, 각을 재며 모자란 만큼 계속 돌리는 팔은 끝에 무거운 물건을 들었을 때 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/body-sensors",
+            "robotics/motors-gears",
+            "robotics/moment-of-inertia",
+            "robotics/sense-plan-act"
+          ],
+          "page": "robotics/feedback-control.html"
+        },
+        {
           "id": "dead-reckoning",
           "title": "추측 항법",
           "titleEn": "Dead reckoning",
@@ -36065,6 +36092,7 @@ const courseCatalog = {
     "robotics/sampling-planners": "robotics",
     "robotics/potential-fields": "robotics",
     "robotics/trajectory-optimization": "robotics",
+    "robotics/feedback-control": "robotics",
     "robotics/dead-reckoning": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
