@@ -8075,6 +8075,19 @@ const courseCatalog = {
               "ref": "machine-learning/random-forest"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "비지도 학습",
+          "titleEn": "Unsupervised",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "52",
+              "ref": "machine-learning/k-means"
+            }
+          ]
         }
       ]
     },
@@ -8453,6 +8466,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "robotics/inverse-kinematics"
+            },
+            {
+              "id": "17",
+              "ref": "robotics/numerical-inverse-kinematics"
             }
           ]
         },
@@ -8464,23 +8481,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "robotics/friction"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "robotics/path-time-scaling"
             }
           ]
@@ -28761,6 +28778,21 @@ const courseCatalog = {
           "page": "machine-learning/kernel-trick.html"
         },
         {
+          "id": "k-means",
+          "title": "k-평균 알고리즘",
+          "titleEn": "k-means",
+          "question": "온라인 서점 손님 300명을 '한 달 방문 수'와 '한 번에 쓰는 돈'만 보고 정답 없이 세 무리로 나누려면, 무리의 가운데를 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/regression-classification",
+            "machine-learning/nearest-neighbors",
+            "machine-learning/feature-scaling",
+            "ai-intro/learning-kinds",
+            "ai-search-reasoning/restarts-annealing"
+          ],
+          "page": "machine-learning/k-means.html"
+        },
+        {
           "id": "decision-tree",
           "title": "결정 트리",
           "titleEn": "Decision tree",
@@ -29672,6 +29704,23 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/inverse-kinematics.html"
+        },
+        {
+          "id": "numerical-inverse-kinematics",
+          "title": "수치 역운동학",
+          "titleEn": "Numerical inverse kinematics",
+          "question": "식으로 풀기 어려운 팔이라면, 손끝과 목표 사이 거리를 조금씩 줄여 가는 방법으로 관절 각을 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/inverse-kinematics",
+            "robotics/forward-kinematics",
+            "robotics/configuration-dof",
+            "machine-learning/gradient-descent",
+            "machine-learning/learning-rate",
+            "machine-learning/squared-error",
+            "math/partial-gradient"
+          ],
+          "page": "robotics/numerical-inverse-kinematics.html"
         },
         {
           "id": "path-time-scaling",
@@ -31285,6 +31334,7 @@ const courseCatalog = {
     "machine-learning/kernel-trick": "machine-learning",
     "machine-learning/decision-tree": "machine-learning",
     "machine-learning/random-forest": "machine-learning",
+    "machine-learning/k-means": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
@@ -31342,6 +31392,7 @@ const courseCatalog = {
     "robotics/rotation-representations": "robotics",
     "robotics/forward-kinematics": "robotics",
     "robotics/inverse-kinematics": "robotics",
+    "robotics/numerical-inverse-kinematics": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
