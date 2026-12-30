@@ -8872,6 +8872,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "신경망 언어 모델과 번역",
+          "titleEn": "Neural LMs & MT",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "nlp-language-models/fixed-window-lm"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "문장 짜임과 정보 추출",
           "titleEn": "Syntax & extraction",
@@ -8879,11 +8892,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8896,7 +8909,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31961,6 +31974,24 @@ const courseCatalog = {
           "page": "nlp-language-models/perplexity.html"
         },
         {
+          "id": "fixed-window-lm",
+          "title": "신경망 언어 모델",
+          "titleEn": "Neural language model",
+          "question": "n-그램 모델은 '강아지가 밥을'을 한 번도 못 봤으면 '고양이가 밥을'을 아무리 많이 봤어도 도움을 못 받는데, 낱말을 임베딩으로 바꿔 신경망에 넣으면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ngram-counting",
+            "nlp-language-models/ngram-smoothing",
+            "deep-learning/embedding-layer",
+            "deep-learning/output-layer",
+            "deep-learning/xor-hidden-layer",
+            "machine-learning/multiclass-softmax",
+            "machine-learning/holdout-test",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "nlp-language-models/fixed-window-lm.html"
+        },
+        {
           "id": "ngram-sampling",
           "title": "n-그램 생성",
           "titleEn": "Sampling",
@@ -35041,6 +35072,7 @@ const courseCatalog = {
     "nlp-language-models/macro-average": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
+    "nlp-language-models/fixed-window-lm": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
