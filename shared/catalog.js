@@ -8584,6 +8584,10 @@ const courseCatalog = {
             },
             {
               "id": "44",
+              "ref": "deep-learning/contrastive-hard-negatives"
+            },
+            {
+              "id": "45",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8744,6 +8748,10 @@ const courseCatalog = {
             },
             {
               "id": "27",
+              "ref": "computer-vision/contours-shape"
+            },
+            {
+              "id": "28",
               "ref": "computer-vision/region-growing"
             }
           ]
@@ -8756,7 +8764,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "computer-vision/hog-features"
             }
           ]
@@ -31269,6 +31277,24 @@ const courseCatalog = {
           "page": "deep-learning/multitask-learning.html"
         },
         {
+          "id": "contrastive-hard-negatives",
+          "title": "대조 학습",
+          "titleEn": "Contrastive learning",
+          "question": "정답이 붙지 않은 부품 사진 10만 장만으로도 신경망의 앞쪽 층을 미리 학습할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/obtaining-embeddings",
+            "deep-learning/embedding-space",
+            "deep-learning/embedding-layer",
+            "deep-learning/data-augmentation",
+            "deep-learning/cross-entropy",
+            "machine-learning/curse-of-dimensionality",
+            "ai-intro/learning-kinds"
+          ],
+          "page": "deep-learning/contrastive-hard-negatives.html"
+        },
+        {
           "id": "foundation-models",
           "title": "기반 모델",
           "titleEn": "Foundation model",
@@ -31666,6 +31692,19 @@ const courseCatalog = {
             "computing-basics/text"
           ],
           "page": "computer-vision/connected-components.html"
+        },
+        {
+          "id": "contours-shape",
+          "title": "윤곽선",
+          "titleEn": "Contour",
+          "question": "컨베이어 위 부품이 와셔(구멍 난 동그라미), 볼트 머리(육각형), 나사(길쭉함) 가운데 무엇인지를, 학습 없이 덩어리 모양만으로 가를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/connected-components",
+            "algorithms/connected-components",
+            "computer-vision/thresholding-otsu"
+          ],
+          "page": "computer-vision/contours-shape.html"
         }
       ]
     },
@@ -35042,6 +35081,7 @@ const courseCatalog = {
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
+    "deep-learning/contrastive-hard-negatives": "deep-learning",
     "deep-learning/foundation-models": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
@@ -35069,6 +35109,7 @@ const courseCatalog = {
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "computer-vision/connected-components": "computer-vision",
+    "computer-vision/contours-shape": "computer-vision",
     "computer-vision/region-growing": "computer-vision",
     "computer-vision/hog-features": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
