@@ -8766,6 +8766,10 @@ const courseCatalog = {
             {
               "id": "29",
               "ref": "computer-vision/hog-features"
+            },
+            {
+              "id": "30",
+              "ref": "computer-vision/handcrafted-vs-learned"
             }
           ]
         }
@@ -31694,6 +31698,25 @@ const courseCatalog = {
           "page": "computer-vision/connected-components.html"
         },
         {
+          "id": "handcrafted-vs-learned",
+          "title": "배운 특징과 견주기",
+          "titleEn": "Handcrafted or learned features",
+          "question": "공장 부품 불량 사진 2,000장으로 '정상·불량'을 가르는데, 기울기 방향 히스토그램에 서포트 벡터 머신을 쓴 것과 합성곱 신경망을 미세 조정한 것 가운데 어느 쪽이 나은지를 어떻게 공정하게 견줄 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/hog-features",
+            "deep-learning/pretrained-vision-transfer",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/hyperparameters",
+            "machine-learning/validation-set",
+            "machine-learning/holdout-test",
+            "math/variance",
+            "machine-learning/svm-margin",
+            "deep-learning/pooling-receptive-field"
+          ],
+          "page": "computer-vision/handcrafted-vs-learned.html"
+        },
+        {
           "id": "contours-shape",
           "title": "윤곽선",
           "titleEn": "Contour",
@@ -35112,6 +35135,7 @@ const courseCatalog = {
     "computer-vision/contours-shape": "computer-vision",
     "computer-vision/region-growing": "computer-vision",
     "computer-vision/hog-features": "computer-vision",
+    "computer-vision/handcrafted-vs-learned": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
