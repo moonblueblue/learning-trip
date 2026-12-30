@@ -8650,10 +8650,14 @@ const courseCatalog = {
             },
             {
               "id": "11",
-              "ref": "nlp-language-models/distributional-hypothesis"
+              "ref": "nlp-language-models/macro-average"
             },
             {
               "id": "12",
+              "ref": "nlp-language-models/distributional-hypothesis"
+            },
+            {
+              "id": "13",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8666,11 +8670,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -31018,6 +31022,21 @@ const courseCatalog = {
             "machine-learning/logistic-regression"
           ],
           "page": "nlp-language-models/sentiment-lexicon-logistic.html"
+        },
+        {
+          "id": "macro-average",
+          "title": "매크로 평균",
+          "titleEn": "Macro-average",
+          "question": "칭찬·불평·중립 세 갈래로 리뷰를 가르는 분류기를 채점할 때, 드문 중립을 잘 못 맞히는 것은 어떤 평균을 내야 드러날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/sentiment-lexicon-logistic",
+            "nlp-language-models/bag-of-words",
+            "machine-learning/multiclass-softmax",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/imbalanced-data"
+          ],
+          "page": "nlp-language-models/macro-average.html"
         }
       ]
     },
@@ -33795,6 +33814,7 @@ const courseCatalog = {
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
     "nlp-language-models/sentiment-lexicon-logistic": "nlp-language-models",
+    "nlp-language-models/macro-average": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
