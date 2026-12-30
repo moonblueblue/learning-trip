@@ -8737,6 +8737,10 @@ const courseCatalog = {
             },
             {
               "id": "29",
+              "ref": "robotics/visibility-voronoi"
+            },
+            {
+              "id": "30",
               "ref": "robotics/potential-fields"
             }
           ]
@@ -30610,6 +30614,20 @@ const courseCatalog = {
           "page": "robotics/jacobian.html"
         },
         {
+          "id": "visibility-voronoi",
+          "title": "가시성 그래프와 보로노이 다이어그램",
+          "titleEn": "Visibility graphs and Voronoi diagrams",
+          "question": "장애물 사이를 지나는 가장 짧은 길과 장애물에서 가장 멀리 떨어져 가는 길은 어떻게 다르고, 각각 어떤 그래프 위에서 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/motion-planning-problem",
+            "algorithms/shortest",
+            "algorithms/heuristic-search",
+            "math/graphs"
+          ],
+          "page": "robotics/visibility-voronoi.html"
+        },
+        {
           "id": "singular-configurations",
           "title": "특이 형상",
           "titleEn": "Singular configuration",
@@ -32359,6 +32377,7 @@ const courseCatalog = {
     "robotics/trapezoidal-profile": "robotics",
     "robotics/via-points": "robotics",
     "robotics/motion-planning-problem": "robotics",
+    "robotics/visibility-voronoi": "robotics",
     "robotics/potential-fields": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
