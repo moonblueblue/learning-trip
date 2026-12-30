@@ -8732,6 +8732,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "computer-vision/ransac"
+            },
+            {
+              "id": "26",
+              "ref": "computer-vision/panorama-stitching"
             }
           ]
         },
@@ -8743,23 +8747,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "computer-vision/thresholding-otsu"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "computer-vision/erosion-dilation"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "computer-vision/connected-components"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "computer-vision/contours-shape"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "computer-vision/region-growing"
             }
           ]
@@ -8772,27 +8776,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "computer-vision/template-matching"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "computer-vision/hog-features"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "computer-vision/handcrafted-vs-learned"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "computer-vision/bounding-box"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "computer-vision/intersection-over-union"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "computer-vision/two-boxes"
             }
           ]
@@ -8805,11 +8809,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "computer-vision/video-compression"
             }
           ]
@@ -8822,7 +8826,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -31913,6 +31917,21 @@ const courseCatalog = {
           "page": "computer-vision/optical-flow.html"
         },
         {
+          "id": "panorama-stitching",
+          "title": "파노라마",
+          "titleEn": "Panoramas",
+          "question": "휴대폰을 제자리에서 돌려 가며 찍은 사진 세 장을 한 장의 파노라마 사진으로 이으려면, 이 장에서 배운 것을 어떤 차례로 쓰면 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/ransac",
+            "computer-vision/descriptors-correspondences",
+            "computer-vision/corners-keypoints",
+            "computer-vision/projective-warp",
+            "computer-vision/downsample-pyramid"
+          ],
+          "page": "computer-vision/panorama-stitching.html"
+        },
+        {
           "id": "two-boxes",
           "title": "정답 상자 맞추기",
           "titleEn": "Agreeing on boxes",
@@ -35489,6 +35508,7 @@ const courseCatalog = {
     "computer-vision/corners-keypoints": "computer-vision",
     "computer-vision/descriptors-correspondences": "computer-vision",
     "computer-vision/ransac": "computer-vision",
+    "computer-vision/panorama-stitching": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "computer-vision/connected-components": "computer-vision",
