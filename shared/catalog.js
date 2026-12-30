@@ -8019,6 +8019,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "machine-learning/svm-margin"
+            },
+            {
+              "id": "49",
+              "ref": "machine-learning/kernel-trick"
             }
           ]
         }
@@ -28558,6 +28562,20 @@ const courseCatalog = {
             "machine-learning/fit-diagnosis"
           ],
           "page": "machine-learning/svm-margin.html"
+        },
+        {
+          "id": "kernel-trick",
+          "title": "커널 트릭",
+          "titleEn": "Kernel trick",
+          "question": "안쪽 동그라미와 바깥 고리로 놓인 두 무리처럼 직선 하나로 가를 수 없을 때, 특징을 하나 더 만들면 가를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/svm-margin",
+            "machine-learning/nearest-neighbors",
+            "machine-learning/feature-crosses",
+            "math/dot-product"
+          ],
+          "page": "machine-learning/kernel-trick.html"
         }
       ]
     },
@@ -30957,6 +30975,7 @@ const courseCatalog = {
     "machine-learning/nearest-neighbors": "machine-learning",
     "machine-learning/curse-of-dimensionality": "machine-learning",
     "machine-learning/svm-margin": "machine-learning",
+    "machine-learning/kernel-trick": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
