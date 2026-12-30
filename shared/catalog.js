@@ -8110,6 +8110,10 @@ const courseCatalog = {
             },
             {
               "id": "53",
+              "ref": "machine-learning/mixture-em"
+            },
+            {
+              "id": "54",
               "ref": "machine-learning/hierarchical-clustering"
             }
           ]
@@ -28923,6 +28927,21 @@ const courseCatalog = {
           "page": "machine-learning/random-forest.html"
         },
         {
+          "id": "mixture-em",
+          "title": "정규 혼합 모델과 EM 알고리즘",
+          "titleEn": "Gaussian mixtures and EM",
+          "question": "두 무리가 겹쳐 있어 어떤 손님은 반쯤 이 무리, 반쯤 저 무리 같다면, 손님마다 '이 무리일 확률'을 매기면서 무리를 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/k-means",
+            "machine-learning/generative-discriminative",
+            "math/continuous-normal",
+            "math/maximum-likelihood",
+            "math/bayes"
+          ],
+          "page": "machine-learning/mixture-em.html"
+        },
+        {
           "id": "hierarchical-clustering",
           "title": "계층적 군집 분석",
           "titleEn": "Hierarchical clustering",
@@ -31510,6 +31529,7 @@ const courseCatalog = {
     "machine-learning/decision-tree": "machine-learning",
     "machine-learning/random-forest": "machine-learning",
     "machine-learning/k-means": "machine-learning",
+    "machine-learning/mixture-em": "machine-learning",
     "machine-learning/hierarchical-clustering": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
