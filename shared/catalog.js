@@ -9543,6 +9543,14 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "robotics/feedback-control"
+            },
+            {
+              "id": "37",
+              "ref": "robotics/pid-control"
+            },
+            {
+              "id": "38",
+              "ref": "robotics/force-impedance-control"
             }
           ]
         },
@@ -9554,7 +9562,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "39",
               "ref": "robotics/dead-reckoning"
             }
           ]
@@ -33968,6 +33976,33 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "robotics/statics.html"
+        },
+        {
+          "id": "pid-control",
+          "title": "PID 제어",
+          "titleEn": "PID",
+          "question": "오차에 비례해 토크를 내는 제어기로 팔을 수평으로 들게 하면 왜 목표보다 조금 처진 채 멈추고, 그 비율을 키우면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/feedback-control",
+            "robotics/moment-of-inertia",
+            "programming/accumulate",
+            "math/rate-of-change"
+          ],
+          "page": "robotics/pid-control.html"
+        },
+        {
+          "id": "force-impedance-control",
+          "title": "힘·임피던스 제어",
+          "titleEn": "Force and impedance control",
+          "question": "자리만 정확히 따르는 팔에게 책상을 닦게 했는데 책상이 지도보다 1 cm 높다면, 팔은 책상을 얼마의 힘으로 누르게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/feedback-control",
+            "robotics/body-sensors",
+            "robotics/statics"
+          ],
+          "page": "robotics/force-impedance-control.html"
         }
       ]
     },
@@ -36093,6 +36128,8 @@ const courseCatalog = {
     "robotics/potential-fields": "robotics",
     "robotics/trajectory-optimization": "robotics",
     "robotics/feedback-control": "robotics",
+    "robotics/pid-control": "robotics",
+    "robotics/force-impedance-control": "robotics",
     "robotics/dead-reckoning": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
