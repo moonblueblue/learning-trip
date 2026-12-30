@@ -8889,6 +8889,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "computer-vision/face-recognition-surveillance"
+            },
+            {
+              "id": "54",
+              "ref": "computer-vision/demographic-error-rates"
             }
           ]
         }
@@ -32239,6 +32243,26 @@ const courseCatalog = {
             "deep-learning/convolution"
           ],
           "page": "computer-vision/feature-pyramid.html"
+        },
+        {
+          "id": "demographic-error-rates",
+          "title": "집단별 오류율",
+          "titleEn": "Group error rates",
+          "question": "안면 인식 출입문이 전체로는 남을 본인으로 볼 확률이 0.01% 라고 하는데, 피부색·나이 무리로 나눠 보면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/face-recognition-surveillance",
+            "computer-vision/sensor-color-channels",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/fairness-metrics",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/confusion-matrix",
+            "machine-learning/ml-workflow",
+            "ai-intro/evaluation-bias",
+            "computing-basics/data-bias",
+            "ai-intro/human-oversight"
+          ],
+          "page": "computer-vision/demographic-error-rates.html"
         }
       ]
     },
@@ -35830,6 +35854,7 @@ const courseCatalog = {
     "computer-vision/camera-time-split": "computer-vision",
     "computer-vision/lighting-pair-first-failure": "computer-vision",
     "computer-vision/face-recognition-surveillance": "computer-vision",
+    "computer-vision/demographic-error-rates": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
