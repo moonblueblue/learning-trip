@@ -9550,6 +9550,10 @@ const courseCatalog = {
             },
             {
               "id": "38",
+              "ref": "robotics/feedforward-computed-torque"
+            },
+            {
+              "id": "39",
               "ref": "robotics/force-impedance-control"
             }
           ]
@@ -9562,7 +9566,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "robotics/dead-reckoning"
             }
           ]
@@ -9575,7 +9579,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "robotics/differential-drive"
             }
           ]
@@ -34031,6 +34035,21 @@ const courseCatalog = {
             "robotics/statics"
           ],
           "page": "robotics/force-impedance-control.html"
+        },
+        {
+          "id": "feedforward-computed-torque",
+          "title": "계산 토크 제어",
+          "titleEn": "Computed torque",
+          "question": "팔의 무게가 만드는 토크 9.81 N·m 를 미리 셈해 먼저 더해 주면, 작은 이득으로도 팔이 처지지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/pid-control",
+            "robotics/feedback-control",
+            "robotics/equations-of-motion",
+            "robotics/path-time-scaling",
+            "robotics/mass-acceleration"
+          ],
+          "page": "robotics/feedforward-computed-torque.html"
         }
       ]
     },
@@ -36157,6 +36176,7 @@ const courseCatalog = {
     "robotics/trajectory-optimization": "robotics",
     "robotics/feedback-control": "robotics",
     "robotics/pid-control": "robotics",
+    "robotics/feedforward-computed-torque": "robotics",
     "robotics/force-impedance-control": "robotics",
     "robotics/dead-reckoning": "robotics",
     "robotics/differential-drive": "robotics",
