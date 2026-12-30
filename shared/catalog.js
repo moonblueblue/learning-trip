@@ -8497,6 +8497,19 @@ const courseCatalog = {
               "ref": "computer-vision/sensor-color-channels"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "영상 처리와 변환",
+          "titleEn": "Processing",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "13",
+              "ref": "computer-vision/point-operations-histogram"
+            }
+          ]
         }
       ]
     },
@@ -30423,6 +30436,20 @@ const courseCatalog = {
             "machine-learning/seeds-repeated-runs"
           ],
           "page": "computer-vision/sensor-color-channels.html"
+        },
+        {
+          "id": "point-operations-histogram",
+          "title": "히스토그램 평활화",
+          "titleEn": "Histogram equalization",
+          "question": "너무 어둡게 찍혀 칸 값이 거의 30~90 사이에 몰린 사진을, 칸마다 같은 규칙으로 바꿔 밝고 또렷하게 하려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/sensor-color-channels",
+            "math/histograms",
+            "math/cdf",
+            "computing-basics/overflow"
+          ],
+          "page": "computer-vision/point-operations-histogram.html"
         }
       ]
     },
@@ -33216,6 +33243,7 @@ const courseCatalog = {
     "computer-vision/shading-reflectance": "computer-vision",
     "computer-vision/color-constancy-white-balance": "computer-vision",
     "computer-vision/sensor-color-channels": "computer-vision",
+    "computer-vision/point-operations-histogram": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",

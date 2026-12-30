@@ -1,0 +1,2003 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="너무 어둡게 찍혀 칸 값이 거의 30~90 사이에 몰린 사진을, 칸마다 같은 규칙으로 바꿔 밝고 또렷하게 하려면 어떻게 할까요?">
+<title>히스토그램 평활화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8a3c8d7407a8598f"></script>
+<script defer blocking="render" src="./point-operations-histogram.en.js?v=c64ffdc5abc1b883"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 숫자 격자 다듬기: 영상 처리</p>
+    <h1>히스토그램 평활화</h1>
+    <p>너무 어둡게 찍혀 칸 값이 거의 30~90 사이에 몰린 사진을, 칸마다 같은 규칙으로 바꿔 밝고 또렷하게 하려면 어떻게 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">칸 값을 바꾸는 규칙</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">칸 값을 바꾸는 규칙</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/point-operations-histogram.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 사진은 네 줄 세 칸으로 줄여 그렸고 한 줄의 세 칸은 값이 같다. 6단계만 4 × 4칸이다. 막대 하나는 값 하나의 칸 수다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "너무 어둡게 찍혀 칸 값이 거의 30~90 사이에 몰린 사진을, 칸마다 같은 규칙으로 바꿔 밝고 또렷하게 하려면 어떻게 할까요?",
+ "terms": [
+  {
+   "term": "점 연산",
+   "meaning": "둘레 칸은 보지 않고 그 칸의 값 하나만으로 새 값을 정하는 셈",
+   "step": 2
+  },
+  {
+   "term": "히스토그램 평활화",
+   "meaning": "칸 값 히스토그램의 누적 분포 함수로 몰린 밝기를 0~255에 고르게 퍼뜨리는 점 연산",
+   "step": 5
+  },
+  {
+   "term": "영상 처리",
+   "meaning": "컴퓨터로 사진의 칸 값을 바꿔 고치거나 쓸모 있는 단서를 뽑는 일",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어두운 사진",
+   "role": "문제",
+   "title": "칸 값이 한쪽에 몰려 있습니다",
+   "body": "너무 어둡게 찍힌 사진입니다. 칸 값은 0부터 255까지 쓸 수 있는데 30, 50, 70, 90에만 몰려 있습니다. 모든 칸을 같은 규칙으로 바꿔 밝고 또렷하게 하려면 어떤 규칙이 좋을까요?",
+   "takeaway": "화면의 막대가 가로축의 어느 쪽에 모였는지 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "30~90"
+    ],
+    [
+     "규칙",
+     "?"
+    ],
+    [
+     "새 값",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        }
+       ],
+       [
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        }
+       ],
+       [
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        }
+       ]
+      ],
+      "name": "어두운 사진",
+      "rowLabels": [
+       "30",
+       "50",
+       "70",
+       "90"
+      ],
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "같은 규칙",
+      "sub": "?"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        ""
+       ]
+      ],
+      "name": "새 사진",
+      "sub": "?",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "원래 칸 값",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 255,
+        "step": 16,
+        "slots": true,
+        "ticks": [
+         30,
+         90,
+         255
+        ]
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 7.5,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           30,
+           3
+          ],
+          [
+           50,
+           3
+          ],
+          [
+           70,
+           3
+          ],
+          [
+           90,
+           3
+          ]
+         ],
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "30~90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "waiting": true
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "30부터 90까지 어두운 네 줄인 사진이 규칙 상자로 가고, 새 사진은 비어 있다. 화면에는 막대 넷이 왼쪽에 몰려 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "곱하고 더하기",
+   "role": "해 보기",
+   "title": "2배 하고 20을 더하면 퍼집니다",
+   "body": "g = 2f + 20은 원래 값 f에 2를 곱하고 20을 더해 새 값 g를 정하는 규칙입니다. 30은 80, 90은 200이 됩니다. 이렇게 둘레를 보지 않고 그 칸의 값 하나만으로 새 값을 정하는 셈을 점 연산이라고 합니다.",
+   "takeaway": "두 사진에서 같은 줄의 수를 짝지어 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "30~90"
+    ],
+    [
+     "규칙",
+     "2f + 20"
+    ],
+    [
+     "새 값",
+     "80~200"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        }
+       ],
+       [
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        }
+       ],
+       [
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        }
+       ]
+      ],
+      "name": "어두운 사진",
+      "rowLabels": [
+       "30",
+       "50",
+       "70",
+       "90"
+      ],
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "점 연산",
+      "sub": "값마다 2배 + 20"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 80
+        },
+        {
+         "gray": 80
+        },
+        {
+         "gray": 80
+        }
+       ],
+       [
+        {
+         "gray": 120
+        },
+        {
+         "gray": 120
+        },
+        {
+         "gray": 120
+        }
+       ],
+       [
+        {
+         "gray": 160
+        },
+        {
+         "gray": 160
+        },
+        {
+         "gray": 160
+        }
+       ],
+       [
+        {
+         "gray": 200
+        },
+        {
+         "gray": 200
+        },
+        {
+         "gray": 200
+        }
+       ]
+      ],
+      "name": "새 사진",
+      "rowLabels": [
+       "80",
+       "120",
+       "160",
+       "200"
+      ],
+      "nameSide": "below",
+      "reveal": true
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "새 칸 값",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 255,
+        "step": 16,
+        "slots": true,
+        "ticks": [
+         0,
+         255
+        ]
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 7.5,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           80,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "80",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           120,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "120",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           160,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "160",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "200",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "30~90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "칸 수",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "80~200",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "점 연산 상자를 지나 새 사진의 네 줄이 80, 120, 160, 200으로 밝아지고, 화면의 막대 넷이 사이를 벌리며 가운데로 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "밝은 칸 넣기",
+   "role": "해 보기",
+   "title": "255를 넘은 칸은 잘립니다",
+   "body": "같은 규칙을 120과 130인 칸이 있는 사진에 씁니다. 셈하면 260과 280이지만 칸에 담을 수 있는 가장 큰 값은 255라 둘 다 255로 잘립니다. 달랐던 두 줄이 똑같은 흰색이 됩니다.",
+   "takeaway": "빨간 막대에 칸이 몇 개 모였는지 읽어 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "30~130"
+    ],
+    [
+     "규칙",
+     "2f + 20"
+    ],
+    [
+     "새 값",
+     "255에서 잘림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        }
+       ],
+       [
+        {
+         "gray": 120
+        },
+        {
+         "gray": 120
+        },
+        {
+         "gray": 120
+        }
+       ],
+       [
+        {
+         "gray": 130
+        },
+        {
+         "gray": 130
+        },
+        {
+         "gray": 130
+        }
+       ]
+      ],
+      "name": "밝은 칸도 든 사진",
+      "rowLabels": [
+       "30",
+       "90",
+       "120",
+       "130"
+      ],
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "점 연산",
+      "sub": "값마다 2배 + 20"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 80
+        },
+        {
+         "gray": 80
+        },
+        {
+         "gray": 80
+        }
+       ],
+       [
+        {
+         "gray": 200
+        },
+        {
+         "gray": 200
+        },
+        {
+         "gray": 200
+        }
+       ],
+       [
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        }
+       ],
+       [
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        }
+       ]
+      ],
+      "name": "새 사진",
+      "rowLabels": [
+       "80",
+       "200",
+       "255",
+       "255"
+      ],
+      "nameSide": "below",
+      "reveal": true
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "260, 280 → 255로 잘림",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 255,
+        "step": 16,
+        "slots": true,
+        "ticks": [
+         0,
+         255
+        ]
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 7.5,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           80,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "80",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "200",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           255,
+           6
+          ]
+         ],
+         "tone": "red",
+         "label": "255",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "30~130",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "칸 수",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "80~255",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "120과 130이던 두 줄이 새 사진에서 모두 255가 되고, 화면의 255 자리에 여섯 칸짜리 빨간 막대가 서고 위에 260, 280이 255로 잘린다고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비율로 정하기",
+   "role": "해 보기",
+   "title": "아래로 몇 %인지로 새 값을 정합니다",
+   "body": "이번에는 그 값까지의 칸이 전체의 몇 %인지 셉니다. 30까지 25%, 50까지 50%입니다. 누적 분포 함수인 이 비율에 255를 곱하면 64, 128, 191, 255가 되어 255를 넘지 않습니다.",
+   "takeaway": "계단이 한 번 오를 때마다 새 값이 얼마나 커지는지 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "30~90"
+    ],
+    [
+     "규칙",
+     "255 × 비율"
+    ],
+    [
+     "새 값",
+     "64~255"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        }
+       ],
+       [
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        }
+       ],
+       [
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        }
+       ]
+      ],
+      "name": "어두운 사진",
+      "rowLabels": [
+       "30",
+       "50",
+       "70",
+       "90"
+      ],
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "점 연산",
+      "sub": "255 × 비율"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 64
+        },
+        {
+         "gray": 64
+        },
+        {
+         "gray": 64
+        }
+       ],
+       [
+        {
+         "gray": 128
+        },
+        {
+         "gray": 128
+        },
+        {
+         "gray": 128
+        }
+       ],
+       [
+        {
+         "gray": 191
+        },
+        {
+         "gray": 191
+        },
+        {
+         "gray": 191
+        }
+       ],
+       [
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        }
+       ]
+      ],
+      "name": "새 사진",
+      "rowLabels": [
+       "64",
+       "128",
+       "191",
+       "255"
+      ],
+      "nameSide": "below",
+      "reveal": true
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "이 값까지의 칸 비율",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 110,
+        "step": 16,
+        "slots": true,
+        "ticks": [
+         30,
+         50,
+         70,
+         90
+        ]
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0.25,
+         0.5,
+         0.75,
+         1
+        ],
+        "labels": {
+         "0.25": "25% → 64",
+         "0.5": "50% → 128",
+         "0.75": "75% → 191",
+         "1": "100% → 255"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           30,
+           0
+          ],
+          [
+           30,
+           0.25
+          ],
+          [
+           50,
+           0.25
+          ],
+          [
+           50,
+           0.5
+          ],
+          [
+           70,
+           0.5
+          ],
+          [
+           70,
+           0.75
+          ],
+          [
+           90,
+           0.75
+          ],
+          [
+           90,
+           1
+          ],
+          [
+           110,
+           1
+          ]
+         ],
+         "tone": "teal",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "30~90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "누적 비율",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "64~255",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 계단이 30, 50, 70, 90에서 25%씩 오르고, 새 사진의 네 줄은 64, 128, 191, 255가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "막대 다시 보기",
+   "role": "답",
+   "title": "0~255에 고르게 퍼졌습니다",
+   "body": "누적 비율로 바꾸자 왼쪽에 몰렸던 막대 넷이 같은 간격으로 끝까지 퍼졌습니다. 칸 값 히스토그램의 누적 분포 함수로 밝기를 고르게 펴는 이 점 연산이 히스토그램 평활화입니다.",
+   "takeaway": "첫 단계의 막대 자리와 지금 막대 자리를 견주어 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "30~90"
+    ],
+    [
+     "규칙",
+     "255 × 비율"
+    ],
+    [
+     "새 값",
+     "고르게"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        }
+       ],
+       [
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        }
+       ],
+       [
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        }
+       ]
+      ],
+      "name": "어두운 사진",
+      "rowLabels": [
+       "30",
+       "50",
+       "70",
+       "90"
+      ],
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "히스토그램 평활화",
+      "sub": "점 연산"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 64
+        },
+        {
+         "gray": 64
+        },
+        {
+         "gray": 64
+        }
+       ],
+       [
+        {
+         "gray": 128
+        },
+        {
+         "gray": 128
+        },
+        {
+         "gray": 128
+        }
+       ],
+       [
+        {
+         "gray": 191
+        },
+        {
+         "gray": 191
+        },
+        {
+         "gray": 191
+        }
+       ],
+       [
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        }
+       ]
+      ],
+      "name": "새 사진",
+      "rowLabels": [
+       "64",
+       "128",
+       "191",
+       "255"
+      ],
+      "nameSide": "below",
+      "reveal": true
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "새 칸 값",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 255,
+        "step": 16,
+        "slots": true,
+        "ticks": [
+         0,
+         255
+        ]
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 7.5,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           64,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "64",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           128,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "128",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           191,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "191",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           255,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "255",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "30~90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "칸 수",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "64~255",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "히스토그램 평활화 상자를 지난 새 사진은 64부터 255까지 네 밝기이고, 화면의 막대 넷이 64, 128, 191, 255에 고르게 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조각마다 하기",
+   "role": "사례",
+   "title": "밝은 창은 조각마다 따로 폅니다",
+   "body": "어두운 방 사진에 밝은 창이 있습니다. 전체에 한 규칙을 쓰면 창은 207~255로 거의 하얘집니다. 조각마다 따로 하면 창 안의 네 밝기가 다시 갈립니다. 실제로는 8 × 8 = 64조각으로 나누고, 너무 솟은 칸 수는 깎는 CLAHE를 씁니다.",
+   "takeaway": "두 새 사진의 오른쪽 끝 네 칸을 견주어 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "10~220"
+    ],
+    [
+     "규칙",
+     "전체, 조각"
+    ],
+    [
+     "새 값",
+     "흰 창, 또렷"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "at": "p6",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 10
+        },
+        {
+         "gray": 20
+        },
+        {
+         "gray": 150
+        },
+        {
+         "gray": 180
+        }
+       ],
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 40
+        },
+        {
+         "gray": 200
+        },
+        {
+         "gray": 220
+        }
+       ],
+       [
+        {
+         "gray": 20
+        },
+        {
+         "gray": 10
+        },
+        {
+         "gray": 40
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 40
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 10
+        },
+        {
+         "gray": 20
+        }
+       ]
+      ],
+      "name": "방과 창 사진",
+      "sub": "창은 150~220",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "히스토그램 평활화",
+      "sub": "점 연산"
+     },
+     "a": {
+      "at": "a6",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 48
+        },
+        {
+         "gray": 96
+        },
+        {
+         "gray": 207
+        },
+        {
+         "gray": 223
+        }
+       ],
+       [
+        {
+         "gray": 143
+        },
+        {
+         "gray": 191
+        },
+        {
+         "gray": 239
+        },
+        {
+         "gray": 255
+        }
+       ],
+       [
+        {
+         "gray": 96
+        },
+        {
+         "gray": 48
+        },
+        {
+         "gray": 191
+        },
+        {
+         "gray": 143
+        }
+       ],
+       [
+        {
+         "gray": 191
+        },
+        {
+         "gray": 143
+        },
+        {
+         "gray": 48
+        },
+        {
+         "gray": 96
+        }
+       ]
+      ],
+      "name": "전체에 한 번, 창 207~255",
+      "sub": "거의 흰색",
+      "nameSide": "right",
+      "reveal": true
+     },
+     "b": {
+      "at": "b6",
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 64
+        },
+        {
+         "gray": 128
+        },
+        "",
+        {
+         "gray": 64
+        },
+        {
+         "gray": 128
+        }
+       ],
+       [
+        {
+         "gray": 191
+        },
+        {
+         "gray": 255
+        },
+        "",
+        {
+         "gray": 191
+        },
+        {
+         "gray": 255
+        }
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        {
+         "gray": 128
+        },
+        {
+         "gray": 64
+        },
+        "",
+        {
+         "gray": 255
+        },
+        {
+         "gray": 191
+        }
+       ],
+       [
+        {
+         "gray": 255
+        },
+        {
+         "gray": 191
+        },
+        "",
+        {
+         "gray": 64
+        },
+        {
+         "gray": 128
+        }
+       ]
+      ],
+      "name": "조각 넷에 따로, 창 64~255",
+      "sub": "실제로는 8 × 8 = 64조각",
+      "nameSide": "below",
+      "reveal": true,
+      "hideEmpty": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "10~220",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "전체",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "조각마다",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 사진에서 갈라져, 전체에 한 번 한 쪽은 오른쪽 끝 창 네 칸이 거의 흰색이고 조각 넷에 따로 한 쪽은 사진이 네 조각으로 갈라져 있고 창 조각의 네 칸 밝기가 뚜렷이 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "정리",
+   "title": "모두 영상 처리입니다",
+   "body": "컴퓨터로 사진의 칸 값을 바꿔 고치거나, 값의 분포처럼 쓸모 있는 단서를 뽑는 일을 영상 처리라고 합니다. 히스토그램 평활화는 칸 값 하나만 보는 점 연산이고, 점 연산은 영상 처리의 한 갈래입니다.",
+   "takeaway": "구역으로 들어가는 사진과 나오는 두 결과를 견주어 보세요.",
+   "chips": [
+    [
+     "원래 값",
+     "30~90"
+    ],
+    [
+     "규칙",
+     "255 × 비율"
+    ],
+    [
+     "새 값",
+     "64~255"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        },
+        {
+         "gray": 30
+        }
+       ],
+       [
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        },
+        {
+         "gray": 50
+        }
+       ],
+       [
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        },
+        {
+         "gray": 70
+        }
+       ],
+       [
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        },
+        {
+         "gray": 90
+        }
+       ]
+      ],
+      "name": "어두운 사진",
+      "rowLabels": [
+       "30",
+       "50",
+       "70",
+       "90"
+      ],
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "히스토그램 평활화",
+      "sub": "점 연산"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "gray": 64
+        },
+        {
+         "gray": 64
+        },
+        {
+         "gray": 64
+        }
+       ],
+       [
+        {
+         "gray": 128
+        },
+        {
+         "gray": 128
+        },
+        {
+         "gray": 128
+        }
+       ],
+       [
+        {
+         "gray": 191
+        },
+        {
+         "gray": 191
+        },
+        {
+         "gray": 191
+        }
+       ],
+       [
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        },
+        {
+         "gray": 255
+        }
+       ]
+      ],
+      "name": "새 사진",
+      "sub": "고친 사진",
+      "rowLabels": [
+       "64",
+       "128",
+       "191",
+       "255"
+      ],
+      "nameSide": "below",
+      "reveal": true
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "뽑은 단서: 값의 분포",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 255,
+        "step": 16,
+        "slots": true,
+        "ticks": [
+         0,
+         255
+        ]
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 7.5,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           64,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "64",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           128,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "128",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           191,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "191",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           255,
+           3
+          ]
+         ],
+         "tone": "amber",
+         "label": "255",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "z": {
+      "type": "zone",
+      "icon": "image",
+      "around": [
+       "t"
+      ],
+      "name": "영상 처리",
+      "room": 15,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "30~90",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "칸 수",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "via": [
+       [
+        17.6,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "64~255",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "히스토그램 평활화 상자를 영상 처리 구역이 두르고, 어두운 사진이 들어가 고친 새 사진과 뽑은 단서인 값의 분포 막대가 나온다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -13.6], "t": [0, 0], "a": [-12, 8], "b": [17.6, 7.4], "p6": [0, -13], "a6": [-12, 8], "b6": [16.3, 8.1]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
