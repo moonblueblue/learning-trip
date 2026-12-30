@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 언어 모델이 같은 시험 문장의 네 낱말에 각각 (0.5, 0.5, 0.25, 0.25)와 (0.25, 0.25, 0.125, 0.125)의 확률을 주었다면, 어느 모델이 얼마나 더 나은지를 한 수로 어떻게 말할까요?">
+<title>퍼플렉서티</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=974952558f82d6cc"></script>
+<script defer blocking="render" src="./perplexity.en.js?v=6213e77fb362da67"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">3장 앞 낱말 몇 개로 다음 낱말 세기: n-그램 언어 모델</p>
+    <h1>퍼플렉서티</h1>
+    <p>두 언어 모델이 같은 시험 문장의 네 낱말에 각각 (0.5, 0.5, 0.25, 0.25)와 (0.25, 0.25, 0.125, 0.125)의 확률을 주었다면, 어느 모델이 얼마나 더 나은지를 한 수로 어떻게 말할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">몇 갈래 가운데서 고를까</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">몇 갈래 가운데서 고를까</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/perplexity.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 모델의 확률은 사양의 값이고, 셈은 데이터 파일에서 맞췄다. 962, 170, 109는 SLP3 3.3에 적힌 신문 말뭉치의 값이며, 비트는 log₂로 바꿔 더했다. 3단계의 둘째 문장과 8단계의 여섯 조각은 지어낸 예다. 3단계는 가에만 문장을 하나 더 준 불공평한 견주기로, 곱에 길이가 섞이는 것을 보인다. 영어 판의 문장은 뜻이 통하는 짧은 말로 옮겼다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "두 언어 모델이 같은 시험 문장의 네 낱말에 각각 (0.5, 0.5, 0.25, 0.25)와 (0.25, 0.25, 0.125, 0.125)의 확률을 주었다면, 어느 모델이 얼마나 더 나은지를 한 수로 어떻게 말할까요?",
+ "terms": [
+  {
+   "term": "퍼플렉서티",
+   "meaning": "낱말마다 준 확률의 곱을 낱말 수만큼 고르게 나눈 값의 역수로, 모델이 평균 몇 갈래 가운데서 고르는 셈인지를 나타내며 작을수록 낫다",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 모델의 확률",
+   "role": "문제",
+   "title": "어느 모델이 얼마나 나을까요",
+   "body": "학습에 쓰지 않은 시험 세트의 문장을 두 언어 모델에 보여 주었습니다. 모델마다 실제로 나온 네 낱말에 준 확률이 다릅니다. 이 네 수를 한 수로 모아 견주려면 어떻게 할까요?",
+   "takeaway": "같은 낱말에 두 모델이 준 확률을 위아래로 견주어 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "낱말 넷"
+    ],
+    [
+     "재는 것",
+     "확률 넷"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "시험 세트",
+      "w": 176,
+      "rows": [
+       "학습에 안 쓴 글",
+       "오늘 큰 비 소식",
+       "잴 것: ?"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 가",
+      "w": 140,
+      "rows": [
+       "오늘 0.5",
+       "큰 0.5",
+       "비 0.25",
+       "소식 0.25",
+       "한 수 ?"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 나",
+      "w": 140,
+      "rows": [
+       "오늘 0.25",
+       "큰 0.25",
+       "비 0.125",
+       "소식 0.125",
+       "한 수 ?"
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "waiting": true
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "waiting": true,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "시험 문장 하나에서 두 언어 모델의 표로 길이 갈라진다. 가는 0.5, 0.5, 0.25, 0.25를, 나는 0.25, 0.25, 0.125, 0.125를 주었고 한 수 칸은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 곱하기",
+   "role": "해 보기",
+   "title": "곱하면 한 수가 됩니다",
+   "body": "n-그램 레슨처럼 낱말마다의 확률을 곱하면 문장의 확률이 됩니다. 가는 1/64, 나는 1/1,024입니다. 모델 가의 값이 더 높으니 실제로 나온 글을 더 잘 맞혔습니다.",
+   "takeaway": "두 표의 끝에 생긴 곱을 견주어 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "낱말 넷"
+    ],
+    [
+     "재는 것",
+     "확률의 곱"
+    ],
+    [
+     "결과",
+     "1/64"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "시험 세트",
+      "w": 176,
+      "rows": [
+       "학습에 안 쓴 글",
+       "오늘 큰 비 소식",
+       "잴 것: 확률의 곱"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 가",
+      "w": 140,
+      "rows": [
+       "오늘 0.5",
+       "큰 0.5",
+       "비 0.25",
+       "소식 0.25",
+       "곱 1/64"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 나",
+      "w": 140,
+      "rows": [
+       "오늘 0.25",
+       "큰 0.25",
+       "비 0.125",
+       "소식 0.125",
+       "곱 1/1,024"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "reveal": [
+       4
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "네 확률을 곱한 칸이 가는 1/64, 나는 1/1,024로 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "문장 하나 더",
+   "role": "해 보기",
+   "title": "글이 길면 곱은 작아집니다",
+   "body": "모델 가에만 같은 확률의 문장을 하나 더 보여 주면 곱이 1/4,096이 됩니다. 더 나은 모델인데 한 문장만 본 나의 1/1,024보다 작습니다. 곱에는 글의 길이가 섞여 있어 그대로는 견줄 수 없습니다.",
+   "takeaway": "문장이 두 개인 표와 하나인 표의 곱을 견주어 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "낱말 8·4"
+    ],
+    [
+     "재는 것",
+     "확률의 곱"
+    ],
+    [
+     "결과",
+     "1/4,096"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "시험 세트",
+      "w": 176,
+      "rows": [
+       "학습에 안 쓴 글",
+       "오늘 큰 비 소식",
+       "모레 큰 눈 소식",
+       "잴 것: 확률의 곱"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 가",
+      "w": 146,
+      "rows": [
+       "첫 문장 1/64",
+       "둘째 문장 1/64",
+       "곱 1/4,096"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 나",
+      "w": 146,
+      "rows": [
+       "첫 문장 1/1,024",
+       "곱 1/1,024"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "낱말 여덟",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "두 문장을 본 가의 곱은 1/64 두 개를 곱한 1/4,096이고, 한 문장만 본 나의 곱은 1/1,024다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고르게 나누기",
+   "role": "답",
+   "title": "낱말마다 고르게 나눠 뒤집습니다",
+   "body": "곱 1/64을 네 낱말이 똑같이 나눠 가지면 0.354씩입니다. 이 값을 뒤집은 2.83이 가의 퍼플렉서티이고, PP로 줄여 적습니다. 나는 5.66이라 2배이고, 작을수록 낫습니다.",
+   "takeaway": "네 칸의 수가 모두 같아졌는지, 끝 칸이 몇 배인지 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "낱말 넷"
+    ],
+    [
+     "재는 것",
+     "퍼플렉서티"
+    ],
+    [
+     "결과",
+     "2.83 · 5.66"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "시험 세트",
+      "w": 176,
+      "rows": [
+       "학습에 안 쓴 글",
+       "오늘 큰 비 소식",
+       "잴 것: 고르게 나눈 값"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 가",
+      "w": 140,
+      "rows": [
+       "오늘 0.354",
+       "큰 0.354",
+       "비 0.354",
+       "소식 0.354",
+       "퍼플렉서티 2.83"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowTone": {
+       "4": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 나",
+      "w": 140,
+      "rows": [
+       "오늘 0.177",
+       "큰 0.177",
+       "비 0.177",
+       "소식 0.177",
+       "퍼플렉서티 5.66"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowTone": {
+       "4": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "모델 가",
+     "lines": [
+      "0.354를 네 번 곱하면 1/64",
+      "1 ÷ 0.3536 = 2.83"
+     ]
+    }
+   },
+   "description": "가의 네 칸은 모두 0.354이고 퍼플렉서티는 2.83이다. 나의 네 칸은 모두 0.177이고 퍼플렉서티는 5.66이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비트로 셈하기",
+   "role": "사례",
+   "title": "교차 엔트로피로도 같은 수입니다",
+   "body": "낱말마다의 확률을 정보량으로 바꾸면 가는 1, 1, 2, 2비트입니다. 평균 1.5비트가 딥러닝에서 본 교차 엔트로피 H이고, 2^H가 퍼플렉서티입니다. 나는 2.5비트라 5.66입니다.",
+   "takeaway": "평균 칸의 비트와 끝 칸의 수를 짝지어 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "낱말 넷"
+    ],
+    [
+     "재는 것",
+     "평균 비트"
+    ],
+    [
+     "결과",
+     "1.5 · 2.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "시험 세트",
+      "w": 176,
+      "rows": [
+       "학습에 안 쓴 글",
+       "오늘 큰 비 소식",
+       "잴 것: 정보량"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 가",
+      "w": 140,
+      "rows": [
+       "오늘 1비트",
+       "큰 1비트",
+       "비 2비트",
+       "소식 2비트",
+       "평균 H 1.5비트",
+       "퍼플렉서티 2.83"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowTone": {
+       "5": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 나",
+      "w": 140,
+      "rows": [
+       "오늘 2비트",
+       "큰 2비트",
+       "비 3비트",
+       "소식 3비트",
+       "평균 H 2.5비트",
+       "퍼플렉서티 5.66"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowTone": {
+       "5": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "평균 H = 교차 엔트로피",
+     "lines": [
+      "2^1.5 = 2.83",
+      "2^2.5 = 5.66"
+     ]
+    }
+   },
+   "description": "가의 정보량 1, 1, 2, 2비트의 평균은 1.5이고 퍼플렉서티는 2.83이다. 나는 2, 2, 3, 3비트, 평균 2.5, 퍼플렉서티 5.66이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈래 세기",
+   "role": "사례",
+   "title": "몇 갈래에서 고르는지 말해 줍니다",
+   "body": "숫자 열 개를 고르게 고르는 모델은 낱말마다 0.1을 주고 퍼플렉서티는 10입니다. 동전 두 면이면 2입니다. 탐색에서 본 분기 계수처럼, 평균 몇 갈래 가운데서 고르는 셈인지로 읽습니다.",
+   "takeaway": "표 이름의 갈래 수와 끝 칸의 수를 견주어 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "숫자 · 동전"
+    ],
+    [
+     "재는 것",
+     "퍼플렉서티"
+    ],
+    [
+     "결과",
+     "10 · 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "고르게 고르기",
+      "w": 176,
+      "rows": [
+       "숫자 · 3 1 4 1",
+       "동전 · 앞 뒤 뒤 앞"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "숫자 10갈래",
+      "w": 140,
+      "rows": [
+       "3: 0.1",
+       "1: 0.1",
+       "4: 0.1",
+       "1: 0.1",
+       "퍼플렉서티 10"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowTone": {
+       "4": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "동전 2갈래",
+      "w": 140,
+      "rows": [
+       "앞 0.5",
+       "뒤 0.5",
+       "뒤 0.5",
+       "앞 0.5",
+       "퍼플렉서티 2"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowTone": {
+       "4": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "숫자 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "동전 넷",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "숫자 10갈래를 고르게 고르면 칸마다 0.1이고 퍼플렉서티는 10이다. 동전 2갈래는 0.5씩이고 2다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "신문으로 재기",
+   "role": "사례",
+   "title": "앞을 더 볼수록 낮아집니다",
+   "body": "신문 글로 학습한 모델 셋을 150만 낱말의 시험 세트로 쟀습니다. 앞말을 안 보는 유니그램(n = 1)은 962, 바이그램은 170, 앞의 둘을 보는 트라이그램(n = 3)은 109입니다. 앞을 더 볼수록 고를 갈래가 줄어듭니다.",
+   "takeaway": "앞말 수가 늘 때 끝의 수가 어떻게 되는지 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "신문 150만"
+    ],
+    [
+     "재는 것",
+     "퍼플렉서티"
+    ],
+    [
+     "결과",
+     "962 → 109"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "신문 시험 세트",
+      "w": 176,
+      "rows": [
+       "낱말 150만 개",
+       "셋 다 같은 어휘"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "퍼플렉서티",
+      "w": 184,
+      "rows": [
+       "유니그램 앞말 0개: 962",
+       "바이그램 앞말 1개: 170",
+       "트라이그램 앞말 2개: 109"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "교차 엔트로피",
+      "w": 158,
+      "rows": [
+       "유니그램 9.91비트",
+       "바이그램 7.41비트",
+       "트라이그램 6.77비트"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "150만 낱말",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "150만 낱말",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 신문 시험 세트에서 퍼플렉서티는 앞말을 0개 보는 유니그램 962, 1개 보는 바이그램 170, 2개 보는 트라이그램 109이고, 비트로는 9.91, 7.41, 6.77이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끊는 법 바꾸기",
+   "role": "사례",
+   "title": "끊는 방법이 다르면 못 견줍니다",
+   "body": "같은 문장에 똑같이 1/64을 주어도, 낱말 넷으로 끊으면 2.83이고 조각 여섯으로 끊으면 2입니다. 더 잘 맞힌 것이 아니라 나누는 수가 커졌을 뿐입니다. 그래서 어휘와 끊는 방법이 같은 모델끼리만 견줍니다.",
+   "takeaway": "두 표에서 같은 칸과 다른 칸을 찾아보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "같은 문장"
+    ],
+    [
+     "재는 것",
+     "퍼플렉서티"
+    ],
+    [
+     "결과",
+     "2.83 · 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "같은 문장",
+      "w": 206,
+      "rows": [
+       "오늘 / 큰 / 비 / 소식",
+       "오 / 늘 / 큰 / 비 / 소 / 식"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "낱말 단위",
+      "w": 140,
+      "rows": [
+       "어휘: 낱말",
+       "개수 4",
+       "곱 1/64",
+       "퍼플렉서티 2.83"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowTone": {
+       "3": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "더 작은 단위",
+      "w": 140,
+      "rows": [
+       "어휘: 조각",
+       "개수 6",
+       "곱 1/64",
+       "퍼플렉서티 2"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowTone": {
+       "3": "teal"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "조각 여섯",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "견줄 수 없음",
+     "lines": [
+      "2.83을 네 번 곱하면 64",
+      "2를 여섯 번 곱해도 64"
+     ]
+    }
+   },
+   "description": "같은 문장의 곱은 둘 다 1/64이지만, 4개로 끊으면 퍼플렉서티가 2.83, 6개로 끊으면 2다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 수로 견주기",
+   "role": "정리",
+   "title": "모델 나는 갈래가 2배입니다",
+   "body": "같은 시험 문장, 같은 어휘에서 가는 평균 2.83갈래, 나는 5.66갈래 가운데서 고르는 셈입니다. 그래서 모델 가가 2배 낫다고 한 수로 말할 수 있습니다. 곱과 달리 이 수는 글의 길이에 휘둘리지 않습니다.",
+   "takeaway": "곱 칸과 퍼플렉서티 칸이 두 모델에서 각각 몇 배 다른지 보세요.",
+   "chips": [
+    [
+     "시험 글",
+     "낱말 넷"
+    ],
+    [
+     "재는 것",
+     "퍼플렉서티"
+    ],
+    [
+     "결과",
+     "2.83 · 5.66"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "t": {
+      "type": "sheet",
+      "icon": "file-text",
+      "tab": "시험 세트",
+      "w": 176,
+      "rows": [
+       "학습에 안 쓴 글",
+       "오늘 큰 비 소식",
+       "잴 것: 두 가지"
+      ]
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 가",
+      "w": 140,
+      "rows": [
+       "오늘 0.5",
+       "큰 0.5",
+       "비 0.25",
+       "소식 0.25",
+       "곱 1/64",
+       "퍼플렉서티 2.83"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowTone": {
+       "5": "teal"
+      },
+      "reveal": [
+       4,
+       5
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "언어 모델 나",
+      "w": 140,
+      "rows": [
+       "오늘 0.25",
+       "큰 0.25",
+       "비 0.125",
+       "소식 0.125",
+       "곱 1/1,024",
+       "퍼플렉서티 5.66"
+      ],
+      "rowMarked": [
+       5
+      ],
+      "rowTone": {
+       "5": "teal"
+      },
+      "reveal": [
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        21,
+        0
+       ]
+      ]
+     }
+    },
+    "memo": "5.66 ÷ 2.83 = 2배, 나은 쪽은 모델 가"
+   },
+   "description": "가는 곱 1/64에 퍼플렉서티 2.83, 나는 곱 1/1,024에 퍼플렉서티 5.66으로 2배다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"t": [0, 0], "a": [0, 20], "b": [21, 9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

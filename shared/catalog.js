@@ -8819,6 +8819,10 @@ const courseCatalog = {
             {
               "id": "11",
               "ref": "nlp-language-models/ngram-smoothing"
+            },
+            {
+              "id": "12",
+              "ref": "nlp-language-models/perplexity"
             }
           ]
         },
@@ -8830,31 +8834,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8867,11 +8871,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8884,7 +8888,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31886,6 +31890,22 @@ const courseCatalog = {
             "computing-basics/bits"
           ],
           "page": "nlp-language-models/utf8-byte-fallback.html"
+        },
+        {
+          "id": "perplexity",
+          "title": "퍼플렉서티",
+          "titleEn": "Perplexity",
+          "question": "두 언어 모델이 같은 시험 문장의 네 낱말에 각각 (0.5, 0.5, 0.25, 0.25)와 (0.25, 0.25, 0.125, 0.125)의 확률을 주었다면, 어느 모델이 얼마나 더 나은지를 한 수로 어떻게 말할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ngram-counting",
+            "nlp-language-models/ngram-smoothing",
+            "deep-learning/cross-entropy",
+            "deep-learning/entropy",
+            "ai-search-reasoning/measure-search",
+            "machine-learning/holdout-test"
+          ],
+          "page": "nlp-language-models/perplexity.html"
         }
       ]
     },
@@ -34892,6 +34912,7 @@ const courseCatalog = {
     "nlp-language-models/utf8-byte-fallback": "nlp-language-models",
     "nlp-language-models/ngram-counting": "nlp-language-models",
     "nlp-language-models/ngram-smoothing": "nlp-language-models",
+    "nlp-language-models/perplexity": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
