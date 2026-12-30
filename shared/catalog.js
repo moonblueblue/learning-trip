@@ -8192,6 +8192,10 @@ const courseCatalog = {
             },
             {
               "id": "65",
+              "ref": "machine-learning/training-data-rights"
+            },
+            {
+              "id": "66",
               "ref": "machine-learning/static-dynamic-training"
             }
           ]
@@ -29335,6 +29339,20 @@ const courseCatalog = {
             "machine-learning/squared-error"
           ],
           "page": "machine-learning/counterfactual-fairness.html"
+        },
+        {
+          "id": "training-data-rights",
+          "title": "학습 데이터의 권리",
+          "titleEn": "Training data rights",
+          "question": "고객센터 상담 기록으로 불만 글을 가려내는 모델을 학습하려는데 기록에 이름·전화번호·주소가 섞여 있다면, 그대로 학습해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/fit-diagnosis",
+            "computing-basics/personal-data",
+            "computing-basics/intellectual-property",
+            "algorithms/differential-privacy"
+          ],
+          "page": "machine-learning/training-data-rights.html"
         }
       ]
     },
@@ -32137,6 +32155,7 @@ const courseCatalog = {
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
     "machine-learning/counterfactual-fairness": "machine-learning",
+    "machine-learning/training-data-rights": "machine-learning",
     "machine-learning/static-dynamic-training": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
