@@ -8609,6 +8609,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "computer-vision/spatial-frequency"
+            },
+            {
+              "id": "17",
+              "ref": "computer-vision/downsample-pyramid"
             }
           ]
         }
@@ -31018,6 +31022,19 @@ const courseCatalog = {
             "computing-basics/sound"
           ],
           "page": "computer-vision/spatial-frequency.html"
+        },
+        {
+          "id": "downsample-pyramid",
+          "title": "영상 피라미드",
+          "titleEn": "Image pyramid",
+          "question": "가는 줄무늬 셔츠를 입은 사람 사진을 가로세로 반으로 줄이면서 칸 두 개 가운데 하나만 남기면, 줄무늬는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/spatial-frequency",
+            "computer-vision/smoothing-filters",
+            "computing-basics/sound"
+          ],
+          "page": "computer-vision/downsample-pyramid.html"
         }
       ]
     },
@@ -34085,6 +34102,7 @@ const courseCatalog = {
     "computer-vision/smoothing-filters": "computer-vision",
     "computer-vision/sharpening": "computer-vision",
     "computer-vision/spatial-frequency": "computer-vision",
+    "computer-vision/downsample-pyramid": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
