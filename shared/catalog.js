@@ -8168,6 +8168,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "machine-learning/seasonal-naive-demand"
+            },
+            {
+              "id": "62",
+              "ref": "machine-learning/lag-rolling-features"
             }
           ]
         },
@@ -8179,23 +8183,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "machine-learning/sliced-evaluation"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "machine-learning/fairness-metrics"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "machine-learning/counterfactual-fairness"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "machine-learning/training-data-rights"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "machine-learning/static-dynamic-training"
             }
           ]
@@ -29313,6 +29317,21 @@ const courseCatalog = {
           "page": "machine-learning/fairness-metrics.html"
         },
         {
+          "id": "lag-rolling-features",
+          "title": "시차 특징으로 회귀",
+          "titleEn": "Regression on lag features",
+          "question": "어제 판매와 7일 전 판매를 특징으로 넣은 선형 회귀는, 지난주 같은 요일 값을 그대로 내는 방법보다 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/seasonal-naive-demand",
+            "machine-learning/regression-metrics",
+            "machine-learning/squared-error",
+            "math/correlation",
+            "math/experiments"
+          ],
+          "page": "machine-learning/lag-rolling-features.html"
+        },
+        {
           "id": "static-dynamic-training",
           "title": "정적·동적 학습",
           "titleEn": "Static and dynamic training",
@@ -32152,6 +32171,7 @@ const courseCatalog = {
     "machine-learning/seasonal-autocorrelation": "machine-learning",
     "machine-learning/moving-average-smoothing": "machine-learning",
     "machine-learning/seasonal-naive-demand": "machine-learning",
+    "machine-learning/lag-rolling-features": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
     "machine-learning/counterfactual-fairness": "machine-learning",
