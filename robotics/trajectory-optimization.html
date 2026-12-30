@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RRT 가 찾은 지그재그 길을 그대로 따라가면 팔이 왜 덜컹거리고, 길이·매끄러움·장애물과의 거리를 함께 따져 고치면 어떻게 될까요?">
+<title>궤적 최적화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=27f4600d681b928e"></script>
+<script defer blocking="render" src="./trajectory-optimization.en.js?v=0bd041a810c10bdf"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 운동 계획</p>
+    <h1>궤적 최적화</h1>
+    <p>RRT 가 찾은 지그재그 길을 그대로 따라가면 팔이 왜 덜컹거리고, 길이·매끄러움·장애물과의 거리를 함께 따져 고치면 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">덜컹거리는 길 다듬기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">덜컹거리는 길 다듬기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/trajectory-optimization.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 경유점 높이를 고른다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "RRT 가 찾은 지그재그 길을 그대로 따라가면 팔이 왜 덜컹거리고, 길이·매끄러움·장애물과의 거리를 함께 따져 고치면 어떻게 될까요?",
+ "terms": [
+  {
+   "term": "궤적 최적화",
+   "meaning": "경유점을 움직여 비용을 줄이는 일",
+   "step": 4
+  },
+  {
+   "term": "최적 제어",
+   "meaning": "목적 함수를 최소로 하는 입력 선택",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "팔 끝 경로",
+   "role": "문제",
+   "title": "팔이 왜 덜컹거릴까요?",
+   "body": "9.3에서 찾은 주황 길은 빨간 장애물을 피합니다. 하지만 같은 빠르기로 꺾인 곳을 지나려면 짧은 시간에 속도의 방향이 크게 바뀝니다. 가속도가 커져 팔이 덜컹거립니다. 어디를 고치면 좋을까요?",
+   "takeaway": "왼쪽에서 두 번 꺾이는 곳을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "팔 끝 경로"
+    ],
+    [
+     "조건",
+     "주황 지그재그"
+    ],
+    [
+     "확인",
+     "빨강 장애물"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "급회전 → 큰 가속도",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "x (m)",
+        "min": -2.5,
+        "max": 2.5,
+        "ticks": [
+         -2,
+         0,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m)",
+        "min": -1,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           0,
+           -0.5
+          ],
+          [
+           0,
+           0.5
+          ]
+         ],
+         "name": "장애물",
+         "tone": "red",
+         "dash": ""
+        },
+        {
+         "points": [
+          [
+           -2,
+           0
+          ],
+          [
+           -1,
+           0.35
+          ],
+          [
+           -1.25,
+           1.8
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "name": "9.3 RRT",
+         "tone": "amber",
+         "dash": ""
+        }
+       ],
+       "legend": "near",
+       "equal": true
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "급하게 꺾이면 가속도가 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지름길",
+   "role": "해 보기",
+   "title": "두 점을 건너뜁니다",
+   "body": "왼쪽 끝과 꼭대기를 곧게 이어도 빨간 선에 닿지 않습니다. 그 사이의 두 점을 버립니다. 양 끝을 한 번에 이으면 빨간 선을 지나므로 그 지름길은 쓰지 않습니다.",
+   "takeaway": "빨간 선 위로 새 선이 지나는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "지름길"
+    ],
+    [
+     "조건",
+     "왼쪽 끝 → 꼭대기"
+    ],
+    [
+     "확인",
+     "높이 2 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "두 점 삭제 · 충돌 없음",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "x (m)",
+        "min": -2.5,
+        "max": 2.5,
+        "ticks": [
+         -2,
+         0,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m)",
+        "min": -1,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           0,
+           -0.5
+          ],
+          [
+           0,
+           0.5
+          ]
+         ],
+         "name": "장애물",
+         "tone": "red",
+         "dash": ""
+        },
+        {
+         "points": [
+          [
+           -2,
+           0
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "name": "다듬기",
+         "tone": "sky",
+         "dash": ""
+        }
+       ],
+       "legend": "near",
+       "equal": true
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "충돌하지 않는 지름길만 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낮은 경유점",
+   "role": "해 보기",
+   "title": "낮출수록 좋을까요?",
+   "body": "가운데 높이를 1 m로 내립니다. 각 구간을 1초에 가면 위로 1에서 아래로 1로 바뀌어 가속도 크기를 2로 어림합니다. 장애물 위 간격이 1 m에 모자란 만큼 5배를 벌점으로 줍니다. 세 값을 점수로 바꿔 더합니다.",
+   "takeaway": "빨간 선 끝과 꼭대기 사이를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "낮은 경유점"
+    ],
+    [
+     "조건",
+     "간격 0.5 m"
+    ],
+    [
+     "확인",
+     "4.47+2+2.5 ≈ 8.97"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "길이 + 가속도 크기 + 벌점",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "x (m)",
+        "min": -2.5,
+        "max": 2.5,
+        "ticks": [
+         -2,
+         0,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m)",
+        "min": -1,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           0,
+           -0.5
+          ],
+          [
+           0,
+           0.5
+          ]
+         ],
+         "name": "장애물",
+         "tone": "red",
+         "dash": ""
+        },
+        {
+         "points": [
+          [
+           -2,
+           0
+          ],
+          [
+           0,
+           1
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "name": "벌점 2.5",
+         "tone": "amber",
+         "dash": ""
+        }
+       ],
+       "legend": "near",
+       "equal": true
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "간격이 0.5 m라 벌점이 2.5다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "궤적 최적화",
+   "role": "답",
+   "title": "세 점수의 합을 줄입니다",
+   "body": "높이 1 m에서 조금 올리면 길이와 가속도 점수가 늘어도 벌점이 더 빨리 줄어듭니다. 경사 하강법으로 합이 줄어드는 쪽으로 경유점을 옮깁니다. 1.5 m부터는 벌점이 없어 더 올리면 합이 커집니다. 이렇게 움직임을 다듬는 일이 궤적 최적화입니다.",
+   "takeaway": "경유점과 장애물의 간격을 다시 재세요.",
+   "chips": [
+    [
+     "대상",
+     "궤적 최적화"
+    ],
+    [
+     "조건",
+     "높이 1.5 m"
+    ],
+    [
+     "확인",
+     "5 + 3 + 0 = 8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "경사 하강법 · 합 8",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "x (m)",
+        "min": -2.5,
+        "max": 2.5,
+        "ticks": [
+         -2,
+         0,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m)",
+        "min": -1,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           0,
+           -0.5
+          ],
+          [
+           0,
+           0.5
+          ]
+         ],
+         "name": "장애물",
+         "tone": "red",
+         "dash": ""
+        },
+        {
+         "points": [
+          [
+           -2,
+           0
+          ],
+          [
+           0,
+           1.5
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "name": "높이 1.5",
+         "tone": "teal",
+         "dash": ""
+        }
+       ],
+       "legend": "near",
+       "equal": true,
+       "title": "궤적 최적화"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "높이 1.5 m에서 합은 8이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합의 바닥",
+   "role": "사례",
+   "title": "어디에서 멈출까요?",
+   "body": "높이가 1 m일 때 곡선은 오른쪽으로 내려갑니다. 그쪽으로 0.25 m씩 옮기면 합은 약 8.97에서 8.47을 거쳐 8이 됩니다. 1.5 m에서 더 가면 합이 늘어나므로 멈춥니다.",
+   "takeaway": "꺾인 바닥의 높이와 합을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "합의 바닥"
+    ],
+    [
+     "조건",
+     "경유점 위로"
+    ],
+    [
+     "확인",
+     "8.97 → 8.47 → 8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "경사 하강법 · 1 → 1.25 → 1.5",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "높이 (m)",
+        "min": 0.8,
+        "max": 2.2,
+        "ticks": [
+         1,
+         1.25,
+         1.5,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "합",
+        "min": 7.6,
+        "max": 10,
+        "ticks": [
+         8,
+         9
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           1.0,
+           8.972
+          ],
+          [
+           1.025,
+           8.92
+          ],
+          [
+           1.05,
+           8.868
+          ],
+          [
+           1.075,
+           8.816
+          ],
+          [
+           1.1,
+           8.765
+          ],
+          [
+           1.125,
+           8.714
+          ],
+          [
+           1.15,
+           8.664
+          ],
+          [
+           1.175,
+           8.614
+          ],
+          [
+           1.2,
+           8.565
+          ],
+          [
+           1.225,
+           8.516
+          ],
+          [
+           1.25,
+           8.467
+          ],
+          [
+           1.275,
+           8.419
+          ],
+          [
+           1.3,
+           8.371
+          ],
+          [
+           1.325,
+           8.323
+          ],
+          [
+           1.35,
+           8.276
+          ],
+          [
+           1.375,
+           8.229
+          ],
+          [
+           1.4,
+           8.183
+          ],
+          [
+           1.425,
+           8.136
+          ],
+          [
+           1.45,
+           8.091
+          ],
+          [
+           1.475,
+           8.045
+          ],
+          [
+           1.5,
+           8.0
+          ],
+          [
+           1.525,
+           8.08
+          ],
+          [
+           1.55,
+           8.161
+          ],
+          [
+           1.575,
+           8.241
+          ],
+          [
+           1.6,
+           8.322
+          ],
+          [
+           1.625,
+           8.404
+          ],
+          [
+           1.65,
+           8.486
+          ],
+          [
+           1.675,
+           8.568
+          ],
+          [
+           1.7,
+           8.65
+          ],
+          [
+           1.725,
+           8.732
+          ],
+          [
+           1.75,
+           8.815
+          ],
+          [
+           1.775,
+           8.898
+          ],
+          [
+           1.8,
+           8.981
+          ],
+          [
+           1.825,
+           9.065
+          ],
+          [
+           1.85,
+           9.149
+          ],
+          [
+           1.875,
+           9.233
+          ],
+          [
+           1.9,
+           9.317
+          ],
+          [
+           1.925,
+           9.402
+          ],
+          [
+           1.95,
+           9.487
+          ],
+          [
+           1.975,
+           9.572
+          ],
+          [
+           2.0,
+           9.657
+          ]
+         ],
+         "name": "비용",
+         "tone": "teal",
+         "dash": ""
+        }
+       ],
+       "legend": "near",
+       "equal": false,
+       "title": "궤적 최적화"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "높이 1.5 m에서 가장 작다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "최적 제어",
+   "role": "사례",
+   "title": "이번에는 입력을 고릅니다",
+   "body": "1초씩 두 번 주는 입력의 합이 2여야 합니다. 주황 점은 각 구간의 입력입니다. 주황은 1.8과 0.2라 제곱 합이 3.28입니다. 청록은 1과 1이라 2입니다. 목적 함수가 가장 작아지도록 제어 입력을 고르는 일이 최적 제어입니다. 움직임이 곧은 식이고 비용이 제곱 꼴인 대표 사례가 LQR입니다.",
+   "takeaway": "청록 선과 주황 점의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "최적 제어"
+    ],
+    [
+     "조건",
+     "입력 합 2"
+    ],
+    [
+     "확인",
+     "제곱 합 최소 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "궤적 최적화 · 5 + 3 + 0",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "시간 (s)",
+        "min": -0.2,
+        "max": 2.2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "제어 입력",
+        "min": -0.5,
+        "max": 2.5,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           0,
+           1
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "name": "제곱 합 2",
+         "tone": "teal",
+         "dash": ""
+        },
+        {
+         "kind": "scatter",
+         "name": "제곱 합 3.28",
+         "points": [
+          [
+           0.5,
+           1.8
+          ],
+          [
+           1.5,
+           0.2
+          ]
+         ],
+         "tone": "amber",
+         "mark": "circle"
+        }
+       ],
+       "legend": "near",
+       "equal": false,
+       "title": "최적 제어"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "같게 나눈 입력의 제곱 합이 작다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 선택",
+   "role": "정리",
+   "title": "처음 찾은 길이 중요합니다",
+   "body": "위쪽 경유점을 조금씩 옮겨서는 빨간 선을 가로질러 아래쪽 길로 바꿀 수 없습니다. 가까운 곳에서만 가장 좋은 국소 최적해에 머물 수 있습니다. 그래서 먼저 9.3의 방법으로 안전한 길을 찾고 그 근처에서 다듬습니다.",
+   "takeaway": "아래쪽 길의 가운데 부분과 실선 사이를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "두 선택"
+    ],
+    [
+     "조건",
+     "9.3 RRT 위쪽 출발"
+    ],
+    [
+     "확인",
+     "위쪽 국소 최적해"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       30,
+       60
+      ],
+      "links": [
+       0.5,
+       0.3
+      ],
+      "name": "머니퓰레이터",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "최적 제어 · 1^2 + 1^2 = 2",
+      "w": 476,
+      "h": 255,
+      "plot": {
+       "x": {
+        "name": "x (m)",
+        "min": -2.5,
+        "max": 2.5,
+        "ticks": [
+         -2,
+         0,
+         2
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "y (m)",
+        "min": -2.3,
+        "max": 2.6,
+        "ticks": [
+         -1.5,
+         0,
+         1.5
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "points": [
+          [
+           0,
+           -0.5
+          ],
+          [
+           0,
+           0.5
+          ]
+         ],
+         "name": "장애물",
+         "tone": "red",
+         "dash": ""
+        },
+        {
+         "points": [
+          [
+           -2,
+           0
+          ],
+          [
+           0,
+           1.5
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "name": "높이 1.5",
+         "tone": "teal",
+         "dash": ""
+        },
+        {
+         "points": [
+          [
+           -1.6,
+           -0.3
+          ],
+          [
+           0,
+           -1.5
+          ],
+          [
+           1.6,
+           -0.3
+          ]
+         ],
+         "name": "아래",
+         "tone": "sky",
+         "dash": "5 4"
+        }
+       ],
+       "legend": "near",
+       "equal": false,
+       "title": "궤적 최적화"
+      }
+     }
+    },
+    "links": {
+     "a": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "from",
+      "label": "화면 표시"
+     }
+    },
+    "memo": null
+   },
+   "description": "급회전은 큰 가속도를 요구한다. 안전한 지름길을 고르고 길이와 가속도와 벌점의 합을 줄인다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["robot-arm", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [21.4, 0], "s": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.69});
+</script>
+</body>
+</html>

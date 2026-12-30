@@ -8245,6 +8245,10 @@ const courseCatalog = {
             {
               "id": "72",
               "ref": "machine-learning/seeds-repeated-runs"
+            },
+            {
+              "id": "73",
+              "ref": "machine-learning/release-and-monitor"
             }
           ]
         }
@@ -8803,6 +8807,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "robotics/potential-fields"
+            },
+            {
+              "id": "32",
+              "ref": "robotics/trajectory-optimization"
             }
           ]
         }
@@ -29639,6 +29647,22 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "machine-learning/seeds-repeated-runs.html"
+        },
+        {
+          "id": "release-and-monitor",
+          "title": "모델 교체와 지켜보기",
+          "titleEn": "Replacing and monitoring a model",
+          "question": "밤마다 다시 학습한 판매 모델이 어느 날 밤 평균 절대 오차 35개로 나왔다면(지금 모델은 14개), 다음 날 아침 그대로 바꿔 써도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/demand-distribution-shift",
+            "machine-learning/static-dynamic-training",
+            "machine-learning/regression-metrics",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/holdout-test",
+            "machine-learning/squared-error"
+          ],
+          "page": "machine-learning/release-and-monitor.html"
         }
       ]
     },
@@ -30934,6 +30958,22 @@ const courseCatalog = {
             "ai-search-reasoning/measure-search"
           ],
           "page": "robotics/sampling-planners.html"
+        },
+        {
+          "id": "trajectory-optimization",
+          "title": "궤적 최적화",
+          "titleEn": "Trajectory optimization",
+          "question": "RRT 가 찾은 지그재그 길을 그대로 따라가면 팔이 왜 덜컹거리고, 길이·매끄러움·장애물과의 거리를 함께 따져 고치면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/sampling-planners",
+            "robotics/via-points",
+            "robotics/mass-acceleration",
+            "machine-learning/gradient-descent",
+            "ai-search-reasoning/local-optima",
+            "ai-search-reasoning/hill-climbing"
+          ],
+          "page": "robotics/trajectory-optimization.html"
         }
       ]
     },
@@ -32599,6 +32639,7 @@ const courseCatalog = {
     "machine-learning/static-dynamic-training": "machine-learning",
     "machine-learning/demand-distribution-shift": "machine-learning",
     "machine-learning/seeds-repeated-runs": "machine-learning",
+    "machine-learning/release-and-monitor": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
@@ -32687,6 +32728,7 @@ const courseCatalog = {
     "robotics/visibility-voronoi": "robotics",
     "robotics/sampling-planners": "robotics",
     "robotics/potential-fields": "robotics",
+    "robotics/trajectory-optimization": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
