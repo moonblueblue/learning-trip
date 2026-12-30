@@ -1,0 +1,1950 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="미로를 익힌 뒤 벽 한쪽이 열려 지름길이 새로 생겼는데 모델은 옛 미로를 그대로 들고 있다면, 로봇은 지름길을 찾을 수 있을까요?">
+<title>틀린 모델</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=218595d25c4f093b"></script>
+<script defer blocking="render" src="./wrong-model.en.js?v=81a1f30fab7bd6cf"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 머릿속으로 미리 해 보기: 모델과 계획</p>
+    <h1>틀린 모델</h1>
+    <p>미로를 익힌 뒤 벽 한쪽이 열려 지름길이 새로 생겼는데 모델은 옛 미로를 그대로 들고 있다면, 로봇은 지름길을 찾을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">열린 길과 옛 벽</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">열린 길과 옛 벽</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/wrong-model.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 서튼과 바토 예 8.2와 8.3의 차이를 작은 판에 옮겼습니다. 원본 지름길 미로는 6 × 9입니다. 이 과정의 4 × 4 실험은 γ = 0.95, ε = 0.1, α = 0.5입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "미로를 익힌 뒤 벽 한쪽이 열려 지름길이 새로 생겼는데 모델은 옛 미로를 그대로 들고 있다면, 로봇은 지름길을 찾을 수 있을까요?",
+ "terms": [
+  {
+   "term": "탐험 보너스",
+   "meaning": "오래 시도하지 않은 행동을 다시 해 보도록 계획에서 보상에 더하는 값",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "익힌 길",
+   "role": "문제",
+   "title": "왼쪽으로 돌아갑니다",
+   "body": "로봇은 아래 줄 0에서 출발합니다. 검은 칸은 벽이고 점은 빈칸입니다. 셋째 줄에서 맨 왼쪽만 지나갈 수 있어요. 실제로 걸어 보고 전이 모델에 적어 둔 길을 따라가 봅시다.",
+   "takeaway": "두 미로에서 0부터 8까지 이웃한 숫자를 이으세요.",
+   "chips": [
+    [
+     "대상",
+     "4 × 4 미로"
+    ],
+    [
+     "조건",
+     "검정은 벽"
+    ],
+    [
+     "결과",
+     "최단 8걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "두 변화",
+      "rows": [
+       "처음 0 → 8 목표",
+       "막힘 2 위 → 2",
+       "수정한 모델 2 위 → 2",
+       "열림 오른쪽 4걸음"
+      ],
+      "w": 172,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "출발 칸은 세지 않으므로 아홉 칸을 지나려면 여덟 걸음이 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 막히면",
+   "role": "해 보기",
+   "title": "예상한 길이 막힙니다",
+   "body": "먼저 왼쪽 통로가 막히고 오른쪽이 열리는 경우입니다. 로봇이 기억대로 2에서 위로 가도 제자리에 남습니다. 실제로 부딪힌 덕분에 모델의 다음 칸을 3에서 2로 고칠 수 있습니다.",
+   "takeaway": "아래 판은 수정 전입니다. 오른쪽 표에서 수정 후 기록을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "예 8.2 막힘"
+    ],
+    [
+     "조건",
+     "2에서 위로"
+    ],
+    [
+     "결과",
+     "기록 3 → 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ],
+       [
+        "black",
+        "black",
+        "black",
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "두 변화",
+      "rows": [
+       "처음 0 → 8 목표",
+       "막힘 2 위 → 2",
+       "수정한 모델 2 위 → 2",
+       "열림 오른쪽 4걸음"
+      ],
+      "w": 172,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "늘 쓰는 길의 변화는 그 길을 다시 갈 때 드러난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지름길이 열리면",
+   "role": "해 보기",
+   "title": "이번에는 왼쪽 길도 남습니다",
+   "body": "처음 미로로 돌아가 다른 변화를 줍니다. 1,000걸음 뒤 셋째 줄 4열만 열립니다. 0에서 오른쪽 한 번, 위로 세 번이면 도착합니다. 하지만 왼쪽으로 가면 여전히 여덟 걸음 뒤에 도착하니 예상과 어긋나지 않습니다.",
+   "takeaway": "실제 미로의 2가 모델에서는 검은 벽인지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "1,000 뒤"
+    ],
+    [
+     "조건",
+     "3행 4열 열림"
+    ],
+    [
+     "결과",
+     "8 → 4걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "두 변화",
+      "rows": [
+       "처음 0 → 8 목표",
+       "막힘 2 위 → 2",
+       "수정한 모델 2 위 → 2",
+       "열림 오른쪽 4걸음"
+      ],
+      "w": 172,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "쓰지 않는 길의 변화는 익힌 길만 걸어서는 드러나지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낡은 예측",
+   "role": "해 보기",
+   "title": "계획은 옛 벽을 다시 만납니다",
+   "body": "Dyna-Q는 실제 경험으로 모델을 고치고 그 모델로 모의 경험을 만듭니다. 오른쪽 아래에서 위로 가면 제자리라는 옛 기록을 계속 쓰면 계획을 많이 할수록 그 행동을 피하기 쉽습니다. 서튼과 바토의 예 8.3에서는 3,000걸음 뒤 열린 지름길을 끝내 놓칩니다.",
+   "takeaway": "실제 미로의 1 바로 위를 모델과 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "예 8.3"
+    ],
+    [
+     "조건",
+     "3,000 뒤 열림"
+    ],
+    [
+     "결과",
+     "끝내 실패"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "Dyna-Q",
+      "rows": [
+       "오른쪽 끝에서 위",
+       "모델은 제자리",
+       "계획도 벽 예상",
+       "지름길 회피"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 모델로 계획만 반복하면 새 통로를 관찰할 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지난 시간",
+   "role": "해 보기",
+   "title": "오래된 기록을 다시 시험할 이유를 줍니다",
+   "body": "그 칸에서 그 행동을 실제로 마지막으로 한 뒤 지난 걸음 수를 τ라고 합시다. 계획할 때만 모델의 보상에 κ√τ를 더합니다. 세기 κ가 0.01이면 1,000걸음을 쉰 행동에는 약 0.316, 10걸음이면 약 0.032를 더합니다.",
+   "takeaway": "오른쪽 아래에서 위로 가는 행동의 두 대기 시간을 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "오른쪽 밑 ↑"
+    ],
+    [
+     "조건",
+     "κ = 0.01"
+    ],
+    [
+     "결과",
+     "계획 보상↑"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "더하는 값 κ√τ",
+      "rows": [
+       "τ 마지막 시도 뒤 걸음",
+       "1,000 → 0.316",
+       "10 → 0.032",
+       "실제 보상 그대로"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시도하지 않은 시간이 길수록 더하는 값이 커진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "더하는 몫",
+   "role": "답",
+   "title": "탐험 보너스가 다시 가 볼 이유입니다",
+   "body": "계획에서 모델의 보상에 더한 몫이 탐험 보너스입니다. 이를 쓰는 Dyna-Q+에서는 오래 안 한 행동의 가치가 올라갈 수 있습니다. 실제로 다시 해 보면 열린 칸을 발견해 모델도 고칠 수 있습니다.",
+   "takeaway": "모델에서 실제 2에 해당하는 벽을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "Dyna-Q+"
+    ],
+    [
+     "조건",
+     "재시도 유도"
+    ],
+    [
+     "결과",
+     "수정 기회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "탐험 보너스",
+      "rows": [
+       "계획 보상 + κ√τ",
+       "오른쪽 1에서 위",
+       "실제 2로 이동",
+       "고치면 1 → 2"
+      ],
+      "w": 172,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "탐험 보너스는 재시도를 유도하고 실제 행동이 모델을 고친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "사례",
+   "title": "익힌 길과 시험할 길이 경쟁합니다",
+   "body": "오른쪽을 시험할지 정해 봅시다. 2.5의 신뢰 상한 선택은 적게 해 본 행동에 기회를 줬습니다. 여기서는 오래 쉬었던 행동에 기회를 줍니다. 활용하면 아는 길로 바로 보상을 노릴 수 있고 탐험하면 틀린 모델을 고칠 기회가 생깁니다.",
+   "takeaway": "0에서 왼쪽과 오른쪽 중 어디로 가야 새 길을 확인할 수 있을까요?",
+   "chips": [
+    [
+     "대상",
+     "2.5 신뢰 상한"
+    ],
+    [
+     "조건",
+     "적은 시도"
+    ],
+    [
+     "결과",
+     "탐험"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "탐험 보너스",
+      "rows": [
+       "활용 왼쪽 8걸음",
+       "탐험 오른쪽 시험",
+       "오래 쉰 행동 우대",
+       "탐험과 활용 상충"
+      ],
+      "w": 172,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 걸음에 두 길을 모두 갈 수 없어 탐험과 활용이 상충한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모의 실험",
+   "role": "사례",
+   "title": "같은 미로에서 두 방법을 돌립니다",
+   "body": "작은 미로에서는 1,000걸음 뒤 벽을 열고 총 3,000걸음까지 진행합니다. 실제 한 걸음마다 계획을 50번 합니다. 마지막 500걸음 동안의 에피소드 중 지름길을 쓴 비율을 구해 30번의 실험에서 평균을 냅니다.",
+   "takeaway": "계산 예와 달리 실험에서 쓴 κ는 0.001입니다.",
+   "chips": [
+    [
+     "대상",
+     "모의 실험"
+    ],
+    [
+     "조건",
+     "3,000까지"
+    ],
+    [
+     "결과",
+     "30번 평균"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "탐험 보너스",
+      "rows": [
+       "κ = 0.001",
+       "계획 50회",
+       "마지막 500걸음",
+       "지름길 에피소드 비율"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "비율의 기준은 실험 횟수가 아니라 마지막 구간의 에피소드다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과",
+   "role": "정리",
+   "title": "지름길을 얼마나 자주 썼을까요?",
+   "body": "Dyna-Q도 우연히 지름길을 찾을 수 있지만 평균 사용 비율은 7%였습니다. Dyna-Q+는 98%였습니다. 차이는 91%포인트입니다. 익힌 길에 문제가 없어도 오래된 예측을 시험할 이유가 생기면 새 길을 찾기 쉬워집니다.",
+   "takeaway": "실제 미로에서 네 걸음 길을 따라가세요.",
+   "chips": [
+    [
+     "대상",
+     "끝 500걸음"
+    ],
+    [
+     "조건",
+     "30번 평균"
+    ],
+    [
+     "결과",
+     "91%p 차이"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "실제 미로 · 미로 표식",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        "black",
+        "black",
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "maze",
+      "name": "수정 전 모델 미로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        },
+        {
+         "value": "8",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "6",
+         "colour": "green"
+        },
+        {
+         "value": "7",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        "black",
+        "black",
+        "black"
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "green"
+        },
+        {
+         "value": "·",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "탐험 보너스",
+      "rows": [
+       "지름길 에피소드 비율",
+       "Dyna-Q 7%",
+       "Dyna-Q+ 98%",
+       "κ = 0.001"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "ba": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "이 실험에서는 계획에 탐험 보너스를 넣은 쪽이 지름길을 더 많이 썼다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-25, 0], "b": [0, -19.8], "a": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
