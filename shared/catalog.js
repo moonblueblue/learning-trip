@@ -8424,6 +8424,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "03",
+          "title": "운동학과 야코비안 행렬",
+          "titleEn": "Kinematics & Jacobians",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "15",
+              "ref": "robotics/forward-kinematics"
+            }
+          ]
+        },
+        {
           "id": "04",
           "title": "동역학과 궤적",
           "titleEn": "Dynamics",
@@ -8431,19 +8444,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "robotics/friction"
             }
           ]
@@ -29544,6 +29557,21 @@ const courseCatalog = {
             "computer-vision/calibration-distortion"
           ],
           "page": "robotics/frame-chain.html"
+        },
+        {
+          "id": "forward-kinematics",
+          "title": "순운동학",
+          "titleEn": "Forward kinematics",
+          "question": "0.5 m 와 0.3 m 의 두 관절 팔에서 첫 관절을 30°, 둘째 관절을 60° 돌리면 손끝은 어디에 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/frame-chain",
+            "robotics/rigid-body-pose",
+            "robotics/joints-dof-count",
+            "robotics/robot-bodies",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/forward-kinematics.html"
         }
       ]
     },
@@ -31194,6 +31222,7 @@ const courseCatalog = {
     "robotics/frame-chain": "robotics",
     "robotics/angular-velocity": "robotics",
     "robotics/rotation-representations": "robotics",
+    "robotics/forward-kinematics": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
