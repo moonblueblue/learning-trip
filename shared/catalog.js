@@ -8244,14 +8244,18 @@ const courseCatalog = {
             },
             {
               "id": "72",
-              "ref": "machine-learning/seeds-repeated-runs"
+              "ref": "machine-learning/data-validation"
             },
             {
               "id": "73",
-              "ref": "machine-learning/release-and-monitor"
+              "ref": "machine-learning/seeds-repeated-runs"
             },
             {
               "id": "74",
+              "ref": "machine-learning/release-and-monitor"
+            },
+            {
+              "id": "75",
               "ref": "machine-learning/capstone-design"
             }
           ]
@@ -29591,6 +29595,24 @@ const courseCatalog = {
           "page": "machine-learning/training-data-rights.html"
         },
         {
+          "id": "data-validation",
+          "title": "데이터 검증",
+          "titleEn": "Data validation",
+          "question": "밤마다 새 기록으로 다시 학습하는 판매 모델에, 어느 날 기온 칸이 모두 비어 있거나 판매 칸에 −5 가 들어온다면, 학습 전에 무엇이 막아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/static-dynamic-training",
+            "machine-learning/demand-distribution-shift",
+            "machine-learning/explore-data",
+            "machine-learning/missing-readings",
+            "machine-learning/feature-scaling",
+            "machine-learning/categorical-encoding",
+            "programming/testing",
+            "programming/input-validation"
+          ],
+          "page": "machine-learning/data-validation.html"
+        },
+        {
           "id": "explain-decision",
           "title": "해석 가능성과 순열 특징 중요도",
           "titleEn": "Interpretability and permutation feature importance",
@@ -32686,6 +32708,7 @@ const courseCatalog = {
     "machine-learning/explain-decision": "machine-learning",
     "machine-learning/static-dynamic-training": "machine-learning",
     "machine-learning/demand-distribution-shift": "machine-learning",
+    "machine-learning/data-validation": "machine-learning",
     "machine-learning/seeds-repeated-runs": "machine-learning",
     "machine-learning/release-and-monitor": "machine-learning",
     "machine-learning/capstone-design": "machine-learning",
