@@ -7051,6 +7051,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "devops/blameless"
+            },
+            {
+              "id": "53",
+              "ref": "devops/root-causes"
             }
           ]
         },
@@ -7062,15 +7066,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/throughput"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/instability"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26041,6 +26045,21 @@ const courseCatalog = {
             "security/defense-in-depth"
           ],
           "page": "devops/blameless.html"
+        },
+        {
+          "id": "root-causes",
+          "title": "근본 원인",
+          "titleEn": "Root cause",
+          "question": "'디스크가 가득 찼다'는 원인 하나로 끝낸 포스트모템에서, 무엇을 더 물어야 같은 사고를 막을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/postmortem",
+            "devops/alerts",
+            "linux/scheduled-jobs",
+            "linux/disk-full",
+            "computer-architecture/faults"
+          ],
+          "page": "devops/root-causes.html"
         }
       ]
     },
@@ -30721,6 +30740,7 @@ const courseCatalog = {
     "devops/incident-drills": "devops",
     "devops/postmortem": "devops",
     "devops/blameless": "devops",
+    "devops/root-causes": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
