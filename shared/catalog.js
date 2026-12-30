@@ -8803,6 +8803,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "computer-vision/optical-flow"
+            },
+            {
+              "id": "37",
+              "ref": "computer-vision/video-compression"
             }
           ]
         }
@@ -31878,6 +31882,22 @@ const courseCatalog = {
             "math/least-squares"
           ],
           "page": "computer-vision/optical-flow.html"
+        },
+        {
+          "id": "video-compression",
+          "title": "움직임 보상",
+          "titleEn": "Motion compensation",
+          "question": "가로 1,920칸·세로 1,080칸 컬러 동영상을 1초에 30장씩 그대로 저장하면 1초에 몇 MB 가 들고, 이웃한 장이 거의 같다는 점을 쓰면 얼마나 줄일 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/optical-flow",
+            "computing-basics/compress",
+            "computing-basics/compress-lossless",
+            "computing-basics/units",
+            "computing-basics/networks",
+            "machine-learning/demand-distribution-shift"
+          ],
+          "page": "computer-vision/video-compression.html"
         }
       ]
     },
@@ -35376,6 +35396,7 @@ const courseCatalog = {
     "computer-vision/bounding-box": "computer-vision",
     "computer-vision/intersection-over-union": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
+    "computer-vision/video-compression": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",

@@ -1,0 +1,1793 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가로 1,920칸·세로 1,080칸 컬러 동영상을 1초에 30장씩 그대로 저장하면 1초에 몇 MB 가 들고, 이웃한 장이 거의 같다는 점을 쓰면 얼마나 줄일 수 있을까요?">
+<title>움직임 보상</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4632aca18c7df20f"></script>
+<script defer blocking="render" src="./video-compression.en.js?v=91464b68cb9ea2d4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 움직임과 동영상</p>
+    <h1>움직임 보상</h1>
+    <p>가로 1,920칸·세로 1,080칸 컬러 동영상을 1초에 30장씩 그대로 저장하면 1초에 몇 MB 가 들고, 이웃한 장이 거의 같다는 점을 쓰면 얼마나 줄일 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">두 장에서 다른 것만 담기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">두 장에서 다른 것만 담기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/video-compression.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 칸 하나는 16 × 16 덩이의 평균 밝기로 줄여 그렸다. 공이 비킨 덩이는 옆 배경 덩이를 옮겨 채웠다. 5 Mbps는 사양의 예이고 동영상마다 다르다. 덩이 무늬는 두 칸씩 평균 내고, 번짐은 이웃을 1 2 1로 섞어 셈한 예이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "가로 1,920칸·세로 1,080칸 컬러 동영상을 1초에 30장씩 그대로 저장하면 1초에 몇 MB 가 들고, 이웃한 장이 거의 같다는 점을 쓰면 얼마나 줄일 수 있을까요?",
+ "terms": [
+  {
+   "term": "움직임 벡터",
+   "meaning": "동영상 압축에서 지금 장의 칸 덩이가 앞 장의 어디에서 왔는지를 가로·세로 몇 칸으로 가리키는 벡터",
+   "step": 4
+  },
+  {
+   "term": "움직임 보상",
+   "meaning": "앞 장의 칸 덩이를 움직임 벡터만큼 옮겨 지금 장을 어림하고, 그 어림과의 차이만 담아 동영상을 줄이는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이웃한 두 장",
+   "role": "문제",
+   "title": "거의 같은 장을 다 담을까요?",
+   "body": "가로 1,920칸, 세로 1,080칸 컬러 동영상은 1초에 30장입니다. 이웃한 두 장은 공 하나만 옆으로 갔을 뿐 거의 같습니다. 그대로 담으면 1초에 얼마나 들고, 얼마나 줄일 수 있을까요?",
+   "takeaway": "앞 장과 지금 장에서 값이 다른 덩이를 찾아보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "두 장"
+    ],
+    [
+     "담는 것",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 206
+         },
+         "value": "83"
+        }
+       ]
+      ],
+      "name": "지금 장",
+      "sub": "공이 한 덩이 옆",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "1초분 파일",
+      "w": 150,
+      "rows": [
+       "1초에",
+       "? MB"
+      ]
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "waiting": true,
+      "bend": "y"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞 장과 지금 장은 덩이 여섯 개 가운데 공이 있는 두 덩이만 다르고, 1초분 파일의 크기는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로 담기",
+   "role": "해 보기",
+   "title": "1초에 약 187 MB가 듭니다",
+   "body": "칸마다 빨강, 초록, 파랑을 1바이트씩 담으면 한 장은 1,920 × 1,080 × 3 = 6,220,800바이트입니다. 30장이면 약 187 MB입니다. 1초에 보내는 백만 비트 수인 Mbps로는 약 1,493 Mbps입니다.",
+   "takeaway": "파일에 적힌 두 수가 같은 크기를 어떻게 달리 적은 것인지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "그대로 담기"
+    ],
+    [
+     "담는 것",
+     "30장"
+    ],
+    [
+     "결과",
+     "187 MB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 206
+         },
+         "value": "83"
+        }
+       ]
+      ],
+      "name": "지금 장",
+      "sub": "공이 한 덩이 옆",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "1초분 파일",
+      "w": 150,
+      "rows": [
+       "187 MB",
+       "1,493 Mbps"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "carry": {
+       "value": "앞 장",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "y"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "carry": {
+       "value": "지금 장",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "1초에 드는 크기",
+     "lines": [
+      "6,220,800바이트 × 30장",
+      "약 187 MB",
+      "× 8비트 = 1,493 Mbps"
+     ]
+    }
+   },
+   "description": "두 장이 그대로 파일로 가고, 파일에 187 MB와 1,493 Mbps가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그냥 빼기",
+   "role": "해 보기",
+   "title": "그냥 빼면 움직인 곳이 남습니다",
+   "body": "두 장이 거의 같으니 지금 장에서 앞 장을 같은 자리끼리 빼 봅니다. 가만히 있던 덩이는 0이 됩니다. 하지만 공이 떠난 자리는 30 − 80 = −50, 공이 온 자리는 83 − 30 = 53이 남습니다.",
+   "takeaway": "0이 아닌 두 덩이가 공의 어느 자리인지 짝지어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "같은 자리 빼기"
+    ],
+    [
+     "담는 것",
+     "차이"
+    ],
+    [
+     "결과",
+     "큰 차이 2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 206
+         },
+         "value": "83"
+        }
+       ]
+      ],
+      "name": "지금 장",
+      "sub": "공이 한 덩이 옆",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "red",
+         "value": "−50"
+        },
+        {
+         "colour": "orange",
+         "value": "53"
+        }
+       ]
+      ],
+      "name": "남은 차이",
+      "sub": "두 덩이가 크게 남음",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "carry": {
+       "value": "앞 장",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "y"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "carry": {
+       "value": "지금 장",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 장을 뺀 남은 차이 판이 네 덩이는 0이고, 공이 떠난 덩이는 −50, 온 덩이는 53이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "온 곳 찾기",
+   "role": "해 보기",
+   "title": "덩이마다 온 곳을 화살표로 적습니다",
+   "body": "이번에는 지금 장의 16 × 16칸 덩이마다 앞 장에서 가장 비슷한 덩이를 찾습니다. 공 덩이는 한 덩이 왼쪽에서 왔고, 공이 비킨 자리는 그 옆 배경에서 가져오면 됩니다. 어디서 왔는지를 가로와 세로 몇 칸으로 적은 화살표가 움직임 벡터입니다.",
+   "takeaway": "옮긴 앞 장의 공이 지금 장의 공과 같은 자리인지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "온 곳 찾기"
+    ],
+    [
+     "담는 것",
+     "화살표"
+    ],
+    [
+     "결과",
+     "왼쪽 1덩이"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 206
+         },
+         "value": "83"
+        }
+       ]
+      ],
+      "name": "지금 장",
+      "sub": "공이 한 덩이 옆",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        }
+       ]
+      ],
+      "name": "옮긴 앞 장",
+      "sub": "공만 옆으로",
+      "nameSide": "right",
+      "reveal": true
+     },
+     "d": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "red",
+         "value": "−50"
+        },
+        {
+         "colour": "orange",
+         "value": "53"
+        }
+       ]
+      ],
+      "name": "남은 차이",
+      "sub": "두 덩이가 크게 남음",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "왼쪽 1덩이에서",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "움직임 벡터",
+      "labelTone": "teal"
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "waiting": true
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞 장에서 움직임 벡터라고 적힌 화살표를 따라 옮긴 앞 장이 생기고, 공의 80이 한 덩이 오른쪽에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "옮긴 뒤 빼기",
+   "role": "답",
+   "title": "먼저 옮기고 빼면 거의 0입니다",
+   "body": "앞 장의 덩이를 움직임 벡터만큼 옮긴 다음 뺍니다. 공 덩이는 83 − 80 = 3만 남고 나머지는 0입니다. 화살표와 남은 차이만 담는 이 방법이 움직임 보상입니다. 0에 가까운 차이는 손실 압축으로 크게 줄어 1초에 5 Mbps면 됩니다.",
+   "takeaway": "앞 단계의 −50과 53이 얼마로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "옮긴 뒤 빼기"
+    ],
+    [
+     "담는 것",
+     "화살표와 차이"
+    ],
+    [
+     "결과",
+     "5 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        }
+       ]
+      ],
+      "name": "옮긴 앞 장",
+      "sub": "움직임 보상",
+      "nameSide": "right",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 206
+         },
+         "value": "83"
+        }
+       ]
+      ],
+      "name": "지금 장",
+      "sub": "공이 한 덩이 옆",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "3"
+        }
+       ]
+      ],
+      "name": "남은 차이",
+      "sub": "거의 0",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true,
+      "label": "움직임 벡터",
+      "labelTone": "teal"
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "carry": {
+       "value": "옮긴 앞 장",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "carry": {
+       "value": "지금 장",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "화살표와 차이만 담기",
+     "lines": [
+      "차이는 손실 압축",
+      "1,493 ÷ 5 ≈ 299",
+      "약 300분의 1"
+     ]
+    }
+   },
+   "description": "움직임 보상을 한 옮긴 앞 장과 지금 장을 빼니 남은 차이가 3 하나와 0 다섯이고, 카드에 약 300분의 1이 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "중간부터 보기",
+   "role": "사례",
+   "title": "통째로 담은 장이 드물면 오래 풉니다",
+   "body": "몇 장마다 한 장은 사진처럼 통째로 줄여 담고 I 프레임이라 부릅니다. 앞 장과의 차이만 담은 장은 P 프레임입니다. 다섯째 장부터 보려면 그 앞의 I부터 풀어야 하니, I가 자주 있으면 2장, 드물면 5장을 풉니다.",
+   "takeaway": "두 줄에서 주황 칸이 어느 글자부터 시작하는지 견주어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "중간부터 보기"
+    ],
+    [
+     "담는 것",
+     "I와 P"
+    ],
+    [
+     "결과",
+     "2장, 5장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        }
+       ]
+      ],
+      "name": "옮긴 앞 장",
+      "sub": "움직임 보상",
+      "nameSide": "right",
+      "tone": "teal"
+     },
+     "q": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "I"
+        },
+        {
+         "colour": "white",
+         "value": "P"
+        },
+        {
+         "colour": "white",
+         "value": "P"
+        },
+        {
+         "colour": "orange",
+         "value": "I"
+        },
+        {
+         "colour": "orange",
+         "value": "P"
+        }
+       ],
+       [
+        {
+         "colour": "orange",
+         "value": "I"
+        },
+        {
+         "colour": "orange",
+         "value": "P"
+        },
+        {
+         "colour": "orange",
+         "value": "P"
+        },
+        {
+         "colour": "orange",
+         "value": "P"
+        },
+        {
+         "colour": "orange",
+         "value": "P"
+        }
+       ]
+      ],
+      "name": "다섯째 장부터 보기",
+      "sub": "I 통째로 줄임, P 차이만",
+      "nameSide": "below",
+      "rowLabels": [
+       "자주",
+       "드물게"
+      ]
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "풀어야 할 주황 장",
+      "w": 150,
+      "rows": [
+       "I가 자주: 2장",
+       "I가 드물게: 5장"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true,
+      "label": "움직임 벡터",
+      "labelTone": "teal"
+     },
+     "qk": {
+      "from": "q",
+      "to": "k",
+      "carry": {
+       "value": "주황 칸",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "윗줄은 넷째 I부터 주황 두 칸, 아랫줄은 첫째 I부터 주황 다섯 칸이고, 풀어야 할 장은 2장과 5장이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비전 모델에 넣기",
+   "role": "사례",
+   "title": "압축한 사진은 모델에게 낯섭니다",
+   "body": "많이 줄인 동영상을 풀면 또렷하던 밝은 칸이 덩이 무늬로 뭉치거나 옆으로 번집니다. 찍은 그대로의 사진으로 학습한 비전 모델에는 처음 보는 입력입니다. 학습할 때와 쓸 때의 사진이 달라지는 분포 변화라, 틀리는 일이 늘 수 있습니다.",
+   "takeaway": "첫 줄의 밝은 칸 100이 아래 두 줄에서 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "비전 모델에 넣기"
+    ],
+    [
+     "담는 것",
+     "덩이와 번짐"
+    ],
+    [
+     "결과",
+     "분포 변화"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        }
+       ]
+      ],
+      "name": "옮긴 앞 장",
+      "sub": "움직임 보상",
+      "nameSide": "right",
+      "tone": "teal"
+     },
+     "h": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 80
+         },
+         "value": "20"
+        },
+        {
+         "colour": {
+          "gray": 80
+         },
+         "value": "20"
+        },
+        {
+         "colour": {
+          "gray": 240
+         },
+         "value": "100"
+        },
+        {
+         "colour": {
+          "gray": 80
+         },
+         "value": "20"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 80
+         },
+         "value": "20"
+        },
+        {
+         "colour": {
+          "gray": 80
+         },
+         "value": "20"
+        },
+        {
+         "colour": {
+          "gray": 160
+         },
+         "value": "60"
+        },
+        {
+         "colour": {
+          "gray": 160
+         },
+         "value": "60"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 80
+         },
+         "value": "20"
+        },
+        {
+         "colour": {
+          "gray": 120
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 160
+         },
+         "value": "60"
+        },
+        {
+         "colour": {
+          "gray": 120
+         },
+         "value": "40"
+        }
+       ]
+      ],
+      "name": "같은 사진 세 벌",
+      "sub": "첫 줄로 학습, 아래 줄로 씀",
+      "nameSide": "below",
+      "rowLabels": [
+       "찍은 대로",
+       "덩이 무늬",
+       "번짐"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "chip",
+      "size": "part",
+      "name": "비전 모델",
+      "sub": "낯선 입력",
+      "nameSide": "below",
+      "nameShift": 4
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "reference": true,
+      "label": "움직임 벡터",
+      "labelTone": "teal"
+     },
+     "hm": {
+      "from": "h",
+      "to": "m",
+      "carry": {
+       "value": "푼 사진",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학습에 쓴 첫 줄은 밝은 칸 하나가 100이고, 압축을 푼 아래 줄은 60, 60의 덩이 무늬와 40, 60, 40의 번짐이 되어 비전 모델에 낯선 입력으로 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 두 장",
+   "role": "정리",
+   "title": "옮긴 뒤 남은 것만 담습니다",
+   "body": "이웃한 장은 거의 같으니 다시 담지 않습니다. 덩이가 어디서 왔는지는 움직임 벡터로, 옮긴 뒤에도 다른 것은 작은 차이로 담는 것이 움직임 보상입니다. 187 MB이던 1초가 약 300분의 1이 되고, 그 대신 중간부터 보기와 화질을 조금 내줍니다.",
+   "takeaway": "움직임 벡터를 따라 옮긴 공과 남은 차이를 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "옮긴 뒤 빼기"
+    ],
+    [
+     "담는 것",
+     "화살표와 차이"
+    ],
+    [
+     "결과",
+     "5 Mbps"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ]
+      ],
+      "name": "앞 장",
+      "sub": "한 칸 = 16 × 16 덩이",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "80"
+        }
+       ]
+      ],
+      "name": "옮긴 앞 장",
+      "sub": "움직임 보상",
+      "nameSide": "right",
+      "tone": "teal"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 100
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 206
+         },
+         "value": "83"
+        }
+       ]
+      ],
+      "name": "지금 장",
+      "sub": "공이 한 덩이 옆",
+      "nameSide": "below"
+     },
+     "d": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "white",
+         "value": "0"
+        },
+        {
+         "colour": "green",
+         "value": "3"
+        }
+       ]
+      ],
+      "name": "남은 차이",
+      "sub": "5 Mbps면 담김",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "왼쪽 1덩이에서",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "움직임 벡터",
+      "labelTone": "teal"
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "carry": {
+       "value": "옮긴 앞 장",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true
+     }
+    },
+    "memo": "1,493 Mbps → 5 Mbps"
+   },
+   "description": "앞 장이 움직임 벡터를 따라 옮겨진 뒤 남은 차이가 거의 0이 되고, 1초의 크기가 1,493에서 5 Mbps가 된다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-18, -19.7], "b": [0, -14], "q": [3.5, -14], "h": [0, -14], "p": [-18, 0], "d": [0, 0], "k": [3.5, 0], "m": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
