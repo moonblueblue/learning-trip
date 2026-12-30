@@ -8640,6 +8640,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "robotics/jacobian"
+            },
+            {
+              "id": "20",
+              "ref": "robotics/singular-configurations"
             }
           ]
         },
@@ -8651,31 +8655,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "robotics/friction"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "robotics/path-time-scaling"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "robotics/trapezoidal-profile"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "robotics/via-points"
             }
           ]
@@ -8688,7 +8692,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "robotics/motion-planning-problem"
             }
           ]
@@ -30410,6 +30414,22 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/jacobian.html"
+        },
+        {
+          "id": "singular-configurations",
+          "title": "특이 형상",
+          "titleEn": "Singular configuration",
+          "question": "팔을 쭉 뻗은 형상에 가까울수록, 손끝을 x 쪽(앞쪽)으로 0.1 m/s 로 밀려면 관절을 얼마나 빨리 돌려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/jacobian",
+            "robotics/workspace-redundancy",
+            "robotics/inverse-kinematics",
+            "robotics/configuration-dof",
+            "math/basis-dimension",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/singular-configurations.html"
         }
       ]
     },
@@ -32111,6 +32131,7 @@ const courseCatalog = {
     "robotics/numerical-inverse-kinematics": "robotics",
     "robotics/open-closed-chains": "robotics",
     "robotics/jacobian": "robotics",
+    "robotics/singular-configurations": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
