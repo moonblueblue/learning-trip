@@ -8987,6 +8987,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "reinforcement-learning/maximization-bias-double"
+            },
+            {
+              "id": "31",
+              "ref": "reinforcement-learning/n-step-td"
             }
           ]
         },
@@ -8998,7 +9002,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9011,15 +9015,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32181,6 +32185,21 @@ const courseCatalog = {
             "math/expectation"
           ],
           "page": "reinforcement-learning/maximization-bias-double.html"
+        },
+        {
+          "id": "n-step-td",
+          "title": "n단계 수익",
+          "titleEn": "n-step return",
+          "question": "한 걸음 뒤의 추정값으로 고치는 시간차 학습과 에피소드 끝까지 기다리는 몬테카를로 방법 사이에, 세 걸음 뒤의 추정값으로 고치는 방법을 두면 더 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/td-mc-dp-compare",
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/reward-discount-return",
+            "reinforcement-learning/episodes-returns"
+          ],
+          "page": "reinforcement-learning/n-step-td.html"
         }
       ]
     },
@@ -34663,6 +34682,7 @@ const courseCatalog = {
     "reinforcement-learning/td-mc-dp-compare": "reinforcement-learning",
     "reinforcement-learning/sarsa-q-learning": "reinforcement-learning",
     "reinforcement-learning/maximization-bias-double": "reinforcement-learning",
+    "reinforcement-learning/n-step-td": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
