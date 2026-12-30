@@ -8809,6 +8809,19 @@ const courseCatalog = {
               "ref": "computer-vision/video-compression"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "3D 비전과 생성",
+          "titleEn": "3D & editing",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "computer-vision/stereo-depth-cues"
+            }
+          ]
         }
       ]
     },
@@ -9177,6 +9190,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "reinforcement-learning/dyna-planning"
+            },
+            {
+              "id": "36",
+              "ref": "reinforcement-learning/wrong-model"
             }
           ]
         },
@@ -9188,11 +9205,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/why-function-approximation"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/semi-gradient-features"
             }
           ]
@@ -9205,7 +9222,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9218,15 +9235,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -31884,6 +31901,19 @@ const courseCatalog = {
           "page": "computer-vision/optical-flow.html"
         },
         {
+          "id": "stereo-depth-cues",
+          "title": "양안 시차",
+          "titleEn": "Disparity",
+          "question": "12 cm 떨어져 나란히 놓인 두 카메라로 찍은 사진에서 컵이 왼쪽 사진과 오른쪽 사진 사이에 가로로 42칸 어긋나 있다면, 컵은 얼마나 멀리 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/pinhole-focal-length",
+            "computer-vision/calibration-distortion",
+            "computer-vision/descriptors-correspondences"
+          ],
+          "page": "computer-vision/stereo-depth-cues.html"
+        },
+        {
           "id": "video-compression",
           "title": "움직임 보상",
           "titleEn": "Motion compensation",
@@ -32943,6 +32973,20 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "reinforcement-learning/dyna-planning.html"
+        },
+        {
+          "id": "wrong-model",
+          "title": "틀린 모델",
+          "titleEn": "Wrong models",
+          "question": "미로를 익힌 뒤 벽 한쪽이 열려 지름길이 새로 생겼는데 모델은 옛 미로를 그대로 들고 있다면, 로봇은 지름길을 찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/dyna-planning",
+            "reinforcement-learning/model-based-model-free",
+            "reinforcement-learning/optimism-ucb",
+            "reinforcement-learning/explore-exploit"
+          ],
+          "page": "reinforcement-learning/wrong-model.html"
         }
       ]
     },
@@ -35397,6 +35441,7 @@ const courseCatalog = {
     "computer-vision/intersection-over-union": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
+    "computer-vision/stereo-depth-cues": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
@@ -35459,6 +35504,7 @@ const courseCatalog = {
     "reinforcement-learning/eligibility-traces": "reinforcement-learning",
     "reinforcement-learning/model-based-model-free": "reinforcement-learning",
     "reinforcement-learning/dyna-planning": "reinforcement-learning",
+    "reinforcement-learning/wrong-model": "reinforcement-learning",
     "reinforcement-learning/why-function-approximation": "reinforcement-learning",
     "reinforcement-learning/semi-gradient-features": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
