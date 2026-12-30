@@ -8524,6 +8524,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "robotics/path-time-scaling"
+            },
+            {
+              "id": "23",
+              "ref": "robotics/trapezoidal-profile"
             }
           ]
         }
@@ -29824,6 +29828,19 @@ const courseCatalog = {
             "reinforcement-learning/policy-trajectory"
           ],
           "page": "robotics/path-time-scaling.html"
+        },
+        {
+          "id": "trapezoidal-profile",
+          "title": "사다리꼴 속도 윤곽",
+          "titleEn": "Trapezoidal velocity profile",
+          "question": "최고 속도 0.5 m/s, 가속도 한계 1 m/s² 인 팔이 1 m 를 가장 빨리 가려면 몇 초가 걸리고, 0.2 m 라면 몇 초일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/path-time-scaling",
+            "robotics/mass-acceleration",
+            "robotics/motors-gears"
+          ],
+          "page": "robotics/trapezoidal-profile.html"
         }
       ]
     },
@@ -31491,6 +31508,7 @@ const courseCatalog = {
     "robotics/equations-of-motion": "robotics",
     "robotics/friction": "robotics",
     "robotics/path-time-scaling": "robotics",
+    "robotics/trapezoidal-profile": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems"
