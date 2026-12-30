@@ -6813,6 +6813,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "kubernetes/drain-disruptions"
+            },
+            {
+              "id": "70",
+              "ref": "kubernetes/upgrades"
             }
           ]
         }
@@ -25975,6 +25979,22 @@ const courseCatalog = {
             "parallel-distributed/unreliable-network"
           ],
           "page": "kubernetes/drain-disruptions.html"
+        },
+        {
+          "id": "upgrades",
+          "title": "클러스터의 판을 올리는 차례",
+          "titleEn": "The order of upgrading a cluster",
+          "question": "클러스터를 1.36 에서 1.37 로 올릴 때 API 서버·kubelet·kubectl 을 어떤 차례로 올려야 하고, 1.38 로 바로 건너뛰면 왜 안 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/drain-disruptions",
+            "kubernetes/cluster-parts",
+            "kubernetes/kubectl-apply",
+            "software-engineering/compatibility-versioning",
+            "software-engineering/migration",
+            "security/certificates"
+          ],
+          "page": "kubernetes/upgrades.html"
         }
       ]
     },
@@ -32809,6 +32829,7 @@ const courseCatalog = {
     "kubernetes/troubleshoot-502": "kubernetes",
     "kubernetes/troubleshoot-nodes": "kubernetes",
     "kubernetes/drain-disruptions": "kubernetes",
+    "kubernetes/upgrades": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
