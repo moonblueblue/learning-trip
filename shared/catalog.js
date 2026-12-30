@@ -8456,14 +8456,18 @@ const courseCatalog = {
             },
             {
               "id": "22",
-              "ref": "deep-learning/dropout"
+              "ref": "deep-learning/weight-decay"
             },
             {
               "id": "23",
-              "ref": "deep-learning/data-augmentation"
+              "ref": "deep-learning/dropout"
             },
             {
               "id": "24",
+              "ref": "deep-learning/data-augmentation"
+            },
+            {
+              "id": "25",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8476,7 +8480,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8489,32 +8493,45 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/learned-filters"
+            }
+          ]
+        },
+        {
+          "id": "07",
+          "title": "순환 신경망",
+          "titleEn": "RNNs",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "34",
+              "ref": "deep-learning/sequence-models"
             }
           ]
         }
@@ -30821,6 +30838,21 @@ const courseCatalog = {
           "page": "deep-learning/embedding-space.html"
         },
         {
+          "id": "sequence-models",
+          "title": "순서열 모델",
+          "titleEn": "Sequence model",
+          "question": "휴대폰 자판이 '오늘 저녁에' 다음 낱말을 미리 보여 주려면, 길이가 제각각인 앞 낱말들을 어떻게 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/embedding-layer",
+            "math/conditional",
+            "machine-learning/lag-rolling-features",
+            "machine-learning/smoothing-arima",
+            "machine-learning/time-series-patterns"
+          ],
+          "page": "deep-learning/sequence-models.html"
+        },
+        {
           "id": "vanishing-exploding",
           "title": "기울기 소실과 폭주",
           "titleEn": "Vanishing and exploding gradients",
@@ -30835,6 +30867,19 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "deep-learning/vanishing-exploding.html"
+        },
+        {
+          "id": "weight-decay",
+          "title": "가중치 감쇠",
+          "titleEn": "Weight decay",
+          "question": "머신러닝의 L2 정칙화를 신경망 학습에 쓰면 걸음마다 가중치에 무슨 일이 생기고, Adam 과 함께 쓰면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/adam",
+            "machine-learning/l2-regularization",
+            "machine-learning/gradient-descent"
+          ],
+          "page": "deep-learning/weight-decay.html"
         }
       ]
     },
@@ -34156,6 +34201,7 @@ const courseCatalog = {
     "deep-learning/lr-schedule": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/vanishing-exploding": "deep-learning",
+    "deep-learning/weight-decay": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
     "deep-learning/adversarial-examples": "deep-learning",
@@ -34167,6 +34213,7 @@ const courseCatalog = {
     "deep-learning/padding-stride": "deep-learning",
     "deep-learning/pooling-receptive-field": "deep-learning",
     "deep-learning/learned-filters": "deep-learning",
+    "deep-learning/sequence-models": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
