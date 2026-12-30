@@ -8229,6 +8229,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "machine-learning/demand-distribution-shift"
+            },
+            {
+              "id": "71",
+              "ref": "machine-learning/seeds-repeated-runs"
             }
           ]
         }
@@ -29538,6 +29542,22 @@ const courseCatalog = {
             "math/center"
           ],
           "page": "machine-learning/rolling-origin-validation.html"
+        },
+        {
+          "id": "seeds-repeated-runs",
+          "title": "난수 시드와 반복 실험",
+          "titleEn": "Random seeds and repeated runs",
+          "question": "같은 코드와 같은 데이터로 두 번 학습했는데 검증 세트 정확도가 91.4% 와 90.2% 로 다르다면, 새 모델이 91.0% 에서 91.5% 로 나아졌다는 결과를 믿어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/random",
+            "machine-learning/minibatch-epoch",
+            "machine-learning/hyperparameters",
+            "machine-learning/validation-set",
+            "machine-learning/accuracy-precision-recall",
+            "math/variance"
+          ],
+          "page": "machine-learning/seeds-repeated-runs.html"
         }
       ]
     },
@@ -32441,6 +32461,7 @@ const courseCatalog = {
     "machine-learning/explain-decision": "machine-learning",
     "machine-learning/static-dynamic-training": "machine-learning",
     "machine-learning/demand-distribution-shift": "machine-learning",
+    "machine-learning/seeds-repeated-runs": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",

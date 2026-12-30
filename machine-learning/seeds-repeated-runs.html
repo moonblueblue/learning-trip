@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 코드와 같은 데이터로 두 번 학습했는데 검증 세트 정확도가 91.4% 와 90.2% 로 다르다면, 새 모델이 91.0% 에서 91.5% 로 나아졌다는 결과를 믿어도 될까요?">
+<title>난수 시드와 반복 실험</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7ea47713055a14a1"></script>
+<script defer blocking="render" src="./seeds-repeated-runs.en.js?v=b722d34afe232ca3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 운영 중인 머신러닝</p>
+    <h1>난수 시드와 반복 실험</h1>
+    <p>같은 코드와 같은 데이터로 두 번 학습했는데 검증 세트 정확도가 91.4% 와 90.2% 로 다르다면, 새 모델이 91.0% 에서 91.5% 로 나아졌다는 결과를 믿어도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 실험 다시 하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 실험 다시 하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/seeds-repeated-runs.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 가상 검증 자료를 씁니다. ±는 다섯 정확도의 표준편차를 소수 첫째 자리까지 반올림한 값입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "같은 코드와 같은 데이터로 두 번 학습했는데 검증 세트 정확도가 91.4% 와 90.2% 로 다르다면, 새 모델이 91.0% 에서 91.5% 로 나아졌다는 결과를 믿어도 될까요?",
+ "terms": [
+  {
+   "term": "난수 시드",
+   "meaning": "난수를 만드는 계산의 출발값",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번 학습",
+   "role": "문제",
+   "title": "같은 코드인데 정확도가 달라집니다",
+   "body": "불만 글을 찾는 모델을 같은 코드와 같은 자료로 두 번 학습했습니다. 검증 글 1,000건 중 처음에는 914건, 다음에는 902건을 맞혔습니다. 이 정도로 흔들리는데 새 모델이 0.5%포인트 앞서면 개선이라고 할 수 있을까요?",
+   "takeaway": "1번과 2번에서 점의 높이가 얼마나 다른지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 모델"
+    ],
+    [
+     "계산·조건",
+     "91.4−90.2"
+    ],
+    [
+     "결과",
+     "1.2%p 차이"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "실험 기록",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "같은 코드·자료",
+       "검증 글 1000건",
+       "1번 914건 정답",
+       "2번 902건 정답"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "두 번 91.4와 90.2",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 모델의 두 결과가 1.2%포인트 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "출발값",
+   "role": "해 보기",
+   "title": "난수의 출발값을 기록합니다",
+   "body": "난수를 만드는 계산의 출발값을 난수 시드라고 합니다. 처음 가중치를 뽑거나 미니배치 차례를 섞거나 자료를 나눌 때 난수를 씁니다. 여기서는 자료를 나눈 결과는 고정하고 학습에 쓰는 출발값만 바꿉니다.",
+   "takeaway": "고정한 자료 나누기와 바뀔 수 있는 두 항목을 찾아보세요.",
+   "chips": [
+    [
+     "대상",
+     "난수 만들기"
+    ],
+    [
+     "계산·조건",
+     "출발값"
+    ],
+    [
+     "결과",
+     "난수 시드"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "난수의 출발값",
+       "처음 가중치",
+       "미니배치 차례",
+       "자료 나누기",
+       "이번 분할은 고정"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "두 번 91.4와 90.2",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시드가 달라지면 처음 가중치와 미니배치 차례가 달라질 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 값",
+   "role": "해 보기",
+   "title": "첫 결과를 다시 얻어 봅니다",
+   "body": "첫 학습의 시드는 11이고 둘째는 22입니다. 같은 환경에서 모든 난수의 출발값과 계산 순서까지 같게 맞추면 첫 실행을 다시 만들 수 있습니다. 11로 다시 얻은 91.4%는 독립된 새 실험으로 세지 않습니다.",
+   "takeaway": "시드 11을 다시 쓴 결과는 1번 점과 같은 자리입니다.",
+   "chips": [
+    [
+     "대상",
+     "시드 11"
+    ],
+    [
+     "계산·조건",
+     "환경·순서 고정"
+    ],
+    [
+     "결과",
+     "91.4% 재현"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "같은 환경·계산 순서",
+       "1번 11 → 91.4%",
+       "2번 22 → 90.2%",
+       "↺ 11 → 91.4%",
+       "새 실험에서 제외"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "두 번 91.4와 90.2",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 결과의 재현과 다른 출발값에서의 비교는 목적이 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다섯 번",
+   "role": "해 보기",
+   "title": "서로 다른 다섯 출발값을 씁니다",
+   "body": "실험 1번부터 5번까지 시드 11, 22, 33, 44, 55를 씁니다. 현재 모델의 검증 정확도는 차례로 91.4%, 90.2%, 91.8%, 90.4%, 91.2%입니다. 잘 나온 한 번만 고르지 않고 다섯 값을 모두 남깁니다.",
+   "takeaway": "세 점이 더 생겨 서로 다른 실험 번호가 다섯 개가 됩니다.",
+   "chips": [
+    [
+     "대상",
+     "시드 다섯"
+    ],
+    [
+     "계산·조건",
+     "11·22·33·44·55"
+    ],
+    [
+     "결과",
+     "현재 5회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "같은 환경·계산 순서",
+       "1번 11 → 91.4%",
+       "2번 22 → 90.2%",
+       "↺ 11 → 91.4%",
+       "새 실험에서 제외"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "현재 91.0 ± 0.6%",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ],
+          [
+           3,
+           91.8
+          ],
+          [
+           4,
+           90.4
+          ],
+          [
+           5,
+           91.2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 모델도 출발값에 따라 90.2%에서 91.8%까지 달라진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균과 표준편차",
+   "role": "해 보기",
+   "title": "한가운데와 흩어진 정도를 함께 읽습니다",
+   "body": "다섯 정확도의 합 455를 5로 나누면 평균은 91.0%입니다. 각 값에서 91을 빼고 제곱해 더하면 1.84입니다. 이 다섯 값 자체의 표준편차는 1.84를 5로 나눈 뒤 제곱근을 구해 약 0.6%포인트입니다.",
+   "takeaway": "± 뒤의 수는 다섯 결과의 표준편차입니다.",
+   "chips": [
+    [
+     "대상",
+     "현재 5회"
+    ],
+    [
+     "계산·조건",
+     "455÷5"
+    ],
+    [
+     "결과",
+     "평균 91.0%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "11·22·33·44·55",
+       "평균 455÷5 = 91",
+       "제곱합 1.84",
+       "√(1.84÷5) ≈ 0.6",
+       "현재 91.0 ± 0.6%"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "현재 91.0 ± 0.6%",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ],
+          [
+           3,
+           91.8
+          ],
+          [
+           4,
+           90.4
+          ],
+          [
+           5,
+           91.2
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "현재 모델의 평균과 표준편차는 91.0 ± 0.6%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 모델",
+   "role": "해 보기",
+   "title": "새 모델에도 같은 다섯 시드를 씁니다",
+   "body": "검증 자료는 그대로 두고 새 모델을 같은 시드 다섯 개로 학습합니다. 정확도는 92.0%, 91.6%, 90.9%, 91.2%, 91.8%입니다. 평균은 91.5%이고 편차의 제곱합 0.80을 5로 나눈 뒤 제곱근을 구하면 0.4%포인트입니다.",
+   "takeaway": "같은 번호에서 원과 마름모를 한 쌍으로 보세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 시드"
+    ],
+    [
+     "계산·조건",
+     "새 모델 5회"
+    ],
+    [
+     "결과",
+     "91.5 ± 0.4%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "11·22·33·44·55",
+       "평균 455÷5 = 91",
+       "제곱합 1.84",
+       "√(1.84÷5) ≈ 0.6",
+       "현재 91.0 ± 0.6%"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "새 모델 91.5 ± 0.4%",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ],
+          [
+           3,
+           91.8
+          ],
+          [
+           4,
+           90.4
+          ],
+          [
+           5,
+           91.2
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "mark": "diamond",
+         "tone": "amber",
+         "name": "새 모델",
+         "points": [
+          [
+           1,
+           92.0
+          ],
+          [
+           2,
+           91.6
+          ],
+          [
+           3,
+           90.9
+          ],
+          [
+           4,
+           91.2
+          ],
+          [
+           5,
+           91.8
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "새 모델의 검증 정확도는 91.5 ± 0.4%다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차이 판단",
+   "role": "답",
+   "title": "평균이 높아도 개선을 단정하기 어렵습니다",
+   "body": "평균 차이 0.5%포인트는 각 모델의 표준편차 0.6과 0.4%포인트와 비슷합니다. 3번에서는 새 모델이 오히려 낮습니다. 이 다섯 번만으로 새 모델이 꾸준히 낫다고 단정하기 어렵습니다. 표준편차와의 비교는 주의 신호입니다.",
+   "takeaway": "3번과 5번에서 마름모와 원의 높이를 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "평균 차이"
+    ],
+    [
+     "계산·조건",
+     "91.5−91.0"
+    ],
+    [
+     "결과",
+     "판단 보류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "각각 다섯 번",
+       "현재 91.0 ± 0.6%",
+       "새 모델 91.5 ± 0.4%",
+       "평균 차이 0.5%p",
+       "흩어짐과 비슷함"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "새 모델 91.5 ± 0.4%",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ],
+          [
+           3,
+           91.8
+          ],
+          [
+           4,
+           90.4
+          ],
+          [
+           5,
+           91.2
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "mark": "diamond",
+         "tone": "amber",
+         "name": "새 모델",
+         "points": [
+          [
+           1,
+           92.0
+          ],
+          [
+           2,
+           91.6
+          ],
+          [
+           3,
+           90.9
+          ],
+          [
+           4,
+           91.2
+          ],
+          [
+           5,
+           91.8
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "평균 차이가 실행마다 생기는 흔들림과 비슷해 개선 판단을 보류한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재현 기록",
+   "role": "사례",
+   "title": "시드만 적어서는 부족합니다",
+   "body": "같은 시드라도 데이터가 달라지면 같은 순서로 뽑은 글이 달라집니다. 데이터와 분할, 코드, 하이퍼파라미터 설정의 판을 시드와 함께 기록합니다. 실행 환경과 계산 순서도 남겨 다른 사람이 같은 실험을 되짚게 합니다.",
+   "takeaway": "현재 모델의 1번 실험을 다시 만들 때 필요한 기록을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "현재 1번"
+    ],
+    [
+     "계산·조건",
+     "시드와 판"
+    ],
+    [
+     "결과",
+     "재현 준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "현재 1번 · 시드 11",
+       "데이터·분할 판 3",
+       "코드 판 7",
+       "하이퍼파라미터 판 2",
+       "환경과 순서 기록"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "새 모델 91.5 ± 0.4%",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ],
+          [
+           3,
+           91.8
+          ],
+          [
+           4,
+           90.4
+          ],
+          [
+           5,
+           91.2
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "mark": "diamond",
+         "tone": "amber",
+         "name": "새 모델",
+         "points": [
+          [
+           1,
+           92.0
+          ],
+          [
+           2,
+           91.6
+          ],
+          [
+           3,
+           90.9
+          ],
+          [
+           4,
+           91.2
+          ],
+          [
+           5,
+           91.8
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시드와 데이터·코드·하이퍼파라미터의 판을 함께 남긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재현과 비교",
+   "role": "정리",
+   "title": "다시 만들 때와 비교할 때를 구분합니다",
+   "body": "한 번의 결과를 재현할 때는 기록한 판과 환경, 시드를 맞춥니다. 새 모델을 비교할 때는 여러 시드로 두 모델을 각각 돌립니다. 이번에는 평균 차이가 흔들림과 비슷해 더 많은 실행에서 같은 경향이 이어지는지 확인합니다.",
+   "takeaway": "다섯 쌍을 모두 보고 한 번만 비교했을 때와 판단이 달라지는지 생각하세요.",
+   "chips": [
+    [
+     "대상",
+     "재현은 고정"
+    ],
+    [
+     "계산·조건",
+     "비교는 반복"
+    ],
+    [
+     "결과",
+     "개선 미확정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "난수 시드",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "재현은 같은 시드",
+       "판과 환경 고정",
+       "비교는 다섯 시드",
+       "평균과 표준편차",
+       "개선 판단 보류"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "검증 정확도",
+      "nameSide": "below",
+      "w": 350,
+      "h": 230,
+      "plot": {
+       "title": "새 모델 91.5 ± 0.4%",
+       "legend": "near",
+       "x": {
+        "min": 0.5,
+        "max": 5.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "zero": false,
+        "name": "실험 번호"
+       },
+       "y": {
+        "min": 89.8,
+        "max": 92.4,
+        "ticks": [
+         90,
+         91,
+         92
+        ],
+        "zero": false,
+        "name": "정확도 %"
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "mark": "round",
+         "tone": "sky",
+         "name": "현재",
+         "points": [
+          [
+           1,
+           91.4
+          ],
+          [
+           2,
+           90.2
+          ],
+          [
+           3,
+           91.8
+          ],
+          [
+           4,
+           90.4
+          ],
+          [
+           5,
+           91.2
+          ]
+         ]
+        },
+        {
+         "kind": "dots",
+         "mark": "diamond",
+         "tone": "amber",
+         "name": "새 모델",
+         "points": [
+          [
+           1,
+           92.0
+          ],
+          [
+           2,
+           91.6
+          ],
+          [
+           3,
+           90.9
+          ],
+          [
+           4,
+           91.2
+          ],
+          [
+           5,
+           91.8
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시드를 고정해 재현하고 여러 시드의 평균과 표준편차로 비교한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 23]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.73});
+</script>
+</body>
+</html>
