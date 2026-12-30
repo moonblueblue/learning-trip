@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="왼쪽 세 줄은 밝고(1) 오른쪽 한 줄은 어두운(0) 4 × 4 그림 위로, 세 줄 모두 [1 0 −1] 인 3 × 3 창을 한 칸씩 옮기며 겹친 칸끼리 곱해 더하면 결과 판에는 무엇이 나타날까요?">
+<title>합성곱</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5d088de16e9454c5"></script>
+<script defer blocking="render" src="./convolution.en.js?v=a047b94851d9e022"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그림 속 무늬 찾기</p>
+    <h1>합성곱</h1>
+    <p>왼쪽 세 줄은 밝고(1) 오른쪽 한 줄은 어두운(0) 4 × 4 그림 위로, 세 줄 모두 [1 0 −1] 인 3 × 3 창을 한 칸씩 옮기며 겹친 칸끼리 곱해 더하면 결과 판에는 무엇이 나타날까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">밝기가 달라지는 곳</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">밝기가 달라지는 곳</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/convolution.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 네 자리를 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "왼쪽 세 줄은 밝고(1) 오른쪽 한 줄은 어두운(0) 4 × 4 그림 위로, 세 줄 모두 [1 0 −1] 인 3 × 3 창을 한 칸씩 옮기며 겹친 칸끼리 곱해 더하면 결과 판에는 무엇이 나타날까요?",
+ "terms": [
+  {
+   "term": "합성곱 필터",
+   "meaning": "작은 가중치 판",
+   "step": 2
+  },
+  {
+   "term": "특징 맵",
+   "meaning": "자리마다 계산한 결과 판",
+   "step": 3
+  },
+  {
+   "term": "합성곱",
+   "meaning": "판을 옮기며 곱해 더하는 연산",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "픽셀",
+   "role": "문제",
+   "title": "밝기가 바뀌는 곳을 찾을까요?",
+   "body": "왼쪽 세 열은 밝고 맨 오른쪽 열은 어둡습니다. 작은 창은 세 줄 모두 왼쪽부터 1, 0, −1입니다. 창을 한 칸씩 옮기며 겹친 칸끼리 곱해 더하면 어디에서 큰 값이 나올까요?",
+   "takeaway": "창 양끝의 부호를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "픽셀"
+    ],
+    [
+     "조건",
+     "4 × 4"
+    ],
+    [
+     "확인",
+     "창의 결과는?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "창",
+      "sub": "3 × 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "white"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "밝은 세 열 옆에 어두운 한 열이 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합성곱 필터",
+   "role": "해 보기",
+   "title": "왼쪽 위에서는 서로 지워집니다",
+   "body": "창을 그림 왼쪽 위에 놓습니다. 한 줄에서 왼쪽의 밝은 값 1을 더하고 오른쪽의 밝은 값 1을 뺍니다. 가운데는 0을 곱합니다. 세 줄 모두 0입니다. 이런 작은 가중치 판을 합성곱 필터라고 합니다.",
+   "takeaway": "살구색은 더하고 파랑은 빼세요.",
+   "chips": [
+    [
+     "대상",
+     "합성곱 필터"
+    ],
+    [
+     "조건",
+     "왼쪽 위 1 − 1"
+    ],
+    [
+     "확인",
+     "0 + 0 + 0 = 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "세로 가장자리",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위의 합은 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "특징 맵",
+   "role": "해 보기",
+   "title": "오른쪽에서만 3이 나옵니다",
+   "body": "오른쪽으로 한 칸 가면 각 줄에서 밝은 1을 더하고 어두운 0을 뺍니다. 세 줄을 더해 3입니다. 아래 두 자리도 왼쪽은 0이고 오른쪽은 3입니다. 자리별 결과를 모은 판이 특징 맵입니다.",
+   "takeaway": "두 줄의 주황 칸 위치를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "특징 맵"
+    ],
+    [
+     "조건",
+     "오른쪽 1 − 0"
+    ],
+    [
+     "확인",
+     "1 + 1 + 1 = 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "세로 가장자리",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "세로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 줄 모두 0과 3이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합성곱",
+   "role": "답",
+   "title": "한 판을 옮기며 곱해 더합니다",
+   "body": "작은 가중치 판을 옮기며 겹친 값끼리 곱해 더하는 연산을 합성곱이라고 합니다. 이 예에서는 밝은 쪽에서 어두운 쪽으로 바뀌는 세로 가장자리를 지날 때만 3이 나옵니다.",
+   "takeaway": "네 자리 중 어디가 밝기 차이를 담는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "합성곱"
+    ],
+    [
+     "조건",
+     "네 자리 곱해 더함"
+    ],
+    [
+     "확인",
+     "세로 경계 3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "세로 가장자리",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "세로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "합성곱",
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세로 가장자리에서만 3이 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가로 무늬",
+   "role": "사례",
+   "title": "판마다 찾는 무늬가 다릅니다",
+   "body": "이번에는 위에서 아래로 밝기가 바뀌는 곳도 찾습니다. 그림은 위아래가 같아 두 번째 판의 결과는 모두 0입니다. 가중치 판 하나가 무늬 하나를 맡아 결과 판도 한 장씩 나옵니다. 점을 찾는 판을 더하면 결과도 한 장 더 생깁니다.",
+   "takeaway": "앞의 특징 맵과 3의 개수를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "가로 무늬"
+    ],
+    [
+     "조건",
+     "둘째 필터"
+    ],
+    [
+     "확인",
+     "둘째 특징 맵"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "가로 가장자리",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "가로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "합성곱",
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "0",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세로는 3이 둘이고 가로는 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점 찾기",
+   "role": "사례",
+   "title": "가운데만 밝으면 어떻게 될까요?",
+   "body": "가운데는 더하고 둘레 여덟 칸은 뺍니다. 가운데만 밝은 점이라면 1이 나옵니다. 여기서는 왼쪽의 밝은 이웃이 여덟이라 1에서 8을 뺍니다. 오른쪽은 다섯이라 1에서 5를 뺍니다. 어느 쪽도 홀로 밝은 점이 아닙니다.",
+   "takeaway": "가운데 살구색 한 칸을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "점 찾기"
+    ],
+    [
+     "조건",
+     "셋째 필터"
+    ],
+    [
+     "확인",
+     "1 − 8, 1 − 5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "밝은 점",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "점",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "−7",
+         "colour": "silver"
+        },
+        {
+         "value": "−4",
+         "colour": "silver"
+        }
+       ],
+       [
+        {
+         "value": "−7",
+         "colour": "silver"
+        },
+        {
+         "value": "−4",
+         "colour": "silver"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "합성곱",
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "−4",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "점의 결과 판은 모두 음수다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뒤집기",
+   "role": "사례",
+   "title": "수학에서는 판을 뒤집습니다",
+   "body": "수학의 합성곱은 판의 위아래와 좌우를 뒤집어 씁니다. 딥러닝은 보통 그대로 씁니다. 같은 수를 고정하면 답이 달라집니다. 하지만 사람이 수를 지정하지 않고 학습으로 정하므로 반대 방향의 판을 배우면 같은 무늬를 찾을 수 있습니다.",
+   "takeaway": "4단계와 파란 열의 위치를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "뒤집기"
+    ],
+    [
+     "조건",
+     "딥러닝 안 뒤집음"
+    ],
+    [
+     "확인",
+     "사람 대신 학습"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "수학 뒤집음",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "뒤집은 결과",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−3",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−3",
+         "colour": "blue"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "합성곱",
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "−3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "학습이 필요한 방향의 수를 정한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반대 방향 학습",
+   "role": "사례",
+   "title": "뒤집지 않아도 같은 결과를 냅니다",
+   "body": "딥러닝에서 처음부터 왼쪽이 −1이고 오른쪽이 1인 판을 배웠다고 합시다. 이 판을 그대로 쓰면 앞에서 뒤집어 쓴 판과 수가 같습니다. 두 경우 모두 오른쪽에 −3이 나옵니다. 어느 방향의 무늬든 배울 수 있습니다.",
+   "takeaway": "초록 판의 세 줄을 직전과 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "반대 방향 학습"
+    ],
+    [
+     "조건",
+     "딥러닝 그대로"
+    ],
+    [
+     "확인",
+     "수학과 같은 −3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "학습한 역방향",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "−1",
+         "colour": "blue"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ]
+      ],
+      "board": "green"
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "같은 결과",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−3",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−3",
+         "colour": "blue"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "합성곱",
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "−3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "반대 방향을 배우면 뒤집은 결과와 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 판씩",
+   "role": "정리",
+   "title": "서로 다른 두 결과를 읽습니다",
+   "body": "세로 가장자리의 밝기 차이는 오른쪽 두 자리에서만 나타납니다. 위아래로는 밝기가 같아 가로 가장자리에는 반응이 없습니다. 학습이 정한 여러 판으로 같은 그림에서 서로 다른 무늬를 찾습니다.",
+   "takeaway": "오른쪽 열에 3이 두 번 있는 판을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "한 판씩"
+    ],
+    [
+     "조건",
+     "학습한 필터"
+    ],
+    [
+     "확인",
+     "한 무늬 한 장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "픽셀",
+      "sub": "밝음 1 · 어둠 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "black"
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "합성곱 필터",
+      "sub": "세로 가장자리",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "−1",
+         "colour": "blue"
+        }
+       ]
+      ]
+     },
+     "c": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "세로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "b"
+      ],
+      "name": "합성곱",
+      "room": 7,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "carry": {
+       "value": "3",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세로 가장자리의 특징 맵은 두 줄 모두 0과 3이다. 필터마다 특징 맵이 한 장씩 나온다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-22.4, 0], "b": [0, 0], "c": [0, 17]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.73});
+</script>
+</body>
+</html>
