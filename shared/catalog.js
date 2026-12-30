@@ -8739,6 +8739,19 @@ const courseCatalog = {
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "음성·여러 언어·책임",
+          "titleEn": "Speech & beyond text",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "16",
+              "ref": "nlp-language-models/samples-to-spectrogram"
+            }
+          ]
         }
       ]
     },
@@ -31335,6 +31348,20 @@ const courseCatalog = {
             "machine-learning/imbalanced-data"
           ],
           "page": "nlp-language-models/macro-average.html"
+        },
+        {
+          "id": "samples-to-spectrogram",
+          "title": "스펙트로그램",
+          "titleEn": "Spectrogram",
+          "question": "휴대폰 마이크가 1초에 16,000번 잰 소리 값 줄에서 '아'와 '이'를 가르려면, 시간에 따라 어떤 높이의 소리가 얼마나 섞였는지를 어떻게 그림으로 펼칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/sound",
+            "computing-basics/sound-depth",
+            "computer-vision/spatial-frequency",
+            "computer-vision/downsample-pyramid"
+          ],
+          "page": "nlp-language-models/samples-to-spectrogram.html"
         }
       ]
     },
@@ -34266,6 +34293,7 @@ const courseCatalog = {
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
+    "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
