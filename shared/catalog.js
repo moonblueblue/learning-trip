@@ -8670,6 +8670,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "computer-vision/projective-warp"
+            },
+            {
+              "id": "20",
+              "ref": "computer-vision/augmentation-for-images"
             }
           ]
         },
@@ -8681,7 +8685,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "computer-vision/image-gradient-edges"
             }
           ]
@@ -8694,7 +8698,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "computer-vision/thresholding-otsu"
             }
           ]
@@ -31370,6 +31374,21 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "computer-vision/projective-warp.html"
+        },
+        {
+          "id": "augmentation-for-images",
+          "title": "사진 데이터 증강",
+          "titleEn": "Image augmentation",
+          "question": "공장 부품 사진 1,000장에 데이터 증강을 하려는데 좌우 뒤집기, 90° 돌리기, 밝기 바꾸기, 일부를 잘라 키우기 가운데 무엇을 써도 되고, 불량 자리에 네모가 그려진 사진이면 네모는 어떻게 함께 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/resize-padding-coordinates",
+            "deep-learning/data-augmentation",
+            "machine-learning/holdout-test",
+            "machine-learning/examples-features-labels",
+            "deep-learning/pooling-receptive-field"
+          ],
+          "page": "computer-vision/augmentation-for-images.html"
         }
       ]
     },
@@ -34574,6 +34593,7 @@ const courseCatalog = {
     "computer-vision/downsample-pyramid": "computer-vision",
     "computer-vision/resize-padding-coordinates": "computer-vision",
     "computer-vision/projective-warp": "computer-vision",
+    "computer-vision/augmentation-for-images": "computer-vision",
     "computer-vision/image-gradient-edges": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
