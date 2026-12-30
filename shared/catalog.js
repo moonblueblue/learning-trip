@@ -8786,6 +8786,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "reinforcement-learning/mc-control-exploration"
+            },
+            {
+              "id": "25",
+              "ref": "reinforcement-learning/off-policy-behavior-target"
             }
           ]
         },
@@ -8797,7 +8801,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "reinforcement-learning/temporal-difference-bootstrap"
             }
           ]
@@ -8810,7 +8814,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8823,11 +8827,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             }
           ]
@@ -31343,6 +31347,20 @@ const courseCatalog = {
             "reinforcement-learning/policy-success-collision-seeds"
           ],
           "page": "reinforcement-learning/paired-navigation-policy-tests.html"
+        },
+        {
+          "id": "off-policy-behavior-target",
+          "title": "오프폴리시 학습",
+          "titleEn": "Off-policy learning",
+          "question": "아무렇게나 두는 사람이 남긴 블랙잭 기록 1만 게임으로, 그 사람과 다르게 두는 좋은 정책의 가치를 배울 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/mc-control-exploration",
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/policy-trajectory",
+            "reinforcement-learning/explore-exploit"
+          ],
+          "page": "reinforcement-learning/off-policy-behavior-target.html"
         }
       ]
     },
@@ -33674,6 +33692,7 @@ const courseCatalog = {
     "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
     "reinforcement-learning/monte-carlo-episode-return": "reinforcement-learning",
     "reinforcement-learning/mc-control-exploration": "reinforcement-learning",
+    "reinforcement-learning/off-policy-behavior-target": "reinforcement-learning",
     "reinforcement-learning/temporal-difference-bootstrap": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
