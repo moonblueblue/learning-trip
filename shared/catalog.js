@@ -8810,6 +8810,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "computer-vision/nonmaximum-suppression"
+            },
+            {
+              "id": "41",
+              "ref": "computer-vision/feature-pyramid"
             }
           ]
         },
@@ -8821,19 +8825,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8846,8 +8850,12 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-vision/stereo-depth-cues"
+            },
+            {
+              "id": "47",
+              "ref": "computer-vision/epipolar-block-matching"
             }
           ]
         },
@@ -8859,7 +8867,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "48",
               "ref": "computer-vision/camera-time-split"
             }
           ]
@@ -32014,6 +32022,20 @@ const courseCatalog = {
           "page": "computer-vision/stereo-depth-cues.html"
         },
         {
+          "id": "epipolar-block-matching",
+          "title": "에피폴라 선",
+          "titleEn": "Epipolar line",
+          "question": "왼쪽 사진의 한 칸과 짝인 칸을 오른쪽 사진 전체에서 찾지 않고 한 줄 위에서만 찾아도 되는 까닭은 무엇이고, 그 줄 위에서 짝을 어떻게 고를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/stereo-depth-cues",
+            "computer-vision/template-matching",
+            "computer-vision/descriptors-correspondences",
+            "computer-vision/calibration-distortion"
+          ],
+          "page": "computer-vision/epipolar-block-matching.html"
+        },
+        {
           "id": "video-compression",
           "title": "움직임 보상",
           "titleEn": "Motion compensation",
@@ -32100,6 +32122,20 @@ const courseCatalog = {
             "algorithms/greedy"
           ],
           "page": "computer-vision/nonmaximum-suppression.html"
+        },
+        {
+          "id": "feature-pyramid",
+          "title": "특징 피라미드",
+          "titleEn": "Feature pyramid",
+          "question": "같은 사진에서 멀리 있는 작은 새(20 × 20칸)와 가까운 큰 버스(400 × 300칸)를 함께 찾으려면, 합성곱 신경망의 어느 특징 맵에서 각각 찾는 것이 좋을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/downsample-pyramid",
+            "computer-vision/anchor-boxes",
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/convolution"
+          ],
+          "page": "computer-vision/feature-pyramid.html"
         }
       ]
     },
@@ -35678,11 +35714,13 @@ const courseCatalog = {
     "computer-vision/threshold-defect-misses": "computer-vision",
     "computer-vision/anchor-boxes": "computer-vision",
     "computer-vision/nonmaximum-suppression": "computer-vision",
+    "computer-vision/feature-pyramid": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
     "computer-vision/action-recognition": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
+    "computer-vision/epipolar-block-matching": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
