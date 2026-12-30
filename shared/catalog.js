@@ -8700,6 +8700,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "computer-vision/thresholding-otsu"
+            },
+            {
+              "id": "23",
+              "ref": "computer-vision/erosion-dilation"
             }
           ]
         }
@@ -31397,6 +31401,17 @@ const courseCatalog = {
             "deep-learning/pooling-receptive-field"
           ],
           "page": "computer-vision/augmentation-for-images.html"
+        },
+        {
+          "id": "erosion-dilation",
+          "title": "침식과 팽창",
+          "titleEn": "Morphology",
+          "question": "이진 영상으로 바꾼 부품 사진에 먼지 때문에 흰 점이 흩어져 있고 부품 안에는 작은 검은 구멍이 있다면, 부품 모양은 그대로 두고 둘 다 지우려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/thresholding-otsu"
+          ],
+          "page": "computer-vision/erosion-dilation.html"
         }
       ]
     },
@@ -34634,6 +34649,7 @@ const courseCatalog = {
     "computer-vision/augmentation-for-images": "computer-vision",
     "computer-vision/image-gradient-edges": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
+    "computer-vision/erosion-dilation": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
