@@ -8995,6 +8995,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "reinforcement-learning/n-step-td"
+            },
+            {
+              "id": "32",
+              "ref": "reinforcement-learning/lambda-return"
             }
           ]
         },
@@ -9006,7 +9010,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9019,15 +9023,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32215,6 +32219,21 @@ const courseCatalog = {
             "reinforcement-learning/episodes-returns"
           ],
           "page": "reinforcement-learning/n-step-td.html"
+        },
+        {
+          "id": "lambda-return",
+          "title": "λ-수익",
+          "titleEn": "λ-return",
+          "question": "1걸음, 2걸음, 3걸음 … 뒤를 본 수익을 하나만 고르지 않고 모두 섞어 쓴다면, 각각에 얼마의 무게를 주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/n-step-td",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/monte-carlo-episode-return",
+            "machine-learning/smoothing-arima",
+            "math/sums"
+          ],
+          "page": "reinforcement-learning/lambda-return.html"
         }
       ]
     },
@@ -34699,6 +34718,7 @@ const courseCatalog = {
     "reinforcement-learning/sarsa-q-learning": "reinforcement-learning",
     "reinforcement-learning/maximization-bias-double": "reinforcement-learning",
     "reinforcement-learning/n-step-td": "reinforcement-learning",
+    "reinforcement-learning/lambda-return": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
