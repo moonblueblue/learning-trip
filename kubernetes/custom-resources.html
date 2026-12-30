@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="쿠버네티스에 'DB 백업'이라는 새 종류의 API 오브젝트를 더해 kubectl get dbbackups 로 볼 수 있게 하려면, 무엇을 해야 할까요?">
+<title>정의 한 장으로 더하는 새 종류</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bda961b6e5275d94"></script>
+<script defer blocking="render" src="./custom-resources.en.js?v=f04056dfcf5e9487"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">18장 쿠버네티스 넓히기</p>
+    <h1>정의 한 장으로 더하는 새 종류</h1>
+    <p>쿠버네티스에 'DB 백업'이라는 새 종류의 API 오브젝트를 더해 kubectl get dbbackups 로 볼 수 있게 하려면, 무엇을 해야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">API 서버와 새 종류의 기록</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">API 서버와 새 종류의 기록</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/custom-resources.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 쿠버네티스에 없던 종류의 기록을 API 서버가 받게 하는 방법과, 그것으로 되지 않는 일을 봅니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "쿠버네티스에 'DB 백업'이라는 새 종류의 API 오브젝트를 더해 kubectl get dbbackups 로 볼 수 있게 하려면, 무엇을 해야 할까요?",
+ "terms": [
+  {
+   "term": "사용자 정의 자원",
+   "meaning": "이름과 칸 모양을 적은 정의를 올려 더한, 쿠버네티스에 원래 없던 API 오브젝트의 종류",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "백업 기록 보내기",
+   "role": "문제",
+   "title": "없는 종류의 기록이라 받지 않습니다",
+   "body": "날마다 새벽 2시에 주문 DB를 백업하고 싶어 kind: DBBackup이라고 적은 기록을 보냈습니다. 쿠버네티스에는 그런 종류가 없어 API 서버가 거절합니다. 이 종류를 더하려면 API 서버의 코드를 고쳐야 할까요?",
+   "takeaway": "보낸 기록의 kind를 API 오브젝트 표에서 찾아보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "0개"
+    ],
+    [
+     "결과",
+     "거절"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": true,
+      "tag": "모르는 종류, 거절",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 없는 종류"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "red"
+      }
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "get dbbackups",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": null,
+      "tag": "목록 아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     }
+    },
+    "links": {
+     "m1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "m",
+      "to": "a"
+     },
+     "t1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "t"
+     },
+     "u1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 아래에 kind: DBBackup, db: order, hour: 2라고 적힌 DB 백업 오브젝트 종이가 있고 거기서 가운데 API 서버로 화살표가 갑니다. API 서버는 붉은 모르는 종류, 거절이 됩니다. 오른쪽 위 API 오브젝트 표에는 Pod 12개, ConfigMap 4개, 붉은 DBBackup: 없는 종류가 적혀 있습니다. 오른쪽 아래 kubectl에는 get dbbackups라고 적혀 있고 목록 아직 없음이라고 뜹니다. 표와 kubectl은 API 서버와 점선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정의 올리기",
+   "role": "해 보기",
+   "title": "이름과 칸 모양을 적은 정의 하나를 올립니다",
+   "body": "새 종류의 이름과 칸 모양을 적은 정의, 곧 CustomResourceDefinition(CRD)을 올립니다. 이것도 apiextensions.k8s.io 묶음에 든 API 오브젝트입니다. API 서버는 코드를 고치지 않고 DBBackup을 알게 되며, 이렇게 더한 종류를 사용자 정의 자원이라고 합니다.",
+   "takeaway": "정의가 닿은 뒤 표의 마지막 줄이 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "0개"
+    ],
+    [
+     "결과",
+     "종류 생김"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 0개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9,
+       "reveal": true
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "get dbbackups",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": null,
+      "tag": "목록 아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     }
+    },
+    "links": {
+     "m1": {
+      "waiting": true,
+      "from": "m",
+      "to": "a"
+     },
+     "t1": {
+      "carry": {
+       "value": "DBBackup",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "a",
+      "to": "t"
+     },
+     "u1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "u"
+     },
+     "d1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "정의",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "d",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "왼쪽 위에 새 종류의 정의(CRD) 종이가 서고 apiextensions.k8s.io, 이름: DBBackup, 칸 db: 글자, 칸 hour: 수라고 적혀 있습니다. 화살표가 정의에서 API 서버로, 다시 API 오브젝트 표로 갑니다. kubectl은 목록 아직 없음 그대로입니다. API 서버는 초록 종류 앎, 코드 그대로가 되고 표의 마지막 줄은 초록 DBBackup: 0개가 되며 옆에 사용자 정의 자원이라고 붙습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 보내기",
+   "role": "해 보기",
+   "title": "같은 기록을 이번에는 받아 저장합니다",
+   "body": "1단계에서 거절된 그 기록을 그대로 다시 보냅니다. 정의에 적힌 칸 모양과 견줘 db는 글자, hour는 수라서 맞습니다. API 서버가 받아 저장해 DBBackup 기록이 1개가 됩니다.",
+   "takeaway": "기록의 db, hour 줄과 정의의 칸 줄을 짝지어 보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "1개"
+    ],
+    [
+     "결과",
+     "저장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 1개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "get dbbackups",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": null,
+      "tag": "목록 아직 없음",
+      "tagTone": "gray",
+      "reveal": null
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t1": {
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "a",
+      "to": "t"
+     },
+     "u1": {
+      "via": null,
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "u"
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "DB 백업 오브젝트 종이에서 초록 API 서버로, 다시 API 오브젝트 표로 화살표가 가고 표의 마지막 줄이 DBBackup: 1개가 됩니다. 정의 종이는 API 서버와 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목록 보기",
+   "role": "답",
+   "title": "정의 하나로 kubectl에서 볼 수 있게 됐습니다",
+   "body": "kubectl get dbbackups를 치면 API 서버가 저장한 기록을 꺼내 돌려줍니다. 파드나 컨피그맵처럼 처음부터 있던 종류와 똑같이 보입니다. 새 종류를 더하려고 한 일은 정의 하나를 올린 것뿐입니다.",
+   "takeaway": "표에서 kubectl까지 화살표를 따라가 보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "1개"
+    ],
+    [
+     "결과",
+     "목록에 보임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 1개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      }
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "get dbbackups",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "order, 2시",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "t1": {
+      "carry": {
+       "value": "기록",
+       "tone": "green"
+      },
+      "phase": 0,
+      "from": "t",
+      "to": "a"
+     },
+     "u1": {
+      "carry": {
+       "value": "목록",
+       "tone": "green"
+      },
+      "phase": 1,
+      "from": "a",
+      "to": "u"
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     }
+    },
+    "memo": null
+   },
+   "description": "API 오브젝트 표에서 API 서버로, 다시 오른쪽 아래 kubectl로 화살표가 가고 kubectl이 초록 order, 2시가 됩니다. kubectl 아래에는 get dbbackups라고 적혀 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설정 파일 하나",
+   "role": "사례",
+   "title": "앱이 읽을 파일 하나면 컨피그맵이 낫습니다",
+   "body": "앱이 켜질 때 읽을 설정 파일 하나만 있으면 된다면 새 종류를 더하지 않습니다. 이미 있는 종류인 ConfigMap에 담아 파드가 파일로 읽게 하면 끝입니다. kubectl로 따로 목록을 보거나 컨트롤러가 맞춰야 할 기록일 때 사용자 정의 자원을 씁니다.",
+   "takeaway": "앱 파드로 가는 길에 정의 종이가 필요한지 보세요.",
+   "chips": [
+    [
+     "종류",
+     "ConfigMap"
+    ],
+    [
+     "기록 수",
+     "4개"
+    ],
+    [
+     "결과",
+     "파일로 읽음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 1개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "컨피그맵",
+      "tabTone": "paper",
+      "icon": "file-cog",
+      "rows": [
+       "kind: ConfigMap",
+       "파일: app.conf"
+      ],
+      "w": 134,
+      "rowGap": -4
+     },
+     "p": {
+      "type": "device",
+      "size": "part",
+      "icon": "box",
+      "name": "앱 파드",
+      "sub": null,
+      "nameSide": "right",
+      "nameShift": 0,
+      "done": true,
+      "harmed": null,
+      "tag": "파일로 읽기만 함",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "t1": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     },
+     "f1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "파일",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "f",
+      "to": "p"
+     },
+     "p1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "p"
+     }
+    },
+    "memo": "읽을 파일 하나면 ConfigMap"
+   },
+   "description": "오른쪽 아래에 컨피그맵 종이가 있고 kind: ConfigMap, 파일: app.conf라고 적혀 있습니다. 거기서 앱 파드로 화살표가 가고 앱 파드가 초록 파일로 읽기만 함이 됩니다. 앱 파드는 API 서버와 이어져 있고, 정의 종이와 DB 백업 오브젝트, 표는 그대로입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서버 따로 붙이기",
+   "role": "사례",
+   "title": "저장하지 않을 값은 따로 만든 API 서버가 답합니다",
+   "body": "메트릭처럼 늘 바뀌어 저장할 까닭이 없는 값은 정의로 더하지 않습니다. 따로 만든 API 서버인 metrics-server를 뒤에 붙이고, API 서버가 그 요청을 넘깁니다. 이렇게 붙이는 길을 aggregation layer라고 하며, 서버를 직접 짜고 돌려야 합니다.",
+   "takeaway": "API 서버에서 갈라진 두 길의 끝을 견줘 보세요.",
+   "chips": [
+    [
+     "종류",
+     "메트릭"
+    ],
+    [
+     "기록 수",
+     "저장 안 함"
+    ],
+    [
+     "결과",
+     "대신 답함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 1개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     },
+     "x": {
+      "type": "device",
+      "size": "part",
+      "icon": "activity",
+      "name": "metrics-server",
+      "sub": "aggregation layer로 붙음",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "harmed": null,
+      "tag": "직접 짠 코드가 답함",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "t1": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     },
+     "x1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "사용량?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "x"
+     }
+    },
+    "memo": "저장 안 할 값이면 따로 만든 API 서버"
+   },
+   "description": "API 서버에서 오른쪽 아래 metrics-server로 화살표가 가고 metrics-server가 초록 직접 짠 코드가 답함이 됩니다. 그 아래에는 aggregation layer로 붙음이라고 적혀 있습니다. 표의 DBBackup: 1개 줄에는 사용자 정의 자원이라고 붙어 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "2시가 지난 뒤",
+   "role": "사례",
+   "title": "기록만으로는 백업이 만들어지지 않습니다",
+   "body": "다시 DBBackup입니다. 기록은 저장돼 있는데 2시가 지나도 백업 파일은 0개입니다. API 서버는 기록을 받아 두고 돌려줄 뿐, 그 내용대로 일하지는 않습니다.",
+   "takeaway": "기록의 hour 줄과 백업 파일의 수를 견줘 보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "1개"
+    ],
+    [
+     "결과",
+     "백업 0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 1개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "백업 저장 장치",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": null,
+      "harmed": null,
+      "tag": "2시 지남, 파일 0개",
+      "tagTone": "gray",
+      "reveal": null
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "t1": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     },
+     "b1": {
+      "via": [
+       [
+        14,
+        0
+       ]
+      ],
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": "맞추는 것 없음",
+      "labelTone": null,
+      "from": "a",
+      "to": "b"
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽 아래에 백업 저장 장치가 있고 2시 지남, 파일 0개라고 뜹니다. API 서버에서 백업 저장 장치까지 점선이 꺾여 가고 맞추는 것 없음이라고 적혀 있습니다. 표에는 DBBackup: 1개가 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "컨트롤러 더하기",
+   "role": "사례",
+   "title": "기록을 보고 맞추는 컨트롤러가 백업을 만듭니다",
+   "body": "DBBackup 기록을 지켜보는 컨트롤러를 돌리면 2시에 백업을 만들어 기록과 실제를 맞춥니다. 이제 원하는 상태를 적기만 하면 이루어지는 선언형 API가 됩니다. 정의가 기록할 자리를, 컨트롤러가 하는 일을 맡습니다.",
+   "takeaway": "7단계에서 비어 있던 자리에 무엇이 들어왔는지 보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "1개"
+    ],
+    [
+     "결과",
+     "백업 1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: order",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 1개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      }
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "백업 저장 장치",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "2시 지남, 파일 1개",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "백업 컨트롤러",
+      "sub": null,
+      "nameSide": "right",
+      "nameShift": 0,
+      "done": true,
+      "harmed": null,
+      "tag": "기록에 맞춤",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "t1": {
+      "from": "a",
+      "to": "t",
+      "reference": true
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     },
+     "c1": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "hour: 2",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": null,
+      "labelTone": null,
+      "from": "a",
+      "to": "c"
+     },
+     "b2": {
+      "via": null,
+      "waiting": null,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": {
+       "value": "백업",
+       "tone": "green"
+      },
+      "phase": 1,
+      "label": null,
+      "labelTone": null,
+      "from": "c",
+      "to": "b"
+     }
+    },
+    "memo": "기록 + 컨트롤러 = 선언형 API"
+   },
+   "description": "API 서버와 백업 저장 장치 사이에 백업 컨트롤러가 섭니다. API 서버에서 컨트롤러로 hour: 2가, 컨트롤러에서 백업 저장 장치로 백업이 가고 백업 저장 장치가 초록 2시 지남, 파일 1개가 됩니다. 컨트롤러에는 기록에 맞춤이라고 떠 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 하나 더",
+   "role": "정리",
+   "title": "정의 하나로 기록은 몇 개든 더합니다",
+   "body": "회원 DB도 백업하려면 기록만 하나 더 보내면 됩니다. 정의도 API 서버도 컨트롤러도 그대로인데 기록이 2개, 백업도 2개가 됩니다. 정의는 새 종류를 알리고, 기록은 원하는 것을 적고, 컨트롤러는 그대로 이룹니다.",
+   "takeaway": "새 기록이 표와 백업 저장 장치에서 각각 어떻게 세어지는지 보세요.",
+   "chips": [
+    [
+     "종류",
+     "DBBackup"
+    ],
+    [
+     "기록 수",
+     "2개"
+    ],
+    [
+     "결과",
+     "백업 2개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "part",
+      "icon": "server",
+      "name": "API 서버",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "종류 앎, 코드 그대로",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "sheet",
+      "tab": "DB 백업 오브젝트",
+      "tabTone": "paper",
+      "icon": "database-backup",
+      "rows": [
+       "kind: DBBackup",
+       "db: member",
+       "hour: 2"
+      ],
+      "w": 150,
+      "rowGap": -4
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "API 오브젝트",
+      "tabTone": "paper",
+      "icon": "file-json",
+      "rows": [
+       "Pod: 12개",
+       "ConfigMap: 4개",
+       "DBBackup: 2개"
+      ],
+      "w": 150,
+      "rowGap": -4,
+      "rowTone": {
+       "2": "green"
+      },
+      "lineTag": {
+       "row": 2,
+       "text": "사용자 정의 자원",
+       "tone": "teal",
+       "gap": 9
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "새 종류의 정의(CRD)",
+      "tabTone": "paper",
+      "icon": "file-text",
+      "rows": [
+       "apiextensions.k8s.io",
+       "이름: DBBackup",
+       "칸 db: 글자",
+       "칸 hour: 수"
+      ],
+      "w": 166,
+      "rowGap": -4
+     },
+     "b": {
+      "type": "device",
+      "size": "part",
+      "icon": "hard-drive",
+      "name": "백업 저장 장치",
+      "nameSide": "below",
+      "nameShift": 0,
+      "done": true,
+      "tag": "2시 지남, 파일 2개",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "repeat",
+      "name": "백업 컨트롤러",
+      "nameSide": "right",
+      "nameShift": 0,
+      "done": true,
+      "tag": "기록에 맞춤",
+      "tagTone": "green"
+     }
+    },
+    "links": {
+     "m1": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "t1": {
+      "from": "a",
+      "to": "t",
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "d1": {
+      "reference": true,
+      "from": "d",
+      "to": "a"
+     },
+     "c1": {
+      "carry": {
+       "value": "hour: 2",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "a",
+      "to": "c"
+     },
+     "b2": {
+      "carry": {
+       "value": "백업",
+       "tone": "green"
+      },
+      "phase": 2,
+      "from": "c",
+      "to": "b"
+     }
+    },
+    "memo": "정의 1개, 기록 2개, 백업 2개"
+   },
+   "description": "DB 백업 오브젝트 종이의 db가 member가 되고 API 서버로 화살표가 갑니다. API 서버에서 표와 백업 컨트롤러로 갈라지고, 컨트롤러에서 백업 저장 장치로 갑니다. 표는 DBBackup: 2개, 백업 저장 장치는 초록 2시 지남, 파일 2개가 됩니다. 정의 종이는 그대로입니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "m": [0, -14.5], "d": [-14, 0], "t": [0, 14.5], "u": [14, 0], "p": [14, 0], "x": [14, 0], "c": [14, 0], "f": [14, -12.2], "b": [14, -12.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

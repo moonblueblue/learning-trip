@@ -6837,6 +6837,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "73",
+              "ref": "kubernetes/custom-resources"
+            },
+            {
+              "id": "74",
               "ref": "kubernetes/admission-webhooks"
             }
           ]
@@ -26169,6 +26173,21 @@ const courseCatalog = {
           "page": "kubernetes/upgrades.html"
         },
         {
+          "id": "custom-resources",
+          "title": "정의 한 장으로 더하는 새 종류",
+          "titleEn": "A new kind added with one definition",
+          "question": "쿠버네티스에 'DB 백업'이라는 새 종류의 API 오브젝트를 더해 kubectl get dbbackups 로 볼 수 있게 하려면, 무엇을 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/api-objects",
+            "kubernetes/controllers",
+            "kubernetes/configmaps",
+            "kubernetes/metrics",
+            "server-cloud/desired-state"
+          ],
+          "page": "kubernetes/custom-resources.html"
+        },
+        {
           "id": "admission-webhooks",
           "title": "어드미션 웹훅",
           "titleEn": "Admission webhook",
@@ -33307,6 +33326,7 @@ const courseCatalog = {
     "kubernetes/upgrades": "kubernetes",
     "kubernetes/etcd-backup": "kubernetes",
     "kubernetes/ha-control-plane": "kubernetes",
+    "kubernetes/custom-resources": "kubernetes",
     "kubernetes/admission-webhooks": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
