@@ -1,0 +1,2019 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="계단 옆을 지나는 짧은 길(6걸음)과 계단에서 먼 긴 길(10걸음)이 있을 때, 바퀴가 가끔 미끄러지는 로봇에게 짧은 길이 늘 좋은 길일까요?">
+<title>계획과 정책</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=744eddecbf4948f7"></script>
+<script defer blocking="render" src="./plans-vs-policies.en.js?v=59fd929996206ce4"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 확실하지 않을 때의 계획</p>
+    <h1>계획과 정책</h1>
+    <p>계단 옆을 지나는 짧은 길(6걸음)과 계단에서 먼 긴 길(10걸음)이 있을 때, 바퀴가 가끔 미끄러지는 로봇에게 짧은 길이 늘 좋은 길일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">길 하나와 칸마다 정한 행동</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">길 하나와 칸마다 정한 행동</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/plans-vs-policies.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 격자와 확률, 떨어졌을 때의 −100은 이 레슨이 만든 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "계단 옆을 지나는 짧은 길(6걸음)과 계단에서 먼 긴 길(10걸음)이 있을 때, 바퀴가 가끔 미끄러지는 로봇에게 짧은 길이 늘 좋은 길일까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 갈래 길",
+   "role": "문제",
+   "title": "짧은 길이 늘 좋은 길일까요?",
+   "body": "로봇이 출발에서 도착까지 갑니다. 한 칸은 두 걸음입니다. 계단 옆 줄로 곧장 가면 6걸음이고, 아랫줄로 돌아가면 10걸음입니다. 그런데 이 로봇은 바퀴가 가끔 미끄러집니다. 어느 길이 나을까요?",
+   "takeaway": "두 판에서 화살표가 지나는 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "6걸음 · 10걸음"
+    ],
+    [
+     "미끄러짐",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "짧은 길",
+      "sub": "6걸음 · G 도착",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "긴 길",
+      "sub": "10걸음 · G 도착",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "짧은 길은 계단 옆 줄로 6걸음, 긴 길은 아랫줄로 돌아 10걸음이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 칸 가기",
+   "role": "해 보기",
+   "title": "한 칸만 가도 0.90으로 줄어듭니다",
+   "body": "계단 옆 줄에서는 한 걸음마다 0.05의 확률로 미끄러져 떨어집니다. 무사할 확률은 0.95입니다. 걸음마다 미끄러지는 일이 서로 독립이라면 두 걸음을 무사히 갈 확률은 0.95 × 0.95 = 0.90입니다.",
+   "takeaway": "출발의 1이 다음 칸에서 얼마가 되는지 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "두 걸음"
+    ],
+    [
+     "미끄러짐",
+     "0.05"
+    ],
+    [
+     "결과",
+     "0.90"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "짧은 길",
+      "sub": "2걸음 · 0.95 × 0.95",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": ".90",
+         "colour": "sky"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "긴 길",
+      "sub": "10걸음 · G 도착",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "걷기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "계단 옆 줄로 한 칸을 가면 무사할 확률이 1에서 0.90이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 가기",
+   "role": "해 보기",
+   "title": "여섯 걸음이면 0.735만 남습니다",
+   "body": "같은 곱셈을 여섯 번 되풀이합니다. 0.90, 0.81, 0.74로 줄어 도착까지 무사할 확률은 0.95⁶ = 0.735입니다. 네 번에 한 번 넘게 떨어지는 셈입니다.",
+   "takeaway": "계단 옆 줄을 따라 숫자가 어떻게 줄어드는지 읽어 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "6걸음"
+    ],
+    [
+     "미끄러짐",
+     "0.05"
+    ],
+    [
+     "결과",
+     "0.735"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "짧은 길",
+      "sub": "6걸음 · 도착할 확률 0.735",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": ".90",
+         "colour": "sky"
+        },
+        {
+         "value": ".81",
+         "colour": "sky"
+        },
+        {
+         "value": ".74",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "긴 길",
+      "sub": "10걸음 · G 도착",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "걷기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "계단 옆 줄의 확률이 1, 0.90, 0.81, 0.74로 줄어 6걸음 뒤에는 0.735이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아서 가기",
+   "role": "해 보기",
+   "title": "긴 길은 더 걷지만 떨어지지 않습니다",
+   "body": "아랫줄에는 옆에 계단이 없습니다. 미끄러져도 떨어지지 않으므로 무사할 확률은 끝까지 1입니다. 네 걸음을 더 걷는 대신 떨어질 걱정이 없습니다.",
+   "takeaway": "두 판에서 도착 칸의 숫자를 견주어 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "10걸음"
+    ],
+    [
+     "미끄러짐",
+     "0"
+    ],
+    [
+     "결과",
+     "1 · 0.735"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "짧은 길",
+      "sub": "6걸음 · 도착할 확률 0.735",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": ".90",
+         "colour": "sky"
+        },
+        {
+         "value": ".81",
+         "colour": "sky"
+        },
+        {
+         "value": ".74",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "긴 길",
+      "sub": "10걸음 · 도착할 확률 1",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "carry": {
+       "value": "걷기",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "긴 길은 10걸음이지만 도착할 확률이 1이고 짧은 길은 6걸음에 0.735이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길에서 밀려남",
+   "role": "해 보기",
+   "title": "길 하나만 알면 길 밖에서 막힙니다",
+   "body": "9장의 운동 계획은 긴 길 하나를 내놓습니다. 그런데 아랫줄에서 미끄러져 노란 칸으로 밀려났습니다. 길에 없던 칸이라 계획에는 할 일이 적혀 있지 않습니다.",
+   "takeaway": "노란 칸에 무엇이 적혀 있는지 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "긴 길"
+    ],
+    [
+     "미끄러짐",
+     "밀려남"
+    ],
+    [
+     "결과",
+     "할 일 모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "길 하나",
+      "sub": "노란 칸으로 밀려남",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "없음",
+         "colour": "yellow"
+        },
+        {
+         "value": "없음",
+         "colour": "white"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "긴 길",
+      "sub": "10걸음 · 도착할 확률 1",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "밀려남",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "길 하나만 적은 판에서는 밀려난 칸에 할 행동이 없음이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸마다 적기",
+   "role": "해 보기",
+   "title": "정책은 어느 칸에서든 할 일을 압니다",
+   "body": "강화학습의 마르코프 결정 과정에는 미끄러질 확률까지 들어갑니다. 한 걸음에 −1, 떨어지면 −100을 주고 풀면 칸마다 가장 나은 행동이 나옵니다. 이것이 최적 정책입니다. 밀려난 칸에는 아래로 가라는 화살표가 있습니다.",
+   "takeaway": "두 판에서 노란 칸을 견주어 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "모든 칸"
+    ],
+    [
+     "미끄러짐",
+     "밀려남"
+    ],
+    [
+     "결과",
+     "아래로"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "길 하나",
+      "sub": "노란 칸으로 밀려남",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "없음",
+         "colour": "yellow"
+        },
+        {
+         "value": "없음",
+         "colour": "white"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "최적 정책",
+      "sub": "미끄러짐까지 넣어 정함",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "↓",
+         "colour": "yellow"
+        },
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "carry": {
+       "value": "자리",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 칸이 길 하나에는 없음이고 정책에는 아래 화살표이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 견주기",
+   "role": "답",
+   "title": "미끄러진다면 긴 길이 낫습니다",
+   "body": "미끄러지지 않으면 6걸음이 낫습니다. 하지만 걸음마다 0.05로 떨어진다면 짧은 길은 0.735만 남습니다. 그래서 최적 정책은 출발에서 아래로 내려가 긴 길로 갑니다. 옆 줄의 모든 화살표가 계단 곁을 떠나 아래로 향합니다.",
+   "takeaway": "옆 줄의 화살표가 모두 어디로 향하는지 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "6 · 10걸음"
+    ],
+    [
+     "미끄러짐",
+     "0.05"
+    ],
+    [
+     "결과",
+     "긴 길"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "짧은 길",
+      "sub": "6걸음 · 도착할 확률 0.735",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": ".90",
+         "colour": "sky"
+        },
+        {
+         "value": ".81",
+         "colour": "sky"
+        },
+        {
+         "value": ".74",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        },
+        {
+         "value": "",
+         "colour": "white"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "최적 정책",
+      "sub": "미끄러짐까지 넣어 정함",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "↓",
+         "colour": "yellow"
+        },
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "걷기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "짧은 길은 도착할 확률이 0.735라서 최적 정책은 옆 줄의 어느 칸에서든 아래로 내려가 긴 길로 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "빨리 되먹임",
+   "role": "사례",
+   "title": "빨리 되돌리면 길 하나도 정책처럼 됩니다",
+   "body": "이번에는 길 하나만 두고 자리를 짧은 제어 주기로 거듭 잽니다. 벗어난 것을 알 때마다 가까운 길로 되돌립니다. 그러면 길 밖의 칸에도 할 일이 생겨 정책과 같은 화살표가 됩니다.",
+   "takeaway": "노란 칸의 화살표가 어디로 향하는지 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "되먹임"
+    ],
+    [
+     "미끄러짐",
+     "밀려남"
+    ],
+    [
+     "결과",
+     "길로 되돌아옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "길 하나",
+      "sub": "짧은 제어 주기로 되먹임",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "↓",
+         "colour": "yellow"
+        },
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "최적 정책",
+      "sub": "미끄러짐까지 넣어 정함",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "↓",
+         "colour": "yellow"
+        },
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "자리",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "빠르게 되먹임하면 길 밖의 노란 칸에서도 길로 되돌아가 정책과 같은 행동이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "확실하지 않으면 칸마다 할 일을 정합니다",
+   "body": "움직임이 확실하면 길 하나로 충분합니다. 미끄러질 수 있으면 어느 자리에서든 할 행동을 정한 정책이 필요합니다. 길 하나를 따르더라도 빠르게 되먹임하면 벗어난 자리마다 되돌아와 정책처럼 움직입니다.",
+   "takeaway": "두 판의 화살표가 칸마다 같은지 확인해 보세요.",
+   "chips": [
+    [
+     "걷는 길",
+     "길 · 정책"
+    ],
+    [
+     "미끄러짐",
+     "밀려남"
+    ],
+    [
+     "결과",
+     "같은 행동"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "길 하나",
+      "sub": "짧은 제어 주기로 되먹임",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "↓",
+         "colour": "yellow"
+        },
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "최적 정책",
+      "sub": "미끄러짐까지 넣어 정함",
+      "nameSide": "below",
+      "rowLabels": [
+       "계단",
+       "출발",
+       ""
+      ],
+      "cells": [
+       [
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        },
+        {
+         "value": "✕",
+         "colour": "red"
+        }
+       ],
+       [
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "↓",
+         "colour": "yellow"
+        },
+        {
+         "value": "↓",
+         "colour": "sky"
+        },
+        {
+         "value": "G",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "→",
+         "colour": "sky"
+        },
+        {
+         "value": "↑",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "reveal": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true,
+      "toPart": "row-2"
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "되먹임을 더한 길과 최적 정책은 칸마다 같은 화살표를 가진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["robot", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "a": [20, 2.45], "b": [0, 20.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

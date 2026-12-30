@@ -9572,6 +9572,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "robotics/dead-reckoning"
+            },
+            {
+              "id": "42",
+              "ref": "robotics/plans-vs-policies"
             }
           ]
         },
@@ -9583,19 +9587,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "robotics/reactive-subsumption"
             }
           ]
@@ -34103,6 +34107,22 @@ const courseCatalog = {
           "page": "robotics/feedforward-computed-torque.html"
         },
         {
+          "id": "plans-vs-policies",
+          "title": "계획과 정책",
+          "titleEn": "Plans and policies",
+          "question": "계단 옆을 지나는 짧은 길(6걸음)과 계단에서 먼 긴 길(10걸음)이 있을 때, 바퀴가 가끔 미끄러지는 로봇에게 짧은 길이 늘 좋은 길일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/motion-planning-problem",
+            "robotics/control-period-latency",
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/optimal-policy-value",
+            "reinforcement-learning/policy-value-model",
+            "math/independence"
+          ],
+          "page": "robotics/plans-vs-policies.html"
+        },
+        {
           "id": "friction-cone-grip",
           "title": "마찰 원뿔",
           "titleEn": "Friction cone",
@@ -36277,6 +36297,7 @@ const courseCatalog = {
     "robotics/force-impedance-control": "robotics",
     "robotics/control-period-latency": "robotics",
     "robotics/dead-reckoning": "robotics",
+    "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
     "robotics/friction-cone-grip": "robotics",
