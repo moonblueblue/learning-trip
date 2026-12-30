@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="28 × 28 사진에 3 × 3 합성곱을 열 번 거듭하면 특징 맵이 몇 칸으로 줄어들고, 크기를 그대로 지키거나 일부러 반으로 줄이려면 어떻게 해야 할까요?">
+<title>패딩과 스트라이드</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8a3c8d7407a8598f"></script>
+<script defer blocking="render" src="./padding-stride.en.js?v=1d0135e0f1a42e12"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 그림 속 무늬 찾기</p>
+    <h1>패딩과 스트라이드</h1>
+    <p>28 × 28 사진에 3 × 3 합성곱을 열 번 거듭하면 특징 맵이 몇 칸으로 줄어들고, 크기를 그대로 지키거나 일부러 반으로 줄이려면 어떻게 해야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">창이 놓일 자리 세기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">창이 놓일 자리 세기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/padding-stride.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 크기를 비교한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "28 × 28 사진에 3 × 3 합성곱을 열 번 거듭하면 특징 맵이 몇 칸으로 줄어들고, 크기를 그대로 지키거나 일부러 반으로 줄이려면 어떻게 해야 할까요?",
+ "terms": [
+  {
+   "term": "패딩",
+   "meaning": "가장자리에 칸을 덧대는 일",
+   "step": 4
+  },
+  {
+   "term": "스트라이드",
+   "meaning": "창을 한 번에 옮기는 칸 수",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 변화",
+   "role": "문제",
+   "title": "창을 놓을 자리는 몇 개일까요?",
+   "body": "28 × 28 사진에 3 × 3 합성곱을 열 번 적용합니다. 크기가 어떻게 변할까요? 먼저 작은 4 × 4 판에서 창이 온전히 들어가는 자리를 셉니다. 특징 맵의 한 변은 창을 가로로 놓을 수 있는 자리 수입니다.",
+   "takeaway": "첫 줄에서 세 칸씩 묶어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "크기 변화"
+    ],
+    [
+     "조건",
+     "28 × 28 · 10번"
+    ],
+    [
+     "확인",
+     "3 × 3 창"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "입력",
+      "sub": "4 × 4",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "한 변",
+      "cells": [
+       [
+        {
+         "value": "?",
+         "colour": "skin"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "창의 폭은 세 칸이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 칸 감소",
+   "role": "해 보기",
+   "title": "첫째 칸과 둘째 칸에서 시작합니다",
+   "body": "창이 첫째 칸에서 시작하면 셋째 칸까지 차지합니다. 둘째 칸에서 시작하면 넷째 칸까지입니다. 셋째 칸부터는 끝이 밖으로 나갑니다. 네 칸에서 두 자리만 남고 세로도 마찬가지입니다.",
+   "takeaway": "끝까지 들어가는 시작 칸만 세세요.",
+   "chips": [
+    [
+     "대상",
+     "두 칸 감소"
+    ],
+    [
+     "조건",
+     "1~3, 2~4"
+    ],
+    [
+     "확인",
+     "4 − 2 = 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "입력",
+      "sub": "4 × 4",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "한 변",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "한 변이 4에서 2로 줄어든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열 번 반복",
+   "role": "해 보기",
+   "title": "매번 한 변이 두 칸 줄어듭니다",
+   "body": "한 칸씩 옮기고 바깥을 채우지 않으면 가로와 세로가 매번 두 칸씩 줄어듭니다. 28에서 시작해 열 번이면 20을 뺍니다. 마지막 한 변은 8칸이고 전체는 64칸입니다.",
+   "takeaway": "한 번의 감소량과 반복 수를 곱하세요.",
+   "chips": [
+    [
+     "대상",
+     "열 번 반복"
+    ],
+    [
+     "조건",
+     "28 − 2 × 10"
+    ],
+    [
+     "확인",
+     "8 × 8 = 64"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "한 변",
+      "sub": "왼쪽부터 세 번",
+      "cells": [
+       [
+        {
+         "value": "28",
+         "colour": "white"
+        },
+        {
+         "value": "26",
+         "colour": "white"
+        },
+        {
+         "value": "24",
+         "colour": "white"
+        },
+        {
+         "value": "22",
+         "colour": "white"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "10번 뒤 한 변",
+      "cells": [
+       [
+        {
+         "value": "8",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "8",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "열 번 뒤 8 × 8이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "패딩",
+   "role": "해 보기",
+   "title": "둘레를 채워 크기를 지킵니다",
+   "body": "가운데 2 × 2를 파란 0 한 줄로 두르면 가로가 4칸이 됩니다. 세 칸짜리 창은 다시 두 자리에 놓입니다. 이렇게 둘레를 채우는 일을 패딩이라고 합니다. 28에도 양쪽에 한 칸씩 더하면 30에서 둘을 빼므로 매번 28이 됩니다.",
+   "takeaway": "가운데 흰 칸과 둘레의 0을 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "패딩"
+    ],
+    [
+     "조건",
+     "28 + 2 − 3 + 1"
+    ],
+    [
+     "확인",
+     "28 × 28 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "패딩",
+      "sub": "둘레 0 한 줄",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "28에서 한 변",
+      "cells": [
+       [
+        {
+         "value": "28",
+         "colour": "green"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "28",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "패딩 한 줄이면 한 변이 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스트라이드",
+   "role": "답",
+   "title": "두 칸씩 가면 절반이 됩니다",
+   "body": "위는 패딩 예시이고 끝 줄은 별도로 센 시작 번호입니다. 창을 한 번 옮기는 칸 수를 스트라이드라고 합니다. 한 줄을 덧대면 한 변은 30입니다. 창의 폭 3을 빼면 움직일 여유는 27칸입니다. 두 칸씩 온전히 13번 이동합니다. 처음 자리까지 더하면 14입니다.",
+   "takeaway": "살구색 1, 3, 5 사이 간격을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "스트라이드"
+    ],
+    [
+     "조건",
+     "27 ÷ 2 내림 = 13"
+    ],
+    [
+     "확인",
+     "13 + 1 = 14"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "패딩 1 · 스트라이드 2",
+      "sub": "30 − 3 = 27",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "skin"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "skin"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "5",
+         "colour": "skin"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵",
+      "sub": "28에서 한 변",
+      "cells": [
+       [
+        {
+         "value": "14",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "14",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 칸씩 옮기면 14 × 14다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "색 세 장",
+   "role": "사례",
+   "title": "필터 하나가 세 장을 봅니다",
+   "body": "컬러 사진은 빨강과 초록과 파랑의 밝기를 각각 한 장에 담습니다. 한 필터가 색마다 3 × 3 가중치를 씁니다. 셋을 합쳐 27개입니다. 위치를 바꿔도 같은 가중치를 쓰므로 자리 수는 곱하지 않습니다.",
+   "takeaway": "색마다 아홉 개를 한 번씩 더하세요.",
+   "chips": [
+    [
+     "대상",
+     "색 세 장"
+    ],
+    [
+     "조건",
+     "RGB · 3 × 3"
+    ],
+    [
+     "확인",
+     "9 + 9 + 9 = 27"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "색마다 3 × 3",
+      "sub": "끝 줄 패딩 · 스트라이드",
+      "cells": [
+       [
+        {
+         "value": "R",
+         "colour": "red"
+        },
+        {
+         "value": "9",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "G",
+         "colour": "green"
+        },
+        {
+         "value": "9",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "B",
+         "colour": "blue"
+        },
+        {
+         "value": "9",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "skin"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "필터 한 개",
+      "sub": "가중치 수",
+      "cells": [
+       [
+        {
+         "value": "27",
+         "colour": "green"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "27",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "필터 한 개의 가중치는 27개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "필터 16개",
+   "role": "사례",
+   "title": "절편까지 몇 개를 배울까요?",
+   "body": "필터 16개는 특징 맵 16장을 냅니다. 가중치 432개에 필터마다 절편 하나씩 16개를 더합니다. 파이토치에서 Conv2d(3, 16, 3)은 입력 세 장과 출력 열여섯 장과 창 크기 3을 적은 꼴입니다. 그림처럼 쓰려면 패딩 1과 스트라이드 2를 따로 지정합니다.",
+   "takeaway": "위쪽 두 수에 각각 16을 곱하세요.",
+   "chips": [
+    [
+     "대상",
+     "필터 16개"
+    ],
+    [
+     "조건",
+     "Conv2d(3, 16, 3)"
+    ],
+    [
+     "확인",
+     "432 + 16 = 448"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "16배 · 가중치와 절편",
+      "sub": "끝 줄 패딩 · 스트라이드",
+      "cells": [
+       [
+        {
+         "value": "27",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "432",
+         "colour": "white"
+        },
+        {
+         "value": "16",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "skin"
+        }
+       ]
+      ],
+      "nameSide": "below",
+      "wider": true
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵 16장",
+      "sub": "절편 포함 가중치",
+      "cells": [
+       [
+        {
+         "value": "448",
+         "colour": "orange"
+        }
+       ]
+      ],
+      "nameSide": "right",
+      "wider": true,
+      "reveal": [
+       [
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "448",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "가중치 432개와 절편 16개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 변 비교",
+   "role": "정리",
+   "title": "반복과 한 번을 구분합니다",
+   "body": "첫 줄은 둘레를 채우지 않고 한 칸씩 옮기는 일을 열 번 합니다. 둘째 줄은 매번 한 줄을 덧대고 한 칸씩 옮깁니다. 셋째 줄은 한 줄을 덧대고 두 칸씩 옮기는 일을 한 번만 합니다.",
+   "takeaway": "앞의 두 줄과 마지막 줄의 횟수를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "한 변 비교"
+    ],
+    [
+     "조건",
+     "위 두 줄 10번"
+    ],
+    [
+     "확인",
+     "아래 한 줄 1번"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "name": "패딩 · 스트라이드",
+      "sub": "둘레와 이동",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "skin"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "skin"
+        }
+       ]
+      ],
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "특징 맵 비교",
+      "sub": "한 변",
+      "cells": [
+       [
+        {
+         "value": "8",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "28",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "14",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "nameSide": "right",
+      "reveal": [
+       [
+        2,
+        0
+       ]
+      ]
+     }
+    },
+    "links": {
+     "out": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "14",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "열 번 뒤 8 × 8이다. 한 줄을 덧대면 28 × 28을 지키고 두 칸씩 한 번 훑으면 14 × 14다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -12], "b": [0, 12]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.79});
+</script>
+</body>
+</html>
