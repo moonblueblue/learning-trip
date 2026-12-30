@@ -8110,6 +8110,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "machine-learning/gradient-boosting"
+            },
+            {
+              "id": "53",
+              "ref": "machine-learning/ensembles"
             }
           ]
         },
@@ -8121,19 +8125,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "machine-learning/k-means"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "machine-learning/mixture-em"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "machine-learning/hierarchical-clustering"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "machine-learning/pca"
             }
           ]
@@ -8146,15 +8150,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "machine-learning/time-series-patterns"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "machine-learning/seasonal-autocorrelation"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "machine-learning/moving-average-smoothing"
             }
           ]
@@ -8167,11 +8171,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "machine-learning/sliced-evaluation"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "machine-learning/fairness-metrics"
             }
           ]
@@ -29178,6 +29182,23 @@ const courseCatalog = {
           "page": "machine-learning/time-series-patterns.html"
         },
         {
+          "id": "ensembles",
+          "title": "앙상블",
+          "titleEn": "Ensemble",
+          "question": "로지스틱 회귀, k-최근접 이웃, 무작위 숲이 같은 모터를 두고 서로 다르게 판정하면, 셋의 답을 어떻게 하나로 합칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/random-forest",
+            "machine-learning/gradient-boosting",
+            "machine-learning/nearest-neighbors",
+            "machine-learning/logistic-regression",
+            "machine-learning/validation-set",
+            "machine-learning/accuracy-precision-recall",
+            "math/independence"
+          ],
+          "page": "machine-learning/ensembles.html"
+        },
+        {
           "id": "seasonal-autocorrelation",
           "title": "자기상관과 백색 잡음",
           "titleEn": "Autocorrelation and white noise",
@@ -31990,6 +32011,7 @@ const courseCatalog = {
     "machine-learning/decision-tree": "machine-learning",
     "machine-learning/random-forest": "machine-learning",
     "machine-learning/gradient-boosting": "machine-learning",
+    "machine-learning/ensembles": "machine-learning",
     "machine-learning/k-means": "machine-learning",
     "machine-learning/mixture-em": "machine-learning",
     "machine-learning/hierarchical-clustering": "machine-learning",
