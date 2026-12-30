@@ -8761,6 +8761,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "nlp-language-models/bpe-train-decode"
+            },
+            {
+              "id": "9",
+              "ref": "nlp-language-models/ngram-counting"
             }
           ]
         },
@@ -8772,31 +8776,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8809,11 +8813,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8826,7 +8830,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31667,6 +31671,22 @@ const courseCatalog = {
           "page": "nlp-language-models/samples-to-spectrogram.html"
         },
         {
+          "id": "ngram-counting",
+          "title": "n-그램",
+          "titleEn": "n-gram",
+          "question": "'나는 밥을 먹었다', '나는 빵을 먹었다', '너는 밥을 먹었다' 세 문장만 본 컴퓨터는 '나는 밥을 먹었다'에 확률을 얼마나 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/language-model",
+            "nlp-language-models/corpus-vocabulary",
+            "math/conditional",
+            "ai-search-reasoning/transition-probability-markov",
+            "math/maximum-likelihood",
+            "deep-learning/sequence-models"
+          ],
+          "page": "nlp-language-models/ngram-counting.html"
+        },
+        {
           "id": "bpe-train-decode",
           "title": "바이트 쌍 부호화",
           "titleEn": "BPE",
@@ -34677,6 +34697,7 @@ const courseCatalog = {
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bpe-train-decode": "nlp-language-models",
+    "nlp-language-models/ngram-counting": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
