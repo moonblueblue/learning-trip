@@ -8780,6 +8780,19 @@ const courseCatalog = {
               "ref": "computer-vision/bounding-box"
             }
           ]
+        },
+        {
+          "id": "08",
+          "title": "움직임과 동영상",
+          "titleEn": "Video",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "33",
+              "ref": "computer-vision/optical-flow"
+            }
+          ]
         }
       ]
     },
@@ -31783,6 +31796,22 @@ const courseCatalog = {
             "computer-vision/thresholding-otsu"
           ],
           "page": "computer-vision/contours-shape.html"
+        },
+        {
+          "id": "optical-flow",
+          "title": "광류",
+          "titleEn": "Optical flow",
+          "question": "굴러가는 공을 찍은 동영상의 이웃한 두 장에서, 칸마다 '어느 쪽으로 몇 칸 움직였나'를 어떻게 셈할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/image-gradient-edges",
+            "computer-vision/corners-keypoints",
+            "computer-vision/downsample-pyramid",
+            "computer-vision/lens-depth-of-field",
+            "math/partial-gradient",
+            "math/least-squares"
+          ],
+          "page": "computer-vision/optical-flow.html"
         }
       ]
     },
@@ -35226,6 +35255,7 @@ const courseCatalog = {
     "computer-vision/hog-features": "computer-vision",
     "computer-vision/handcrafted-vs-learned": "computer-vision",
     "computer-vision/bounding-box": "computer-vision",
+    "computer-vision/optical-flow": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
