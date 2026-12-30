@@ -8470,6 +8470,10 @@ const courseCatalog = {
             {
               "id": "20",
               "ref": "robotics/friction"
+            },
+            {
+              "id": "21",
+              "ref": "robotics/path-time-scaling"
             }
           ]
         }
@@ -29629,6 +29633,20 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/inverse-kinematics.html"
+        },
+        {
+          "id": "path-time-scaling",
+          "title": "시간 배분",
+          "titleEn": "Time scaling",
+          "question": "같은 1 m 직선을 따라가도 2초에 가는 팔과 4초에 가는 팔은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/configuration-space",
+            "robotics/mass-acceleration",
+            "math/paths-cycles",
+            "reinforcement-learning/policy-trajectory"
+          ],
+          "page": "robotics/path-time-scaling.html"
         }
       ]
     },
@@ -31287,6 +31305,7 @@ const courseCatalog = {
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
     "robotics/friction": "robotics",
+    "robotics/path-time-scaling": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems"
