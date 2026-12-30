@@ -6497,6 +6497,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "kubernetes/registries"
+            },
+            {
+              "id": "9",
+              "ref": "kubernetes/capstone-recovery"
             }
           ]
         },
@@ -6508,31 +6512,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "kubernetes/cluster-parts"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "kubernetes/controllers"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "kubernetes/node-agents"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "kubernetes/api-objects"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "kubernetes/kubectl-apply"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "kubernetes/labels-selectors"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "kubernetes/namespaces"
             }
           ]
@@ -6545,47 +6549,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "kubernetes/pods"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "kubernetes/pod-phases"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "kubernetes/restart-backoff"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "kubernetes/init-sidecar"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "kubernetes/probes"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "kubernetes/graceful-shutdown"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "kubernetes/replicas"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "kubernetes/rolling-update"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "kubernetes/rollout-history"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "kubernetes/owners-finalizers"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "kubernetes/node-heartbeat"
             }
           ]
@@ -6598,35 +6602,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "kubernetes/services"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "kubernetes/cluster-dns"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "kubernetes/service-types"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "kubernetes/pod-network"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "kubernetes/ingress"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "kubernetes/gateway-api"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "kubernetes/network-policies"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "kubernetes/topology-routing"
             }
           ]
@@ -6639,31 +6643,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "kubernetes/pod-volumes"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "kubernetes/pv-pvc"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "kubernetes/storage-classes"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "kubernetes/csi-snapshots"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "kubernetes/statefulset"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "kubernetes/daemonset"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "kubernetes/jobs-cronjobs"
             }
           ]
@@ -6676,27 +6680,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "kubernetes/configmaps"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "kubernetes/secrets"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "kubernetes/resource-requests"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "kubernetes/resource-limits"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "kubernetes/qos-classes"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "kubernetes/metrics"
             }
           ]
@@ -6709,39 +6713,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "kubernetes/pod-scheduling"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "kubernetes/node-affinity"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "kubernetes/taints-tolerations"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "kubernetes/topology-spread"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "kubernetes/priority-preemption"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "kubernetes/node-pressure-eviction"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "kubernetes/hpa"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "kubernetes/vpa"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "kubernetes/node-autoscaling"
             }
           ]
@@ -6754,31 +6758,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "kubernetes/api-access"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "kubernetes/rbac"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "kubernetes/service-accounts"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "kubernetes/pod-security"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "kubernetes/resource-quotas"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "kubernetes/limit-ranges"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "kubernetes/multi-tenancy"
             }
           ]
@@ -6791,39 +6795,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "kubernetes/container-logs"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "kubernetes/events"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "kubernetes/debug-containers"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "kubernetes/troubleshoot-502"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "kubernetes/troubleshoot-nodes"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "kubernetes/drain-disruptions"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "kubernetes/upgrades"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "kubernetes/etcd-backup"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "kubernetes/ha-control-plane"
             }
           ]
@@ -6836,23 +6840,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "73",
+              "id": "74",
               "ref": "kubernetes/custom-resources"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "kubernetes/operator-pattern"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "kubernetes/admission-webhooks"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "kubernetes/devices-dra"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "kubernetes/capstone-design"
             }
           ]
@@ -26889,6 +26893,27 @@ const courseCatalog = {
           "page": "kubernetes/operator-pattern.html"
         },
         {
+          "id": "capstone-recovery",
+          "title": "장애 대응 과제",
+          "titleEn": "Recover it",
+          "question": "1.5 판이 나가는 도중 워커 노드 한 대가 꺼지고 새 판이 준비성 프로브에 실패하기 시작했다면, 무엇이 저절로 일어나고 사람은 무엇을 판정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/probes",
+            "kubernetes/rolling-update",
+            "kubernetes/rollout-history",
+            "kubernetes/node-heartbeat",
+            "kubernetes/pod-scheduling",
+            "kubernetes/taints-tolerations",
+            "kubernetes/topology-spread",
+            "kubernetes/events",
+            "kubernetes/troubleshoot-502",
+            "kubernetes/troubleshoot-nodes",
+            "kubernetes/drain-disruptions"
+          ],
+          "page": "kubernetes/capstone-recovery.html"
+        },
+        {
           "id": "capstone-design",
           "title": "클러스터 설계 과제",
           "titleEn": "Cluster design project",
@@ -35811,6 +35836,7 @@ const courseCatalog = {
     "kubernetes/image-layers": "kubernetes",
     "kubernetes/tags-digests": "kubernetes",
     "kubernetes/registries": "kubernetes",
+    "kubernetes/capstone-recovery": "kubernetes",
     "kubernetes/cluster-parts": "kubernetes",
     "kubernetes/controllers": "kubernetes",
     "kubernetes/node-agents": "kubernetes",
