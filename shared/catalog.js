@@ -7022,6 +7022,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "devops/distributed-tracing"
+            },
+            {
+              "id": "41",
+              "ref": "devops/context-propagation"
             }
           ]
         },
@@ -7033,35 +7037,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/sli"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/slo"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/error-budget"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/alerts"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/on-call"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7074,39 +7078,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/incidents"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/command-post"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/postmortem"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/blameless"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/root-causes"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7119,23 +7123,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/toil"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7148,15 +7152,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/throughput"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "devops/instability"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -8176,6 +8180,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "machine-learning/lag-rolling-features"
+            },
+            {
+              "id": "63",
+              "ref": "machine-learning/rolling-origin-validation"
             }
           ]
         },
@@ -8187,27 +8195,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "machine-learning/sliced-evaluation"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "machine-learning/fairness-metrics"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "machine-learning/counterfactual-fairness"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "machine-learning/training-data-rights"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "machine-learning/static-dynamic-training"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "machine-learning/demand-distribution-shift"
             }
           ]
@@ -26676,6 +26684,19 @@ const courseCatalog = {
             "programming/state-trace"
           ],
           "page": "devops/distributed-tracing.html"
+        },
+        {
+          "id": "context-propagation",
+          "title": "컨텍스트 전파",
+          "titleEn": "Context propagation",
+          "question": "결제 서비스가 받은 요청이 어느 주문 요청에서 왔는지 알려면, 서비스에서 서비스로 무엇이 함께 건너가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/distributed-tracing",
+            "network/http",
+            "math/sampling-bias"
+          ],
+          "page": "devops/context-propagation.html"
         }
       ]
     },
@@ -29427,6 +29448,22 @@ const courseCatalog = {
             "algorithms/differential-privacy"
           ],
           "page": "machine-learning/training-data-rights.html"
+        },
+        {
+          "id": "rolling-origin-validation",
+          "title": "예측 구간과 시계열 교차 검증",
+          "titleEn": "Prediction intervals and time series cross-validation",
+          "question": "다음 주 판매 예측에 '80% 확률로 이 범위 안'이라는 범위를 붙였다면, 그 범위가 정말 열 번에 여덟 번 맞는지 어떻게 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/seasonal-naive-demand",
+            "machine-learning/cross-validation",
+            "machine-learning/future-leakage",
+            "math/confidence-intervals",
+            "math/continuous-normal",
+            "math/center"
+          ],
+          "page": "machine-learning/rolling-origin-validation.html"
         }
       ]
     },
@@ -32080,6 +32117,7 @@ const courseCatalog = {
     "devops/latency-distributions": "devops",
     "devops/telemetry": "devops",
     "devops/distributed-tracing": "devops",
+    "devops/context-propagation": "devops",
     "devops/sli": "devops",
     "devops/slo": "devops",
     "devops/error-budget": "devops",
@@ -32289,6 +32327,7 @@ const courseCatalog = {
     "machine-learning/moving-average-smoothing": "machine-learning",
     "machine-learning/seasonal-naive-demand": "machine-learning",
     "machine-learning/lag-rolling-features": "machine-learning",
+    "machine-learning/rolling-origin-validation": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
     "machine-learning/counterfactual-fairness": "machine-learning",
