@@ -8407,6 +8407,10 @@ const courseCatalog = {
             },
             {
               "id": "17",
+              "ref": "deep-learning/adam"
+            },
+            {
+              "id": "18",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8419,15 +8423,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "deep-learning/adversarial-examples"
             }
           ]
@@ -8440,7 +8444,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "deep-learning/stable-softmax-logits"
             }
           ]
@@ -8453,19 +8457,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "deep-learning/pooling-receptive-field"
             }
           ]
@@ -30523,6 +30527,20 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "deep-learning/chain-rule-backprop.html"
+        },
+        {
+          "id": "adam",
+          "title": "적응적 학습률과 Adam",
+          "titleEn": "Adaptive learning rate and Adam",
+          "question": "가중치 둘의 기울기가 하나는 100, 다른 하나는 0.1 처럼 1,000배 다르면, 학습률 하나로 두 가중치를 모두 알맞게 옮길 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/momentum",
+            "deep-learning/training-step",
+            "machine-learning/learning-rate",
+            "machine-learning/hyperparameters"
+          ],
+          "page": "deep-learning/adam.html"
         }
       ]
     },
@@ -33631,6 +33649,7 @@ const courseCatalog = {
     "deep-learning/computation-graph": "deep-learning",
     "deep-learning/chain-rule-backprop": "deep-learning",
     "deep-learning/momentum": "deep-learning",
+    "deep-learning/adam": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
