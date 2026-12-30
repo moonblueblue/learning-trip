@@ -8774,6 +8774,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "computer-vision/handcrafted-vs-learned"
+            },
+            {
+              "id": "32",
+              "ref": "computer-vision/bounding-box"
             }
           ]
         }
@@ -31715,6 +31719,20 @@ const courseCatalog = {
           "page": "computer-vision/connected-components.html"
         },
         {
+          "id": "bounding-box",
+          "title": "경계 상자",
+          "titleEn": "Bounding box",
+          "question": "개 한 마리와 고양이 한 마리가 함께 찍힌 사진에 분류기는 '개' 하나만 답하는데, 둘이 각각 무엇이고 어디 있는지를 답하게 하려면 답을 어떤 모양으로 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/vision-tasks",
+            "computer-vision/resize-padding-coordinates",
+            "computer-vision/augmentation-for-images",
+            "machine-learning/regression-classification"
+          ],
+          "page": "computer-vision/bounding-box.html"
+        },
+        {
           "id": "descriptors-correspondences",
           "title": "특징 기술자",
           "titleEn": "Feature descriptor",
@@ -35188,6 +35206,7 @@ const courseCatalog = {
     "computer-vision/region-growing": "computer-vision",
     "computer-vision/hog-features": "computer-vision",
     "computer-vision/handcrafted-vs-learned": "computer-vision",
+    "computer-vision/bounding-box": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
