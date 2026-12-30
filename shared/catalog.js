@@ -8593,14 +8593,18 @@ const courseCatalog = {
             },
             {
               "id": "8",
-              "ref": "nlp-language-models/tf-idf"
+              "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
               "id": "9",
-              "ref": "nlp-language-models/distributional-hypothesis"
+              "ref": "nlp-language-models/tf-idf"
             },
             {
               "id": "10",
+              "ref": "nlp-language-models/distributional-hypothesis"
+            },
+            {
+              "id": "11",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8613,11 +8617,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8745,6 +8749,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "reinforcement-learning/monte-carlo-episode-return"
+            },
+            {
+              "id": "24",
+              "ref": "reinforcement-learning/mc-control-exploration"
             }
           ]
         },
@@ -8756,7 +8764,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8769,11 +8777,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             }
           ]
@@ -30752,6 +30760,22 @@ const courseCatalog = {
             "deep-learning/entropy"
           ],
           "page": "nlp-language-models/ppmi-cosine.html"
+        },
+        {
+          "id": "naive-bayes-reviews",
+          "title": "부정어 표시",
+          "titleEn": "Negation marks",
+          "question": "칭찬 리뷰 3개와 불평 리뷰 2개로 센 나이브 베이즈 분류기가 새 리뷰 '친절 안 좋다'를 칭찬으로 가른다면, '안' 뒤의 '좋다'를 어떻게 세어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/bag-of-words",
+            "nlp-language-models/morphemes",
+            "ai-search-reasoning/naive-bayes",
+            "machine-learning/naive-bayes-counts",
+            "deep-learning/stable-softmax-logits",
+            "math/bayes"
+          ],
+          "page": "nlp-language-models/naive-bayes-reviews.html"
         }
       ]
     },
@@ -31133,6 +31157,21 @@ const courseCatalog = {
             "reinforcement-learning/epsilon-greedy-exploration"
           ],
           "page": "reinforcement-learning/policy-success-collision-seeds.html"
+        },
+        {
+          "id": "mc-control-exploration",
+          "title": "온폴리시 학습",
+          "titleEn": "On-policy learning",
+          "question": "몬테카를로 방법으로 행동 가치를 모으며 늘 가장 큰 행동만 골랐더니 한 번도 해 보지 않은 행동의 값이 끝내 채워지지 않는다면, 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/generalized-policy-iteration",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/explore-exploit"
+          ],
+          "page": "reinforcement-learning/mc-control-exploration.html"
         },
         {
           "id": "paired-navigation-policy-tests",
@@ -33429,6 +33468,7 @@ const courseCatalog = {
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
+    "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
     "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/ppmi-cosine": "nlp-language-models",
@@ -33457,6 +33497,7 @@ const courseCatalog = {
     "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
     "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
     "reinforcement-learning/monte-carlo-episode-return": "reinforcement-learning",
+    "reinforcement-learning/mc-control-exploration": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
