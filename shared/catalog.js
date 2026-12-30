@@ -8801,6 +8801,10 @@ const courseCatalog = {
             },
             {
               "id": "38",
+              "ref": "computer-vision/threshold-defect-misses"
+            },
+            {
+              "id": "39",
               "ref": "computer-vision/anchor-boxes"
             }
           ]
@@ -8813,11 +8817,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "computer-vision/video-compression"
             }
           ]
@@ -8830,7 +8834,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -31980,6 +31984,21 @@ const courseCatalog = {
           "page": "computer-vision/video-compression.html"
         },
         {
+          "id": "threshold-defect-misses",
+          "title": "평균 분류 정밀도",
+          "titleEn": "Average precision",
+          "question": "불량 검출기의 점수 기준을 0.5 에서 0.3 으로 내리면 놓친 불량과 헛경보가 어떻게 바뀌고, 그렇다면 이 검출기의 실력은 어느 기준에서 잰 성적으로 말해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/intersection-over-union",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/roc-auc",
+            "math/bayes"
+          ],
+          "page": "computer-vision/threshold-defect-misses.html"
+        },
+        {
           "id": "anchor-boxes",
           "title": "앵커 상자",
           "titleEn": "Anchor box",
@@ -35537,6 +35556,7 @@ const courseCatalog = {
     "computer-vision/bounding-box": "computer-vision",
     "computer-vision/intersection-over-union": "computer-vision",
     "computer-vision/two-boxes": "computer-vision",
+    "computer-vision/threshold-defect-misses": "computer-vision",
     "computer-vision/anchor-boxes": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
