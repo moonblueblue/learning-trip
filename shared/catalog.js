@@ -7014,6 +7014,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "devops/telemetry"
+            },
+            {
+              "id": "40",
+              "ref": "devops/distributed-tracing"
             }
           ]
         },
@@ -7025,35 +7029,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/sli"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/slo"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/error-budget"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/alerts"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/on-call"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7066,39 +7070,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/incidents"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/command-post"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/postmortem"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/blameless"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/root-causes"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7111,23 +7115,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/toil"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7140,15 +7144,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/throughput"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/instability"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -8233,6 +8237,10 @@ const courseCatalog = {
             },
             {
               "id": "7",
+              "ref": "deep-learning/activation-neuron"
+            },
+            {
+              "id": "8",
               "ref": "deep-learning/entropy"
             }
           ]
@@ -8245,7 +8253,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -26597,6 +26605,20 @@ const courseCatalog = {
             "os/observe"
           ],
           "page": "devops/telemetry.html"
+        },
+        {
+          "id": "distributed-tracing",
+          "title": "분산 추적",
+          "titleEn": "Distributed tracing",
+          "question": "주문 하나가 3초 걸렸는데 주문·쿠폰·결제·DB 가운데 어디서 2.5초를 썼는지, 어떻게 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/telemetry",
+            "parallel-distributed/why-distribute",
+            "software-engineering/monolith-microservices",
+            "programming/state-trace"
+          ],
+          "page": "devops/distributed-tracing.html"
         }
       ]
     },
@@ -29403,6 +29425,22 @@ const courseCatalog = {
             "machine-learning/logistic-log-loss"
           ],
           "page": "deep-learning/entropy.html"
+        },
+        {
+          "id": "activation-neuron",
+          "title": "활성화 함수",
+          "titleEn": "Activation function",
+          "question": "2.2 의 세 퍼셉트론이 쓸 가중치를 머신러닝의 경사 하강법으로 찾으려는데, 계단 함수는 거의 모든 곳에서 기울기가 0 이라면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/perceptron",
+            "deep-learning/xor-hidden-layer",
+            "machine-learning/logistic-regression",
+            "machine-learning/gradient-descent",
+            "math/tangent-slope",
+            "math/linear-maps"
+          ],
+          "page": "deep-learning/activation-neuron.html"
         }
       ]
     },
@@ -31851,6 +31889,7 @@ const courseCatalog = {
     "devops/golden-signals": "devops",
     "devops/latency-distributions": "devops",
     "devops/telemetry": "devops",
+    "devops/distributed-tracing": "devops",
     "devops/sli": "devops",
     "devops/slo": "devops",
     "devops/error-budget": "devops",
@@ -32067,6 +32106,7 @@ const courseCatalog = {
     "deep-learning/where-deep-learning": "deep-learning",
     "deep-learning/perceptron": "deep-learning",
     "deep-learning/xor-hidden-layer": "deep-learning",
+    "deep-learning/activation-neuron": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
