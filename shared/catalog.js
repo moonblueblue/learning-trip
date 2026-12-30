@@ -8437,6 +8437,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "robotics/forward-kinematics"
+            },
+            {
+              "id": "16",
+              "ref": "robotics/inverse-kinematics"
             }
           ]
         },
@@ -8448,19 +8452,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "robotics/friction"
             }
           ]
@@ -29591,6 +29595,21 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/forward-kinematics.html"
+        },
+        {
+          "id": "inverse-kinematics",
+          "title": "역운동학",
+          "titleEn": "Inverse kinematics",
+          "question": "손끝을 (0.433, 0.550) 에 놓으려면 두 관절을 몇 도씩 돌려야 하고, (1.0, 0) 에 놓으려면요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/forward-kinematics",
+            "robotics/workspace-redundancy",
+            "robotics/configuration-space",
+            "robotics/configuration-dof",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/inverse-kinematics.html"
         }
       ]
     },
@@ -31243,6 +31262,7 @@ const courseCatalog = {
     "robotics/angular-velocity": "robotics",
     "robotics/rotation-representations": "robotics",
     "robotics/forward-kinematics": "robotics",
+    "robotics/inverse-kinematics": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
