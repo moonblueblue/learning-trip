@@ -6774,6 +6774,19 @@ const courseCatalog = {
               "ref": "kubernetes/resource-quotas"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "관측과 운영",
+          "titleEn": "Operations",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "62",
+              "ref": "kubernetes/container-logs"
+            }
+          ]
         }
       ]
     },
@@ -25410,6 +25423,23 @@ const courseCatalog = {
           "page": "kubernetes/service-accounts.html"
         },
         {
+          "id": "container-logs",
+          "title": "파드가 사라져도 남는 로그",
+          "titleEn": "Logs that outlast the pod",
+          "question": "주문 앱이 표준 출력에 남긴 오류는 어디에 쌓이고, 파드가 사라진 뒤에도 보려면 어디에 모아 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/daemonset",
+            "kubernetes/init-sidecar",
+            "kubernetes/restart-backoff",
+            "kubernetes/node-pressure-eviction",
+            "software-engineering/debugging",
+            "linux/system-logs",
+            "os/fd"
+          ],
+          "page": "kubernetes/container-logs.html"
+        },
+        {
           "id": "resource-quotas",
           "title": "팀마다 정해 둔 합의 상한",
           "titleEn": "A cap on what each team may use",
@@ -31139,6 +31169,7 @@ const courseCatalog = {
     "kubernetes/service-accounts": "kubernetes",
     "kubernetes/pod-security": "kubernetes",
     "kubernetes/resource-quotas": "kubernetes",
+    "kubernetes/container-logs": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
