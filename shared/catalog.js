@@ -6793,6 +6793,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "kubernetes/events"
+            },
+            {
+              "id": "65",
+              "ref": "kubernetes/debug-containers"
             }
           ]
         }
@@ -25641,6 +25645,20 @@ const courseCatalog = {
             "software-engineering/event-driven"
           ],
           "page": "kubernetes/events.html"
+        },
+        {
+          "id": "debug-containers",
+          "title": "셸 없는 파드 들여다보기",
+          "titleEn": "Looking into a pod with no shell",
+          "question": "셸조차 들어 있지 않은 작은 이미지로 만든 파드가 이상하게 동작할 때, 그 안을 어떻게 들여다볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pods",
+            "kubernetes/events",
+            "linux/namespaces",
+            "os/shell"
+          ],
+          "page": "kubernetes/debug-containers.html"
         }
       ]
     },
@@ -31714,6 +31732,7 @@ const courseCatalog = {
     "kubernetes/limit-ranges": "kubernetes",
     "kubernetes/container-logs": "kubernetes",
     "kubernetes/events": "kubernetes",
+    "kubernetes/debug-containers": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
