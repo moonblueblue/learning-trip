@@ -8185,6 +8185,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "machine-learning/fairness-metrics"
+            },
+            {
+              "id": "64",
+              "ref": "machine-learning/counterfactual-fairness"
             }
           ]
         }
@@ -29299,6 +29303,21 @@ const courseCatalog = {
             "ai-intro/decision-owner"
           ],
           "page": "machine-learning/fairness-metrics.html"
+        },
+        {
+          "id": "counterfactual-fairness",
+          "title": "반사실적 공정성",
+          "titleEn": "Counterfactual fairness",
+          "question": "같은 지원서에서 사는 곳만 바꿔 넣었더니 승인 확률이 0.62 에서 0.41 로 떨어진다면, 무엇을 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/sliced-evaluation",
+            "machine-learning/fairness-metrics",
+            "machine-learning/logistic-regression",
+            "machine-learning/l2-regularization",
+            "machine-learning/squared-error"
+          ],
+          "page": "machine-learning/counterfactual-fairness.html"
         }
       ]
     },
@@ -32100,6 +32119,7 @@ const courseCatalog = {
     "machine-learning/seasonal-naive-demand": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
+    "machine-learning/counterfactual-fairness": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",

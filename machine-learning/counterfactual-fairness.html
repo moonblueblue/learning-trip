@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 지원서에서 사는 곳만 바꿔 넣었더니 승인 확률이 0.62 에서 0.41 로 떨어진다면, 무엇을 고쳐야 할까요?">
+<title>반사실적 공정성</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fb984cad6e060dbc"></script>
+<script defer blocking="render" src="./counterfactual-fairness.en.js?v=657b45d798b77754"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 공정성·개인정보·설명 가능성</p>
+    <h1>반사실적 공정성</h1>
+    <p>같은 지원서에서 사는 곳만 바꿔 넣었더니 승인 확률이 0.62 에서 0.41 로 떨어진다면, 무엇을 고쳐야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">한 사람의 두 경우</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">한 사람의 두 경우</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/machine-learning/counterfactual-fairness.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 주소와 이를 직접 드러내는 칸만 바뀐다고 가정한 예입니다. 표시한 확률은 소수 둘째 자리까지 반올림했습니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "같은 지원서에서 사는 곳만 바꿔 넣었더니 승인 확률이 0.62 에서 0.41 로 떨어진다면, 무엇을 고쳐야 할까요?",
+ "terms": [
+  {
+   "term": "반사실적 공정성",
+   "meaning": "민감 속성이 달랐어도 같은 사람에게 같은 예측을 요구하는 기준",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 사람",
+   "role": "문제",
+   "title": "같은 사람의 신청서를 두 번 심사합니다",
+   "body": "가상 대출 심사입니다. 한 사람의 소득과 빚은 그대로 두고 사는 곳을 도시에서 시골로 바꿔 봅니다. 실제 이사를 예측하려는 게 아니라 심사가 주소에 얼마나 민감한지 알아보는 실험입니다.",
+   "takeaway": "첫 심사의 사는 곳 값과 승인 확률을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "한 사람"
+    ],
+    [
+     "계산·조건",
+     "소득·빚 고정"
+    ],
+    [
+     "결과",
+     "사는 곳 비교"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "같은 신청서",
+       "사는 곳 0 도시",
+       "소득과 빚 고정",
+       "다른 칸 그대로"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "로지스틱 회귀",
+       "도시 승인 0.62",
+       "시골 승인 ?",
+       "같은 사람"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 무리의 평균 대신 한 사람의 예측을 두 번 비교한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도시 점수",
+   "role": "해 보기",
+   "title": "도시에서는 사는 곳 항이 0입니다",
+   "body": "로지스틱 회귀에서 절편과 다른 특징의 기여를 더한 값은 0.49입니다. 사는 곳 값에 가중치 −0.85를 곱해 더합니다. 도시 값은 0이라 점수 z는 0.49입니다. 시그모이드 함수에 넣으면 약 0.62입니다.",
+   "takeaway": "가중치에 0을 곱한 뒤 남은 점수를 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "도시 0"
+    ],
+    [
+     "계산·조건",
+     "0.49−0.85×0"
+    ],
+    [
+     "결과",
+     "약 0.62"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "같은 신청서",
+       "사는 곳 0 도시",
+       "소득과 빚 고정",
+       "다른 칸 그대로"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "도시 계산",
+       "나머지 합 0.49",
+       "−0.85 × 0 = 0",
+       "z = 0.49",
+       "시그모이드 ≈ 0.62"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "도시는 z가 0.49여서 승인 확률이 약 0.62다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바꿀 칸",
+   "role": "해 보기",
+   "title": "사는 곳을 대신 드러내는 칸도 살핍니다",
+   "body": "민감 속성인 사는 곳을 1로 바꿉니다. 우편번호처럼 사는 곳을 대신 알려 주는 특징이 있다면 새 주소에 맞춰 함께 바꿔야 합니다. 여기서는 우편번호를 입력에 쓰지 않아 숫자 하나만 달라집니다.",
+   "takeaway": "도시 계산을 남겨 둔 채 왼쪽의 0과 1을 견주세요.",
+   "chips": [
+    [
+     "대상",
+     "민감 속성"
+    ],
+    [
+     "계산·조건",
+     "도시 → 시골"
+    ],
+    [
+     "결과",
+     "0 → 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "신청자 한 명",
+       "소득·빚 그대로",
+       "우편번호 → 주소 단서",
+       "사는 곳 0 → 1",
+       "우편번호는 미사용"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "도시 계산",
+       "나머지 합 0.49",
+       "−0.85 × 0 = 0",
+       "z = 0.49",
+       "시그모이드 ≈ 0.62"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "주소를 드러내는 칸만 함께 바꾸고 나머지는 고정한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시골 점수",
+   "role": "해 보기",
+   "title": "점수가 0.85만큼 내려갑니다",
+   "body": "시골 값 1에 가중치 −0.85를 곱합니다. 0.49에 더하면 z는 −0.36입니다. 시그모이드 함수는 1을 1과 exp(0.36)의 합으로 나눕니다. 승인 확률은 약 0.41로 내려갑니다.",
+   "takeaway": "0.85는 확률에서 빼는 값이 아니라 점수의 감소량입니다.",
+   "chips": [
+    [
+     "대상",
+     "시골 1"
+    ],
+    [
+     "계산·조건",
+     "0.49−0.85"
+    ],
+    [
+     "결과",
+     "약 0.41"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "신청자 한 명",
+       "소득·빚 그대로",
+       "우편번호 → 주소 단서",
+       "사는 곳 0 → 1",
+       "우편번호는 미사용"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "시골 계산",
+       "−0.85 × 1 = −0.85",
+       "z = −0.36",
+       "시그모이드 ≈ 0.41",
+       "0.62 → 0.41"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시골의 점수 −0.36은 승인 확률 약 0.41에 해당한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 예측",
+   "role": "답",
+   "title": "사는 곳에 따라 예측이 달라졌습니다",
+   "body": "이 예에서 민감 속성과 그것을 대신 드러내는 칸만 바꿔도 같은 사람의 예측이 같아야 한다는 기준을 반사실적 공정성이라고 합니다. 0.62와 0.41은 다릅니다. 주소에 따라 승인 확률이 달라지는 심사 방식을 고쳐야 합니다.",
+   "takeaway": "같아야 할 두 확률 사이의 부등호를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "같은 사람"
+    ],
+    [
+     "계산·조건",
+     "0.62 ≠ 0.41"
+    ],
+    [
+     "결과",
+     "기준 위반"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "신청자 한 명",
+       "소득·빚 그대로",
+       "우편번호 → 주소 단서",
+       "사는 곳 0 → 1",
+       "우편번호는 미사용"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "반사실적 공정성",
+       "한 사람 · 같은 예측",
+       "주소 단서도 함께 변경",
+       "0.62 ≠ 0.41",
+       "× 기준 위반"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 사람의 승인 확률이 약 21%포인트 달라져 이 기준을 어겼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일부 기록",
+   "role": "사례",
+   "title": "사는 곳을 아는 사례부터 점검할 수 있습니다",
+   "body": "신청서 100장 중 12장에만 사는 곳이 기록돼 있다고 합시다. 그 12장 각각에서 두 경우의 확률을 비교할 수 있습니다. 나머지 88장도 같은 결과일지는 알 수 없습니다. 기록된 사례가 한쪽에 몰렸는지도 확인합니다.",
+   "takeaway": "12명 각각의 두 경우를 비교하고 나머지는 미확인으로 두세요.",
+   "chips": [
+    [
+     "대상",
+     "신청서 100장"
+    ],
+    [
+     "계산·조건",
+     "주소 기록 12장"
+    ],
+    [
+     "결과",
+     "12쌍 점검"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "신청서 100장",
+       "주소 있음 12장",
+       "각각 두 경우 비교",
+       "88장 미확인"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "반사실적 공정성",
+       "한 사람 · 같은 예측",
+       "주소 단서도 함께 변경",
+       "0.62 ≠ 0.41",
+       "× 기준 위반"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "무리 정보가 일부에만 있어도 그 사례에서는 짝을 지어 점검할 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자료 보강",
+   "role": "사례",
+   "title": "부족한 무리의 예시를 더 모읍니다",
+   "body": "시골의 예시가 적다면 동의를 받아 시골 신청자의 자료를 더 모으고 실제로 갚았는지 확인합니다. 기록의 치우침을 줄일 수 있지만 결과를 기다리는 시간과 수집 비용이 듭니다. 새 자료로 다시 학습한 뒤 같은 점검을 반복합니다.",
+   "takeaway": "새 예시를 얻기 위해 필요한 시간과 비용을 보세요.",
+   "chips": [
+    [
+     "대상",
+     "시골 예시 부족"
+    ],
+    [
+     "계산·조건",
+     "추가 수집"
+    ],
+    [
+     "결과",
+     "시간과 비용"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "시골 예시 부족",
+       "동의 후 더 수집",
+       "상환 확인 후 학습",
+       "시간과 수집 비용"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "반사실적 공정성",
+       "한 사람 · 같은 예측",
+       "주소 단서도 함께 변경",
+       "0.62 ≠ 0.41",
+       "× 기준 위반"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "예시를 더 모으는 길에는 수집 비용과 대기 시간이 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벌점 학습",
+   "role": "사례",
+   "title": "무리별 오류율 차이에 벌점을 줍니다",
+   "body": "다른 방법은 정칙화처럼 손실에 벌점을 더하는 것입니다. 두 무리에서 틀린 비율이 10%와 20%라면 차이 0.10에 계수 2를 곱해 0.20을 더할 수 있습니다. 무리별 기록과 계수 조정이 필요하고 전체 정확도가 낮아질 수도 있습니다.",
+   "takeaway": "두 무리의 오류율 차이와 손실에 더한 값을 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "무리별 오류율"
+    ],
+    [
+     "계산·조건",
+     "2 × 0.10"
+    ],
+    [
+     "결과",
+     "벌점 0.20"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "오류율 10%와 20%",
+       "손실 + 2 × 0.10",
+       "벌점 조정 필요",
+       "정확도 하락 가능"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "반사실적 공정성",
+       "한 사람 · 같은 예측",
+       "주소 단서도 함께 변경",
+       "0.62 ≠ 0.41",
+       "× 기준 위반"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "무리별 오류율 차이를 줄이는 학습도 개인별 공정성을 보장하지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 확인",
+   "role": "정리",
+   "title": "고친 뒤에도 한 사람씩 다시 비교합니다",
+   "body": "자료를 더 모을 시간과 벌점을 조정할 비용을 견주어 방법을 정합니다. 무리의 오류율이 같아져도 개인의 예측은 다를 수 있습니다. 고친 심사에서도 같은 사람의 두 경우를 다시 확인해야 합니다.",
+   "takeaway": "오른쪽의 처음 실패를 고친 뒤 다시 시험할 대상으로 보세요.",
+   "chips": [
+    [
+     "대상",
+     "개선 뒤"
+    ],
+    [
+     "계산·조건",
+     "한 사람씩"
+    ],
+    [
+     "결과",
+     "다시 점검"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "비교 조건",
+      "icon": "table",
+      "w": 164,
+      "rows": [
+       "개선 뒤 다시 점검",
+       "추가 수집 → 시간",
+       "벌점 → 정확도 위험",
+       "개인별 두 경우"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "심사 점검",
+      "icon": "table",
+      "w": 174,
+      "rows": [
+       "반사실적 공정성",
+       "한 사람 · 같은 예측",
+       "주소 단서도 함께 변경",
+       "0.62 ≠ 0.41",
+       "× 기준 위반"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "자료 보강이나 벌점 학습 뒤에도 조건을 바꾼 한 사람의 예측을 다시 비교한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 21]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.63});
+</script>
+</body>
+</html>
