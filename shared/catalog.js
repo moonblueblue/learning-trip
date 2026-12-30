@@ -8329,6 +8329,19 @@ const courseCatalog = {
               "ref": "deep-learning/saddle-points"
             }
           ]
+        },
+        {
+          "id": "04",
+          "title": "심층 신경망과 정칙화",
+          "titleEn": "Deep & regularized",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "13",
+              "ref": "deep-learning/dropout"
+            }
+          ]
         }
       ]
     },
@@ -29784,6 +29797,23 @@ const courseCatalog = {
           "page": "deep-learning/layer-matrix.html"
         },
         {
+          "id": "dropout",
+          "title": "드롭아웃",
+          "titleEn": "Dropout",
+          "question": "학습할 때 은닉층 뉴런을 걸음마다 무작위로 절반씩 꺼 버리면, 신경망은 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/xor-hidden-layer",
+            "deep-learning/activation-neuron",
+            "machine-learning/ensembles",
+            "machine-learning/random-forest",
+            "machine-learning/fit-diagnosis",
+            "math/uniform-binomial",
+            "math/expectation"
+          ],
+          "page": "deep-learning/dropout.html"
+        },
+        {
           "id": "output-layer",
           "title": "출력층과 로짓",
           "titleEn": "Output layer and logits",
@@ -32559,6 +32589,7 @@ const courseCatalog = {
     "deep-learning/output-layer": "deep-learning",
     "deep-learning/entropy": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
+    "deep-learning/dropout": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
