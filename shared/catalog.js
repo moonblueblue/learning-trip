@@ -8169,6 +8169,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "machine-learning/sliced-evaluation"
+            },
+            {
+              "id": "61",
+              "ref": "machine-learning/fairness-metrics"
             }
           ]
         }
@@ -29214,6 +29218,21 @@ const courseCatalog = {
             "computing-basics/algorithmic-bias"
           ],
           "page": "machine-learning/sliced-evaluation.html"
+        },
+        {
+          "id": "fairness-metrics",
+          "title": "공정성 지표",
+          "titleEn": "Fairness metrics",
+          "question": "대출 심사 모델이 두 무리에 똑같이 20% 씩 승인하면 공정한 걸까요, 갚을 수 있는 사람 가운데 승인한 비율이 같아야 공정한 걸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/sliced-evaluation",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/roc-auc",
+            "algorithms/fair-algorithms",
+            "ai-intro/decision-owner"
+          ],
+          "page": "machine-learning/fairness-metrics.html"
         }
       ]
     },
@@ -31979,6 +31998,7 @@ const courseCatalog = {
     "machine-learning/seasonal-autocorrelation": "machine-learning",
     "machine-learning/moving-average-smoothing": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
+    "machine-learning/fairness-metrics": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
