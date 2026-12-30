@@ -8193,6 +8193,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "deep-learning/perceptron"
+            },
+            {
+              "id": "6",
+              "ref": "deep-learning/entropy"
             }
           ]
         }
@@ -29212,6 +29216,21 @@ const courseCatalog = {
             "computing-basics/sound"
           ],
           "page": "deep-learning/where-deep-learning.html"
+        },
+        {
+          "id": "entropy",
+          "title": "엔트로피",
+          "titleEn": "Entropy",
+          "question": "내일 날씨 예보가 '맑음 50%, 비 50%'인 도시와 '맑음 90%, 비 10%'인 도시에서, 내일 실제 날씨를 들었을 때 얻는 새 소식은 평균으로 어느 쪽이 더 클까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/random-variables",
+            "math/expectation",
+            "computing-basics/bits",
+            "machine-learning/decision-tree",
+            "machine-learning/logistic-log-loss"
+          ],
+          "page": "deep-learning/entropy.html"
         }
       ]
     },
@@ -31853,6 +31872,7 @@ const courseCatalog = {
     "deep-learning/feature-stages": "deep-learning",
     "deep-learning/where-deep-learning": "deep-learning",
     "deep-learning/perceptron": "deep-learning",
+    "deep-learning/entropy": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
