@@ -9585,6 +9585,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "robotics/differential-drive"
+            },
+            {
+              "id": "43",
+              "ref": "robotics/friction-cone-grip"
             }
           ]
         }
@@ -9719,10 +9723,14 @@ const courseCatalog = {
             },
             {
               "id": "17",
-              "ref": "ai-systems/shadow-deployment"
+              "ref": "ai-systems/feedback-loops"
             },
             {
               "id": "18",
+              "ref": "ai-systems/shadow-deployment"
+            },
+            {
+              "id": "19",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -34070,6 +34078,22 @@ const courseCatalog = {
             "robotics/mass-acceleration"
           ],
           "page": "robotics/feedforward-computed-torque.html"
+        },
+        {
+          "id": "friction-cone-grip",
+          "title": "마찰 원뿔",
+          "titleEn": "Friction cone",
+          "question": "두 손가락으로 0.5 kg 컵을 옆에서 집을 때 얼마나 세게 쥐어야 미끄러지지 않고, 컵이 젖어 마찰 계수가 반으로 줄면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/friction",
+            "robotics/mass-acceleration",
+            "robotics/robot-bodies",
+            "robotics/motors-gears",
+            "robotics/force-impedance-control",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/friction-cone-grip.html"
         }
       ]
     },
@@ -34395,6 +34419,22 @@ const courseCatalog = {
             "nlp-language-models/language-model"
           ],
           "page": "ai-systems/long-first.html"
+        },
+        {
+          "id": "feedback-loops",
+          "title": "되먹임 고리",
+          "titleEn": "Feedback loop",
+          "question": "상품 추천 모델이 보여 준 상품만 사람들이 눌러 그 기록으로 다음 모델을 학습하면, 한 달 뒤 추천 목록은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/what-to-watch",
+            "ai-systems/natural-labels",
+            "reinforcement-learning/explore-exploit",
+            "robotics/feedback-control",
+            "software-engineering/debugging",
+            "machine-learning/holdout-test"
+          ],
+          "page": "ai-systems/feedback-loops.html"
         }
       ]
     },
@@ -36201,6 +36241,7 @@ const courseCatalog = {
     "robotics/control-period-latency": "robotics",
     "robotics/dead-reckoning": "robotics",
     "robotics/differential-drive": "robotics",
+    "robotics/friction-cone-grip": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
@@ -36219,6 +36260,7 @@ const courseCatalog = {
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
     "ai-systems/what-to-watch": "ai-systems",
+    "ai-systems/feedback-loops": "ai-systems",
     "ai-systems/shadow-deployment": "ai-systems",
     "ai-systems/canary-ab-bandit": "ai-systems"
   }
