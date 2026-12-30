@@ -8160,6 +8160,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "machine-learning/moving-average-smoothing"
+            },
+            {
+              "id": "61",
+              "ref": "machine-learning/seasonal-naive-demand"
             }
           ]
         },
@@ -8171,11 +8175,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "machine-learning/sliced-evaluation"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "machine-learning/fairness-metrics"
             }
           ]
@@ -29241,6 +29245,21 @@ const courseCatalog = {
           "page": "machine-learning/sliced-evaluation.html"
         },
         {
+          "id": "seasonal-naive-demand",
+          "title": "단순 예측법과 기준",
+          "titleEn": "Naive forecasts as baselines",
+          "question": "다음 주 판매를 '지난 2년 평균', '어제 값 그대로', '지난주 같은 요일 값 그대로'로 내 보면, 공들인 모델은 이것들보다 얼마나 나아야 쓸 만할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/regression-metrics",
+            "machine-learning/seasonal-autocorrelation",
+            "machine-learning/time-series-patterns",
+            "machine-learning/squared-error",
+            "math/least-squares"
+          ],
+          "page": "machine-learning/seasonal-naive-demand.html"
+        },
+        {
           "id": "fairness-metrics",
           "title": "공정성 지표",
           "titleEn": "Fairness metrics",
@@ -32019,6 +32038,7 @@ const courseCatalog = {
     "machine-learning/time-series-patterns": "machine-learning",
     "machine-learning/seasonal-autocorrelation": "machine-learning",
     "machine-learning/moving-average-smoothing": "machine-learning",
+    "machine-learning/seasonal-naive-demand": "machine-learning",
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
