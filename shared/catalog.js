@@ -8220,6 +8220,19 @@ const courseCatalog = {
               "ref": "deep-learning/entropy"
             }
           ]
+        },
+        {
+          "id": "03",
+          "title": "역전파와 최적화",
+          "titleEn": "Training",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "8",
+              "ref": "deep-learning/saddle-points"
+            }
+          ]
         }
       ]
     },
@@ -29281,6 +29294,21 @@ const courseCatalog = {
           "page": "deep-learning/where-deep-learning.html"
         },
         {
+          "id": "saddle-points",
+          "title": "안장점",
+          "titleEn": "Saddle point",
+          "question": "신경망의 손실이 한동안 거의 줄지 않다가 갑자기 다시 줄기 시작했다면, 기울기 벡터가 0 에 가까웠던 그 자리는 손실 그릇의 바닥이었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/local-optima",
+            "math/partial-gradient",
+            "machine-learning/gradient-descent",
+            "machine-learning/early-stopping",
+            "machine-learning/holdout-test"
+          ],
+          "page": "deep-learning/saddle-points.html"
+        },
+        {
           "id": "entropy",
           "title": "엔트로피",
           "titleEn": "Entropy",
@@ -31939,6 +31967,7 @@ const courseCatalog = {
     "deep-learning/perceptron": "deep-learning",
     "deep-learning/xor-hidden-layer": "deep-learning",
     "deep-learning/entropy": "deep-learning",
+    "deep-learning/saddle-points": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
