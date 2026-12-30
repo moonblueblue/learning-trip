@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="파드가 ImagePullBackOff 로 멈췄을 때, 쿠버네티스는 그 까닭을 어디에 적어 두고 사람은 그것을 어떻게 찾아 읽을까요?">
+<title>멈춘 까닭이 적힌 이벤트</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2496294d7d27f0d9"></script>
+<script defer blocking="render" src="./events.en.js?v=9df9921967fce669"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 문제 찾기</p>
+    <h1>멈춘 까닭이 적힌 이벤트</h1>
+    <p>파드가 ImagePullBackOff 로 멈췄을 때, 쿠버네티스는 그 까닭을 어디에 적어 두고 사람은 그것을 어떻게 찾아 읽을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">파드의 기록과 그 뒤의 이벤트</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">파드의 기록과 그 뒤의 이벤트</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/kubernetes/events.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 스케줄러와 kubelet이 이벤트를 적고, 사람은 kubectl로 읽습니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "파드가 ImagePullBackOff 로 멈췄을 때, 쿠버네티스는 그 까닭을 어디에 적어 두고 사람은 그것을 어떻게 찾아 읽을까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멈춘 파드",
+   "role": "문제",
+   "title": "ImagePullBackOff만으로는 까닭을 모릅니다",
+   "body": "주문 앱 파드가 Pending에 머물러 있습니다. 놓일 자리는 정해졌는데 이미지를 받지 못해 다시 시도하기를 기다린다고만 나옵니다. 왜 받지 못했는지는 어디에 적혀 있을까요?",
+   "takeaway": "파드의 기록에서 붉은 줄을 보고, 까닭이 있는지 찾아보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Pending"
+    ],
+    [
+     "이벤트",
+     "?"
+    ],
+    [
+     "까닭",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "주문 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Pending",
+       "PodScheduled: 참",
+       "ImagePullBackOff"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "까닭이 적힌 곳",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "까닭: ?",
+       "누가 적나: ?",
+       "어떻게 읽나: ?"
+      ],
+      "rowTone": null,
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "까닭 모름",
+      "tagTone": "gray",
+      "done": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "ps": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "s"
+     },
+     "pk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "k"
+     },
+     "se": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ]
+     },
+     "ke": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ]
+     },
+     "eu": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 주문 앱 파드 종이에 파드 단계 Pending, PodScheduled 참, 붉은 ImagePullBackOff가 적혀 있습니다. 그 뒤의 까닭이 적힌 곳 종이에는 까닭, 누가 적나, 어떻게 읽나가 모두 물음표입니다. 왼쪽에 스케줄러, 오른쪽에 kubelet, 위쪽에 까닭 모름이라고 뜬 kubectl이 있고, 이들은 물음표 종이와 점선으로 이어져 있습니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자리 정한 일",
+   "role": "해 보기",
+   "title": "스케줄러는 자리를 정한 일을 적어 둡니다",
+   "body": "쿠버네티스의 구성 요소는 일이 생길 때마다 Event라는 종류의 API 오브젝트를 하나씩 남깁니다. 거기에는 때, 종류, 까닭, 그리고 어느 오브젝트의 일인지가 적힙니다. 10시에 스케줄러가 남긴 것은 보통 일이라는 뜻의 Normal입니다.",
+   "takeaway": "스케줄러의 화살표가 닿은 종이에 무엇이 적히는지 보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Pending"
+    ],
+    [
+     "이벤트",
+     "Normal"
+    ],
+    [
+     "까닭",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "주문 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Pending",
+       "PodScheduled: 참",
+       "ImagePullBackOff"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "이 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:00 Normal 자리 정함",
+       "그다음: ?"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ],
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "까닭 모름",
+      "tagTone": "gray",
+      "done": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "ps": {
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "p",
+      "to": "s"
+     },
+     "pk": {
+      "waiting": null,
+      "relation": null,
+      "reference": true,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "p",
+      "to": "k"
+     },
+     "se": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ]
+     },
+     "ke": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ]
+     },
+     "eu": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 앱 파드에서 화살표가 왼쪽 스케줄러로, 이어서 뒤쪽 종이로 가고, 종이가 이 파드의 이벤트로 바뀌며 10:00 Normal 자리 정함이이라는 초록 줄과 그다음 물음표가 적힙니다. 주문 앱 파드 종이의 초록 줄 PodScheduled 참과 짝이 됩니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "못 받은 일",
+   "role": "해 보기",
+   "title": "kubelet은 받지 못한 까닭까지 적습니다",
+   "body": "1분 뒤 kubelet이 이미지를 받으려다 실패하고 Failed를 남깁니다. 문제가 될 일이라 종류는 Warning이고, 레지스트리에 order:v12가 없다는 말이 함께 적힙니다. 그다음 줄 BackOff는 다시 시도하기 전에 기다린다는 뜻입니다.",
+   "takeaway": "Warning 줄 바로 아래에 적힌 말을 보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Pending"
+    ],
+    [
+     "이벤트",
+     "Failed"
+    ],
+    [
+     "까닭",
+     "모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "주문 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Pending",
+       "PodScheduled: 참",
+       "ImagePullBackOff"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "이 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:00 Normal 자리 정함",
+       "10:01 Warning Failed",
+       "order:v12 없음",
+       "10:02 Normal BackOff"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       1,
+       2,
+       3
+      ],
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "까닭 모름",
+      "tagTone": "gray",
+      "done": null,
+      "reveal": null
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "pk": {
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "p",
+      "to": "k"
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "ke": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ]
+     },
+     "eu": {
+      "waiting": true,
+      "relation": null,
+      "reference": null,
+      "cut": null,
+      "carry": null,
+      "phase": null,
+      "label": null,
+      "labelTone": null,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "주문 앱 파드에서 화살표가 오른쪽 kubelet으로, 이어서 이벤트 종이로 가고, 붉은 10:01 Warning Failed와 붉은 order:v12 없음, 그 아래 10:02 Normal BackOff가 더해집니다. kubectl은 아직 까닭 모름입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이벤트 읽기",
+   "role": "답",
+   "title": "시간 순서로 읽으면 까닭은 틀린 이름입니다",
+   "body": "kubectl describe pod를 치면 파드의 상태와 그 파드의 이벤트가 함께 나옵니다. 위에서부터 읽으면 자리는 정해졌고, 받기에 실패했고, 지금은 기다리는 중입니다. order:v12가 없다니 이미지 이름이나 판을 잘못 적은 것입니다.",
+   "takeaway": "파드의 초록·붉은 줄과 이벤트의 초록·붉은 줄을 짝지어 보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Pending"
+    ],
+    [
+     "이벤트",
+     "Failed"
+    ],
+    [
+     "까닭",
+     "이름 틀림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "주문 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Pending",
+       "PodScheduled: 참",
+       "ImagePullBackOff"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "이 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:00 Normal 자리 정함",
+       "10:01 Warning Failed",
+       "order:v12 없음",
+       "10:02 Normal BackOff"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "이미지 이름 틀림",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "ke": {
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "eu": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "이벤트 종이에서 kubectl로 화살표가 가고, kubectl이 초록이 되며 이미지 이름 틀림이라고 뜹니다. 주문 앱 파드의 PodScheduled 참과 이벤트의 자리 정함이 초록, ImagePullBackOff와 Failed, order:v12 없음이 붉은색입니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결제 앱 보기",
+   "role": "사례",
+   "title": "상태가 똑같아도 까닭은 다를 수 있습니다",
+   "body": "결제 앱 파드의 상태는 주문 앱과 세 줄이 모두 같습니다. 그런데 Failed 아래에는 받을 권한이 없다고 적혀 있습니다. 비공개 레지스트리의 자격 증명을 건네지 않은 것이라, 이름이 아니라 자격 증명을 고쳐야 합니다.",
+   "takeaway": "주문 앱과 견줘 달라진 줄 하나를 찾으세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Pending"
+    ],
+    [
+     "이벤트",
+     "Failed"
+    ],
+    [
+     "까닭",
+     "자격 증명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "결제 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Pending",
+       "PodScheduled: 참",
+       "ImagePullBackOff"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "이 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:10 Normal 자리 정함",
+       "10:11 Warning Failed",
+       "받을 권한 없음",
+       "10:12 Normal BackOff"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       1,
+       2,
+       3
+      ],
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "자격 증명 없음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "ke": {
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ],
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "eu": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 종이가 결제 앱 파드로 바뀌었지만 Pending, PodScheduled 참, ImagePullBackOff는 그대로입니다. 화살표가 파드에서 kubelet을 지나 이벤트로 가고 붉은 줄이 받을 권한 없음으로 바뀝니다. 이어서 화살표가 kubectl로 가서 자격 증명 없음이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보고서 앱 보기",
+   "role": "사례",
+   "title": "놓일 자리가 없으면 스케줄러가 적습니다",
+   "body": "보고서 앱 파드도 Pending이지만 PodScheduled가 거짓입니다. 이번에는 스케줄러가 FailedScheduling을 남겼고, 워커 노드 3대 모두 CPU가 모자란다고 적었습니다. 이미지는 아직 받으려 하지도 않았으니, 요청을 줄이거나 워커 노드를 늘려야 합니다.",
+   "takeaway": "이번에는 화살표가 어느 쪽을 지나 이벤트로 가는지 보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Pending"
+    ],
+    [
+     "이벤트",
+     "자리 못 찾음"
+    ],
+    [
+     "까닭",
+     "CPU 모자람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "보고서 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Pending",
+       "PodScheduled: 거짓",
+       "이미지: 아직"
+      ],
+      "rowTone": {
+       "1": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "이 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:20 Warning",
+       "FailedScheduling",
+       "3대 모두 CPU 모자람"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "자원 모자람",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "reference": true
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ],
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ke": {
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "eu": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 종이는 보고서 앱 파드이고 PodScheduled 거짓이 붉은색, 이미지 아직이 그 아래에 있습니다. 화살표가 파드에서 왼쪽 스케줄러를 지나 이벤트로 가서 붉은 10:20 Warning, FailedScheduling, 3대 모두 CPU 모자람이 적힙니다. 이어서 화살표가 kubectl로 가서 자원 모자람이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도는 파드 보기",
+   "role": "사례",
+   "title": "도는 파드의 탈도 이벤트에 남습니다",
+   "body": "장바구니 앱 파드는 Running인데 자꾸 다시 시작합니다. kubelet이 남긴 Unhealthy에는 활성 프로브가 500을 받아 실패했다고 적혀 있습니다. 파드가 뜬 뒤에 생긴 일도 같은 자리에 쌓입니다.",
+   "takeaway": "파드 단계가 Running인데도 붉은 이벤트가 있는지 보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "Running"
+    ],
+    [
+     "이벤트",
+     "Unhealthy"
+    ],
+    [
+     "까닭",
+     "앱이 500 냄"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "장바구니 앱 파드",
+      "tabTone": "paper",
+      "icon": "box",
+      "rows": [
+       "파드 단계: Running",
+       "PodScheduled: 참",
+       "다시 시작 3번"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red"
+      },
+      "reveal": null,
+      "w": 173,
+      "rowGap": -2
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "이 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:30 Warning",
+       "Unhealthy",
+       "활성 프로브 500"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "describe pod",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "앱이 500 냄",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "reference": true
+     },
+     "pk": {
+      "from": "p",
+      "to": "k",
+      "carry": {
+       "value": "파드",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "se": {
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "ke": {
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ],
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "eu": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 2,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 종이는 장바구니 앱 파드이고 파드 단계 Running, PodScheduled 참, 다시 시작 3번입니다. 화살표가 파드에서 오른쪽 kubelet을 지나 이벤트로 가서 붉은 10:30 Warning, Unhealthy, 활성 프로브 500이 적히고, 이어서 kubectl에 앱이 500 냄이라고 뜹니다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 모아 보기",
+   "role": "정리",
+   "title": "Warning 줄의 까닭으로 고칠 곳을 고릅니다",
+   "body": "kubectl get events는 쿠버네티스 네임스페이스에 쌓인 이벤트를 한꺼번에 보여 줍니다. 멈춘 파드가 있으면 그 파드의 이벤트를 시간 순서로 읽고, Warning에 적힌 까닭을 찾습니다. 없는 이미지면 이름을, 권한이 없으면 자격 증명을, CPU가 모자라면 자원을 고칩니다.",
+   "takeaway": "줄마다 어느 파드의 무슨 까닭인지 읽어 보세요.",
+   "chips": [
+    [
+     "파드 단계",
+     "여럿"
+    ],
+    [
+     "이벤트",
+     "Warning 넷"
+    ],
+    [
+     "까닭",
+     "줄마다 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "device",
+      "size": "part",
+      "icon": "calendar-clock",
+      "name": "스케줄러",
+      "sub": null,
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "k": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot",
+      "name": "kubelet",
+      "sub": "워커 노드마다 하나",
+      "nameSide": "below",
+      "nameShift": -22
+     },
+     "e": {
+      "type": "sheet",
+      "tab": "모든 파드의 이벤트",
+      "tabTone": "paper",
+      "icon": "bell",
+      "rows": [
+       "10:01 주문: 이미지 없음",
+       "10:11 결제: 권한 없음",
+       "10:20 보고서: CPU 부족",
+       "10:30 장바구니: 500"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red",
+       "3": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "w": 173,
+      "rowGap": -2
+     },
+     "u": {
+      "type": "device",
+      "size": "part",
+      "icon": "terminal",
+      "name": "kubectl",
+      "sub": "get events",
+      "nameSide": "below",
+      "nameShift": 26,
+      "tag": "까닭 넷",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     }
+    },
+    "links": {
+     "se": {
+      "from": "s",
+      "to": "e",
+      "via": [
+       [
+        -14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "ke": {
+      "from": "k",
+      "to": "e",
+      "via": [
+       [
+        14.7,
+        16
+       ]
+      ],
+      "reference": true
+     },
+     "eu": {
+      "carry": {
+       "value": "이벤트",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "from": "e",
+      "to": "u"
+     }
+    },
+    "memo": "같은 멈춤도 이벤트의 까닭으로 가른다"
+   },
+   "description": "종이의 탭이 모든 파드의 이벤트로 바뀌고 10:01 주문 이미지 없음, 10:11 결제 권한 없음, 10:20 보고서 CPU 부족, 10:30 장바구니 500이 붉은 줄로 시간 순서대로 적혀 있습니다. 종이에서 화살표가 kubectl로 가고, kubectl의 이름표는 get events이며 까닭 넷이라고 떠 있습니다. 스케줄러와 kubelet은 회색 선으로 이벤트와 이어져 있습니다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-14.7, 0], "p": [0, 0], "k": [14.7, 0], "e": [0, 16], "u": [0, 30.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

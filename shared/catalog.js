@@ -6789,6 +6789,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "kubernetes/container-logs"
+            },
+            {
+              "id": "64",
+              "ref": "kubernetes/events"
             }
           ]
         }
@@ -7002,6 +7006,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "devops/latency-distributions"
+            },
+            {
+              "id": "39",
+              "ref": "devops/telemetry"
             }
           ]
         },
@@ -7013,35 +7021,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "devops/sli"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "devops/slo"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "devops/error-budget"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "devops/budget-policy"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "devops/alerts"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "devops/slo-alerts"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "devops/on-call"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "devops/alert-fatigue"
             }
           ]
@@ -7054,39 +7062,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "devops/incidents"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "devops/incident-roles"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "devops/command-post"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "devops/mitigate-first"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "devops/incident-drills"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "devops/postmortem"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "devops/blameless"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "devops/root-causes"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "devops/learning-culture"
             }
           ]
@@ -7099,23 +7107,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "devops/toil"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/overload-ops"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/restore-drills"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/chaos-engineering"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "devops/readiness-review"
             }
           ]
@@ -7128,15 +7136,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "devops/throughput"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "devops/instability"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -25526,6 +25534,21 @@ const courseCatalog = {
             "kubernetes/pv-pvc"
           ],
           "page": "kubernetes/limit-ranges.html"
+        },
+        {
+          "id": "events",
+          "title": "멈춘 까닭이 적힌 이벤트",
+          "titleEn": "Events that say why it is stuck",
+          "question": "파드가 ImagePullBackOff 로 멈췄을 때, 쿠버네티스는 그 까닭을 어디에 적어 두고 사람은 그것을 어떻게 찾아 읽을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/pod-phases",
+            "kubernetes/registries",
+            "kubernetes/pod-scheduling",
+            "kubernetes/probes",
+            "software-engineering/event-driven"
+          ],
+          "page": "kubernetes/events.html"
         }
       ]
     },
@@ -26433,6 +26456,21 @@ const courseCatalog = {
             "server-cloud/capacity"
           ],
           "page": "devops/readiness-review.html"
+        },
+        {
+          "id": "telemetry",
+          "title": "원격 측정",
+          "titleEn": "Telemetry",
+          "question": "주문 서비스가 내보내는 '1분 동안의 오류 수', '오류 한 줄의 기록', '요청 하나가 거친 길'은 각각 어떤 질문에 답할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/monitoring",
+            "kubernetes/metrics",
+            "software-engineering/debugging",
+            "kubernetes/container-logs",
+            "os/observe"
+          ],
+          "page": "devops/telemetry.html"
         }
       ]
     },
@@ -31374,6 +31412,7 @@ const courseCatalog = {
     "kubernetes/resource-quotas": "kubernetes",
     "kubernetes/limit-ranges": "kubernetes",
     "kubernetes/container-logs": "kubernetes",
+    "kubernetes/events": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
@@ -31412,6 +31451,7 @@ const courseCatalog = {
     "devops/black-white-box": "devops",
     "devops/golden-signals": "devops",
     "devops/latency-distributions": "devops",
+    "devops/telemetry": "devops",
     "devops/sli": "devops",
     "devops/slo": "devops",
     "devops/error-budget": "devops",
