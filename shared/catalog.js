@@ -8459,6 +8459,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "deep-learning/padding-stride"
+            },
+            {
+              "id": "25",
+              "ref": "deep-learning/pooling-receptive-field"
             }
           ]
         }
@@ -30429,6 +30433,23 @@ const courseCatalog = {
           "page": "deep-learning/padding-stride.html"
         },
         {
+          "id": "pooling-receptive-field",
+          "title": "합성곱 신경망",
+          "titleEn": "CNNs",
+          "question": "특징 맵에서 2 × 2 칸마다 가장 큰 값만 남기면, 숫자가 한 칸 옮겨 간 사진의 결과는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/padding-stride",
+            "deep-learning/convolution",
+            "deep-learning/why-convolution",
+            "deep-learning/layer-matrix",
+            "deep-learning/activation-neuron",
+            "deep-learning/feature-stages",
+            "machine-learning/multiclass-softmax"
+          ],
+          "page": "deep-learning/pooling-receptive-field.html"
+        },
+        {
           "id": "momentum",
           "title": "모멘텀",
           "titleEn": "Momentum",
@@ -33516,6 +33537,7 @@ const courseCatalog = {
     "deep-learning/why-convolution": "deep-learning",
     "deep-learning/convolution": "deep-learning",
     "deep-learning/padding-stride": "deep-learning",
+    "deep-learning/pooling-receptive-field": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
