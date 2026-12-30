@@ -9746,6 +9746,19 @@ const courseCatalog = {
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "분산 학습과 응용의 짜임",
+          "titleEn": "Scale & apps",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "20",
+              "ref": "ai-systems/user-feedback"
+            }
+          ]
         }
       ]
     }
@@ -34492,6 +34505,23 @@ const courseCatalog = {
             "machine-learning/holdout-test"
           ],
           "page": "ai-systems/feedback-loops.html"
+        },
+        {
+          "id": "user-feedback",
+          "title": "사용자 반응",
+          "titleEn": "User feedback",
+          "question": "상담 에이전트 답 아래의 '좋아요·싫어요' 단추를 누른 사람은 100명에 2명뿐인데, 답을 고칠 단서는 어디서 더 얻을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/natural-labels",
+            "ai-systems/feedback-loops",
+            "math/sampling-bias",
+            "software-engineering/testing",
+            "software-engineering/debugging",
+            "database/security-privacy",
+            "machine-learning/holdout-test"
+          ],
+          "page": "ai-systems/user-feedback.html"
         }
       ]
     },
@@ -36322,6 +36352,7 @@ const courseCatalog = {
     "ai-systems/what-to-watch": "ai-systems",
     "ai-systems/feedback-loops": "ai-systems",
     "ai-systems/shadow-deployment": "ai-systems",
-    "ai-systems/canary-ab-bandit": "ai-systems"
+    "ai-systems/canary-ab-bandit": "ai-systems",
+    "ai-systems/user-feedback": "ai-systems"
   }
 };
