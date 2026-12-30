@@ -8826,10 +8826,14 @@ const courseCatalog = {
             },
             {
               "id": "42",
-              "ref": "computer-vision/video-compression"
+              "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
               "id": "43",
+              "ref": "computer-vision/video-compression"
+            },
+            {
+              "id": "44",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8842,7 +8846,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-vision/stereo-depth-cues"
             }
           ]
@@ -32013,6 +32017,21 @@ const courseCatalog = {
           "page": "computer-vision/video-compression.html"
         },
         {
+          "id": "camera-motion-optical-flow",
+          "title": "배경 차감",
+          "titleEn": "Background subtraction",
+          "question": "고정된 주차장 카메라로 지나가는 사람만 골라내는 것과, 손에 들고 걸으며 찍어 화면 전체가 흔들리는 동영상에서 움직이는 사람만 골라내는 것은 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/optical-flow",
+            "computer-vision/ransac",
+            "computer-vision/projective-warp",
+            "computer-vision/thresholding-otsu",
+            "math/center"
+          ],
+          "page": "computer-vision/camera-motion-optical-flow.html"
+        },
+        {
           "id": "threshold-defect-misses",
           "title": "평균 분류 정밀도",
           "titleEn": "Average precision",
@@ -35632,6 +35651,7 @@ const courseCatalog = {
     "computer-vision/anchor-boxes": "computer-vision",
     "computer-vision/nonmaximum-suppression": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
+    "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
     "computer-vision/action-recognition": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
