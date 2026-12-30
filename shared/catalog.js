@@ -9216,6 +9216,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "ai-systems/shadow-deployment"
+            },
+            {
+              "id": "16",
+              "ref": "ai-systems/canary-ab-bandit"
             }
           ]
         }
@@ -32492,6 +32496,22 @@ const courseCatalog = {
           "page": "ai-systems/detect-shift.html"
         },
         {
+          "id": "canary-ab-bandit",
+          "title": "안전한가, 더 나은가",
+          "titleEn": "Is it safe, is it better",
+          "question": "새 추천 모델로 바꿀 때, 요청의 5% 에만 먼저 써 보는 것과 사용자를 무작위로 두 무리로 나눠 견주는 것은 각각 무엇을 알려 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/shadow-deployment",
+            "ai-systems/model-registry",
+            "math/experiments",
+            "math/hypothesis-tests",
+            "reinforcement-learning/bandit-sample-average",
+            "reinforcement-learning/explore-exploit"
+          ],
+          "page": "ai-systems/canary-ab-bandit.html"
+        },
+        {
           "id": "what-to-watch",
           "title": "무엇을 지켜볼까",
           "titleEn": "What to watch",
@@ -34241,6 +34261,7 @@ const courseCatalog = {
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
     "ai-systems/what-to-watch": "ai-systems",
-    "ai-systems/shadow-deployment": "ai-systems"
+    "ai-systems/shadow-deployment": "ai-systems",
+    "ai-systems/canary-ab-bandit": "ai-systems"
   }
 };
