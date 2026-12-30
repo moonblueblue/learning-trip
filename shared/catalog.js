@@ -8700,6 +8700,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "computer-vision/image-gradient-edges"
+            },
+            {
+              "id": "22",
+              "ref": "computer-vision/canny-nms"
             }
           ]
         },
@@ -8711,11 +8715,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "computer-vision/thresholding-otsu"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "computer-vision/erosion-dilation"
             }
           ]
@@ -31430,6 +31434,18 @@ const courseCatalog = {
           "page": "computer-vision/projective-warp.html"
         },
         {
+          "id": "canny-nms",
+          "title": "비최대 억제",
+          "titleEn": "Non-maximum suppression",
+          "question": "6.1 의 기울기 벡터의 크기를 기준 하나로 잘랐더니 테두리가 세 칸 두께로 굵게 나오고 군데군데 끊겼다면, 가늘고 이어진 선을 얻으려면 어떻게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/image-gradient-edges",
+            "computer-vision/smoothing-filters"
+          ],
+          "page": "computer-vision/canny-nms.html"
+        },
+        {
           "id": "augmentation-for-images",
           "title": "사진 데이터 증강",
           "titleEn": "Image augmentation",
@@ -34735,6 +34751,7 @@ const courseCatalog = {
     "computer-vision/projective-warp": "computer-vision",
     "computer-vision/augmentation-for-images": "computer-vision",
     "computer-vision/image-gradient-edges": "computer-vision",
+    "computer-vision/canny-nms": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
