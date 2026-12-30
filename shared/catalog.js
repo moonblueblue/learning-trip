@@ -8172,6 +8172,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "deep-learning/feature-stages"
+            },
+            {
+              "id": "4",
+              "ref": "deep-learning/where-deep-learning"
             }
           ]
         },
@@ -8183,7 +8187,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "deep-learning/perceptron"
             }
           ]
@@ -8208,10 +8212,14 @@ const courseCatalog = {
             },
             {
               "id": "2",
-              "ref": "computer-vision/vision-tasks"
+              "ref": "computer-vision/light-change"
             },
             {
               "id": "3",
+              "ref": "computer-vision/vision-tasks"
+            },
+            {
+              "id": "4",
               "ref": "computer-vision/where-vision"
             }
           ]
@@ -8224,31 +8232,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "computer-vision/pinhole-focal-length"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "computer-vision/vanishing-points"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "computer-vision/lens-depth-of-field"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "computer-vision/camera-matrix"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "computer-vision/calibration-distortion"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "computer-vision/shading-reflectance"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "computer-vision/color-constancy-white-balance"
             }
           ]
@@ -29149,6 +29157,23 @@ const courseCatalog = {
             "math/dot-product"
           ],
           "page": "deep-learning/perceptron.html"
+        },
+        {
+          "id": "where-deep-learning",
+          "title": "어디에 쓰나",
+          "titleEn": "Where it fits",
+          "question": "사진 분류, 말소리 받아쓰기, 번역, 그리고 아이스크림 가게의 730일 판매 표 가운데, 딥러닝이 특히 잘 맞는 일과 머신러닝 주제의 방법으로 충분한 일은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/learned-features",
+            "deep-learning/pixel-distance",
+            "ai-intro/big-data-deep-learning",
+            "machine-learning/when-to-use-ml",
+            "machine-learning/linear-regression",
+            "machine-learning/decision-tree",
+            "computing-basics/sound"
+          ],
+          "page": "deep-learning/where-deep-learning.html"
         }
       ]
     },
@@ -29169,6 +29194,20 @@ const courseCatalog = {
             "ai-intro/ai-subfields"
           ],
           "page": "computer-vision/what-and-where.html"
+        },
+        {
+          "id": "light-change",
+          "title": "같은 물건, 다른 수",
+          "titleEn": "Appearance",
+          "question": "같은 머그잔을 한낮 창가에서, 밤 형광등 아래서, 옆으로 돌려서, 손으로 반쯤 가린 채 찍은 네 장을 픽셀 값끼리 견주면, 같은 물건이라는 것이 드러날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/what-and-where",
+            "deep-learning/pixel-distance",
+            "computing-basics/media",
+            "machine-learning/examples-features-labels"
+          ],
+          "page": "computer-vision/light-change.html"
         },
         {
           "id": "vision-tasks",
@@ -31725,8 +31764,10 @@ const courseCatalog = {
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
+    "deep-learning/where-deep-learning": "deep-learning",
     "deep-learning/perceptron": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
+    "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
     "computer-vision/pinhole-focal-length": "computer-vision",
