@@ -8475,6 +8475,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "deep-learning/pooling-receptive-field"
+            },
+            {
+              "id": "27",
+              "ref": "deep-learning/learned-filters"
             }
           ]
         }
@@ -8802,6 +8806,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "reinforcement-learning/off-policy-behavior-target"
+            },
+            {
+              "id": "26",
+              "ref": "reinforcement-learning/importance-sampling"
             }
           ]
         },
@@ -8813,7 +8821,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/temporal-difference-bootstrap"
             }
           ]
@@ -8826,7 +8834,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8839,11 +8847,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             }
           ]
@@ -30572,6 +30580,22 @@ const courseCatalog = {
           "page": "deep-learning/chain-rule-backprop.html"
         },
         {
+          "id": "learned-filters",
+          "title": "배운 합성곱 필터",
+          "titleEn": "Learned filters",
+          "question": "학습을 마친 합성곱 신경망의 첫 층 합성곱 필터를 그림으로 그리면 무엇이 보이고, 깊은 층의 특징 맵은 무엇에 크게 반응할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/convolution",
+            "deep-learning/layer-matrix",
+            "deep-learning/feature-stages",
+            "math/map-estimation",
+            "machine-learning/explain-decision"
+          ],
+          "page": "deep-learning/learned-filters.html"
+        },
+        {
           "id": "adam",
           "title": "적응적 학습률과 Adam",
           "titleEn": "Adaptive learning rate and Adam",
@@ -31436,6 +31460,20 @@ const courseCatalog = {
             "reinforcement-learning/explore-exploit"
           ],
           "page": "reinforcement-learning/off-policy-behavior-target.html"
+        },
+        {
+          "id": "importance-sampling",
+          "title": "중요도 표본 추출",
+          "titleEn": "Importance sampling",
+          "question": "행동 정책이 0.5 확률로 고른 행동을 목표 정책은 0.9 확률로 고른다면, 그 기록에서 얻은 수익은 평균에 몇 배로 넣어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/off-policy-behavior-target",
+            "math/expectation",
+            "math/variance",
+            "ai-search-reasoning/sampling-inference"
+          ],
+          "page": "reinforcement-learning/importance-sampling.html"
         }
       ]
     },
@@ -33731,6 +33769,7 @@ const courseCatalog = {
     "deep-learning/convolution": "deep-learning",
     "deep-learning/padding-stride": "deep-learning",
     "deep-learning/pooling-receptive-field": "deep-learning",
+    "deep-learning/learned-filters": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
@@ -33785,6 +33824,7 @@ const courseCatalog = {
     "reinforcement-learning/monte-carlo-episode-return": "reinforcement-learning",
     "reinforcement-learning/mc-control-exploration": "reinforcement-learning",
     "reinforcement-learning/off-policy-behavior-target": "reinforcement-learning",
+    "reinforcement-learning/importance-sampling": "reinforcement-learning",
     "reinforcement-learning/temporal-difference-bootstrap": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
