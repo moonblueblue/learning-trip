@@ -7190,6 +7190,10 @@ const courseCatalog = {
             {
               "id": "69",
               "ref": "devops/metric-pitfalls"
+            },
+            {
+              "id": "70",
+              "ref": "devops/platform"
             }
           ]
         }
@@ -8704,6 +8708,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "reinforcement-learning/generalized-policy-iteration"
+            },
+            {
+              "id": "23",
+              "ref": "reinforcement-learning/monte-carlo-episode-return"
             }
           ]
         },
@@ -8715,7 +8723,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -8728,7 +8736,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             }
           ]
@@ -27010,6 +27018,22 @@ const courseCatalog = {
             "kubernetes/troubleshoot-nodes"
           ],
           "page": "devops/narrow-down.html"
+        },
+        {
+          "id": "platform",
+          "title": "플랫폼 엔지니어링",
+          "titleEn": "Platform engineering",
+          "question": "팀 열 개가 저마다 배포 셸 스크립트·모니터링 설정·비밀값 받아 오기를 따로 만들고 있다면, 무엇을 한 번 만들어 모두가 스스로 가져다 쓰게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/deploy-automation",
+            "devops/secrets",
+            "devops/monitoring",
+            "server-cloud/cloud-traits",
+            "software-engineering/coupling-cohesion",
+            "software-engineering/platforms"
+          ],
+          "page": "devops/platform.html"
         }
       ]
     },
@@ -30926,6 +30950,22 @@ const courseCatalog = {
           "page": "reinforcement-learning/optimism-ucb.html"
         },
         {
+          "id": "monte-carlo-episode-return",
+          "title": "몬테카를로 방법",
+          "titleEn": "Monte Carlo methods",
+          "question": "블랙잭의 카드 확률표 없이 게임을 끝까지 여러 번 해 본 결과만으로, '내 카드 합 20, 딜러가 보인 카드 10' 상태의 가치를 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/termination-time-limit",
+            "reinforcement-learning/state-value",
+            "reinforcement-learning/incremental-update",
+            "math/lln-clt",
+            "ai-search-reasoning/monte-carlo-tree-iteration"
+          ],
+          "page": "reinforcement-learning/monte-carlo-episode-return.html"
+        },
+        {
           "id": "policy-success-collision-seeds",
           "title": "난수 시드와 구간",
           "titleEn": "Random seeds and intervals",
@@ -32944,6 +32984,7 @@ const courseCatalog = {
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
+    "devops/platform": "devops",
     "ai-intro/photo-search": "ai-intro",
     "ai-intro/what-counts": "ai-intro",
     "ai-intro/autonomy-adaptivity": "ai-intro",
@@ -33209,6 +33250,7 @@ const courseCatalog = {
     "reinforcement-learning/policy-evaluation-improvement": "reinforcement-learning",
     "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
     "reinforcement-learning/generalized-policy-iteration": "reinforcement-learning",
+    "reinforcement-learning/monte-carlo-episode-return": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",

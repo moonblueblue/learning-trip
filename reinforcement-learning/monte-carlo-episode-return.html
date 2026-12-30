@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="블랙잭의 카드 확률표 없이 게임을 끝까지 여러 번 해 본 결과만으로, '내 카드 합 20, 딜러가 보인 카드 10' 상태의 가치를 알 수 있을까요?">
+<title>몬테카를로 방법</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=52e4b7fb1e6ee417"></script>
+<script defer blocking="render" src="./monte-carlo-episode-return.en.js?v=c065c62ecf885aa8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 끝까지 해 보고 평균 내기</p>
+    <h1>몬테카를로 방법</h1>
+    <p>블랙잭의 카드 확률표 없이 게임을 끝까지 여러 번 해 본 결과만으로, '내 카드 합 20, 딜러가 보인 카드 10' 상태의 가치를 알 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">겪은 판으로 가치 알기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">겪은 판으로 가치 알기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/monte-carlo-episode-return.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 판이 끝나면 수익을 적는다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "블랙잭의 카드 확률표 없이 게임을 끝까지 여러 번 해 본 결과만으로, '내 카드 합 20, 딜러가 보인 카드 10' 상태의 가치를 알 수 있을까요?",
+ "terms": [
+  {
+   "term": "몬테카를로 방법",
+   "meaning": "에피소드를 끝까지 겪고 수익을 평균 내어 가치를 추정하는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률표 없이",
+   "role": "문제",
+   "title": "카드 확률표 없이 가치를 알 수 있을까요?",
+   "body": "블랙잭에서는 카드 합이 21을 넘지 않으면서 딜러보다 크면 이깁니다. 이기면 +1, 비기면 0, 지면 −1을 받습니다. 다음 카드의 확률표가 없어도 내 합이 20이고 딜러가 10을 보인 상태의 가치를 알 수 있을까요?",
+   "takeaway": "두 표에서 아직 모르는 것은 무엇인가요?",
+   "chips": [
+    [
+     "지금",
+     "시작"
+    ],
+    [
+     "수",
+     "내 합 20"
+    ],
+    [
+     "결과",
+     "가치 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "1번째 판: ?",
+       "2번째 판: ?",
+       "3번째 판: ?",
+       "4번째 판: ?"
+      ],
+      "w": 172
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "내 합 20, 딜러 10",
+       "가치 ?"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "해 본 결과만",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "내 합 20, 딜러 10인 상태의 가치도, 판의 결과도 아직 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 하기",
+   "role": "해 보기",
+   "title": "같은 상태를 지난 네 판을 끝까지 합니다",
+   "body": "Gymnasium의 블랙잭 환경 Blackjack-v1에서 이 상태를 지나는 네 판을 합니다. 딜러가 뽑는 카드에 따라 결과가 갈려 +1, +1, 0, −1을 받았습니다. 중간 보상은 0이고 할인도 없으니 수익은 마지막 보상과 같고, 판이 끝나야 적을 수 있습니다.",
+   "takeaway": "같은 상태에서 시작한 네 판의 결과가 왜 서로 다를까요?",
+   "chips": [
+    [
+     "지금",
+     "네 판 끝"
+    ],
+    [
+     "수",
+     "+1, +1, 0, −1"
+    ],
+    [
+     "결과",
+     "4판 기록"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "1번째 판 이김: +1",
+       "2번째 판 이김: +1",
+       "3번째 판 비김: 0",
+       "4번째 판 짐: −1"
+      ],
+      "w": 172
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "내 합 20, 딜러 10",
+       "가치 ?"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "해 본 결과만",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "+1, +1, 0, −1",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 상태를 지난 네 판의 수익이 +1, +1, 0, −1로 적혔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 내기",
+   "role": "해 보기",
+   "title": "네 수익의 평균은 0.25입니다",
+   "body": "네 수익을 더하면 1이고 4로 나누면 0.25입니다. 상태의 가치는 그 상태에서 받을 수익의 기댓값이었습니다. 기댓값을 셈할 확률표가 없으니, 겪은 수익의 평균으로 짐작합니다.",
+   "takeaway": "0.25는 기록 표의 어느 수들로 셈했나요?",
+   "chips": [
+    [
+     "지금",
+     "네 판 평균"
+    ],
+    [
+     "수",
+     "1 ÷ 4 = 0.25"
+    ],
+    [
+     "결과",
+     "가치 0.25"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "1번째 판 이김: +1",
+       "2번째 판 이김: +1",
+       "3번째 판 비김: 0",
+       "4번째 판 짐: −1"
+      ],
+      "w": 172
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "내 합 20, 딜러 10",
+       "(1 + 1 + 0 − 1) ÷ 4",
+       "가치 0.25"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "해 본 결과만",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "+1, +1, 0, −1",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "수익 +1, +1, 0, −1의 평균 0.25가 가치 추정값이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "확률표 없이 겪은 수익으로 가치를 압니다",
+   "body": "이렇게 에피소드를 끝까지 겪고 그 수익을 평균 내어 가치를 추정하는 방법을 몬테카를로 방법이라고 합니다. 다음 상태와 보상이 나올 확률 p(s′, r ∣ s, a)는 한 번도 쓰지 않았습니다. 필요한 것은 끝난 판의 수익뿐입니다.",
+   "takeaway": "구역 안에서 0.25를 얻기까지 쓴 것은 무엇뿐인가요?",
+   "chips": [
+    [
+     "지금",
+     "이름"
+    ],
+    [
+     "수",
+     "0.25"
+    ],
+    [
+     "결과",
+     "확률표 안 씀"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "1번째 판 이김: +1",
+       "2번째 판 이김: +1",
+       "3번째 판 비김: 0",
+       "4번째 판 짐: −1"
+      ],
+      "w": 172
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "내 합 20, 딜러 10",
+       "(1 + 1 + 0 − 1) ÷ 4",
+       "가치 0.25"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "몬테카를로 방법",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "확률표 없이, 끝난 네 판의 수익을 평균 내어 가치를 0.25로 추정한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 판 더",
+   "role": "사례",
+   "title": "평균은 한 판마다 조금씩 고칩니다",
+   "body": "다섯 번째 판을 이겼습니다. 앞의 네 판을 다시 더하지 않고 증분 갱신으로 0.25 + 1/5 × (1 − 0.25) = 0.4로 고칩니다. 평균과 횟수만 들고 있으면 판이 아무리 늘어도 됩니다.",
+   "takeaway": "새 수익 +1 때문에 가치가 얼마나 올랐나요?",
+   "chips": [
+    [
+     "지금",
+     "증분 갱신"
+    ],
+    [
+     "수",
+     "0.25 → 0.4"
+    ],
+    [
+     "결과",
+     "가치 0.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "앞의 네 판 평균: 0.25",
+       "5번째 판 이김: +1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "0.25 + 1/5 × 0.75",
+       "가치 0.4"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "몬테카를로 방법",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "+1",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "+1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "다섯째 판 +1로 추정값이 0.25에서 0.4로 고쳐진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "많이 해 보기",
+   "role": "사례",
+   "title": "판이 늘수록 참값에 다가갑니다",
+   "body": "컴퓨터로 1만 판을 해 보니 평균이 0.490, 0.452, 0.440로 바뀝니다. 견주려고 따로 셈한 참값은 0.435입니다. 큰 수의 법칙대로 판이 늘수록 평균은 대체로 참값에 가까워집니다.",
+   "takeaway": "1만 판의 평균은 참값과 얼마나 다른가요?",
+   "chips": [
+    [
+     "지금",
+     "1만 판"
+    ],
+    [
+     "수",
+     "0.490 → 0.440"
+    ],
+    [
+     "결과",
+     "참값에 가까움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "100판 평균: 0.490",
+       "1,000판 평균: 0.452",
+       "1만 판 평균: 0.440"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "참값 0.435",
+       "1만 판과 차이 0.005"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "몬테카를로 방법",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "1만 판",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "1만 판의 평균 0.440은 참값 0.435에 가깝다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상태마다 따로",
+   "role": "사례",
+   "title": "한 판의 수익을 지난 상태마다 적습니다",
+   "body": "이번 판은 합 13에서 7을 뽑아 20이 되었고 이겼으니, 지난 두 상태의 목록에 +1을 하나씩 적습니다. 한 판에서 같은 상태를 여러 번 지나면 처음 한 번만 세는 방식을 first-visit이라고 합니다. 13의 가치를 낼 때 20의 추정값은 쓰지 않습니다.",
+   "takeaway": "수익 +1은 몇 개의 목록에 적히나요?",
+   "chips": [
+    [
+     "지금",
+     "두 상태"
+    ],
+    [
+     "수",
+     "+1"
+    ],
+    [
+     "결과",
+     "서로 안 씀"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "합 13에서 7을 뽑음",
+       "합 20에서 멈춤",
+       "이김: +1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "합 13의 목록에 +1",
+       "합 20의 목록에 +1",
+       "평균은 따로"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "몬테카를로 방법",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "+1",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "+1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "한 판의 수익 +1이 합 13과 합 20의 목록에 따로 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝나야 셈",
+   "role": "사례",
+   "title": "끝나지 않는 일에는 쓸 수 없습니다",
+   "body": "수익은 끝나야 알 수 있어서 몬테카를로 방법은 에피소드 과제에서만 씁니다. 몬테카를로 트리 탐색도 바둑을 끝까지 두어 본 시뮬레이션의 결과를 평균 내니 같은 생각입니다. 끝없이 걷는 로봇에게는 적을 수익이 없어 평균도 없습니다.",
+   "takeaway": "평균이 아직 ?인 것은 무엇이고, 왜 그럴까요?",
+   "chips": [
+    [
+     "지금",
+     "끝이 있나"
+    ],
+    [
+     "수",
+     "+1, −1, ?"
+    ],
+    [
+     "결과",
+     "끝나야 씀"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "바둑 시뮬레이션 1: +1",
+       "바둑 시뮬레이션 2: −1",
+       "걷는 로봇: 안 끝나 ?"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "몬테카를로 트리 탐색",
+       "두 판의 평균 0",
+       "로봇의 평균 ?"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "몬테카를로 방법",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "carry": {
+       "value": "+1, −1",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "몬테카를로 트리 탐색은 끝까지 둔 바둑 두 판의 +1과 −1을 평균 내지만, 걷는 로봇은 끝나지 않아 평균이 ?로 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "끝까지 해 보고 평균 냅니다",
+   "body": "확률표가 없어도 상태의 가치를 추정할 수 있습니다. 에피소드를 끝까지 겪고, 그 상태를 지난 수익을 평균 냅니다. 많이 겪을수록 참값에 다가가고, 끝이 있는 일에만 쓸 수 있습니다.",
+   "takeaway": "왼쪽 네 수에서 오른쪽 0.25가 나오는 길을 말해 보세요.",
+   "chips": [
+    [
+     "지금",
+     "겪은 네 판"
+    ],
+    [
+     "수",
+     "네 수익"
+    ],
+    [
+     "결과",
+     "가치 0.25"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "blackjack",
+      "name": "블랙잭",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "끝난 판의 수익",
+      "icon": "table",
+      "rows": [
+       "1번째 판 이김: +1",
+       "2번째 판 이김: +1",
+       "3번째 판 비김: 0",
+       "4번째 판 짐: −1"
+      ],
+      "w": 172
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "상태의 가치",
+      "icon": "table",
+      "rows": [
+       "내 합 20, 딜러 10",
+       "수익의 평균",
+       "가치 0.25"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "몬테카를로 방법",
+      "around": [
+       "r",
+       "v"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 14
+     }
+    },
+    "links": {
+     "gr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     },
+     "rv": {
+      "from": "r",
+      "to": "v",
+      "relation": true
+     }
+    },
+    "memo": "끝까지 해 보고 평균 낸다"
+   },
+   "description": "끝난 네 판의 수익을 평균 내어 가치 0.25를 얻었다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["blackjack", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [-19, 0], "r": [0, 0], "v": [0, 21]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.685});
+</script>
+</body>
+</html>
