@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가중치가 10만 개인 신경망의 기울기 벡터를 사람이 식을 풀지 않고 프로그램이 셈하게 하려면, 그리고 그 셈이 맞는지 어떻게 확인할 수 있을까요?">
+<title>자동 미분</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=3de88cc2bdb8b9ba"></script>
+<script defer blocking="render" src="./gradient-check-autodiff.en.js?v=28a4be0e1a9554e3"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 역전파와 학습</p>
+    <h1>자동 미분</h1>
+    <p>가중치가 10만 개인 신경망의 기울기 벡터를 사람이 식을 풀지 않고 프로그램이 셈하게 하려면, 그리고 그 셈이 맞는지 어떻게 확인할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 기울기에 이르는 두 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 기울기에 이르는 두 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/gradient-check-autodiff.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 셈한 값은 적힌 자리에서 반올림했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "가중치가 10만 개인 신경망의 기울기 벡터를 사람이 식을 풀지 않고 프로그램이 셈하게 하려면, 그리고 그 셈이 맞는지 어떻게 확인할 수 있을까요?",
+ "terms": [
+  {
+   "term": "자동 미분",
+   "meaning": "프로그램이 순전파를 하면서 계산 그래프를 적어 두었다가 손실에서 역전파를 저절로 돌려, 사람이 식을 풀지 않아도 가중치마다의 기울기를 채워 주는 방법",
+   "step": 4
+  },
+  {
+   "term": "수치 미분",
+   "meaning": "입력을 아주 조금 늘린 함숫값과 줄인 함숫값의 차이를 그 간격으로 나누어, 함숫값만으로 도함수의 값을 어림하는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "코드 한 줄 보기",
+   "role": "문제",
+   "title": "loss.backward() 한 줄은 어떻게 기울기를 셈할까요",
+   "body": "학습 코드의 loss.backward() 한 줄은 가중치의 기울기를 채웁니다. 사람은 미분 식을 적은 적이 없습니다. PyTorch 같은 딥러닝 라이브러리가 무엇을 하는지, 그 값이 맞는지 알아봅니다.",
+   "takeaway": "코드 한 줄과 w의 물음표를 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "?"
+    ],
+    [
+     "돌린 횟수",
+     "?"
+    ],
+    [
+     "얻은 기울기",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 ?",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 ?",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "dropped"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 ?",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "dropped"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "라이브러리가 하는 일",
+      "tone": "paper",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "waiting": true
+     },
+     "nl": {
+      "from": "n",
+      "to": "l",
+      "waiting": true
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "waiting": true
+     }
+    },
+    "memo": "loss.backward() → w의 기울기 ?"
+   },
+   "description": "backward()가 적힌 코드 종이와 w 0.5 원판이 있다. 뉴런과 손실은 아직 회색 점선이고 w의 기울기는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "손실 먼저 구하기",
+   "role": "해 보기",
+   "title": "라이브러리는 셈하면서 그래프를 적어 둡니다",
+   "body": "모델에 값을 넣으면 순전파가 돌아 손실 0.1425가 나옵니다. 이때 라이브러리는 어떤 값으로 어떤 연산을 했는지 하나씩 적어 둡니다. 셈이 끝나면 계산 그래프도 완성되어 있습니다.",
+   "takeaway": "회색 점선 원판이 차례로 채워지는 것을 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "loss 구하기"
+    ],
+    [
+     "돌린 횟수",
+     "순전파 1번"
+    ],
+    [
+     "얻은 기울기",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 ?",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked",
+      "reveal": true
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked",
+      "reveal": true
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "라이브러리가 하는 일",
+      "tone": "paper",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "0.5",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "nl": {
+      "from": "n",
+      "to": "l",
+      "carry": {
+       "value": "0.6225",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "waiting": true
+     }
+    },
+    "memo": "적어 둔 계산 그래프: w → 뉴런 → 손실"
+   },
+   "description": "w에서 뉴런, 뉴런에서 손실로 값이 간다. 뉴런 0.6225와 손실 0.1425 원판이 초록으로 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 줄 실행하기",
+   "role": "해 보기",
+   "title": "적어 둔 그래프를 거꾸로 따라갑니다",
+   "body": "loss.backward()는 손실에서 역전파를 시작하라는 말입니다. 라이브러리는 적어 둔 그래프를 거꾸로 따라가며 변화율을 곱합니다. w에 기울기 −0.3548938이 채워졌고, 사람이 푼 식은 없습니다.",
+   "takeaway": "코드에서 손실을 거쳐 w까지 따라가 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "backward()"
+    ],
+    [
+     "돌린 횟수",
+     "역전파 1번"
+    ],
+    [
+     "얻은 기울기",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {
+       "0": "amber"
+      },
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 −0.3548938",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49,
+      "state": "marked",
+      "reveal": true
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "라이브러리가 하는 일",
+      "tone": "paper",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "call": {
+      "from": "code",
+      "to": "l",
+      "carry": {
+       "value": "부르기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "carry": {
+       "value": "−0.755",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "carry": {
+       "value": "−0.3548938",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": {
+     "title": "loss.backward()가 한 셈",
+     "lines": [
+      "−0.755 × 0.235 × 2 = −0.355"
+     ]
+    }
+   },
+   "description": "코드에서 손실로, 손실에서 뉴런으로, 뉴런에서 w로 거꾸로 화살표가 간다. w가 초록이 되고 기울기 −0.3548938이 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하는 일에 이름",
+   "role": "해 보기",
+   "title": "사람이 식을 풀지 않는 자동 미분입니다",
+   "body": "순전파를 하면서 그래프를 적어 두고, 손실에서 역전파를 저절로 돌려 기울기를 채웠습니다. 이 방법을 자동 미분이라고 합니다. 우리는 모델과 손실만 코드로 적으면 됩니다.",
+   "takeaway": "구역 안의 코드와 적어 둔 그래프를 함께 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "자동 미분하기"
+    ],
+    [
+     "돌린 횟수",
+     "순전파 1, 역전파 1"
+    ],
+    [
+     "얻은 기울기",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 −0.3548938",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "자동 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "relation": true
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "relation": true
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "relation": true
+     }
+    },
+    "memo": "그래프 적기 + 역전파 = 기울기"
+   },
+   "description": "코드, 뉴런, 손실을 두른 구역의 이름이 자동 미분이다. 구역에서 나온 거꾸로 화살표가 w에 닿아 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "w 조금 옮기기",
+   "role": "해 보기",
+   "title": "w를 아주 조금 늘리고 줄여 봅니다",
+   "body": "이 값이 맞는지 다른 길로 확인합니다. w를 0.001만큼 늘려 순전파를 한 번, 줄여서 또 한 번 돌립니다. 손실은 0.14218과 0.14289로 조금 다르게 나옵니다.",
+   "takeaway": "w에서 새로 갈라진 두 원판의 손실을 견주어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "손실 두 번"
+    ],
+    [
+     "돌린 횟수",
+     "순전파 2번"
+    ],
+    [
+     "얻은 기울기",
+     "0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 −0.3548938",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "자동 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "up": {
+      "type": "node",
+      "name": "w + 0.001",
+      "sub": "손실 0.14218",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 34,
+      "state": "marked",
+      "reveal": true
+     },
+     "dn": {
+      "type": "node",
+      "name": "w − 0.001",
+      "sub": "손실 0.14289",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": -40,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "relation": true
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "relation": true
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "relation": true
+     },
+     "wu": {
+      "from": "w",
+      "to": "up",
+      "carry": {
+       "value": "+ 0.001",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "wd": {
+      "from": "w",
+      "to": "dn",
+      "carry": {
+       "value": "− 0.001",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "0.5 + 0.001 = 0.501, 0.5 − 0.001 = 0.499"
+   },
+   "description": "w에서 아래로 두 화살표가 갈라져 w + 0.001과 w − 0.001 원판에 닿는다. 손실은 0.14218과 0.14289다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차이 나누기",
+   "role": "해 보기",
+   "title": "손실의 차이를 w의 간격으로 나눕니다",
+   "body": "두 손실의 차이는 −0.00070979입니다. w는 0.499에서 0.501까지 0.002만큼 달라졌으니 이것으로 나눕니다. 나온 값 −0.3548938은 손실이 w에 따라 변하는 비율, 곧 도함수를 어림한 값입니다.",
+   "takeaway": "두 손실이 만나는 원판의 값을 읽어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "차이 나누기"
+    ],
+    [
+     "돌린 횟수",
+     "순전파 2번"
+    ],
+    [
+     "얻은 기울기",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 −0.3548938",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "자동 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "up": {
+      "type": "node",
+      "name": "w + 0.001",
+      "sub": "손실 0.14218",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "dn": {
+      "type": "node",
+      "name": "w − 0.001",
+      "sub": "손실 0.14289",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": -40,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "차이 ÷ 0.002",
+      "sub": "−0.3548938",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 0,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "relation": true
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "relation": true
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "relation": true
+     },
+     "wu": {
+      "from": "w",
+      "to": "up",
+      "relation": true
+     },
+     "wd": {
+      "from": "w",
+      "to": "dn",
+      "relation": true
+     },
+     "ud": {
+      "from": "up",
+      "to": "d",
+      "carry": {
+       "value": "0.14218",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "dd": {
+      "from": "dn",
+      "to": "d",
+      "carry": {
+       "value": "0.14289",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "손실 값만으로 어림한 도함수",
+     "lines": [
+      "0.14218 − 0.14289 → −0.00070979",
+      "−0.00070979 ÷ 0.002 = −0.35489"
+     ]
+    }
+   },
+   "description": "두 손실이 차이 ÷ 0.002 원판으로 모이고 −0.3548938이 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 값 견주기",
+   "role": "답",
+   "title": "두 길의 값이 소수 일곱째 자리까지 같습니다",
+   "body": "함숫값의 차이만으로 도함수를 어림하는 이 방법을 수치 미분이라고 합니다. 자동 미분과 수치 미분이 모두 −0.3548938을 냈고, 차이는 약 0.00000001뿐입니다. 서로 다른 두 길이 만났으니 역전파의 셈을 믿을 수 있습니다.",
+   "takeaway": "w의 기울기와 맨 아래 원판의 값을 견주어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "수치 미분하기"
+    ],
+    [
+     "돌린 횟수",
+     "순전파 2번"
+    ],
+    [
+     "얻은 기울기",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 −0.3548938",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "자동 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "up": {
+      "type": "node",
+      "name": "w + 0.001",
+      "sub": "손실 0.14218",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "dn": {
+      "type": "node",
+      "name": "w − 0.001",
+      "sub": "손실 0.14289",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": -40,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "차이 ÷ 0.002",
+      "sub": "−0.3548938",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 0,
+      "state": "marked"
+     },
+     "zn": {
+      "type": "zone",
+      "around": [
+       "up",
+       "dn",
+       "d"
+      ],
+      "name": "수치 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "relation": true
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "relation": true
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "relation": true
+     },
+     "wu": {
+      "from": "w",
+      "to": "up",
+      "relation": true
+     },
+     "wd": {
+      "from": "w",
+      "to": "dn",
+      "relation": true
+     },
+     "ud": {
+      "from": "up",
+      "to": "d",
+      "relation": true
+     },
+     "dd": {
+      "from": "dn",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "여덟째 자리에서 갈림",
+     "lines": [
+      "−0.35489383, −0.35489385",
+      "차이 약 0.00000001"
+     ]
+    }
+   },
+   "description": "아래 세 원판을 두른 구역의 이름이 수치 미분이다. w의 기울기와 맨 아래 원판이 똑같이 −0.3548938이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가중치 늘리기",
+   "role": "사례",
+   "title": "가중치마다 두 번씩은 너무 많습니다",
+   "body": "손글씨 숫자 모델에는 가중치와 절편이 101,770개 있습니다. 수치 미분은 하나마다 순전파를 두 번 해야 하니 203,540번입니다. 자동 미분은 순전파 한 번과 역전파 한 번으로 모든 기울기를 얻으니 학습에는 이쪽을 씁니다.",
+   "takeaway": "가중치마다 양쪽에서 몇 번씩 필요한지 견주어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "가중치 모두"
+    ],
+    [
+     "돌린 횟수",
+     "2번 대 203,540번"
+    ],
+    [
+     "얻은 기울기",
+     "101,770개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "가중치 2",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 21,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런들",
+      "nameSide": "below",
+      "nameGap": -52.5,
+      "nameShift": 0,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "sub": "순전파 1, 역전파 1",
+      "nameSide": "right",
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "자동 미분: 학습에 씀",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "g1": {
+      "type": "node",
+      "name": "가중치 1",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 21,
+      "state": "marked",
+      "reveal": true
+     },
+     "q0": {
+      "type": "node",
+      "name": "손실 두 개",
+      "sub": "순전파 2번",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 0,
+      "state": "marked"
+     },
+     "q1": {
+      "type": "node",
+      "name": "손실 두 개",
+      "sub": "순전파 2번",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 0,
+      "state": "marked"
+     },
+     "g2": {
+      "type": "node",
+      "name": "가중치 101,770",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 36,
+      "state": "marked",
+      "reveal": true
+     },
+     "q2": {
+      "type": "node",
+      "name": "손실 두 개",
+      "sub": "순전파 2번",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 0,
+      "state": "marked"
+     },
+     "yn": {
+      "type": "zone",
+      "around": [
+       "q0",
+       "q1",
+       "q2"
+      ],
+      "name": "수치 미분: 확인에만 씀",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "call": {
+      "from": "code",
+      "to": "l",
+      "relation": true
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "relation": true
+     },
+     "b0": {
+      "from": "n",
+      "to": "g1",
+      "carry": {
+       "value": "기울기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -7.55,
+        7.55
+       ]
+      ]
+     },
+     "c0": {
+      "from": "q0",
+      "to": "g1",
+      "relation": true
+     },
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "carry": {
+       "value": "기울기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "c1": {
+      "from": "q1",
+      "to": "w",
+      "relation": true
+     },
+     "b2": {
+      "from": "n",
+      "to": "g2",
+      "carry": {
+       "value": "기울기",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        10.19,
+        7.55
+       ]
+      ]
+     },
+     "c2": {
+      "from": "q2",
+      "to": "g2",
+      "relation": true
+     }
+    },
+    "memo": "101,770 × 2 = 203,540번"
+   },
+   "description": "자동 미분 구역에서 손실의 화살표가 뉴런들을 지나 가중치 1, 2, 101,770으로 갈라진다. 수치 미분 구역에는 가중치마다 순전파 2번으로 얻은 손실 두 개 원판이 따로 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "맡기는 길과 확인하는 길이 있습니다",
+   "body": "처음 질문의 답입니다. 셈은 자동 미분에 맡깁니다. 새로 만든 연산이 맞는지 의심될 때는 가중치 몇 개만 골라 수치 미분으로 견주면 됩니다.",
+   "takeaway": "같은 w에서 만나는 두 구역의 값을 짝지어 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "둘 다"
+    ],
+    [
+     "돌린 횟수",
+     "2번씩"
+    ],
+    [
+     "얻은 기울기",
+     "1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "code": {
+      "type": "sheet",
+      "name": "코드",
+      "nameSide": "right",
+      "rows": [
+       "backward()"
+      ],
+      "rowTone": {},
+      "w": 100
+     },
+     "w": {
+      "type": "node",
+      "name": "w 0.5",
+      "sub": "기울기 −0.3548938",
+      "nameSide": "below",
+      "nameGap": -63,
+      "nameShift": -49,
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "name": "뉴런 0.6225",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "l": {
+      "type": "node",
+      "name": "손실 0.1425",
+      "nameSide": "below",
+      "nameGap": 25,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "za": {
+      "type": "zone",
+      "around": [
+       "code",
+       "n",
+       "l"
+      ],
+      "name": "자동 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true,
+      "nameSide": "above"
+     },
+     "up": {
+      "type": "node",
+      "name": "w + 0.001",
+      "sub": "손실 0.14218",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 34,
+      "state": "marked"
+     },
+     "dn": {
+      "type": "node",
+      "name": "w − 0.001",
+      "sub": "손실 0.14289",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": -40,
+      "state": "marked"
+     },
+     "d": {
+      "type": "node",
+      "name": "차이 ÷ 0.002",
+      "sub": "−0.3548938",
+      "nameSide": "below",
+      "nameGap": 25.5,
+      "nameShift": 0,
+      "state": "marked"
+     },
+     "zn": {
+      "type": "zone",
+      "around": [
+       "up",
+       "dn",
+       "d"
+      ],
+      "name": "수치 미분",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "n",
+      "to": "w",
+      "relation": true
+     },
+     "nl": {
+      "from": "l",
+      "to": "n",
+      "relation": true
+     },
+     "call": {
+      "from": "code",
+      "to": "l",
+      "relation": true
+     },
+     "wu": {
+      "from": "w",
+      "to": "up",
+      "relation": true
+     },
+     "wd": {
+      "from": "w",
+      "to": "dn",
+      "relation": true
+     },
+     "ud": {
+      "from": "up",
+      "to": "d",
+      "relation": true
+     },
+     "dd": {
+      "from": "dn",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": "자동 미분으로 셈 + 수치 미분으로 확인"
+   },
+   "description": "w를 사이에 두고 위에는 자동 미분 구역, 아래에는 수치 미분 구역이 있다. 두 값은 모두 −0.3548938이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"code": [-7.93, 15.1], "w": [0.0, -3.4], "n": [0.0, 7.55], "l": [0.0, 15.1], "up": [7.55, -3.4], "dn": [0.0, -10.95], "d": [7.55, -10.95], "g1": [-7.55, -3.4], "g2": [10.19, -3.4], "q0": [-7.55, -12.08], "q1": [0.0, -12.08], "q2": [10.19, -12.08]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
