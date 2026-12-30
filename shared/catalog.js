@@ -8786,6 +8786,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "computer-vision/bounding-box"
+            },
+            {
+              "id": "35",
+              "ref": "computer-vision/intersection-over-union"
             }
           ]
         },
@@ -8797,7 +8801,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "computer-vision/optical-flow"
             }
           ]
@@ -31818,6 +31822,18 @@ const courseCatalog = {
           "page": "computer-vision/contours-shape.html"
         },
         {
+          "id": "intersection-over-union",
+          "title": "IoU",
+          "titleEn": "IoU",
+          "question": "검출기가 낸 경계 상자가 정답 상자와 조금 어긋났다면, 얼마나 겹쳐야 '맞혔다'고 칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/bounding-box",
+            "math/set-operations"
+          ],
+          "page": "computer-vision/intersection-over-union.html"
+        },
+        {
           "id": "ransac",
           "title": "RANSAC",
           "titleEn": "RANSAC",
@@ -35358,6 +35374,7 @@ const courseCatalog = {
     "computer-vision/hog-features": "computer-vision",
     "computer-vision/handcrafted-vs-learned": "computer-vision",
     "computer-vision/bounding-box": "computer-vision",
+    "computer-vision/intersection-over-union": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
