@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사진 A 의 특징점 500개와 사진 B 의 특징점 600개 가운데 같은 자리끼리 짝지으려면, 점 둘레를 어떻게 적어 두고 견줘야 할까요?">
+<title>특징 기술자</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1db4b093af2c2a2b"></script>
+<script defer blocking="render" src="./descriptors-correspondences.en.js?v=e984153ccbc6bb97"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 학습 없이 찾는 단서: 테두리와 특징점</p>
+    <h1>특징 기술자</h1>
+    <p>사진 A 의 특징점 500개와 사진 B 의 특징점 600개 가운데 같은 자리끼리 짝지으려면, 점 둘레를 어떻게 적어 두고 견줘야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">건물의 같은 자리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">건물의 같은 자리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/descriptors-correspondences.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 방향별 수는 한 구역만 보입니다. 거리 예시는 전체 벡터로 잰 별도 예입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "사진 A 의 특징점 500개와 사진 B 의 특징점 600개 가운데 같은 자리끼리 짝지으려면, 점 둘레를 어떻게 적어 두고 견줘야 할까요?",
+ "terms": [
+  {
+   "term": "특징 기술자",
+   "meaning": "특징점 둘레의 모양을 비교하기 위한 수의 모음",
+   "step": 4
+  },
+  {
+   "term": "대응점",
+   "meaning": "같은 실제 점이 두 사진에 맺힌 점의 쌍",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "건물 사진",
+   "role": "문제",
+   "title": "두 사진에서 같은 곳을 어떻게 찾을까요?",
+   "body": "건물을 가까이서 찍고 멀리서도 찍었습니다. 사진 A에는 특징점이 500개, 사진 B에는 600개 있습니다. A의 현관 둘째 창문 모서리 하나가 B의 어느 점인지 찾으려면 무엇을 적어 두면 좋을까요?",
+   "takeaway": "현관 둘째 창문 모서리 하나와 비교할 후보 수를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "A · B"
+    ],
+    [
+     "조건",
+     "500 · 600"
+    ],
+    [
+     "확인",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "500",
+       "600"
+      ],
+      "marked": [],
+      "name": "사진별 특징점",
+      "sub": "같은 자리 한 쌍 ?",
+      "nameSide": "below",
+      "cellW": 4.7,
+      "labels": [
+       "A",
+       "B"
+      ],
+      "labelW": 6.2
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "같은 자리 한 쌍 ?"
+   },
+   "description": "A와 B의 특징점 수가 500과 600이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점 둘레",
+   "role": "해 보기",
+   "title": "점 둘레를 작은 구역으로 나눕니다",
+   "body": "모서리 한 칸의 밝기만으로는 어느 창문인지 알기 어렵습니다. 점 둘레에서 가로세로 16칸씩을 봅니다. 가로세로 네 칸씩 묶으면 한 줄에 네 구역이 네 줄, 모두 16구역입니다.",
+   "takeaway": "한 변을 4로 나눈 뒤 두 방향의 구역 수를 곱하세요.",
+   "chips": [
+    [
+     "대상",
+     "16 × 16"
+    ],
+    [
+     "조건",
+     "4 × 4"
+    ],
+    [
+     "확인",
+     "16"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "4",
+       "4",
+       "4"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "둘레 16 × 16",
+      "sub": "4 × 4칸씩 16구역",
+      "nameSide": "below",
+      "cellW": 4.7,
+      "labels": [
+       "1줄",
+       "2줄",
+       "3줄",
+       "4줄"
+      ],
+      "labelW": 6.2
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "4 × 4 = 16구역"
+   },
+   "description": "한 줄에 네 구역씩 네 줄이 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여덟 방향",
+   "role": "해 보기",
+   "title": "한 구역에서 방향을 셉니다",
+   "body": "구역 안 각 칸에서 밝기가 가장 가파르게 늘어나는 방향을 봅니다. 한 바퀴를 45도씩 여덟 갈래로 나눠 기울기 벡터의 방향을 셉니다. 여기서는 모두 크기가 같고 방향이 갈래 한가운데인 예로 단순하게 셉니다.",
+   "takeaway": "여덟 수를 더해 한 구역의 칸 수와 맞는지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "한 구역"
+    ],
+    [
+     "조건",
+     "16"
+    ],
+    [
+     "확인",
+     "8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "6",
+       "3",
+       "1",
+       "2",
+       "0",
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [
+       0
+      ],
+      "name": "기울기 방향 8갈래",
+      "sub": "한 구역 16칸",
+      "nameSide": "below",
+      "cellW": 3.4
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "기울기 방향 · 45도씩"
+   },
+   "description": "첫 갈래가 6이고 여덟 수의 합은 16이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어 적기",
+   "role": "해 보기",
+   "title": "구역 순서대로 잇습니다",
+   "body": "구역 16곳에서 얻은 수 여덟 개씩을 이으면 수가 128개인 벡터입니다. 이렇게 특징점 둘레의 모양을 견줄 수 있게 적은 것을 특징 기술자라고 합니다. 로가 2004년에 발표한 SIFT에서는 방향을 셀 때 기울기 크기와 위치도 반영합니다.",
+   "takeaway": "한 구역의 여덟 자리와 전체 128자리를 구별하세요.",
+   "chips": [
+    [
+     "대상",
+     "16"
+    ],
+    [
+     "조건",
+     "8"
+    ],
+    [
+     "확인",
+     "128"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "6",
+       "3",
+       "1",
+       "2",
+       "0",
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "name": "특징 기술자",
+      "sub": "16 × 8 = 128",
+      "nameSide": "below",
+      "cellW": 3.4
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "SIFT · Lowe 2004"
+   },
+   "description": "첫 구역 여덟 칸이 16구역 벡터의 시작이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌리고 키우기",
+   "role": "해 보기",
+   "title": "같은 방향과 크기에서 비교합니다",
+   "body": "B에서 건물이 두 배 커지고 90도 돌아갔다고 합시다. 영상 피라미드의 원래 층과 절반 층에서 특징점을 찾습니다. B에서는 절반 층을 쓰고, 둘레의 대표 기울기 방향을 기준으로 구역과 방향을 함께 돌려 읽습니다. 대표 방향이 90도면 135도는 그 기준에서 45도입니다. 그러면 두 벡터가 비슷해질 수 있습니다.",
+   "takeaway": "방향을 맞춘 뒤 앞 단계에서 한 표가 옮겨 간 곳을 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "B"
+    ],
+    [
+     "조건",
+     "2배 · 90°"
+    ],
+    [
+     "확인",
+     "5 · 4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "5",
+       "4",
+       "1",
+       "2",
+       "0",
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "name": "특징 기술자 · B17",
+      "sub": "원본 → 절반 층 · 135° − 90° = 45°",
+      "nameSide": "below",
+      "cellW": 3.4
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "영상 피라미드 · 대표 방향 90도"
+   },
+   "description": "첫 두 수만 6과 3에서 5와 4로 달라졌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 자리",
+   "role": "답",
+   "title": "같은 현관 둘째 창문 모서리의 두 점을 짝짓습니다",
+   "body": "같은 실제 자리가 두 사진에 맺힌 두 점을 대응점이라고 합니다. A의 현관 둘째 창문 모서리와 B의 17번이 실제로 같은 모서리라면 둘은 대응점입니다. 이를 모를 때는 특징 기술자 사이의 유클리드 거리로 후보를 정렬합니다.",
+   "takeaway": "선으로 이어진 A 현관 둘째 창문 모서리와 B17을 짚으세요.",
+   "chips": [
+    [
+     "대상",
+     "A"
+    ],
+    [
+     "조건",
+     "B"
+    ],
+    [
+     "확인",
+     "17"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "5",
+       "4",
+       "1",
+       "2",
+       "0",
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "name": "특징 기술자 · B17",
+      "sub": "원본 → 절반 층 · 135° − 90° = 45°",
+      "nameSide": "below",
+      "cellW": 3.4
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "대응점 후보",
+      "labelTone": "teal",
+      "both": true
+     }
+    },
+    "memo": "같은 창문 모서리 · 사진 두 장"
+   },
+   "description": "현관에서 이어진 줄에 B의 17번이 표시된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뚜렷한 차이",
+   "role": "사례",
+   "title": "첫째가 훨씬 가까우면 받습니다",
+   "body": "이제 실제 점을 모른다고 보고 B의 600개 중 가장 가까운 두 후보를 봅니다. 첫째 거리를 둘째 거리로 나눈 값이 0.8보다 작을 때만 짝으로 받습니다. 예로 거리가 120과 300이면 120을 300으로 나눠 0.4이므로 받습니다.",
+   "takeaway": "첫째와 둘째 거리로 비를 구하세요.",
+   "chips": [
+    [
+     "대상",
+     "120"
+    ],
+    [
+     "조건",
+     "300"
+    ],
+    [
+     "확인",
+     "0.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "5",
+       "4",
+       "1",
+       "2",
+       "0",
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "name": "특징 기술자 · B17",
+      "sub": "거리순 120과 300 · 받음",
+      "nameSide": "below",
+      "cellW": 3.4
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "대응점 후보",
+      "labelTone": "teal",
+      "both": true
+     }
+    },
+    "memo": "120 ÷ 300 = 0.4 < 0.8"
+   },
+   "description": "120과 300에서 비는 0.4다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비슷한 둘",
+   "role": "사례",
+   "title": "첫째 거리가 같아도 버릴 수 있습니다",
+   "body": "B17과 비교할 다른 후보가 더 가깝다고 가정해 봅니다. 첫째 거리는 똑같이 120인데 둘째 거리가 130입니다. 비가 약 0.92라서 버립니다. 로의 실험에서는 이 규칙으로 틀린 짝은 약 90%를 버리면서 맞는 짝은 약 5%만 잃었습니다.",
+   "takeaway": "첫째 거리는 그대로 두고 둘째 거리만 작아질 때 비를 보세요.",
+   "chips": [
+    [
+     "대상",
+     "120"
+    ],
+    [
+     "조건",
+     "130"
+    ],
+    [
+     "확인",
+     "0.92"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "5",
+       "4",
+       "1",
+       "2",
+       "0",
+       "1",
+       "2",
+       "1"
+      ],
+      "marked": [],
+      "name": "특징 기술자 · B17",
+      "sub": "거리순 120과 130 · 버림",
+      "nameSide": "below",
+      "cellW": 3.4,
+      "dropped": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "대응점 후보",
+      "labelTone": "teal",
+      "both": true
+     }
+    },
+    "memo": "버린 비율 · 틀림 약 90% 맞음 약 5%"
+   },
+   "description": "120과 130의 비는 약 0.92다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "창문 줄",
+   "role": "정리",
+   "title": "받은 짝도 틀릴 수 있습니다",
+   "body": "이번에는 다른 각도에서 찍은 B에 똑같은 현관 창문이 늘어서 있습니다. A의 둘째 창문과 가장 비슷한 것이 B의 셋째 창문이고 실제 둘째 창문은 가려져 있다고 합시다. 거리 비가 0.4라서 받아도 두 점은 대응점이 아닙니다. 거리 비는 후보 사이의 차이만 알려 줍니다.",
+   "takeaway": "두 창문 번호가 같은지 보세요.",
+   "chips": [
+    [
+     "대상",
+     "창문"
+    ],
+    [
+     "조건",
+     "0.4"
+    ],
+    [
+     "확인",
+     "틀림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "4",
+       "0",
+       "4",
+       "0",
+       "4",
+       "0",
+       "4",
+       "0"
+      ],
+      "marked": [],
+      "name": "특징 기술자 · B 창문 3번",
+      "sub": "반복 창문 · A 2번 ≠ B 3번",
+      "nameSide": "below",
+      "cellW": 3.4,
+      "harmed": [
+       0,
+       2,
+       4,
+       6
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "title": "실행 기록",
+      "rows": [
+       "건물 A · B",
+       "현관 창문 줄",
+       "A 창문 2번",
+       "모서리 한 곳"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "w": 128,
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true,
+      "label": "대응점 후보",
+      "labelTone": "teal",
+      "both": true
+     }
+    },
+    "memo": "0.4 받음 · 다른 창문"
+   },
+   "description": "둘째와 셋째는 비가 0.4여도 다른 창문이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [28, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

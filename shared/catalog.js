@@ -8724,6 +8724,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "computer-vision/corners-keypoints"
+            },
+            {
+              "id": "24",
+              "ref": "computer-vision/descriptors-correspondences"
             }
           ]
         },
@@ -8735,23 +8739,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "computer-vision/thresholding-otsu"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "computer-vision/erosion-dilation"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "computer-vision/connected-components"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "computer-vision/contours-shape"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "computer-vision/region-growing"
             }
           ]
@@ -8764,11 +8768,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "computer-vision/hog-features"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "computer-vision/handcrafted-vs-learned"
             }
           ]
@@ -31698,6 +31702,22 @@ const courseCatalog = {
           "page": "computer-vision/connected-components.html"
         },
         {
+          "id": "descriptors-correspondences",
+          "title": "특징 기술자",
+          "titleEn": "Feature descriptor",
+          "question": "사진 A 의 특징점 500개와 사진 B 의 특징점 600개 가운데 같은 자리끼리 짝지으려면, 점 둘레를 어떻게 적어 두고 견줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/corners-keypoints",
+            "computer-vision/downsample-pyramid",
+            "machine-learning/nearest-neighbors",
+            "math/bipartite-matching",
+            "math/histograms",
+            "math/vectors"
+          ],
+          "page": "computer-vision/descriptors-correspondences.html"
+        },
+        {
           "id": "handcrafted-vs-learned",
           "title": "배운 특징과 견주기",
           "titleEn": "Handcrafted or learned features",
@@ -35129,6 +35149,7 @@ const courseCatalog = {
     "computer-vision/image-gradient-edges": "computer-vision",
     "computer-vision/canny-nms": "computer-vision",
     "computer-vision/corners-keypoints": "computer-vision",
+    "computer-vision/descriptors-correspondences": "computer-vision",
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "computer-vision/connected-components": "computer-vision",
