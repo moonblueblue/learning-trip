@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'막걸리'라는 낱말을 처음 본 사람이 '막걸리를 마셨다', '시원한 막걸리', '막걸리 한 사발'만 읽고도 뜻을 짐작한다면, 컴퓨터도 주변 낱말만으로 뜻을 잡을 수 있을까요?">
+<title>분포 가설</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=adb7ca335d0f87f6"></script>
+<script defer blocking="render" src="./distributional-hypothesis.en.js?v=b6dde48692e31892"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 낱말의 뜻을 벡터로</p>
+    <h1>분포 가설</h1>
+    <p>'막걸리'라는 낱말을 처음 본 사람이 '막걸리를 마셨다', '시원한 막걸리', '막걸리 한 사발'만 읽고도 뜻을 짐작한다면, 컴퓨터도 주변 낱말만으로 뜻을 잡을 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">주변 낱말로 뜻 재기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">주변 낱말로 뜻 재기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/distributional-hypothesis.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 횟수는 이야기 속 말뭉치의 값이고 유사도는 데이터 파일에서 셈해 맞췄다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "'막걸리'라는 낱말을 처음 본 사람이 '막걸리를 마셨다', '시원한 막걸리', '막걸리 한 사발'만 읽고도 뜻을 짐작한다면, 컴퓨터도 주변 낱말만으로 뜻을 잡을 수 있을까요?",
+ "terms": [
+  {
+   "term": "동시 출현 행렬",
+   "meaning": "낱말마다 정한 거리 안에 함께 나온 낱말의 횟수를 한 줄씩 적은 행렬",
+   "step": 3
+  },
+  {
+   "term": "분포 가설",
+   "meaning": "비슷한 자리에 나오는 낱말은 뜻도 비슷하다는 생각",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "글 읽기",
+   "role": "문제",
+   "title": "처음 본 낱말도 주변 말로 짐작합니다",
+   "body": "막걸리라는 낱말을 몰라도 마셨다, 시원한, 한 사발 같은 말이 곁에 있으면 마시는 것이라고 짐작합니다. 컴퓨터는 이 짐작을 수로 해야 합니다. 곁에 나온 낱말을 셀 칸을 다섯 개 두었습니다.",
+   "takeaway": "글 세 줄에서 막걸리 곁에 있는 말을 찾아보세요.",
+   "chips": [
+    [
+     "낱말",
+     "막걸리"
+    ],
+    [
+     "한 줄의 값",
+     "?"
+    ],
+    [
+     "국밥과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "막걸리가 나온 글",
+      "w": 178,
+      "rows": [
+       "맛있는 막걸리를 마셨다",
+       "시원한 막걸리",
+       "막걸리 한 사발",
+       "… 모두 40줄"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "앞뒤 두 낱말",
+       "tone": "green",
+       "gap": 6
+      }
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "marked": [],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "waiting": true,
+      "label": "40줄에서 세기",
+      "via": [
+       [
+        -6.1,
+        -27
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "막걸리가 나온 글 40줄 가운데 세 줄이 보이고 막걸리의 다섯 칸은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "곁의 말 세기",
+   "role": "해 보기",
+   "title": "곁에 나온 낱말을 칸마다 셉니다",
+   "body": "말뭉치에서 막걸리가 나온 40줄마다 앞뒤 두 낱말 안에 어떤 낱말이 있는지 셉니다. 맛있다는 20번, 마시다는 25번이고 데이터와 저장은 한 번도 없습니다. 이 다섯 수가 막걸리를 나타내는 한 줄입니다.",
+   "takeaway": "초록 칸 두 개가 어떤 낱말의 자리인지 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "막걸리"
+    ],
+    [
+     "한 줄의 값",
+     "20 0 25 0 0"
+    ],
+    [
+     "국밥과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "막걸리가 나온 글",
+      "w": 178,
+      "rows": [
+       "맛있는 막걸리를 마셨다",
+       "시원한 막걸리",
+       "막걸리 한 사발",
+       "… 모두 40줄"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "lineTag": {
+       "row": 0,
+       "text": "앞뒤 두 낱말",
+       "tone": "green",
+       "gap": 6
+      }
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "20",
+       "0",
+       "25",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6,
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "20, 0, 25, 0, 0",
+       "tone": "green"
+      },
+      "phase": 0,
+      "label": "40줄에서 세기",
+      "via": [
+       [
+        -6.1,
+        -27
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "초록 줄처럼 앞뒤 두 낱말 안을 40줄에서 세어 막걸리 줄이 20, 0, 25, 0, 0으로 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 줄 모으기",
+   "role": "해 보기",
+   "title": "낱말마다 한 줄이면 표가 됩니다",
+   "body": "국밥, 찌개, 파일도 같은 말뭉치에서 같은 방법으로 셉니다. 낱말마다 한 줄씩, 함께 나온 낱말마다 한 칸씩 놓은 이 행렬을 동시 출현 행렬이라고 합니다.",
+   "takeaway": "네 줄에서 큰 수가 어느 칸에 모이는지 견주세요.",
+   "chips": [
+    [
+     "낱말",
+     "낱말 넷"
+    ],
+    [
+     "한 줄의 값",
+     "다섯 칸씩"
+    ],
+    [
+     "국밥과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-row",
+      "name": "국밥",
+      "cells": [
+       "30",
+       "20",
+       "2",
+       "0",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "j": {
+      "type": "slots-row",
+      "name": "찌개",
+      "cells": [
+       "25",
+       "30",
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "20",
+       "0",
+       "25",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellSize": 14.2
+     },
+     "f": {
+      "type": "slots-row",
+      "name": "파일",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "30",
+       "40"
+      ],
+      "marked": [
+       3,
+       4
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6
+     },
+     "z": {
+      "type": "zone",
+      "icon": "grid",
+      "around": [
+       "g",
+       "j",
+       "m",
+       "f"
+      ],
+      "name": "동시 출현 행렬",
+      "clear": "all",
+      "room": 6.6
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "국밥과 코사인 유사도",
+      "w": 142,
+      "rows": [
+       "찌개 ?",
+       "막걸리 ?",
+       "파일 ?"
+      ],
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "zr": {
+      "from": "g",
+      "to": "r",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "국밥, 찌개, 막걸리, 파일의 네 줄이 동시 출현 행렬 구역 안에 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "찌개와 견주기",
+   "role": "해 보기",
+   "title": "국밥과 찌개의 줄은 거의 같은 쪽입니다",
+   "body": "두 줄은 맛있다와 끓이다 칸이 함께 큽니다. 줄을 벡터로 보고 코사인 유사도를 구하면 내적 1,352를 두 길이 36.1과 39.1의 곱으로 나눈 0.96입니다.",
+   "takeaway": "국밥과 찌개 줄에서 초록 칸의 자리가 같은지 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "국밥 · 찌개"
+    ],
+    [
+     "한 줄의 값",
+     "30 20 · 25 30"
+    ],
+    [
+     "국밥과",
+     "0.96"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-row",
+      "name": "국밥",
+      "cells": [
+       "30",
+       "20",
+       "2",
+       "0",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "j": {
+      "type": "slots-row",
+      "name": "찌개",
+      "cells": [
+       "25",
+       "30",
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "20",
+       "0",
+       "25",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellSize": 14.2
+     },
+     "f": {
+      "type": "slots-row",
+      "name": "파일",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "30",
+       "40"
+      ],
+      "marked": [
+       3,
+       4
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6
+     },
+     "z": {
+      "type": "zone",
+      "icon": "grid",
+      "around": [
+       "g",
+       "j",
+       "m",
+       "f"
+      ],
+      "name": "동시 출현 행렬",
+      "clear": "all",
+      "room": 6.6
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "국밥과 코사인 유사도",
+      "w": 142,
+      "rows": [
+       "찌개 0.96",
+       "막걸리 ?",
+       "파일 ?"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "zr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "0.96",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "1,352 ÷ (36.1 × 39.1) = 0.96"
+   },
+   "description": "국밥과 찌개의 초록 칸이 같은 자리이고 유사도는 0.96이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 더 견주기",
+   "role": "해 보기",
+   "title": "막걸리는 반쯤, 파일은 거의 남입니다",
+   "body": "국밥과 막걸리는 맛있다 칸만 함께 커서 0.56입니다. 국밥과 파일은 큰 칸이 서로 달라 내적이 40뿐이고 0.02입니다.",
+   "takeaway": "막걸리와 파일의 초록 칸이 국밥의 초록 칸과 겹치는지 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "막걸리 · 파일"
+    ],
+    [
+     "한 줄의 값",
+     "20 25 · 30 40"
+    ],
+    [
+     "국밥과",
+     "0.56 · 0.02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-row",
+      "name": "국밥",
+      "cells": [
+       "30",
+       "20",
+       "2",
+       "0",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "j": {
+      "type": "slots-row",
+      "name": "찌개",
+      "cells": [
+       "25",
+       "30",
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "20",
+       "0",
+       "25",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellSize": 14.2
+     },
+     "f": {
+      "type": "slots-row",
+      "name": "파일",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "30",
+       "40"
+      ],
+      "marked": [
+       3,
+       4
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6
+     },
+     "z": {
+      "type": "zone",
+      "icon": "grid",
+      "around": [
+       "g",
+       "j",
+       "m",
+       "f"
+      ],
+      "name": "동시 출현 행렬",
+      "clear": "all",
+      "room": 6.6
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "국밥과 코사인 유사도",
+      "w": 142,
+      "rows": [
+       "찌개 0.96",
+       "막걸리 0.56",
+       "파일 0.02"
+      ],
+      "rowMarked": [],
+      "rowBand": [
+       1,
+       2
+      ],
+      "reveal": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "zr": {
+      "from": "g",
+      "to": "r",
+      "carry": {
+       "value": "0.56 · 0.02",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "650 ÷ (36.1 × 32.0) = 0.56"
+   },
+   "description": "막걸리는 초록 칸 하나가 국밥과 겹쳐 0.56이고 파일은 겹치지 않아 0.02다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뜻과 맞추기",
+   "role": "답",
+   "title": "줄이 비슷한 낱말은 뜻도 가깝습니다",
+   "body": "같은 먹을거리인 찌개가 가장 가깝고 마실 거리인 막걸리가 다음이며 파일은 멉니다. 비슷한 자리에 나오는 낱말은 뜻도 비슷하다는 생각을 분포 가설이라고 합니다. 컴퓨터는 뜻풀이 없이 주변 낱말만으로 이 순서를 얻었습니다.",
+   "takeaway": "유사도의 큰 순서와 뜻의 가까운 순서를 줄마다 맞춰 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "낱말 넷"
+    ],
+    [
+     "한 줄의 값",
+     "닮은 줄"
+    ],
+    [
+     "국밥과",
+     "0.96 → 0.02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-row",
+      "name": "국밥",
+      "cells": [
+       "30",
+       "20",
+       "2",
+       "0",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "j": {
+      "type": "slots-row",
+      "name": "찌개",
+      "cells": [
+       "25",
+       "30",
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "20",
+       "0",
+       "25",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellSize": 14.2
+     },
+     "f": {
+      "type": "slots-row",
+      "name": "파일",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "30",
+       "40"
+      ],
+      "marked": [
+       3,
+       4
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6
+     },
+     "z": {
+      "type": "zone",
+      "icon": "grid",
+      "around": [
+       "g",
+       "j",
+       "m",
+       "f"
+      ],
+      "name": "동시 출현 행렬",
+      "clear": "all",
+      "room": 6.6
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "분포 가설 · 줄이 닮으면 뜻도",
+      "w": 142,
+      "rows": [
+       "찌개 0.96 가까움",
+       "막걸리 0.56 조금",
+       "파일 0.02 멂"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "tabTone": "teal"
+     }
+    },
+    "links": {
+     "zr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "유사도 0.96, 0.56, 0.02 옆에 가까움, 조금, 멂이 나란히 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어휘만큼 늘리기",
+   "role": "사례",
+   "title": "진짜 표는 길고 거의 모두 0입니다",
+   "body": "실제로는 어휘의 낱말마다 칸이 있습니다. 어휘가 1만 개면 국밥 한 줄도 1만 칸이고, 사과처럼 곁에 나오지 않은 낱말의 칸은 0입니다. 곁에 나온 낱말이 넷뿐이면 9,996칸이 0이라, 이 표는 자리를 많이 쓰면서도 거의 비어 있습니다.",
+   "takeaway": "어휘의 낱말마다 칸이 하나씩 생기고 그 가운데 몇 칸이 0인지 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "국밥"
+    ],
+    [
+     "한 줄의 값",
+     "10,000칸"
+    ],
+    [
+     "국밥과",
+     "재지 않음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "국밥 1만 칸",
+      "cells": [
+       "30",
+       "20",
+       "2",
+       "0",
+       "1",
+       "0",
+       "…"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장",
+       "사과",
+       "…"
+      ],
+      "labelW": 3.6,
+      "sub": "0이 9,996칸"
+     },
+     "v": {
+      "type": "sheet",
+      "icon": "library",
+      "tab": "어휘 1만 낱말",
+      "w": 142,
+      "rows": [
+       "맛있다, 끓이다",
+       "마시다, 데이터",
+       "저장, 사과, …"
+      ]
+     },
+     "y": {
+      "type": "zone",
+      "icon": "grid",
+      "around": [
+       "w"
+      ],
+      "name": "동시 출현 행렬",
+      "clear": "all",
+      "room": 6.6
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "분포 가설 · 줄이 닮으면 뜻도",
+      "w": 142,
+      "rows": [
+       "찌개 0.96 가까움",
+       "막걸리 0.56 조금",
+       "파일 0.02 멂"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "at": "r7",
+      "tabTone": "teal"
+     }
+    },
+    "links": {
+     "vw": {
+      "from": "v",
+      "to": "w",
+      "relation": true,
+      "label": "낱말마다 한 칸"
+     },
+     "zr": {
+      "from": "w",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "어휘 1만 낱말마다 한 칸이라 국밥 줄이 1만 칸으로 늘어나고 곁에 없던 사과 칸은 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 보기",
+   "role": "정리",
+   "title": "주변 낱말의 줄이 뜻을 대신합니다",
+   "body": "처음 질문의 답은 그렇다입니다. 낱말을 주변 낱말의 횟수로 바꾸면 컴퓨터도 줄끼리 견주어 뜻이 가까운 낱말을 찾습니다. 다만 표가 길고 거의 0이라 뒤의 레슨에서 더 짧은 줄을 찾습니다.",
+   "takeaway": "국밥과 찌개의 초록 칸에서 오른쪽 첫 줄까지 이어 보세요.",
+   "chips": [
+    [
+     "낱말",
+     "낱말 넷"
+    ],
+    [
+     "한 줄의 값",
+     "닮은 줄"
+    ],
+    [
+     "국밥과",
+     "0.96 → 0.02"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-row",
+      "name": "국밥",
+      "cells": [
+       "30",
+       "20",
+       "2",
+       "0",
+       "1"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "j": {
+      "type": "slots-row",
+      "name": "찌개",
+      "cells": [
+       "25",
+       "30",
+       "1",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       1
+      ],
+      "cellSize": 14.2
+     },
+     "m": {
+      "type": "slots-row",
+      "name": "막걸리",
+      "cells": [
+       "20",
+       "0",
+       "25",
+       "0",
+       "0"
+      ],
+      "marked": [
+       0,
+       2
+      ],
+      "cellSize": 14.2
+     },
+     "f": {
+      "type": "slots-row",
+      "name": "파일",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "30",
+       "40"
+      ],
+      "marked": [
+       3,
+       4
+      ],
+      "cellSize": 14.2,
+      "labels": [
+       "맛있다",
+       "끓이다",
+       "마시다",
+       "데이터",
+       "저장"
+      ],
+      "labelW": 3.6
+     },
+     "z": {
+      "type": "zone",
+      "icon": "grid",
+      "around": [
+       "g",
+       "j",
+       "m",
+       "f"
+      ],
+      "name": "동시 출현 행렬",
+      "clear": "all",
+      "room": 6.6
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "분포 가설 · 줄이 닮으면 뜻도",
+      "w": 142,
+      "rows": [
+       "찌개 0.96 가까움",
+       "막걸리 0.56 조금",
+       "파일 0.02 멂"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "tabTone": "teal"
+     }
+    },
+    "links": {
+     "zr": {
+      "from": "g",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": "비슷한 자리 → 비슷한 줄 → 비슷한 뜻"
+   },
+   "description": "동시 출현 행렬의 닮은 두 줄이 분포 가설 종이의 0.96, 가까움과 이어진다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s": [-14.5, -27], "j": [-12.2, 0], "m": [-6.1, 0], "g": [0, 0], "f": [7.9, 0], "r": [0, 16.5], "w": [-2, -6], "v": [-25, -6], "r7": [-2, 13.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

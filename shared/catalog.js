@@ -8287,6 +8287,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "nlp-language-models/tf-idf"
+            },
+            {
+              "id": "9",
+              "ref": "nlp-language-models/distributional-hypothesis"
             }
           ]
         },
@@ -8298,7 +8302,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "nlp-language-models/pos-tagging"
             }
           ]
@@ -29294,6 +29298,20 @@ const courseCatalog = {
           "page": "nlp-language-models/tf-idf.html"
         },
         {
+          "id": "distributional-hypothesis",
+          "title": "분포 가설",
+          "titleEn": "Distributional hypothesis",
+          "question": "'막걸리'라는 낱말을 처음 본 사람이 '막걸리를 마셨다', '시원한 막걸리', '막걸리 한 사발'만 읽고도 뜻을 짐작한다면, 컴퓨터도 주변 낱말만으로 뜻을 잡을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/corpus-vocabulary",
+            "machine-learning/curse-of-dimensionality",
+            "math/matrices",
+            "math/vectors"
+          ],
+          "page": "nlp-language-models/distributional-hypothesis.html"
+        },
+        {
           "id": "pos-tagging",
           "title": "품사 태깅",
           "titleEn": "POS tagging",
@@ -31617,6 +31635,7 @@ const courseCatalog = {
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
+    "nlp-language-models/distributional-hypothesis": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
