@@ -8582,6 +8582,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "robotics/open-closed-chains"
+            },
+            {
+              "id": "19",
+              "ref": "robotics/jacobian"
             }
           ]
         },
@@ -8593,32 +8597,45 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "robotics/friction"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "robotics/path-time-scaling"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "robotics/trapezoidal-profile"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "robotics/via-points"
+            }
+          ]
+        },
+        {
+          "id": "05",
+          "title": "운동 계획",
+          "titleEn": "Planning",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "27",
+              "ref": "robotics/motion-planning-problem"
             }
           ]
         }
@@ -30173,6 +30190,39 @@ const courseCatalog = {
             "robotics/mass-acceleration"
           ],
           "page": "robotics/via-points.html"
+        },
+        {
+          "id": "motion-planning-problem",
+          "title": "운동 계획",
+          "titleEn": "Motion planning",
+          "question": "지름 0.6 m 인 청소기가 폭 0.5 m 문틈과 폭 0.8 m 문틈 가운데 어디로 지나갈 수 있는지를, 청소기를 점 하나로 보고 판단하려면 지도를 어떻게 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/configuration-space",
+            "robotics/configuration-dof",
+            "robotics/path-time-scaling",
+            "ai-search-reasoning/measure-search",
+            "ai-search-reasoning/state-space"
+          ],
+          "page": "robotics/motion-planning-problem.html"
+        },
+        {
+          "id": "jacobian",
+          "title": "야코비안 행렬",
+          "titleEn": "Jacobian matrix",
+          "question": "(30°, 60°) 형상의 두 관절 팔에서 첫 관절만 1초에 1 rad 로 돌리면 손끝은 어느 쪽으로 얼마나 빨리 움직이고, 둘째 관절만 돌리면 어떨까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/forward-kinematics",
+            "robotics/numerical-inverse-kinematics",
+            "robotics/angular-velocity",
+            "robotics/configuration-dof",
+            "math/partial-gradient",
+            "math/matrices",
+            "math/rate-of-change",
+            "math/rotation-translation"
+          ],
+          "page": "robotics/jacobian.html"
         }
       ]
     },
@@ -31864,6 +31914,7 @@ const courseCatalog = {
     "robotics/inverse-kinematics": "robotics",
     "robotics/numerical-inverse-kinematics": "robotics",
     "robotics/open-closed-chains": "robotics",
+    "robotics/jacobian": "robotics",
     "robotics/mass-acceleration": "robotics",
     "robotics/moment-of-inertia": "robotics",
     "robotics/equations-of-motion": "robotics",
@@ -31871,6 +31922,7 @@ const courseCatalog = {
     "robotics/path-time-scaling": "robotics",
     "robotics/trapezoidal-profile": "robotics",
     "robotics/via-points": "robotics",
+    "robotics/motion-planning-problem": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
