@@ -8107,6 +8107,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "machine-learning/k-means"
+            },
+            {
+              "id": "53",
+              "ref": "machine-learning/hierarchical-clustering"
             }
           ]
         }
@@ -28900,6 +28904,20 @@ const courseCatalog = {
             "math/lln-clt"
           ],
           "page": "machine-learning/random-forest.html"
+        },
+        {
+          "id": "hierarchical-clustering",
+          "title": "계층적 군집 분석",
+          "titleEn": "Hierarchical clustering",
+          "question": "온라인 서점 손님 일곱 명을 무리 수를 미리 정하지 않고 가까운 손님끼리 차례로 묶어 가면, 몇 무리로 나눌지는 언제 정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/k-means",
+            "machine-learning/nearest-neighbors",
+            "machine-learning/regression-classification",
+            "math/trees-math"
+          ],
+          "page": "machine-learning/hierarchical-clustering.html"
         }
       ]
     },
@@ -31444,6 +31462,7 @@ const courseCatalog = {
     "machine-learning/decision-tree": "machine-learning",
     "machine-learning/random-forest": "machine-learning",
     "machine-learning/k-means": "machine-learning",
+    "machine-learning/hierarchical-clustering": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
