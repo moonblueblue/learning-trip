@@ -8562,6 +8562,19 @@ const courseCatalog = {
               "ref": "deep-learning/rnn-hidden-state"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "전이 학습",
+          "titleEn": "Transfer",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "41",
+              "ref": "deep-learning/pretrained-vision-transfer"
+            }
+          ]
         }
       ]
     },
@@ -8764,6 +8777,10 @@ const courseCatalog = {
             },
             {
               "id": "9",
+              "ref": "nlp-language-models/utf8-byte-fallback"
+            },
+            {
+              "id": "10",
               "ref": "nlp-language-models/ngram-counting"
             }
           ]
@@ -8776,31 +8793,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8813,11 +8830,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8830,7 +8847,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31108,6 +31125,23 @@ const courseCatalog = {
             "machine-learning/l2-regularization"
           ],
           "page": "deep-learning/what-to-fix-first.html"
+        },
+        {
+          "id": "pretrained-vision-transfer",
+          "title": "미세 조정",
+          "titleEn": "Fine-tuning",
+          "question": "공장 부품의 불량 사진이 300장뿐일 때, 일상 사진 100만 장으로 미리 학습한 합성곱 신경망을 가져다 어떻게 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/obtaining-embeddings",
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/learned-filters",
+            "deep-learning/output-layer",
+            "deep-learning/feature-stages",
+            "machine-learning/learning-rate",
+            "machine-learning/imbalanced-data"
+          ],
+          "page": "deep-learning/pretrained-vision-transfer.html"
         }
       ]
     },
@@ -31701,6 +31735,19 @@ const courseCatalog = {
             "algorithms/huffman"
           ],
           "page": "nlp-language-models/bpe-train-decode.html"
+        },
+        {
+          "id": "utf8-byte-fallback",
+          "title": "바이트 수준 토큰화",
+          "titleEn": "Byte-level tokenizing",
+          "question": "하위 낱말 목록을 영어 글로만 만들었는데 '😀'나 옛 한글 자모 'ᄫ'처럼 목록에 한 번도 없던 글자가 들어오면, 그 글자는 버려질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/bpe-train-decode",
+            "computing-basics/text",
+            "computing-basics/bits"
+          ],
+          "page": "nlp-language-models/utf8-byte-fallback.html"
         }
       ]
     },
@@ -34666,6 +34713,7 @@ const courseCatalog = {
     "deep-learning/learned-filters": "deep-learning",
     "deep-learning/sequence-models": "deep-learning",
     "deep-learning/rnn-hidden-state": "deep-learning",
+    "deep-learning/pretrained-vision-transfer": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
@@ -34697,6 +34745,7 @@ const courseCatalog = {
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
     "nlp-language-models/bpe-train-decode": "nlp-language-models",
+    "nlp-language-models/utf8-byte-fallback": "nlp-language-models",
     "nlp-language-models/ngram-counting": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
