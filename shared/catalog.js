@@ -7076,6 +7076,10 @@ const courseCatalog = {
             {
               "id": "56",
               "ref": "devops/toil"
+            },
+            {
+              "id": "57",
+              "ref": "devops/overload-ops"
             }
           ]
         },
@@ -7087,15 +7091,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "devops/throughput"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "devops/instability"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "devops/metric-pitfalls"
             }
           ]
@@ -26145,6 +26149,21 @@ const courseCatalog = {
             "math/asymptotic"
           ],
           "page": "devops/toil.html"
+        },
+        {
+          "id": "overload-ops",
+          "title": "과부하 대응",
+          "titleEn": "Overload",
+          "question": "점심 주문이 평소의 세 배로 몰려 서버가 하나씩 죽어 가고 있다면, 당장 무엇부터 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "devops/golden-signals",
+            "parallel-distributed/overload",
+            "parallel-distributed/breaker",
+            "parallel-distributed/loadbalancing",
+            "kubernetes/hpa"
+          ],
+          "page": "devops/overload-ops.html"
         }
       ]
     },
@@ -30857,6 +30876,7 @@ const courseCatalog = {
     "devops/root-causes": "devops",
     "devops/learning-culture": "devops",
     "devops/toil": "devops",
+    "devops/overload-ops": "devops",
     "devops/throughput": "devops",
     "devops/instability": "devops",
     "devops/metric-pitfalls": "devops",
