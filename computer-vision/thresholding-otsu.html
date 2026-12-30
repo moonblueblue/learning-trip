@@ -1,0 +1,2614 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="검은 컨베이어 위에 놓인 밝은 부품 사진에서 부품 칸과 바닥 칸을 가르려면, 밝기 몇을 기준으로 삼아야 할까요?">
+<title>이진 영상</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=cbe67e9f6ab402b6"></script>
+<script defer blocking="render" src="./thresholding-otsu.en.js?v=2e87a717c2bbc02c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 덩어리로 나누고 모양 재기: 고전적 영상 분할</p>
+    <h1>이진 영상</h1>
+    <p>검은 컨베이어 위에 놓인 밝은 부품 사진에서 부품 칸과 바닥 칸을 가르려면, 밝기 몇을 기준으로 삼아야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">밝기로 부품 가르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">밝기로 부품 가르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/thresholding-otsu.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 막대는 사진 150칸을 센 것이고 칸 판은 그 가운데 두 줄 네 칸이다. 6·7단계는 바닥이 오른쪽으로 갈수록 45씩 밝아지고 부품은 바닥보다 125 밝다고 정한 예이며, 둘레는 그 칸을 가운데 둔 3 × 3칸에서 사진 안에 있는 칸만 평균했다. adaptiveThreshold는 사진 밖을 끝 칸으로 채우므로 가장자리의 기준이 조금 다르다. 이 방법은 둘레에 부품과 바닥이 함께 들 만큼 창이 커야 한다. 가중평균은 모두 150으로 나눈 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "검은 컨베이어 위에 놓인 밝은 부품 사진에서 부품 칸과 바닥 칸을 가르려면, 밝기 몇을 기준으로 삼아야 할까요?",
+ "terms": [
+  {
+   "term": "이진 영상",
+   "meaning": "칸마다 0과 1 가운데 하나만 담은 사진. 여기서는 부품이 1, 바닥이 0이다",
+   "step": 2
+  },
+  {
+   "term": "영상 분할",
+   "meaning": "사진을 부품과 바닥처럼 칸들의 뜻 있는 덩어리로 나누는 일",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "부품과 바닥",
+   "role": "문제",
+   "title": "밝기 몇에서 갈라야 할까요?",
+   "body": "검은 컨베이어 위의 밝은 부품을 찍은 사진입니다. 150칸의 밝기를 세면 바닥은 20에서 40, 부품은 180에서 220에 모입니다. 기준보다 큰 칸을 부품으로 보려면 기준은 몇이 좋을까요?",
+   "takeaway": "화면의 막대가 어디에 모여 있는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "부품 사진"
+    ],
+    [
+     "기준",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 30
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 220
+         },
+         "value": "220"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "20"
+        }
+       ]
+      ],
+      "name": "부품 사진",
+      "sub": "150칸 중 8칸",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "기준보다 크면 1",
+      "sub": "기준 ?",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "사진 150칸의 밝기",
+       "x": {
+        "name": "밝기",
+        "min": 5,
+        "max": 230,
+        "ticks": [
+         20,
+         40,
+         180,
+         220
+        ],
+        "step": 6,
+        "slots": true
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 58,
+        "ticks": [
+         10,
+         30,
+         50
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           20,
+           30
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           30,
+           50
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           40,
+           20
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           180,
+           15
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           25
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           220,
+           10
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle"
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "?"
+        }
+       ]
+      ],
+      "name": "나눈 사진",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "waiting": true
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "부품 사진이 기준을 모르는 상자로 가고, 나눈 사진은 비어 있다. 화면에는 막대 셋이 왼쪽에, 셋이 오른쪽에 모여 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "35로 나누기",
+   "role": "해 보기",
+   "title": "35로 나누면 바닥도 1이 됩니다",
+   "body": "기준 35보다 큰 칸은 1, 나머지는 0으로 바꿉니다. 칸마다 0과 1 가운데 하나만 담은 이런 사진이 이진 영상입니다. 그런데 바닥의 40짜리 칸까지 1이 되었습니다.",
+   "takeaway": "부품 사진에서 40인 칸이 이진 영상에서 무엇이 되었는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "부품 사진"
+    ],
+    [
+     "기준",
+     "35"
+    ],
+    [
+     "결과",
+     "바닥도 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 30
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 220
+         },
+         "value": "220"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "20"
+        }
+       ]
+      ],
+      "name": "부품 사진",
+      "sub": "150칸 중 8칸",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "기준보다 크면 1",
+      "sub": "기준 35",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "35로 나누기",
+       "x": {
+        "name": "밝기",
+        "min": 5,
+        "max": 230,
+        "ticks": [
+         20,
+         40,
+         180,
+         220
+        ],
+        "step": 6,
+        "slots": true
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 58,
+        "ticks": [
+         10,
+         30,
+         50
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           20,
+           30
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "name": "0이 된 칸",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           30,
+           50
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           40,
+           20
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "name": "1이 된 칸",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           180,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           25
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           220,
+           10
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "paper",
+         "dash": "4 4",
+         "points": [
+          [
+           35,
+           0
+          ],
+          [
+           35,
+           58
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "무리 둘",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "기준 35의 점선이 40 막대의 왼쪽에 서서, 40인 바닥 막대가 부품 막대와 같은 살구색이다. 이진 영상에서는 부품 네 칸과 함께 40이던 바닥 두 칸도 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흩어진 정도",
+   "role": "해 보기",
+   "title": "섞인 무리는 넓게 흩어집니다",
+   "body": "기준이 나쁜 것을 수로 봅니다. 40이 섞인 오른쪽 70칸은 분산이 5,234.7이고 왼쪽 80칸은 23.4입니다. 칸 수로 가중해 평균하면 (80 × 23.4 + 70 × 5,234.7) ÷ 150 = 2,455.4입니다.",
+   "takeaway": "살구색 막대들이 얼마나 넓게 흩어졌는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "부품 사진"
+    ],
+    [
+     "기준",
+     "35"
+    ],
+    [
+     "결과",
+     "2,455.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 30
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 220
+         },
+         "value": "220"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "20"
+        }
+       ]
+      ],
+      "name": "부품 사진",
+      "sub": "150칸 중 8칸",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "기준보다 크면 1",
+      "sub": "기준 35",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "가중평균 2,455.4",
+       "x": {
+        "name": "밝기",
+        "min": 5,
+        "max": 230,
+        "ticks": [
+         20,
+         40,
+         180,
+         220
+        ],
+        "step": 6,
+        "slots": true
+       },
+       "y": {
+        "name": "칸 수 (모두 150)",
+        "min": 0,
+        "max": 58,
+        "ticks": [
+         10,
+         30,
+         50
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           20,
+           30
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "name": "80칸 분산 23.4",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           30,
+           50
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           40,
+           20
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "name": "70칸 분산 5,234.7",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           180,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           25
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           220,
+           10
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "paper",
+         "dash": "4 4",
+         "points": [
+          [
+           35,
+           0
+          ],
+          [
+           35,
+           58
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "분산",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "기준 35로 나눈 막대에 왼쪽 80칸 분산 23.4, 오른쪽 70칸 분산 5,234.7이 적히고 가중평균은 2,455.4이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "110으로 옮기기",
+   "role": "해 보기",
+   "title": "덩어리 사이로 옮기면 98.0입니다",
+   "body": "기준을 두 덩어리 사이인 110으로 옮깁니다. 바닥 100칸의 분산은 49, 부품 50칸은 196이라 같은 셈이 98.0으로 줄어듭니다. 이진 영상에서도 부품만 1이 되었습니다.",
+   "takeaway": "점선이 옮겨 간 뒤 두 색의 막대가 각각 모였는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "부품 사진"
+    ],
+    [
+     "기준",
+     "110"
+    ],
+    [
+     "결과",
+     "98.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 30
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 220
+         },
+         "value": "220"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "20"
+        }
+       ]
+      ],
+      "name": "부품 사진",
+      "sub": "150칸 중 8칸",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "기준보다 크면 1",
+      "sub": "기준 110",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "가중평균 98.0",
+       "x": {
+        "name": "밝기",
+        "min": 5,
+        "max": 230,
+        "ticks": [
+         20,
+         40,
+         180,
+         220
+        ],
+        "step": 6,
+        "slots": true
+       },
+       "y": {
+        "name": "칸 수 (모두 150)",
+        "min": 0,
+        "max": 58,
+        "ticks": [
+         10,
+         30,
+         50
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           20,
+           30
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "name": "100칸 분산 49",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           30,
+           50
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           40,
+           20
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           180,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "name": "50칸 분산 196",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           25
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           220,
+           10
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "paper",
+         "dash": "4 4",
+         "points": [
+          [
+           110,
+           0
+          ],
+          [
+           110,
+           58
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "분산",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "점선이 두 덩어리 사이 110에 서고, 하늘색 막대 셋과 살구색 막대 셋이 따로 모인다. 분산은 49와 196, 가중평균은 98.0이고 이진 영상은 부품 네 칸만 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준 모두 견주기",
+   "role": "답",
+   "title": "평균이 가장 작은 기준을 고릅니다",
+   "body": "나눌 수 있는 자리마다 같은 셈을 하면 40과 180 사이가 98.0으로 가장 작습니다. 이렇게 두 무리의 흩어짐이 가장 작은 기준을 저절로 고르는 셈이 Otsu 방법입니다. 낸 사람의 이름을 땄고, OpenCV에서는 THRESH_OTSU로 부릅니다.",
+   "takeaway": "가장 낮은 막대의 양옆 눈금을 읽어 보세요.",
+   "chips": [
+    [
+     "사진",
+     "부품 사진"
+    ],
+    [
+     "기준",
+     "40~180"
+    ],
+    [
+     "결과",
+     "98.0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 30
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 220
+         },
+         "value": "220"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "20"
+        }
+       ]
+      ],
+      "name": "부품 사진",
+      "sub": "150칸 중 8칸",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "Otsu 방법",
+      "sub": "가장 작은 평균",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "기준마다 가중평균",
+       "x": {
+        "name": "기준",
+        "min": 0,
+        "max": 5,
+        "step": 0.55,
+        "slots": true,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "20",
+         "1": "30",
+         "2": "40",
+         "3": "180",
+         "4": "200",
+         "5": "220"
+        }
+       },
+       "y": {
+        "name": "가중평균",
+        "min": 0,
+        "max": 6800,
+        "ticks": [
+         0,
+         5000
+        ],
+        "labels": {
+         "0": "0",
+         "5000": "5,000"
+        }
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0.5,
+           5377.8
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1.5,
+           2455.4
+          ]
+         ],
+         "tone": "amber",
+         "label": "2,455.4",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2.5,
+           98.0
+          ]
+         ],
+         "tone": "green",
+         "label": "98.0",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3.5,
+           2034.4
+          ]
+         ],
+         "tone": "amber",
+         "label": "2,034.4",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4.5,
+           5149.5
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "평균 다섯",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "기준이 놓일 다섯 구간마다 막대가 서 있다. 30과 40 사이는 2,455.4, 180과 200 사이는 2,034.4이고, 40과 180 사이의 초록 막대만 98.0으로 바닥에 붙을 만큼 낮다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한쪽만 밝은 빛",
+   "role": "사례",
+   "title": "기준 하나로는 못 가릅니다",
+   "body": "이번에는 조명이 오른쪽에서만 비춥니다. 오른쪽 바닥은 155이고 왼쪽 부품은 145라 바닥이 부품보다 밝습니다. 기준을 110에 두든 어디에 두든 하나로는 갈리지 않습니다.",
+   "takeaway": "점선 위에 있는 하늘색 점을 찾아보세요.",
+   "chips": [
+    [
+     "사진",
+     "한쪽만 밝음"
+    ],
+    [
+     "기준",
+     "110"
+    ],
+    [
+     "결과",
+     "바닥도 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 145
+         },
+         "value": "145"
+        },
+        {
+         "colour": {
+          "gray": 65
+         },
+         "value": "65"
+        },
+        {
+         "colour": {
+          "gray": 235
+         },
+         "value": "235"
+        },
+        {
+         "colour": {
+          "gray": 155
+         },
+         "value": "155"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 145
+         },
+         "value": "145"
+        },
+        {
+         "colour": {
+          "gray": 65
+         },
+         "value": "65"
+        },
+        {
+         "colour": {
+          "gray": 235
+         },
+         "value": "235"
+        },
+        {
+         "colour": {
+          "gray": 155
+         },
+         "value": "155"
+        }
+       ]
+      ],
+      "name": "한쪽만 밝은 사진",
+      "sub": "오른쪽이 밝음",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "기준보다 크면 1",
+      "sub": "기준 110",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "기준 하나",
+       "x": {
+        "name": "앞줄 칸",
+        "min": 0.5,
+        "max": 4.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ]
+       },
+       "y": {
+        "name": "밝기",
+        "min": 20,
+        "max": 250,
+        "ticks": [
+         50,
+         110,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           1,
+           145
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "tag": "145",
+         "name": "부품",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           2,
+           65
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "tag": "65",
+         "name": "바닥",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           3,
+           235
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "tag": "235",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           4,
+           155
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "tag": "155",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.5,
+           110
+          ],
+          [
+           4.5,
+           110
+          ]
+         ],
+         "tone": "paper",
+         "dash": "4 4",
+         "name": "기준",
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "앞줄 밝기",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "앞줄 네 칸의 밝기에서 바닥 155가 부품 145보다 높아, 평평한 점선 110 위에 바닥 점이 하나 섞인다. 이진 영상은 오른쪽 바닥 두 칸도 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸마다 다른 기준",
+   "role": "사례",
+   "title": "둘레 평균으로 기준을 옮깁니다",
+   "body": "칸마다 둘레 3 × 3칸의 평균에서 2를 뺀 값을 그 칸의 기준으로 씁니다. 밝은 쪽에서는 기준도 함께 높아져 부품만 1이 됩니다. OpenCV의 adaptiveThreshold가 이 방법입니다.",
+   "takeaway": "칸마다 짧은 점선이 점의 위에 있는지 아래에 있는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "한쪽만 밝음"
+    ],
+    [
+     "기준",
+     "칸마다"
+    ],
+    [
+     "결과",
+     "부품만 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 145
+         },
+         "value": "145"
+        },
+        {
+         "colour": {
+          "gray": 65
+         },
+         "value": "65"
+        },
+        {
+         "colour": {
+          "gray": 235
+         },
+         "value": "235"
+        },
+        {
+         "colour": {
+          "gray": 155
+         },
+         "value": "155"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 145
+         },
+         "value": "145"
+        },
+        {
+         "colour": {
+          "gray": 65
+         },
+         "value": "65"
+        },
+        {
+         "colour": {
+          "gray": 235
+         },
+         "value": "235"
+        },
+        {
+         "colour": {
+          "gray": 155
+         },
+         "value": "155"
+        }
+       ]
+      ],
+      "name": "한쪽만 밝은 사진",
+      "sub": "오른쪽이 밝음",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "둘레 평균 − 2",
+      "sub": "칸마다 기준",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "칸마다 다른 기준",
+       "x": {
+        "name": "앞줄 칸",
+        "min": 0.5,
+        "max": 4.5,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ]
+       },
+       "y": {
+        "name": "밝기",
+        "min": 20,
+        "max": 250,
+        "ticks": [
+         50,
+         110,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           1,
+           145
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "tag": "145",
+         "name": "부품",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           2,
+           65
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "tag": "65",
+         "name": "바닥",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           3,
+           235
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "tag": "235",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "small": true,
+         "points": [
+          [
+           4,
+           155
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "tag": "155",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.7,
+           103
+          ],
+          [
+           1.3,
+           103
+          ]
+         ],
+         "tone": "paper",
+         "dash": "4 4",
+         "name": "기준",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           1.7,
+           146
+          ],
+          [
+           2.3,
+           146
+          ]
+         ],
+         "tone": "paper",
+         "dash": "4 4",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2.7,
+           150
+          ],
+          [
+           3.3,
+           150
+          ]
+         ],
+         "tone": "paper",
+         "dash": "4 4",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           3.7,
+           193
+          ],
+          [
+           4.3,
+           193
+          ]
+         ],
+         "tone": "paper",
+         "dash": "4 4",
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "앞줄 밝기",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "칸마다 높이가 다른 짧은 점선이 있어, 바닥 점은 모두 점선 아래에, 부품 점은 모두 점선 위에 있다. 이진 영상은 부품 네 칸만 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "정리",
+   "title": "사진을 덩어리로 나눴습니다",
+   "body": "고른 조명에서는 기준 하나를 40과 180 사이에 두면 부품과 바닥이 갈립니다. 이렇게 사진을 부품과 바닥 같은 뜻 있는 덩어리로 나누는 일이 영상 분할입니다. 이진 영상은 그 결과를 0과 1로 적은 것입니다.",
+   "takeaway": "구역으로 들어간 사진이 어떤 두 덩어리로 나오는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "부품 사진"
+    ],
+    [
+     "기준",
+     "110"
+    ],
+    [
+     "결과",
+     "부품만 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 30
+         },
+         "value": "30"
+        },
+        {
+         "colour": {
+          "gray": 220
+         },
+         "value": "220"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 200
+         },
+         "value": "200"
+        },
+        {
+         "colour": {
+          "gray": 40
+         },
+         "value": "40"
+        },
+        {
+         "colour": {
+          "gray": 180
+         },
+         "value": "180"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "20"
+        }
+       ]
+      ],
+      "name": "부품 사진",
+      "sub": "150칸 중 8칸",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "square-function",
+      "name": "Otsu 방법",
+      "nameSide": "left"
+     },
+     "a": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 411,
+      "h": 155,
+      "plot": {
+       "title": "두 덩어리",
+       "x": {
+        "name": "밝기",
+        "min": 5,
+        "max": 230,
+        "ticks": [
+         20,
+         40,
+         180,
+         220
+        ],
+        "step": 6,
+        "slots": true
+       },
+       "y": {
+        "name": "칸 수",
+        "min": 0,
+        "max": 58,
+        "ticks": [
+         10,
+         30,
+         50
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           20,
+           30
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "name": "바닥",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           30,
+           50
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           40,
+           20
+          ]
+         ],
+         "tone": "sky",
+         "mark": "circle",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           180,
+           15
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "name": "부품",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           200,
+           25
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           220,
+           10
+          ]
+         ],
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "paper",
+         "dash": "4 4",
+         "points": [
+          [
+           110,
+           0
+          ],
+          [
+           110,
+           58
+          ]
+         ],
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     },
+     "b": {
+      "type": "slots-grid",
+      "icon": "contrast",
+      "cells": [
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ],
+       [
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        },
+        {
+         "colour": {
+          "gray": 255
+         },
+         "value": "1"
+        },
+        {
+         "colour": {
+          "gray": 20
+         },
+         "value": "0"
+        }
+       ]
+      ],
+      "name": "이진 영상",
+      "tone": "teal",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "t"
+      ],
+      "name": "영상 분할",
+      "room": 14,
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "칸 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "무리 둘",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "tb": {
+      "from": "t",
+      "to": "b",
+      "carry": {
+       "value": "0과 1",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "부품 사진이 영상 분할 구역의 Otsu 방법 상자로 들어가, 화면에는 바닥과 부품 두 덩어리로, 이진 영상에는 0과 1로 나온다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -16.95], "t": [0, 0], "a": [0, 11.95], "b": [15.3, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -8677,6 +8677,19 @@ const courseCatalog = {
               "ref": "computer-vision/image-gradient-edges"
             }
           ]
+        },
+        {
+          "id": "05",
+          "title": "고전적 영상 분할",
+          "titleEn": "Regions",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "computer-vision/thresholding-otsu"
+            }
+          ]
         }
       ]
     },
@@ -31266,6 +31279,19 @@ const courseCatalog = {
           "page": "computer-vision/downsample-pyramid.html"
         },
         {
+          "id": "thresholding-otsu",
+          "title": "이진 영상",
+          "titleEn": "Binary image",
+          "question": "검은 컨베이어 위에 놓인 밝은 부품 사진에서 부품 칸과 바닥 칸을 가르려면, 밝기 몇을 기준으로 삼아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/point-operations-histogram",
+            "math/histograms",
+            "math/variance"
+          ],
+          "page": "computer-vision/thresholding-otsu.html"
+        },
+        {
           "id": "resize-padding-coordinates",
           "title": "크기와 좌표",
           "titleEn": "Size and coordinates",
@@ -34465,6 +34491,7 @@ const courseCatalog = {
     "computer-vision/resize-padding-coordinates": "computer-vision",
     "computer-vision/projective-warp": "computer-vision",
     "computer-vision/image-gradient-edges": "computer-vision",
+    "computer-vision/thresholding-otsu": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
