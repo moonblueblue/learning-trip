@@ -8739,6 +8739,19 @@ const courseCatalog = {
               "ref": "computer-vision/connected-components"
             }
           ]
+        },
+        {
+          "id": "06",
+          "title": "분류와 객체 검출",
+          "titleEn": "Classify & detect",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "27",
+              "ref": "computer-vision/hog-features"
+            }
+          ]
         }
       ]
     },
@@ -31534,6 +31547,22 @@ const courseCatalog = {
           "page": "computer-vision/erosion-dilation.html"
         },
         {
+          "id": "hog-features",
+          "title": "기울기 방향 히스토그램",
+          "titleEn": "Histogram of oriented gradients",
+          "question": "보행자가 있는 64 × 128 사진과 없는 사진을 가르는 분류기를 사람이 정한 특징으로 만든다면, 사진에서 어떤 수를 뽑아 넣어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/image-gradient-edges",
+            "machine-learning/svm-margin",
+            "machine-learning/feature-vector",
+            "math/histograms",
+            "deep-learning/learned-features",
+            "deep-learning/pooling-receptive-field"
+          ],
+          "page": "computer-vision/hog-features.html"
+        },
+        {
           "id": "connected-components",
           "title": "연결 요소",
           "titleEn": "Components",
@@ -34851,6 +34880,7 @@ const courseCatalog = {
     "computer-vision/thresholding-otsu": "computer-vision",
     "computer-vision/erosion-dilation": "computer-vision",
     "computer-vision/connected-components": "computer-vision",
+    "computer-vision/hog-features": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
