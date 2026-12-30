@@ -8856,6 +8856,14 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "computer-vision/epipolar-block-matching"
+            },
+            {
+              "id": "48",
+              "ref": "computer-vision/structure-from-motion"
+            },
+            {
+              "id": "49",
+              "ref": "computer-vision/monocular-depth"
             }
           ]
         },
@@ -8867,7 +8875,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "50",
               "ref": "computer-vision/camera-time-split"
             }
           ]
@@ -32124,6 +32132,35 @@ const courseCatalog = {
           "page": "computer-vision/nonmaximum-suppression.html"
         },
         {
+          "id": "monocular-depth",
+          "title": "사진 한 장의 깊이",
+          "titleEn": "Monocular depth",
+          "question": "사진 한 장만 보고도 사람은 길 끝의 나무가 멀다는 것을 아는데, 컴퓨터는 어떤 단서로 깊이를 어림할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/stereo-depth-cues",
+            "computer-vision/vanishing-points",
+            "computer-vision/lens-depth-of-field",
+            "computer-vision/pinhole-focal-length"
+          ],
+          "page": "computer-vision/monocular-depth.html"
+        },
+        {
+          "id": "structure-from-motion",
+          "title": "움직임 기반 구조 복원",
+          "titleEn": "Structure from motion",
+          "question": "관광객들이 성당을 여러 자리에서 찍어 올린 사진 수천 장만으로, 성당의 3D 모양과 사진을 찍은 자리를 함께 되찾을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/descriptors-correspondences",
+            "computer-vision/ransac",
+            "computer-vision/calibration-distortion",
+            "computer-vision/camera-matrix",
+            "computer-vision/pinhole-focal-length"
+          ],
+          "page": "computer-vision/structure-from-motion.html"
+        },
+        {
           "id": "feature-pyramid",
           "title": "특징 피라미드",
           "titleEn": "Feature pyramid",
@@ -35721,6 +35758,8 @@ const courseCatalog = {
     "computer-vision/action-recognition": "computer-vision",
     "computer-vision/stereo-depth-cues": "computer-vision",
     "computer-vision/epipolar-block-matching": "computer-vision",
+    "computer-vision/structure-from-motion": "computer-vision",
+    "computer-vision/monocular-depth": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",

@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사진 한 장만 보고도 사람은 길 끝의 나무가 멀다는 것을 아는데, 컴퓨터는 어떤 단서로 깊이를 어림할까요?">
+<title>사진 한 장의 깊이</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ee00e4782a531659"></script>
+<script defer blocking="render" src="./monocular-depth.en.js?v=ec3e5925a6647221"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 깊이와 모양 되찾기: 3D 비전</p>
+    <h1>사진 한 장의 깊이</h1>
+    <p>사진 한 장만 보고도 사람은 길 끝의 나무가 멀다는 것을 아는데, 컴퓨터는 어떤 단서로 깊이를 어림할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사진 속 깊이 단서</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사진 속 깊이 단서</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/monocular-depth.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 사진은 거리 1배와 5배인 두 나무를 원근에 맞춰 그린 그림이다. 깊이 영상의 8칸과 배수는 지어낸 예이고, 실제 신경망은 사진의 칸마다 값을 내며 틀리기도 한다. 기둥의 320칸은 초점 거리 800칸일 때의 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "사진 한 장만 보고도 사람은 길 끝의 나무가 멀다는 것을 아는데, 컴퓨터는 어떤 단서로 깊이를 어림할까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사진 한 장",
+   "role": "문제",
+   "title": "사진 한 장에서 거리를 알 수 있을까요?",
+   "body": "사진은 평평하지만 우리는 길 끝의 나무가 멀다는 것을 압니다. 두 카메라로는 어긋난 칸을 세어 깊이 영상을 냈습니다. 사진이 한 장뿐이면 무엇을 보고 흰 줄로 나눈 칸마다 거리를 어림할까요?",
+   "takeaway": "사진에서 멀어 보이는 것을 하나 골라 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "?"
+    ],
+    [
+     "거리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxwYXRoIGQ9Ik0xMTUgMFYzMDBNMjMwIDBWMzAwTTM0NSAwVjMwME0wIDE1MEg0NjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==",
+       "aspect": 1.5333
+      }
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "깊이 단서 표",
+      "w": 238,
+      "rows": [
+       "?",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ]
+     }
+    },
+    "links": {
+     "mn": {
+      "from": "m",
+      "to": "n",
+      "waiting": true,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "나무와 집이 있는 길 사진이 물음표 여섯 줄인 단서 표로 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기와 가림",
+   "role": "해 보기",
+   "title": "작고 가려진 것이 뒤에 있습니다",
+   "body": "두 나무는 같은 종류라 실제 크기가 비슷합니다. 그런데 하나가 훨씬 작게 찍혔으니 더 멉니다. 상자가 집을 가리므로 상자가 앞, 집이 뒤입니다.",
+   "takeaway": "주황 동그라미와 파랑 마름모의 두 쌍을 하나씩 견주어 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "2개"
+    ],
+    [
+     "거리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxjaXJjbGUgY3g9IjUwIiBjeT0iMTI1IiByPSIxMSIgZmlsbD0icmdiKDIyNiwxMTYsMzQpIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTY1IDcxTDE3OCA4NEwxNjUgOTdMMTUyIDg0WiIgZmlsbD0icmdiKDMyLDk2LDE5MCkiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjMyMSIgY3k9IjE2NyIgcj0iMTEiIGZpbGw9InJnYigyMjYsMTE2LDM0KSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTMxMCA1MUwzMjMgNjRMMzEwIDc3TDI5NyA2NFoiIGZpbGw9InJnYigzMiw5NiwxOTApIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjMiLz48L3N2Zz4=",
+       "aspect": 1.5333
+      },
+      "sub": "주황 앞 · 파랑 뒤"
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "깊이 단서 표",
+      "w": 238,
+      "rows": [
+       "크기를 앎 · 작으면 멀다",
+       "가림 · 가려지면 뒤",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      "rowBand": [
+       0,
+       1
+      ],
+      "bandWaits": true,
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "mn": {
+      "from": "m",
+      "to": "n",
+      "carry": {
+       "value": "크기, 가림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "사진에서 큰 나무와 상자가 앞, 작은 나무와 가려진 집이 뒤로 표시되고 표의 첫 두 줄이 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선과 발 자리",
+   "role": "해 보기",
+   "title": "지평선에 가까울수록 멉니다",
+   "body": "나란한 길 가장자리는 소실점으로 모입니다. 소실점에 다가갈수록 먼 곳입니다. 땅에 닿은 자리도 지평선에 가까울수록 멀어서, 발이 높이 찍힌 작은 나무가 더 멉니다.",
+   "takeaway": "두 나무의 발이 지평선에서 얼마나 떨어졌는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "4개"
+    ],
+    [
+     "거리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMCIgc3Ryb2tlPSJyZ2IoMTIwLDcwLDE5MCkiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDEyMCw3MCwxOTApIiBzdHJva2Utd2lkdGg9IjUiLz48Y2lyY2xlIGN4PSIyMzAiIGN5PSIxMTIiIHI9IjgiIGZpbGw9InJnYigxMjAsNzAsMTkwKSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjI3NiIgcj0iMTEiIGZpbGw9InJnYigyMjYsMTE2LDM0KSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE1OCAxNDVMMTcxIDE1OEwxNTggMTcxTDE0NSAxNThaIiBmaWxsPSJyZ2IoMzIsOTYsMTkwKSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9zdmc+",
+       "aspect": 1.5333
+      },
+      "sub": "주황 앞 · 파랑 뒤"
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "깊이 단서 표",
+      "w": 238,
+      "rows": [
+       "크기를 앎 · 작으면 멀다",
+       "가림 · 가려지면 뒤",
+       "소실점 · 다가갈수록 멀다",
+       "발 자리 · 지평선에 가까우면 멀다",
+       "?",
+       "?"
+      ],
+      "rowBand": [
+       2,
+       3
+      ],
+      "bandWaits": true,
+      "reveal": [
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "mn": {
+      "from": "m",
+      "to": "n",
+      "carry": {
+       "value": "선, 발 자리",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "보라 선 둘이 소실점으로 모이고, 큰 나무의 발은 아래, 작은 나무의 발은 지평선 가까이에 표시되며 표의 다음 두 줄이 채워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무늬와 흐림",
+   "role": "해 보기",
+   "title": "촘촘하거나 흐린 것도 단서입니다",
+   "body": "길의 줄무늬는 멀어질수록 촘촘하게 찍힙니다. 맨 앞의 꽃은 초점에서 벗어나 흐립니다. 흐리면 초점을 맞춘 거리에서 벗어난 것이지만, 앞인지 뒤인지는 다른 단서와 함께 봐야 합니다.",
+   "takeaway": "주황 쪽에서 파랑 쪽으로 가며 줄 사이가 어떻게 바뀌는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "6개"
+    ],
+    [
+     "거리",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxjaXJjbGUgY3g9IjIzMCIgY3k9IjI0NSIgcj0iMTEiIGZpbGw9InJnYigyMjYsMTE2LDM0KSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTIzMCA3NUwyNDMgODhMMjMwIDEwMUwyMTcgODhaIiBmaWxsPSJyZ2IoMzIsOTYsMTkwKSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHJlY3QgeD0iNDE0IiB5PSIyNDEiIHdpZHRoPSIzMyIgaGVpZ2h0PSIzOSIgcng9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNyIvPjxyZWN0IHg9IjQxNCIgeT0iMjQxIiB3aWR0aD0iMzMiIGhlaWdodD0iMzkiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9InJnYigxMjAsNzAsMTkwKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtZGFzaGFycmF5PSI4IDUiLz48L3N2Zz4=",
+       "aspect": 1.5333
+      },
+      "sub": "주황 앞 · 파랑 뒤 · 보라 흐림"
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "깊이 단서 표",
+      "w": 238,
+      "rows": [
+       "크기를 앎 · 작으면 멀다",
+       "가림 · 가려지면 뒤",
+       "소실점 · 다가갈수록 멀다",
+       "발 자리 · 지평선에 가까우면 멀다",
+       "무늬 · 촘촘하면 멀다",
+       "흐림 · 초점에서 벗어난 거리"
+      ],
+      "rowBand": [
+       4,
+       5
+      ],
+      "bandWaits": true,
+      "reveal": [
+       4,
+       5
+      ]
+     }
+    },
+    "links": {
+     "mn": {
+      "from": "m",
+      "to": "n",
+      "carry": {
+       "value": "무늬, 흐림",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "가까운 길의 줄무늬는 성기고 먼 길은 촘촘하며, 맨 앞의 꽃은 흐리다고 표시되고 표의 여섯 줄이 모두 찬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "신경망이 어림",
+   "role": "답",
+   "title": "배운 신경망이 칸마다 어림합니다",
+   "body": "규칙을 하나씩 적는 대신, 사진과 정답 깊이 영상의 짝을 많이 보여 신경망을 학습합니다. 신경망은 여섯 가지 같은 단서를 함께 써서 칸마다 깊이를 맞힙니다. 여기서 나온 값은 기둥까지 거리의 몇 배인지입니다. 기둥 칸이 1이고 먼 나무 칸은 5입니다.",
+   "takeaway": "사진의 흰 줄 칸과 깊이 영상의 칸을 하나씩 짝지어 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "함께 씀"
+    ],
+    [
+     "거리",
+     "먼 나무 5배"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxwYXRoIGQ9Ik0xMTUgMFYzMDBNMjMwIDBWMzAwTTM0NSAwVjMwME0wIDE1MEg0NjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==",
+       "aspect": 1.5333
+      }
+     },
+     "r": {
+      "type": "node",
+      "name": "신경망",
+      "icon": "network",
+      "nameSide": "left",
+      "nameShift": 8
+     },
+     "d": {
+      "type": "slots-grid",
+      "name": "깊이 영상",
+      "nameSide": "below",
+      "sub": "기둥 거리의 몇 배",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 182
+         }
+        },
+        {
+         "value": "3",
+         "colour": {
+          "gray": 218
+         }
+        },
+        {
+         "value": "1",
+         "colour": {
+          "gray": 255
+         }
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "1",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "2",
+         "colour": {
+          "gray": 236
+         }
+        },
+        {
+         "value": "1",
+         "colour": {
+          "gray": 255
+         }
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "학습에 쓴 짝",
+      "w": 196,
+      "rows": [
+       "사진 1 — 정답 깊이 영상",
+       "사진 2 — 정답 깊이 영상",
+       "…"
+      ]
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "carry": {
+       "value": "칸마다 몇 배",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "qr": {
+      "from": "q",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사진이 신경망을 지나 흰 줄로 나눈 사진과 같은 여덟 칸이 채워지고, 큰 나무와 기둥 칸은 1, 먼 나무 칸은 5다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미터는 모름",
+   "role": "사례",
+   "title": "몇 배인지는 알아도 몇 m인지는 모릅니다",
+   "body": "기둥이 사진에서 320칸입니다. 2.5 m에 선 1 m 기둥도, 5 m에 선 2 m 기둥도 똑같이 320칸으로 찍힙니다. 기둥의 크기를 모르면 두 답을 가를 수 없어, 사진 한 장으로는 몇 배 먼지까지만 맞힙니다.",
+   "takeaway": "두 답에서 같은 수와 다른 수를 찾아보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "크기 모름"
+    ],
+    [
+     "거리",
+     "2.5? 5?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxwYXRoIGQ9Ik0xMTUgMFYzMDBNMjMwIDBWMzAwTTM0NSAwVjMwME0wIDE1MEg0NjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjM4MyIgeT0iNTYiIHdpZHRoPSIyNyIgaGVpZ2h0PSIyMTAiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIzODMiIHk9IjU2IiB3aWR0aD0iMjciIGhlaWdodD0iMjEwIiByeD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2IoMTIwLDcwLDE5MCkiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iOCA1Ii8+PC9zdmc+",
+       "aspect": 1.5333
+      },
+      "sub": "기둥 320칸"
+     },
+     "r": {
+      "type": "node",
+      "name": "신경망",
+      "icon": "network",
+      "nameSide": "left",
+      "nameShift": 8
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "답이 둘",
+      "w": 170,
+      "rows": [
+       "1 m 기둥이 2.5 m에",
+       "2 m 기둥이 5 m에",
+       "사진에서는 같은 320칸"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "carry": {
+       "value": "320칸",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "초점 거리 800칸",
+     "lines": [
+      "800 × 1 ÷ 2.5 = 320",
+      "800 × 2 ÷ 5 = 320"
+     ]
+    }
+   },
+   "description": "사진의 기둥 320칸에서 1 m 기둥 2.5 m와 2 m 기둥 5 m라는 두 답이 함께 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 하나 알기",
+   "role": "사례",
+   "title": "아는 크기 하나로 미터가 됩니다",
+   "body": "기둥이 2 m라는 것을 알면 거리는 800 × 2 ÷ 320 = 5 m입니다. 기둥이 1배이니 1배는 5 m이고, 먼 나무는 5배인 25 m입니다. 크기를 아는 것이 없으면 두 카메라로 한 곳의 거리를 재어 맞춥니다.",
+   "takeaway": "앞에서 1과 5였던 칸이 얼마가 되었는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "기둥 2 m"
+    ],
+    [
+     "거리",
+     "먼 나무 25 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxwYXRoIGQ9Ik0xMTUgMFYzMDBNMjMwIDBWMzAwTTM0NSAwVjMwME0wIDE1MEg0NjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjM4MyIgeT0iNTYiIHdpZHRoPSIyNyIgaGVpZ2h0PSIyMTAiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIzODMiIHk9IjU2IiB3aWR0aD0iMjciIGhlaWdodD0iMjEwIiByeD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2IoMTIwLDcwLDE5MCkiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iOCA1Ii8+PC9zdmc+",
+       "aspect": 1.5333
+      },
+      "sub": "기둥 320칸"
+     },
+     "r": {
+      "type": "node",
+      "name": "신경망",
+      "icon": "network",
+      "nameSide": "left",
+      "nameShift": 8
+     },
+     "d": {
+      "type": "slots-grid",
+      "name": "깊이 영상",
+      "nameSide": "below",
+      "sub": "거리 (m)",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "25",
+         "colour": {
+          "gray": 182
+         }
+        },
+        {
+         "value": "15",
+         "colour": {
+          "gray": 218
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        }
+       ],
+       [
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "10",
+         "colour": {
+          "gray": 236
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "크기를 아는 것 하나",
+      "w": 170,
+      "rows": [
+       "기둥 2 m면 거리 5 m",
+       "또는 두 카메라로 잼"
+      ]
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "reference": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "reference": true
+     },
+     "kd": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "1배 = 5 m",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "기둥의 높이와 거리가 적힌 종이에서 1배 = 5 m가 와서 깊이 영상의 칸이 5부터 25까지 미터로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 맞추기",
+   "role": "정리",
+   "title": "단서로 순서와 배를, 크기로 미터를",
+   "body": "사람도 신경망도 크기, 가림, 소실점, 발 자리, 무늬, 흐림을 함께 보고 어림합니다. 사진 한 장이 주는 것은 어느 쪽이 몇 배 먼가입니다. 로봇이 부딪히지 않게 멈추는 일처럼 실제 거리가 필요하면 아는 크기나 두 카메라로 맞춥니다.",
+   "takeaway": "깊이 영상으로 들어가는 두 선이 무엇을 가져오는지 보세요.",
+   "chips": [
+    [
+     "사진",
+     "1장"
+    ],
+    [
+     "단서",
+     "함께 씀"
+    ],
+    [
+     "거리",
+     "먼 나무 25 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사진 한 장",
+      "nameSide": "below",
+      "w": 222,
+      "h": 146,
+      "revealOnArrival": false,
+      "ui": {
+       "kind": "photo",
+       "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzAwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjMwMCI+PGRlZnM+PGZpbHRlciBpZD0iYiIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI0NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJyZ2IoMjA2LDIyNiwyMzgpIi8+PHJlY3QgeT0iMTEyIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE4OCIgZmlsbD0icmdiKDIwOCwyMjIsMTkwKSIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwMEg0MDBaIiBmaWxsPSJyZ2IoMjA2LDIwOCwyMTApIi8+PHBhdGggZD0iTTc4LjIgMjc5LjlIMzgxLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTk5LjIgMjU2LjZIMzYwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTEyMC4zIDIzMy4zSDMzOS43IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xNDAuNSAyMTAuOUgzMTkuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTU5LjIgMTkwLjNIMzAwLjgiIHN0cm9rZT0icmdiKDE0MCwxNDYsMTUwKSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTE3NS4yIDE3Mi42SDI4NC44IiBzdHJva2U9InJnYigxNDAsMTQ2LDE1MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0xODguNSAxNTcuOUgyNzEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0xOTguNSAxNDYuOEgyNjEuNSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMDYuNCAxMzguMUgyNTMuNiIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTIuMyAxMzEuNkgyNDcuNyIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYuOSAxMjYuNUgyNDMuMSIgc3Ryb2tlPSJyZ2IoMTQwLDE0NiwxNTApIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMzAgMTEyTDYwIDMwME0yMzAgMTEyTDQwMCAzMDAiIHN0cm9rZT0icmdiKDkwLDEwMCwxMDQpIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yNzYgMTA4TDMxMCA4MEwzNDQgMTA4WiIgZmlsbD0icmdiKDIxNCwxNDAsMTIwKSIgc3Ryb2tlPSJyZ2IoMTEwLDcwLDYyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSIyODIiIHk9IjEwOCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU0IiBmaWxsPSJyZ2IoMjQwLDIyOCwyMDYpIiBzdHJva2U9InJnYigxMTAsOTAsNzApIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxyZWN0IHg9IjI5MiIgeT0iMTE4IiB3aWR0aD0iMTQiIGhlaWdodD0iMTQiIGZpbGw9InJnYigxNTAsMTg2LDIwNikiLz48cmVjdCB4PSIzMDIiIHk9IjE0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjQxIiBmaWxsPSJyZ2IoMTk2LDE1MCwxMDQpIiBzdHJva2U9InJnYigxMDAsNzAsNDgpIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAyIDE0NkwzNDAgMTg3TTM0MCAxNDZMMzAyIDE4NyIgc3Ryb2tlPSJyZ2IoMTUwLDEwOCw3MikiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2My44IiB5PSIxMjIuMCIgd2lkdGg9IjIuNCIgaGVpZ2h0PSIyMC4wIiBmaWxsPSJyZ2IoMTUwLDExMiw4NCkiLz48ZWxsaXBzZSBjeD0iMTY1IiBjeT0iMTE0LjgiIHJ4PSI3LjIiIHJ5PSIxMy4yIiBmaWxsPSJyZ2IoMTIwLDE3NiwxMjApIiBzdHJva2U9InJnYig3MCwxMTAsODApIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSI0NC4wIiB5PSIxNjIuMCIgd2lkdGg9IjEyLjAiIGhlaWdodD0iMTAwLjAiIGZpbGw9InJnYigxNTAsMTEyLDg0KSIvPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjEyNi4wIiByeD0iMzYuMCIgcnk9IjY2LjAiIGZpbGw9InJnYigxMjAsMTc2LDEyMCkiIHN0cm9rZT0icmdiKDcwLDExMCw4MCkiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjM5MCIgeT0iNjIiIHdpZHRoPSIxMyIgaGVpZ2h0PSIyMDAiIGZpbGw9InJnYigxMjAsMTMwLDEzNikiIHN0cm9rZT0icmdiKDYwLDcwLDc0KSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48Y2lyY2xlIGN4PSI0MzEiIGN5PSIyNTciIHI9IjExIiBmaWxsPSJyZ2IoMjIyLDEyMCwxMzApIi8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMjY2IiByPSI5IiBmaWxsPSJyZ2IoMjI2LDE0MCwxMjApIi8+PGNpcmNsZSBjeD0iNDI0IiBjeT0iMjY4IiByPSI5IiBmaWxsPSJyZ2IoMTIwLDE3MCwxMTApIi8+PC9nPjxwYXRoIGQ9Ik0xMTUgMFYzMDBNMjMwIDBWMzAwTTM0NSAwVjMwME0wIDE1MEg0NjAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjM4MyIgeT0iNTYiIHdpZHRoPSIyNyIgaGVpZ2h0PSIyMTAiIHJ4PSIzIiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIzODMiIHk9IjU2IiB3aWR0aD0iMjciIGhlaWdodD0iMjEwIiByeD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2IoMTIwLDcwLDE5MCkiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iOCA1Ii8+PC9zdmc+",
+       "aspect": 1.5333
+      },
+      "sub": "기둥 320칸"
+     },
+     "r": {
+      "type": "node",
+      "name": "신경망",
+      "icon": "network",
+      "nameSide": "left",
+      "nameShift": 8
+     },
+     "d": {
+      "type": "slots-grid",
+      "name": "깊이 영상",
+      "nameSide": "below",
+      "sub": "거리 (m)",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "25",
+         "colour": {
+          "gray": 182
+         }
+        },
+        {
+         "value": "15",
+         "colour": {
+          "gray": 218
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        }
+       ],
+       [
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        },
+        {
+         "value": "10",
+         "colour": {
+          "gray": 236
+         }
+        },
+        {
+         "value": "5",
+         "colour": {
+          "gray": 255
+         }
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "k": {
+      "type": "sheet",
+      "tab": "크기를 아는 것 하나",
+      "w": 170,
+      "rows": [
+       "기둥 2 m면 거리 5 m",
+       "또는 두 카메라로 잼"
+      ]
+     }
+    },
+    "links": {
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "사진",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "carry": {
+       "value": "칸마다 몇 배",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "kd": {
+      "from": "k",
+      "to": "d",
+      "carry": {
+       "value": "1배 = 5 m",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": "단서로 몇 배, 크기로 미터"
+   },
+   "description": "사진에서 신경망을 지난 선이 몇 배인지를, 기둥의 거리를 적은 종이의 선이 1배 = 5 m를 가져와 미터로 적은 깊이 영상이 된다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "screen", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-2.5, -12.5], "n": [23.6, -2.2], "q": [26, -12.5], "r": [12.4, -12.5], "d": [12.4, 10], "k": [-7.6, 10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
