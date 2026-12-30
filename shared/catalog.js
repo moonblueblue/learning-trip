@@ -8189,6 +8189,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "machine-learning/counterfactual-fairness"
+            },
+            {
+              "id": "65",
+              "ref": "machine-learning/static-dynamic-training"
             }
           ]
         }
@@ -29305,6 +29309,19 @@ const courseCatalog = {
           "page": "machine-learning/fairness-metrics.html"
         },
         {
+          "id": "static-dynamic-training",
+          "title": "정적·동적 학습",
+          "titleEn": "Static and dynamic training",
+          "question": "판매 모델을 1년에 한 번 학습해 두고 쓰는 가게와 매일 밤 새 기록으로 다시 학습하는 가게는, 새 맛이 나온 주에 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/ml-workflow",
+            "machine-learning/learn-from-examples",
+            "ai-intro/dynamic"
+          ],
+          "page": "machine-learning/static-dynamic-training.html"
+        },
+        {
           "id": "counterfactual-fairness",
           "title": "반사실적 공정성",
           "titleEn": "Counterfactual fairness",
@@ -32120,6 +32137,7 @@ const courseCatalog = {
     "machine-learning/sliced-evaluation": "machine-learning",
     "machine-learning/fairness-metrics": "machine-learning",
     "machine-learning/counterfactual-fairness": "machine-learning",
+    "machine-learning/static-dynamic-training": "machine-learning",
     "deep-learning/learned-features": "deep-learning",
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
