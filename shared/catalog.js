@@ -8749,6 +8749,10 @@ const courseCatalog = {
             {
               "id": "7",
               "ref": "nlp-language-models/morphemes"
+            },
+            {
+              "id": "8",
+              "ref": "nlp-language-models/bpe-train-decode"
             }
           ]
         },
@@ -8760,31 +8764,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/ppmi-cosine"
             }
           ]
@@ -8797,11 +8801,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -8814,7 +8818,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -31615,6 +31619,22 @@ const courseCatalog = {
             "computer-vision/downsample-pyramid"
           ],
           "page": "nlp-language-models/samples-to-spectrogram.html"
+        },
+        {
+          "id": "bpe-train-decode",
+          "title": "바이트 쌍 부호화",
+          "titleEn": "BPE",
+          "question": "목록에 없는 'bugs'나 '갓구운' 같은 낱말이 들어와도 언어 모델이 다루려면, 낱말보다 작은 조각의 목록을 어떻게 만들어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/morphemes",
+            "nlp-language-models/language-model",
+            "computing-basics/compress-lossless",
+            "algorithms/greedy",
+            "algorithms/huffman"
+          ],
+          "page": "nlp-language-models/bpe-train-decode.html"
         }
       ]
     },
@@ -34563,6 +34583,7 @@ const courseCatalog = {
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
+    "nlp-language-models/bpe-train-decode": "nlp-language-models",
     "nlp-language-models/bag-of-words": "nlp-language-models",
     "nlp-language-models/naive-bayes-reviews": "nlp-language-models",
     "nlp-language-models/tf-idf": "nlp-language-models",
