@@ -6797,6 +6797,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "kubernetes/debug-containers"
+            },
+            {
+              "id": "66",
+              "ref": "kubernetes/troubleshoot-502"
             }
           ]
         }
@@ -8718,6 +8722,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "robotics/motion-planning-problem"
+            },
+            {
+              "id": "29",
+              "ref": "robotics/potential-fields"
             }
           ]
         }
@@ -25699,6 +25707,23 @@ const courseCatalog = {
             "os/shell"
           ],
           "page": "kubernetes/debug-containers.html"
+        },
+        {
+          "id": "troubleshoot-502",
+          "title": "502가 났을 때 보는 차례",
+          "titleEn": "The order to look in when a 502 comes",
+          "question": "주문 페이지가 502 를 낸다면, 인그레스 → 서비스 → 파드 주소 목록 → 파드 → 워커 노드 가운데 어디부터 어떤 차례로 봐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "kubernetes/ingress",
+            "kubernetes/services",
+            "kubernetes/labels-selectors",
+            "kubernetes/probes",
+            "kubernetes/events",
+            "linux/network-diagnosis",
+            "computing-basics/troubleshooting"
+          ],
+          "page": "kubernetes/troubleshoot-502.html"
         }
       ]
     },
@@ -30541,6 +30566,21 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "robotics/singular-configurations.html"
+        },
+        {
+          "id": "potential-fields",
+          "title": "가상 퍼텐셜 장",
+          "titleEn": "Virtual potential field",
+          "question": "목표는 끌어당기고 장애물은 밀어내는 힘만으로 로봇을 움직이면, ㄷ 자 모양 벽 안쪽에서 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/motion-planning-problem",
+            "robotics/sense-plan-act",
+            "ai-search-reasoning/local-optima",
+            "ai-search-reasoning/hill-climbing",
+            "math/partial-gradient"
+          ],
+          "page": "robotics/potential-fields.html"
         }
       ]
     },
@@ -31923,6 +31963,7 @@ const courseCatalog = {
     "kubernetes/container-logs": "kubernetes",
     "kubernetes/events": "kubernetes",
     "kubernetes/debug-containers": "kubernetes",
+    "kubernetes/troubleshoot-502": "kubernetes",
     "devops/app-update": "devops",
     "devops/dev-and-ops": "devops",
     "devops/small-batches": "devops",
@@ -32257,6 +32298,7 @@ const courseCatalog = {
     "robotics/trapezoidal-profile": "robotics",
     "robotics/via-points": "robotics",
     "robotics/motion-planning-problem": "robotics",
+    "robotics/potential-fields": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
