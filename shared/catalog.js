@@ -9481,6 +9481,10 @@ const courseCatalog = {
             {
               "id": "73",
               "ref": "nlp-language-models/memorization-privacy"
+            },
+            {
+              "id": "74",
+              "ref": "nlp-language-models/capstone-design"
             }
           ]
         }
@@ -35110,6 +35114,36 @@ const courseCatalog = {
             "machine-learning/fairness-metrics"
           ],
           "page": "nlp-language-models/harms-bias-safety.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "언어 모델 설계 과제",
+          "titleEn": "Design it",
+          "question": "작은 한국어 상담 도우미 언어 모델을 만든다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/utf8-byte-fallback",
+            "nlp-language-models/pretraining-data-filtering",
+            "nlp-language-models/scaling-laws",
+            "nlp-language-models/bits-per-byte",
+            "nlp-language-models/benchmark-contamination",
+            "nlp-language-models/supervised-chat-target-mask",
+            "nlp-language-models/preference-pair-disagreement",
+            "nlp-language-models/dpo-preference-log-ratio",
+            "nlp-language-models/temperature-distribution",
+            "nlp-language-models/top-k-nucleus-sampling",
+            "nlp-language-models/constrained-decoding",
+            "nlp-language-models/model-judges",
+            "nlp-language-models/hallucination",
+            "nlp-language-models/harms-bias-safety",
+            "deep-learning/obtaining-embeddings",
+            "computing-basics/intellectual-property",
+            "computing-basics/personal-data",
+            "machine-learning/future-leakage",
+            "ai-intro/human-oversight",
+            "ai-intro/future-and-safety"
+          ],
+          "page": "nlp-language-models/capstone-design.html"
         }
       ]
     },
@@ -40203,6 +40237,7 @@ const courseCatalog = {
     "nlp-language-models/vision-language-models": "nlp-language-models",
     "nlp-language-models/harms-bias-safety": "nlp-language-models",
     "nlp-language-models/memorization-privacy": "nlp-language-models",
+    "nlp-language-models/capstone-design": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
