@@ -9763,6 +9763,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "reinforcement-learning/continuous-control-offpolicy"
+            },
+            {
+              "id": "54",
+              "ref": "reinforcement-learning/choose-algorithm"
             }
           ]
         },
@@ -9774,23 +9778,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/high-reward-failed-trajectory"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/sparse-reward-shaping"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/intrinsic-curiosity"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "reinforcement-learning/safe-exploration"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9803,15 +9807,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "reinforcement-learning/behavior-cloning-demonstrations"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "reinforcement-learning/compounding-errors-dagger"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "reinforcement-learning/inverse-rl"
             }
           ]
@@ -9824,19 +9828,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "reinforcement-learning/off-policy-evaluation"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "reinforcement-learning/rlhf-as-rl"
             }
           ]
@@ -36106,6 +36110,24 @@ const courseCatalog = {
           "page": "reinforcement-learning/inverse-rl.html"
         },
         {
+          "id": "choose-algorithm",
+          "title": "알고리즘 고르기",
+          "titleEn": "Choosing an algorithm",
+          "question": "화면을 보고 버튼 다섯 개 가운데 하나를 누르는 게임, 시뮬레이션 속 네 발 로봇의 관절 힘, 한 번 해 보는 데 10분이 드는 실험 장비 가운데, 각각 어느 갈래의 알고리즘부터 시도해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/algorithm-taxonomy",
+            "reinforcement-learning/overestimation-sample-efficiency",
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/termination-time-limit",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/model-based-model-free",
+            "reinforcement-learning/explore-exploit",
+            "machine-learning/seeds-repeated-runs"
+          ],
+          "page": "reinforcement-learning/choose-algorithm.html"
+        },
+        {
           "id": "rlhf-as-rl",
           "title": "RLHF로 보기",
           "titleEn": "RLHF",
@@ -40066,6 +40088,7 @@ const courseCatalog = {
     "reinforcement-learning/algorithm-taxonomy": "reinforcement-learning",
     "reinforcement-learning/ppo-clip": "reinforcement-learning",
     "reinforcement-learning/continuous-control-offpolicy": "reinforcement-learning",
+    "reinforcement-learning/choose-algorithm": "reinforcement-learning",
     "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
     "reinforcement-learning/sparse-reward-shaping": "reinforcement-learning",
     "reinforcement-learning/intrinsic-curiosity": "reinforcement-learning",
