@@ -9432,6 +9432,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "nlp-language-models/semantic-roles"
+            },
+            {
+              "id": "64",
+              "ref": "nlp-language-models/relations-events-time"
             }
           ]
         },
@@ -9443,31 +9447,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "nlp-language-models/vision-language-models"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34355,6 +34359,22 @@ const courseCatalog = {
           "page": "nlp-language-models/semantic-roles.html"
         },
         {
+          "id": "relations-events-time",
+          "title": "관계 추출",
+          "titleEn": "Relation extraction",
+          "question": "뉴스 기사 '한빛제과는 1985년 김하늘 대표가 세웠고, 지난주 금요일 새 공장을 열었다'에서 '누가 무엇을 세웠나'와 '언제 열었나'를 표로 뽑으려면, 글의 어디를 무엇으로 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/named-entities",
+            "nlp-language-models/semantic-roles",
+            "algorithms/regular-languages",
+            "ai-search-reasoning/knowledge-base",
+            "ai-search-reasoning/ontology",
+            "machine-learning/examples-features-labels"
+          ],
+          "page": "nlp-language-models/relations-events-time.html"
+        },
+        {
           "id": "translation-metrics",
           "title": "BLEU와 chrF",
           "titleEn": "BLEU and chrF",
@@ -39394,6 +39414,7 @@ const courseCatalog = {
     "nlp-language-models/dependency-parsing": "nlp-language-models",
     "nlp-language-models/named-entities": "nlp-language-models",
     "nlp-language-models/semantic-roles": "nlp-language-models",
+    "nlp-language-models/relations-events-time": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "nlp-language-models/text-to-speech": "nlp-language-models",
