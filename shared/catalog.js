@@ -9320,6 +9320,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "nlp-language-models/ctc-collapse-alignment"
+            },
+            {
+              "id": "44",
+              "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
         }
@@ -33974,6 +33978,23 @@ const courseCatalog = {
             "machine-learning/holdout-test"
           ],
           "page": "nlp-language-models/bits-per-byte.html"
+        },
+        {
+          "id": "multilingual-gaps",
+          "title": "저자원 언어",
+          "titleEn": "Low-resource",
+          "question": "세계 7,097개 언어 가운데 하나로 쓴 글을 같은 언어 모델에 넣으면, 영어 글과 같은 비용과 같은 품질을 얻을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/utf8-byte-fallback",
+            "nlp-language-models/translation-divergence",
+            "nlp-language-models/context-window",
+            "computing-basics/digital-divide",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/ml-workflow",
+            "ai-intro/evaluation-bias"
+          ],
+          "page": "nlp-language-models/multilingual-gaps.html"
         }
       ]
     },
@@ -37874,6 +37895,7 @@ const courseCatalog = {
     "nlp-language-models/dependency-parsing": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
+    "nlp-language-models/multilingual-gaps": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
