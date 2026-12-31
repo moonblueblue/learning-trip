@@ -9545,6 +9545,10 @@ const courseCatalog = {
             {
               "id": "10",
               "ref": "reinforcement-learning/contextual-bandit"
+            },
+            {
+              "id": "11",
+              "ref": "reinforcement-learning/capstone-review"
             }
           ]
         },
@@ -9556,43 +9560,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "12",
               "ref": "reinforcement-learning/mdp-dynamics"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "reinforcement-learning/episodes-returns"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "reinforcement-learning/reward-discount-return"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "reinforcement-learning/termination-time-limit"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "reinforcement-learning/policy-trajectory"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "reinforcement-learning/state-value"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "reinforcement-learning/state-action-value"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "reinforcement-learning/bellman-expectation"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "reinforcement-learning/optimal-policy-value"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "reinforcement-learning/pomdp-belief"
             }
           ]
@@ -9605,35 +9609,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "reinforcement-learning/iterative-policy-evaluation"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "reinforcement-learning/policy-evaluation-improvement"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "reinforcement-learning/grid-value-iteration"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "reinforcement-learning/generalized-policy-iteration"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "reinforcement-learning/monte-carlo-episode-return"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/mc-control-exploration"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "reinforcement-learning/off-policy-behavior-target"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "reinforcement-learning/importance-sampling"
             }
           ]
@@ -9646,31 +9650,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "reinforcement-learning/temporal-difference-bootstrap"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "reinforcement-learning/td-mc-dp-compare"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "reinforcement-learning/sarsa-q-learning"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/maximization-bias-double"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/n-step-td"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/lambda-return"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/eligibility-traces"
             }
           ]
@@ -9683,19 +9687,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/model-based-model-free"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/dyna-planning"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/wrong-model"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/decision-time-planning"
             }
           ]
@@ -9708,31 +9712,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/why-function-approximation"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/semi-gradient-features"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "reinforcement-learning/mountain-car-control"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "reinforcement-learning/deadly-triad"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "reinforcement-learning/dqn-pixels-to-actions"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "reinforcement-learning/experience-replay-target-network"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "reinforcement-learning/overestimation-sample-efficiency"
             }
           ]
@@ -9745,35 +9749,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "reinforcement-learning/stochastic-policy-needed"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "reinforcement-learning/reinforce"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "reinforcement-learning/reward-to-go-advantage"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "reinforcement-learning/policy-gradient-actor-critic"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "reinforcement-learning/algorithm-taxonomy"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "reinforcement-learning/ppo-clip"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "reinforcement-learning/continuous-control-offpolicy"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/choose-algorithm"
             }
           ]
@@ -9786,23 +9790,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/high-reward-failed-trajectory"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/sparse-reward-shaping"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "reinforcement-learning/intrinsic-curiosity"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "reinforcement-learning/safe-exploration"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9815,19 +9819,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "reinforcement-learning/behavior-cloning-demonstrations"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "reinforcement-learning/compounding-errors-dagger"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "reinforcement-learning/inverse-rl"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "reinforcement-learning/offline-rl"
             }
           ]
@@ -9840,23 +9844,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "reinforcement-learning/off-policy-evaluation"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "reinforcement-learning/rlhf-as-rl"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "reinforcement-learning/capstone-design"
             }
           ]
@@ -36345,6 +36349,30 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "reinforcement-learning/offline-rl.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "강화학습 점검 과제",
+          "titleEn": "Review it",
+          "question": "그 정책을 학습한 뒤 받은 보고서(학습 곡선, 시험 지도 50곳의 결과, 표식 주변을 맴돈 궤적, 난수 시드별 점수, 충돌 기록)를 보고, 점검표 여덟 줄을 모두 통과해 '실물 시험으로 넘겨도 된다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/capstone-design",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/policy-success-collision-seeds",
+            "reinforcement-learning/paired-navigation-policy-tests",
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "reinforcement-learning/termination-time-limit",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/policy-trajectory",
+            "reinforcement-learning/explore-exploit",
+            "math/confidence-intervals",
+            "machine-learning/seeds-repeated-runs",
+            "machine-learning/holdout-test",
+            "ai-search-reasoning/think-before-moving",
+            "ai-intro/human-oversight"
+          ],
+          "page": "reinforcement-learning/capstone-review.html"
         }
       ]
     },
@@ -40465,6 +40493,7 @@ const courseCatalog = {
     "reinforcement-learning/incremental-update": "reinforcement-learning",
     "reinforcement-learning/optimism-ucb": "reinforcement-learning",
     "reinforcement-learning/contextual-bandit": "reinforcement-learning",
+    "reinforcement-learning/capstone-review": "reinforcement-learning",
     "reinforcement-learning/mdp-dynamics": "reinforcement-learning",
     "reinforcement-learning/episodes-returns": "reinforcement-learning",
     "reinforcement-learning/reward-discount-return": "reinforcement-learning",
