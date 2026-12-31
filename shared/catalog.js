@@ -10221,6 +10221,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "33",
+              "ref": "ai-systems/data-parallel"
+            },
+            {
+              "id": "34",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36497,6 +36501,22 @@ const courseCatalog = {
           "page": "ai-systems/request-lifecycle.html"
         },
         {
+          "id": "data-parallel",
+          "title": "여덟 장치가 함께 학습하기",
+          "titleEn": "Eight devices training together",
+          "question": "80억 가중치 모델 학습에서 미니배치 1,024개를 그래픽 처리 장치 8장이 128개씩 나눠 셈하면, 가중치를 고치기 전에 장치들은 무엇을 주고받아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/training-memory-ledger",
+            "os/concurrency-parallelism",
+            "parallel-distributed/reduction",
+            "machine-learning/minibatch-epoch",
+            "math/partial-gradient",
+            "computer-architecture/gpu"
+          ],
+          "page": "ai-systems/data-parallel.html"
+        },
+        {
           "id": "kernel-fusion",
           "title": "커널 융합",
           "titleEn": "Kernel fusion",
@@ -38486,6 +38506,7 @@ const courseCatalog = {
     "ai-systems/feedback-loops": "ai-systems",
     "ai-systems/shadow-deployment": "ai-systems",
     "ai-systems/canary-ab-bandit": "ai-systems",
+    "ai-systems/data-parallel": "ai-systems",
     "ai-systems/user-feedback": "ai-systems"
   }
 };
