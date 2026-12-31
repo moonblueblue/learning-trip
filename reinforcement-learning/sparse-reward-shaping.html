@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="미로 끝에 닿을 때만 +1 을 주었더니 로봇이 수천 에피소드 동안 한 번도 끝에 닿지 못해 아무것도 배우지 못한다면, 중간 지점마다 보상을 더 주는 것은 안전할까요?">
+<title>보상 다듬기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=19dfd9c3563abb05"></script>
+<script defer blocking="render" src="./sparse-reward-shaping.en.js?v=3c320d064de211c7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 보상 설계와 AI 안전</p>
+    <h1>보상 다듬기</h1>
+    <p>미로 끝에 닿을 때만 +1 을 주었더니 로봇이 수천 에피소드 동안 한 번도 끝에 닿지 못해 아무것도 배우지 못한다면, 중간 지점마다 보상을 더 주는 것은 안전할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">끝에서만 받는 점수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">끝에서만 받는 점수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/sparse-reward-shaping.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 복도 칸 아래 숫자는 위치입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "미로 끝에 닿을 때만 +1 을 주었더니 로봇이 수천 에피소드 동안 한 번도 끝에 닿지 못해 아무것도 배우지 못한다면, 중간 지점마다 보상을 더 주는 것은 안전할까요?",
+ "terms": [
+  {
+   "term": "희소 보상",
+   "meaning": "0이 아닌 보상을 드물게 받는 경우",
+   "step": 5
+  },
+  {
+   "term": "보상 다듬기",
+   "meaning": "목표 행동을 배우기 쉽게 단서를 조절하는 일",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝 보상",
+   "role": "문제",
+   "title": "끝에 가야 차이가 납니다",
+   "body": "로봇이 미로 끝에 닿아야만 +1을 받습니다. 수천 번 시도해도 끝에 못 갔다면, 어느 길이 나았는지 받은 보상만으로 가릴 수 있을까요? 미로를 짧은 복도로 바꿔 봅시다. 칸 안 숫자는 그 칸에 들어갈 때 받는 보상입니다.",
+   "takeaway": "도착 전에 값이 다른 칸을 찾아보세요.",
+   "chips": [
+    [
+     "조건",
+     "끝에서만 +1"
+    ],
+    [
+     "비교",
+     "미도착"
+    ],
+    [
+     "결과",
+     "모두 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "규칙",
+      "rows": [
+       "왼쪽 절반",
+       "오른쪽 절반",
+       "0 왼쪽은 벽",
+       "벽이면 제자리",
+       "끝에서만 +1"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "도착 전에는 어느 칸에 가도 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벽",
+   "role": "해 보기",
+   "title": "막힌 쪽도 한 걸음입니다",
+   "body": "매번 동전을 던져 왼쪽과 오른쪽을 같은 확률로 고릅니다. 0에서 왼쪽이면 한 걸음을 쓰고도 그대로입니다. 1까지 가는 데 평균 두 걸음이 듭니다. 절반은 첫걸음에 닿고 나머지 절반은 처음부터 다시 기다리기 때문입니다.",
+   "takeaway": "0에서 1까지 가는 데 실패하는 방향을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "왼쪽 절반"
+    ],
+    [
+     "비교",
+     "0에서 벽"
+    ],
+    [
+     "결과",
+     "평균 2걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "규칙",
+      "rows": [
+       "왼쪽 절반",
+       "오른쪽 절반",
+       "0 왼쪽은 벽",
+       "벽이면 제자리",
+       "끝에서만 +1"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0에서 왼쪽은 제자리라 1까지 평균 두 걸음이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "누적",
+   "role": "해 보기",
+   "title": "한 칸 더 갈 때마다 돌아올 길도 깁니다",
+   "body": "1에서 2로 가는 데는 먼저 한 걸음을 씁니다. 절반은 왼쪽으로 가서 평균 두 걸음에 돌아온 뒤 다시 시도합니다. 필요한 평균을 x라 하면 x = 1 + (2 + x) ÷ 2라서 4입니다. 같은 셈을 이어 가면 새 칸마다 필요한 평균은 2씩 늘어납니다.",
+   "takeaway": "표에서 한 칸씩 가는 데 드는 평균 걸음을 더하세요.",
+   "chips": [
+    [
+     "조건",
+     "4칸"
+    ],
+    [
+     "비교",
+     "2 + 4 + 6 + 8"
+    ],
+    [
+     "결과",
+     "평균 20걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "평균 걸음",
+      "rows": [
+       "0→1 · 2",
+       "1→2 · 4",
+       "2→3 · 6",
+       "3→4 · 8",
+       "합계 20"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "2 + 4 + 6 + 8은 20걸음이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거리",
+   "role": "해 보기",
+   "title": "두 배 멀면 얼마나 기다릴까요?",
+   "body": "거리가 n칸이면 2부터 2n까지 짝수를 더합니다. 평균은 n × (n + 1)걸음입니다. 10칸은 110걸음이고 20칸은 420걸음입니다. 이는 매번 끝에 닿을 때까지 계속 걸은 평균입니다. 시도마다 걸음 수를 제한하면 보상을 못 받고 끝날 수 있습니다.",
+   "takeaway": "왼쪽 표에서 10칸과 20칸의 평균을 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "10칸 → 20칸"
+    ],
+    [
+     "비교",
+     "110 → 420"
+    ],
+    [
+     "결과",
+     "평균 걸음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "거리와 평균",
+      "rows": [
+       "n × (n + 1)",
+       "4 × 5 = 20",
+       "10 × 11 = 110",
+       "20 × 21 = 420",
+       "단위 · 걸음"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "10 × 11은 110이고 20 × 21은 420이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "드문 신호",
+   "role": "답",
+   "title": "어느 쪽을 골라도 같은 0입니다",
+   "body": "이처럼 0이 아닌 보상을 좀처럼 만나지 못하는 경우를 희소 보상이라고 합니다. 끝에 못 닿는 동안에는 왼쪽과 오른쪽을 가릴 단서가 부족합니다. 민스키는 이런 어려움을 고원 문제라고 불렀습니다. 탐색에서 같은 높이가 이어진 곳과 닮았습니다.",
+   "takeaway": "보상이 같은 칸이 얼마나 이어지는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "희소 보상"
+    ],
+    [
+     "비교",
+     "도착 전 0"
+    ],
+    [
+     "결과",
+     "고원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "희소 보상",
+      "rows": [
+       "끝에서만 +1",
+       "왼쪽 0 = 오른쪽 0",
+       "학습 단서 부족",
+       "민스키 고원 문제",
+       "탐색·추론·계획"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "희소 보상에서는 드문 +1을 만나야 차이가 드러난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "왕복",
+   "role": "답",
+   "title": "중간 보상을 계속 받는 길이 생깁니다",
+   "body": "복도의 원래 보상에 추가점을 얹습니다. 네 걸음만 허용하고 할인은 하지 않습니다. 1에 들어갈 때마다 +2를 주면 직행은 +2와 +1로 3입니다. 0과 1을 두 번 오가면 +2를 두 번 받아 4입니다. 도착하지 않고도 더 받는 보상 해킹이 생깁니다.",
+   "takeaway": "두 길에서 1에 들어간 횟수를 세세요.",
+   "chips": [
+    [
+     "조건",
+     "중간 +2"
+    ],
+    [
+     "비교",
+     "왕복 4 > 직행 3"
+    ],
+    [
+     "결과",
+     "실패"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "희소 보상 · 추가점",
+      "rows": [
+       "0→1→2→3→4",
+       "도착 2 + 1 = 3",
+       "0→1→0→1→0",
+       "실패 2 + 2 = 4",
+       "1번마다 +2"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "중간 보상을 반복하면 실패해도 4로 직행 3을 넘는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "초깃값",
+   "role": "사례",
+   "title": "짐작을 어디에 적을까요?",
+   "body": "보상 다듬기에는 학습을 쉽게 도우면서 원래 목표를 지키려는 여러 방법이 있습니다. 먼저 보상은 그대로 두고 가치의 처음 추정값만 바꿔 봅시다. 1의 가치를 2로 높게 짐작해도 그 칸에 갈 때 받는 보상은 0입니다. 낙관적 초깃값처럼 이 짐작은 경험으로 고칩니다.",
+   "takeaway": "표의 가치와 복도의 보상을 따로 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "가치 추정 2"
+    ],
+    [
+     "비교",
+     "중간 보상 0"
+    ],
+    [
+     "결과",
+     "직행 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "희소 보상 · 가치",
+      "rows": [
+       "1번 가치 2",
+       "1번 보상 0",
+       "낙관적 초깃값",
+       "왕복 0",
+       "직행 1"
+      ],
+      "w": 184,
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     },
+     "z": {
+      "type": "zone",
+      "name": "보상 다듬기",
+      "around": [
+       "a",
+       "b"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 12,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1의 처음 가치가 2여도 1에 들어갈 때 보상은 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쉬운 과제",
+   "role": "사례",
+   "title": "처음에는 끝 가까이에서 시작합니다",
+   "body": "스키너가 동물에게 목표 행동을 조금씩 가르치던 생각도 쓸 수 있습니다. 처음에는 3에서 시작해 4로 가면 자주 +1을 받게 합니다. 익숙해지면 2에서 시작하고 마침내 0으로 옮깁니다. 쉬운 과제에서 시작해 원래 과제로 돌아오는 보상 다듬기입니다.",
+   "takeaway": "출발이 바뀌는 동안 +1의 자리를 보세요.",
+   "chips": [
+    [
+     "조건",
+     "쉬운 과제"
+    ],
+    [
+     "비교",
+     "3 → 2 → 0"
+    ],
+    [
+     "결과",
+     "목표 4 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "희소 보상 · 순서",
+      "rows": [
+       "처음 3→4 자주 +1",
+       "다음 2→4",
+       "끝 0→4 드문 +1",
+       "끝에서만 +1",
+       "스키너 동물 훈련"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     },
+     "z": {
+      "type": "zone",
+      "name": "보상 다듬기",
+      "around": [
+       "a",
+       "b"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 12,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "출발은 3, 2, 0으로 옮겨도 목표는 4다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "마지막에 무엇이 남나요?",
+   "body": "중간 보상을 무조건 더하면 목표까지 가지 않을 이유가 생깁니다. 처음의 가치에 짐작을 넣으면 보상 규칙은 그대로입니다. 쉬운 과제에서 시작했다면 끝에는 원래 미로 입구로 돌아가야 합니다. 이제 네 걸음 안에 끝에 가는 길과 왕복하는 길을 다시 채점해 보세요.",
+   "takeaway": "원래 출발과 도착에서 더 받는 길을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "보상 다듬기"
+    ],
+    [
+     "비교",
+     "왕복 0 < 직행 1"
+    ],
+    [
+     "결과",
+     "목표 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "icon": "table",
+      "tab": "희소 보상 · 복귀",
+      "rows": [
+       "가치 초깃값 조절",
+       "과제 3→2→0",
+       "중간 보상 0",
+       "왕복 0",
+       "직행 1"
+      ],
+      "w": 184,
+      "rowMarked": [
+       4
+      ],
+      "rowMarkedLow": true
+     },
+     "b": {
+      "type": "slots-row",
+      "icon": "minus",
+      "name": "복도",
+      "nameSide": "below",
+      "sub": "원래 보상 · −는 복도 표시",
+      "cells": [
+       "0",
+       "0",
+       "0",
+       "0",
+       "+1"
+      ],
+      "labels": [
+       "0",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      "marked": [
+       4
+      ],
+      "cellW": 7.1
+     },
+     "z": {
+      "type": "zone",
+      "name": "보상 다듬기",
+      "around": [
+       "a",
+       "b"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 12,
+      "nameSide": "above"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보상 다듬기에서는 중간 보상의 함정을 피하고 가치 초깃값이나 과제 순서를 조절할 수 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 31]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.78});
+</script>
+</body>
+</html>
