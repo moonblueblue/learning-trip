@@ -10382,6 +10382,10 @@ const courseCatalog = {
             {
               "id": "30",
               "ref": "llm-agents/input-routing"
+            },
+            {
+              "id": "31",
+              "ref": "llm-agents/evaluator-optimizer"
             }
           ]
         },
@@ -10393,11 +10397,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "llm-agents/agent-loop"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "llm-agents/stopping-conditions"
             }
           ]
@@ -10410,7 +10414,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37831,6 +37835,20 @@ const courseCatalog = {
           "page": "llm-agents/augmented-llm-chaining.html"
         },
         {
+          "id": "evaluator-optimizer",
+          "title": "평가자-최적화자",
+          "titleEn": "Evaluator-optimizer",
+          "question": "한국어 동화를 영어로 옮길 때, 한 모델 호출이 번역하고 다른 호출이 어색한 곳을 짚어 다시 고치게 하는 일을 몇 번 되풀이하면 좋아지고, 언제 멈춰야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/augmented-llm-chaining",
+            "llm-agents/start-simple",
+            "programming/loop-termination",
+            "nlp-language-models/model-judges"
+          ],
+          "page": "llm-agents/evaluator-optimizer.html"
+        },
+        {
           "id": "agent-loop",
           "title": "결과를 보고 다시 생각하기",
           "titleEn": "See the result, think again",
@@ -40935,6 +40953,7 @@ const courseCatalog = {
     "llm-agents/parallel-tool-calls": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
+    "llm-agents/evaluator-optimizer": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stopping-conditions": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",

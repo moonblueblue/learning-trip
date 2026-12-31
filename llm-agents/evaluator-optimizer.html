@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한국어 동화를 영어로 옮길 때, 한 모델 호출이 번역하고 다른 호출이 어색한 곳을 짚어 다시 고치게 하는 일을 몇 번 되풀이하면 좋아지고, 언제 멈춰야 할까요?">
+<title>평가자-최적화자</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=5e73d3b18cb3b92b"></script>
+<script defer blocking="render" src="./evaluator-optimizer.en.js?v=c38fa540c0df2d93"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 모델 호출 엮기: 워크플로의 모양</p>
+    <h1>평가자-최적화자</h1>
+    <p>한국어 동화를 영어로 옮길 때, 한 모델 호출이 번역하고 다른 호출이 어색한 곳을 짚어 다시 고치게 하는 일을 몇 번 되풀이하면 좋아지고, 언제 멈춰야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">토끼가 뛰었다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">토끼가 뛰었다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/evaluator-optimizer.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 선은 판단 순서를 나타낸다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "한국어 동화를 영어로 옮길 때, 한 모델 호출이 번역하고 다른 호출이 어색한 곳을 짚어 다시 고치게 하는 일을 몇 번 되풀이하면 좋아지고, 언제 멈춰야 할까요?",
+ "terms": [
+  {
+   "term": "평가자-최적화자",
+   "meaning": "한 호출이 고칠 점을 짚고 다른 호출이 그 말로 답을 고치는 짜임",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 번역",
+   "role": "문제",
+   "title": "동화 속 토끼가 어떻게 뛰었나요?",
+   "body": "동화에 이미 나온 토끼가 다시 등장합니다. 토끼가 뛰었다를 영어로 옮긴 첫 문장은 Rabbit did jump입니다. 강조할 곳이 없는 어린이 동화에 이 문장을 그대로 써도 자연스러울까요?",
+   "takeaway": "왼쪽 원문과 아래 첫 번역을 읽으세요.",
+   "chips": [
+    [
+     "입력",
+     "한국어 동화"
+    ],
+    [
+     "비교",
+     "영어로"
+    ],
+    [
+     "결과",
+     "어색할까?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "1a": {
+      "type": "node",
+      "name": "번역 호출",
+      "sub": "토끼가 뛰었다",
+      "icon": "languages",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "1b": {
+      "type": "node",
+      "name": "첫 번역",
+      "sub": "Rabbit did jump",
+      "icon": "file-text",
+      "nameSide": "below",
+      "nameShift": 0
+     }
+    },
+    "links": {
+     "11": {
+      "from": "1a",
+      "to": "1b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "뜻은 짐작해도 동화에 어울리는지 살펴야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기준",
+   "role": "해 보기",
+   "title": "다른 호출은 무엇을 살필까요?",
+   "body": "번역한 모델을 한 번 더 불러 검토만 맡깁니다. 원문과 뜻이 같은지, 영어가 자연스러운지, 아이에게 맞는 낱말인지 묻습니다. 점수 하나만 돌려받으면 어떤 말을 고칠지 알 수 있을까요?",
+   "takeaway": "첫 번역에서 오른쪽 검토 호출로 선을 따라가세요.",
+   "chips": [
+    [
+     "입력",
+     "같은 모델"
+    ],
+    [
+     "비교",
+     "다른 호출"
+    ],
+    [
+     "결과",
+     "아이 낱말"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "2a": {
+      "type": "node",
+      "name": "번역 호출",
+      "sub": "토끼가 뛰었다",
+      "icon": "languages",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "2b": {
+      "type": "node",
+      "name": "첫 번역",
+      "sub": "Rabbit did jump",
+      "icon": "file-text",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "2c": {
+      "type": "node",
+      "name": "검토 호출",
+      "sub": "뜻 · 자연스러움",
+      "icon": "search",
+      "nameSide": "right",
+      "nameShift": 0
+     }
+    },
+    "links": {
+     "21": {
+      "from": "2a",
+      "to": "2b",
+      "relation": true
+     },
+     "22": {
+      "from": "2b",
+      "to": "2c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검토할 기준을 먼저 정한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고칠 말",
+   "role": "해 보기",
+   "title": "점수 대신 바꿀 말을 적어요",
+   "body": "이미 만난 토끼라서 앞에 The를 넣습니다. 뛰었다는 사실만 전하니 did jump를 jumped로 줄입니다. 검토 호출이 이렇게 고칠 점을 말로 주면 번역 호출은 어떤 문장을 만들 수 있을까요?",
+   "takeaway": "위쪽 두 제안을 첫 번역에 적용하세요.",
+   "chips": [
+    [
+     "입력",
+     "기준 분명"
+    ],
+    [
+     "비교",
+     "말로 제안"
+    ],
+    [
+     "결과",
+     "둘 다 적용"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "3a": {
+      "type": "node",
+      "name": "번역 호출",
+      "sub": "토끼가 뛰었다",
+      "icon": "languages",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "3b": {
+      "type": "node",
+      "name": "첫 번역",
+      "sub": "Rabbit did jump",
+      "icon": "file-text",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "3c": {
+      "type": "node",
+      "name": "검토 호출",
+      "sub": "뜻 · 자연스러움",
+      "icon": "search",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "3d": {
+      "type": "node",
+      "name": "고칠 점 둘",
+      "sub": "The 추가 · jumped",
+      "icon": "pencil",
+      "nameSide": "right",
+      "nameShift": -14
+     }
+    },
+    "links": {
+     "31": {
+      "from": "3a",
+      "to": "3b",
+      "relation": true
+     },
+     "32": {
+      "from": "3b",
+      "to": "3c",
+      "relation": true
+     },
+     "33": {
+      "from": "3c",
+      "to": "3d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기준이 분명하고 바꿀 말을 짚을 수 있을 때 알맞다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고리",
+   "role": "답",
+   "title": "고칠 말을 번역에 돌려줍니다",
+   "body": "검토하는 평가자와 그 말을 받아 답을 고치는 최적화자가 고리를 이룹니다. 이 짜임을 평가자-최적화자라고 합니다. 프롬프트 잇기에서 다음 호출로 넘긴 결과가 여기서는 처음 역할로 돌아갑니다.",
+   "takeaway": "위에서 왼쪽으로 돌아가는 선과 새 번역을 보세요.",
+   "chips": [
+    [
+     "입력",
+     "Anthropic"
+    ],
+    [
+     "비교",
+     "분명한 기준"
+    ],
+    [
+     "결과",
+     "말로 고칠 점"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "4a": {
+      "type": "node",
+      "name": "최적화자",
+      "sub": "번역 다시 쓰기",
+      "icon": "pencil",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "4b": {
+      "type": "node",
+      "name": "수정한 번역",
+      "sub": "The rabbit jumped.",
+      "icon": "file-check-2",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "4c": {
+      "type": "node",
+      "name": "평가자",
+      "sub": "기준으로 검토",
+      "icon": "search",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "4d": {
+      "type": "node",
+      "name": "고칠 점 둘",
+      "sub": "The 추가 · jumped",
+      "icon": "pencil",
+      "nameSide": "right",
+      "nameShift": -14
+     },
+     "z4": {
+      "type": "zone",
+      "name": "평가자-최적화자",
+      "around": [
+       "4a",
+       "4b",
+       "4c",
+       "4d"
+      ],
+      "clear": "all",
+      "room": 14,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "41": {
+      "from": "4a",
+      "to": "4b",
+      "relation": true
+     },
+     "42": {
+      "from": "4b",
+      "to": "4c",
+      "relation": true
+     },
+     "43": {
+      "from": "4c",
+      "to": "4d",
+      "relation": true
+     },
+     "back4": {
+      "from": "4d",
+      "to": "4a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 역할과 고칠 말을 되돌리는 길이 한 짜임이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "종료",
+   "role": "사례",
+   "title": "고칠 점이 사라지면 멈춰요",
+   "body": "이번에는 두 제안을 한 번에 하나씩 반영해 봅니다. 검토할 때마다 남은 제안은 두 개, 한 개, 영 개입니다. 세 번째 검토에서 더 고칠 점이 없으면 다음 번역을 만들 이유가 있을까요?",
+   "takeaway": "번호마다 남은 고칠 점을 세어 보세요.",
+   "chips": [
+    [
+     "입력",
+     "종료 조건"
+    ],
+    [
+     "비교",
+     "남은 제안"
+    ],
+    [
+     "결과",
+     "0이면 끝"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "5a": {
+      "type": "node",
+      "name": "최적화자",
+      "sub": "하나씩 수정",
+      "icon": "pencil",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "5b": {
+      "type": "node",
+      "name": "1. 첫 검토",
+      "sub": "고칠 점 2개",
+      "icon": "list",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "5c": {
+      "type": "node",
+      "name": "2. The 추가",
+      "sub": "고칠 점 1개",
+      "icon": "minus",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "5d": {
+      "type": "node",
+      "name": "3. jumped",
+      "sub": "고칠 점 0개 · 끝",
+      "icon": "check",
+      "nameSide": "right",
+      "nameShift": -14
+     },
+     "z5": {
+      "type": "zone",
+      "name": "평가자-최적화자",
+      "around": [
+       "5a",
+       "5b",
+       "5c",
+       "5d"
+      ],
+      "clear": "all",
+      "room": 14,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "51": {
+      "from": "5a",
+      "to": "5b",
+      "relation": true
+     },
+     "52": {
+      "from": "5b",
+      "to": "5c",
+      "relation": true
+     },
+     "53": {
+      "from": "5c",
+      "to": "5d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "고칠 점이 없으면 반복을 끝낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상한",
+   "role": "사례",
+   "title": "제안이 끝나지 않는다면요?",
+   "body": "검토할 때마다 새로운 말이 나올 수 있습니다. 프로그래밍에서 반복을 끝낼 조건을 정하듯 검토도 세 번까지만 합니다. 세 번째에 제안이 하나 남았다면 네 번째 검토를 부를까요?",
+   "takeaway": "앞 장면과 세 번째 수를 견주세요.",
+   "chips": [
+    [
+     "입력",
+     "프로그래밍"
+    ],
+    [
+     "비교",
+     "0개 또는 3번"
+    ],
+    [
+     "결과",
+     "4회 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "6a": {
+      "type": "node",
+      "name": "최적화자",
+      "sub": "검토 최대 3번",
+      "icon": "pencil",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "6b": {
+      "type": "node",
+      "name": "1. 첫 검토",
+      "sub": "고칠 점 2개",
+      "icon": "list",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "6c": {
+      "type": "node",
+      "name": "2. 둘째 검토",
+      "sub": "고칠 점 1개",
+      "icon": "minus",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "6d": {
+      "type": "node",
+      "name": "3. 셋째 검토",
+      "sub": "1개 남아도 끝",
+      "icon": "x",
+      "nameSide": "right",
+      "nameShift": -14
+     },
+     "z6": {
+      "type": "zone",
+      "name": "평가자-최적화자",
+      "around": [
+       "6a",
+       "6b",
+       "6c",
+       "6d"
+      ],
+      "clear": "all",
+      "room": 14,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "61": {
+      "from": "6a",
+      "to": "6b",
+      "relation": true
+     },
+     "62": {
+      "from": "6b",
+      "to": "6c",
+      "relation": true
+     },
+     "63": {
+      "from": "6c",
+      "to": "6d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "제안이 없어지거나 세 번에 닿으면 멈춘다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "효과",
+   "role": "사례",
+   "title": "언제 나아질까요?",
+   "body": "같은 모델이 고칠 점을 쓰고 다시 고치는 방법을 Self-Refine이라고 합니다. 2023년 연구에서 일곱 과제의 성적이 처음보다 평균 약 20%p 올랐습니다. 이 동화도 같은 폭으로 나아진다고 말할 수 있을까요?",
+   "takeaway": "일곱 과제의 평균과 동화 한 편을 구분하세요.",
+   "chips": [
+    [
+     "입력",
+     "Self-Refine"
+    ],
+    [
+     "비교",
+     "2023년"
+    ],
+    [
+     "결과",
+     "7개 과제"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "7a": {
+      "type": "node",
+      "name": "같은 모델",
+      "sub": "초안 작성",
+      "icon": "pencil",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "7b": {
+      "type": "node",
+      "name": "평가자",
+      "sub": "고칠 말 작성",
+      "icon": "search",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "7c": {
+      "type": "node",
+      "name": "최적화자",
+      "sub": "다시 쓰기",
+      "icon": "pencil",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "7d": {
+      "type": "node",
+      "name": "평균 약 +20%p",
+      "sub": "동화는 미확인",
+      "icon": "percent",
+      "nameSide": "right",
+      "nameShift": -14
+     },
+     "z7": {
+      "type": "zone",
+      "name": "평가자-최적화자",
+      "around": [
+       "7a",
+       "7b",
+       "7c",
+       "7d"
+      ],
+      "clear": "all",
+      "room": 14,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "71": {
+      "from": "7a",
+      "to": "7b",
+      "relation": true
+     },
+     "72": {
+      "from": "7b",
+      "to": "7c",
+      "relation": true
+     },
+     "73": {
+      "from": "7c",
+      "to": "7d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 과제의 평균은 이번 결과를 보장하지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오판",
+   "role": "사례",
+   "title": "검토 의견이 틀릴 수도 있어요",
+   "body": "평가자가 토끼를 여우로 바꾸라고 했다면 영어 문장이 자연스러워도 원문과 뜻이 달라집니다. 자연어 처리에서 본 채점 모델처럼 평가자도 틀릴 수 있습니다. 어떤 말을 근거로 이 제안을 거절할까요?",
+   "takeaway": "원문의 동물과 제안한 동물을 견주세요.",
+   "chips": [
+    [
+     "입력",
+     "자연어 처리"
+    ],
+    [
+     "비교",
+     "채점 모델"
+    ],
+    [
+     "결과",
+     "평가자 오류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "8a": {
+      "type": "node",
+      "name": "원문",
+      "sub": "토끼",
+      "icon": "file-text",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "8b": {
+      "type": "node",
+      "name": "번역",
+      "sub": "The rabbit jumped.",
+      "icon": "languages",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "8c": {
+      "type": "node",
+      "name": "평가자",
+      "sub": "fox로 바꾸기",
+      "icon": "search",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "8d": {
+      "type": "node",
+      "name": "뜻이 달라짐",
+      "sub": "제안 거절",
+      "icon": "x",
+      "nameSide": "right",
+      "nameShift": -14
+     },
+     "z8": {
+      "type": "zone",
+      "name": "평가자-최적화자",
+      "around": [
+       "8a",
+       "8b",
+       "8c",
+       "8d"
+      ],
+      "clear": "all",
+      "room": 14,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "81": {
+      "from": "8a",
+      "to": "8b",
+      "relation": true
+     },
+     "82": {
+      "from": "8b",
+      "to": "8c",
+      "relation": true
+     },
+     "83": {
+      "from": "8c",
+      "to": "8d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "고칠 말도 원문과 기준에 비춰 확인한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정",
+   "role": "정리",
+   "title": "다섯 모양을 언제 섞을까요?",
+   "body": "기준과 고칠 말이 분명하면 평가자-최적화자를 시험해 볼 만합니다. 그래도 이번 장의 다섯 모양을 섞을지는 같은 동화 묶음으로 정합니다. 잇기와 라우팅을 섞거나 병렬화와 지휘자-작업자와 평가자-최적화자를 섞어 봅니다. 단순한 방식과 견주어 실제 성적이 오른 경우에만 섞습니다.",
+   "takeaway": "같은 열 편 중 통과한 수를 비교하세요.",
+   "chips": [
+    [
+     "입력",
+     "1.4 단순하게"
+    ],
+    [
+     "비교",
+     "다섯 모양"
+    ],
+    [
+     "결과",
+     "같은 동화 10편"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "9a": {
+      "type": "node",
+      "name": "단순한 방식",
+      "sub": "8편 통과",
+      "icon": "file-text",
+      "nameSide": "left",
+      "nameShift": 0
+     },
+     "9b": {
+      "type": "node",
+      "name": "잇기 + 라우팅",
+      "sub": "8편 · 쓰지 않음",
+      "icon": "x",
+      "nameSide": "below",
+      "nameShift": 0
+     },
+     "9c": {
+      "type": "node",
+      "name": "병렬 + 지휘 + 평가",
+      "sub": "9편 · 채택",
+      "icon": "check",
+      "nameSide": "right",
+      "nameShift": 0
+     },
+     "9d": {
+      "type": "node",
+      "name": "실측 상승만",
+      "sub": "0개 또는 3번",
+      "icon": "check",
+      "nameSide": "right",
+      "nameShift": -14
+     },
+     "z9": {
+      "type": "zone",
+      "name": "평가자-최적화자",
+      "around": [
+       "9a",
+       "9b",
+       "9c",
+       "9d"
+      ],
+      "clear": "all",
+      "room": 14,
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "91": {
+      "from": "9a",
+      "to": "9b",
+      "relation": true
+     },
+     "92": {
+      "from": "9b",
+      "to": "9c",
+      "relation": true
+     },
+     "93": {
+      "from": "9c",
+      "to": "9d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "성적이 오를 때만 섞고 고칠 점이 없거나 세 번이면 멈춘다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"1a": [-14, 0], "1b": [0, 0], "2a": [-14, 0], "2b": [0, 0], "2c": [0, 14], "3a": [-14, 0], "3b": [0, 0], "3c": [0, 14], "3d": [-14, 14], "4a": [-14, 0], "4b": [0, 0], "4c": [0, 14], "4d": [-14, 14], "5a": [-14, 0], "5b": [0, 0], "5c": [0, 14], "5d": [-14, 14], "6a": [-14, 0], "6b": [0, 0], "6c": [0, 14], "6d": [-14, 14], "7a": [-14, 0], "7b": [0, 0], "7c": [0, 14], "7d": [-14, 14], "8a": [-14, 0], "8b": [0, 0], "8c": [0, 14], "8d": [-14, 14], "9a": [-14, 0], "9b": [0, 0], "9c": [0, 14], "9d": [-14, 14]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
