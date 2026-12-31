@@ -35761,6 +35761,7 @@ const courseCatalog = {
           "question": "한 에피소드를 끝내고 수익이 +10 이었다면 그 에피소드에서 고른 행동들의 확률을 얼마나 올리고, −10 이었다면 얼마나 내려야 할까요?",
           "format": "단계 그림",
           "requires": [
+            "reinforcement-learning/stochastic-policy-needed",
             "reinforcement-learning/monte-carlo-episode-return",
             "reinforcement-learning/episodes-returns",
             "machine-learning/gradient-descent",
