@@ -10419,6 +10419,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "llm-agents/when-to-use-agents"
+            },
+            {
+              "id": "38",
+              "ref": "llm-agents/plan-then-act"
             }
           ]
         },
@@ -10430,7 +10434,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -10443,15 +10447,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -37971,6 +37975,21 @@ const courseCatalog = {
           "page": "llm-agents/input-routing.html"
         },
         {
+          "id": "plan-then-act",
+          "title": "할 일 목록부터 쓰기",
+          "titleEn": "Write the to-do list first",
+          "question": "'다음 주 팀 워크숍 준비해 줘'를 받은 에이전트가 바로 장소 예약 도구를 부르는 것과, 먼저 할 일 목록을 쓰고 하나씩 지워 가는 것은 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/agent-loop",
+            "llm-agents/tool-results-loop",
+            "ai-search-reasoning/hierarchical-planning",
+            "ai-search-reasoning/contingent-replanning",
+            "ai-search-reasoning/warehouse-action-preconditions"
+          ],
+          "page": "llm-agents/plan-then-act.html"
+        },
+        {
           "id": "prompt-injection",
           "title": "프롬프트 주입",
           "titleEn": "Prompt injection",
@@ -41134,6 +41153,7 @@ const courseCatalog = {
     "llm-agents/stopping-conditions": "llm-agents",
     "llm-agents/compounding-errors": "llm-agents",
     "llm-agents/when-to-use-agents": "llm-agents",
+    "llm-agents/plan-then-act": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
