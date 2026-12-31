@@ -9036,6 +9036,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "computer-vision/demographic-error-rates"
+            },
+            {
+              "id": "61",
+              "ref": "computer-vision/capstone-design"
             }
           ]
         }
@@ -9215,6 +9219,10 @@ const courseCatalog = {
             },
             {
               "id": "32",
+              "ref": "nlp-language-models/scaling-laws"
+            },
+            {
+              "id": "33",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9227,15 +9235,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9248,11 +9256,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33136,6 +33144,32 @@ const courseCatalog = {
             "computer-vision/vision-tasks"
           ],
           "page": "computer-vision/semantic-instance-panoptic.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "비전 설계 과제",
+          "titleEn": "Vision design project",
+          "question": "공장의 볼트 불량(긁힘·찍힘·녹)을 찾는 비전 검사기를 만든다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/calibration-distortion",
+            "computer-vision/color-constancy-white-balance",
+            "computer-vision/resize-padding-coordinates",
+            "computer-vision/augmentation-for-images",
+            "computer-vision/intersection-over-union",
+            "computer-vision/two-boxes",
+            "computer-vision/threshold-defect-misses",
+            "computer-vision/two-stage-one-stage",
+            "computer-vision/camera-time-split",
+            "computer-vision/shortcut-saliency",
+            "deep-learning/pretrained-vision-transfer",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/validation-set",
+            "ai-intro/human-oversight",
+            "machine-learning/holdout-test",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "computer-vision/capstone-design.html"
         }
       ]
     },
@@ -33699,6 +33733,21 @@ const courseCatalog = {
             "nlp-language-models/perplexity"
           ],
           "page": "nlp-language-models/causal-language-model.html"
+        },
+        {
+          "id": "scaling-laws",
+          "title": "규모 법칙",
+          "titleEn": "Scaling law",
+          "question": "언어 모델의 가중치 수와 학습 조각 수를 열 배씩 늘리면 시험 손실은 어떻게 줄어들고, 같은 연산 예산이면 모델을 키우는 쪽과 글을 늘리는 쪽 가운데 어디에 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/causal-language-model",
+            "deep-learning/cross-entropy",
+            "machine-learning/learning-rate",
+            "ai-intro/ai-subfields",
+            "ai-intro/big-data-deep-learning"
+          ],
+          "page": "nlp-language-models/scaling-laws.html"
         }
       ]
     },
@@ -37548,6 +37597,7 @@ const courseCatalog = {
     "computer-vision/shortcut-saliency": "computer-vision",
     "computer-vision/face-recognition-surveillance": "computer-vision",
     "computer-vision/demographic-error-rates": "computer-vision",
+    "computer-vision/capstone-design": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
@@ -37579,6 +37629,7 @@ const courseCatalog = {
     "nlp-language-models/translation-metrics": "nlp-language-models",
     "nlp-language-models/causal-language-model": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
+    "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
