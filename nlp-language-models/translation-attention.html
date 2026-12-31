@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="학습한 문장 쌍에 한 번도 없던 회사 이름 '한빛제과'가 든 문장을 옮길 때, 낱말 목록으로 옮기는 번역 모델과 하위 낱말 조각으로 옮기는 번역 모델은 각각 그 이름을 어떻게 낼까요?">
+<title>하위 낱말 번역</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6fabf9a91751e917"></script>
+<script defer blocking="render" src="./translation-attention.en.js?v=02c05ad15069c1fb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 다른 언어로 옮기기</p>
+    <h1>하위 낱말 번역</h1>
+    <p>학습한 문장 쌍에 한 번도 없던 회사 이름 '한빛제과'가 든 문장을 옮길 때, 낱말 목록으로 옮기는 번역 모델과 하위 낱말 조각으로 옮기는 번역 모델은 각각 그 이름을 어떻게 낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">처음 보는 이름 옮기기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">처음 보는 이름 옮기기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/translation-attention.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 어텐션 가중치와 조각, 회사 이름은 이 이야기의 값이다. 실제로 어디서 끊을지는 학습한 글이 정한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-row",
+ "question": "학습한 문장 쌍에 한 번도 없던 회사 이름 '한빛제과'가 든 문장을 옮길 때, 낱말 목록으로 옮기는 번역 모델과 하위 낱말 조각으로 옮기는 번역 모델은 각각 그 이름을 어떻게 낼까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음 보는 이름",
+   "role": "문제",
+   "title": "처음 보는 회사 이름은 어떻게 옮길까요",
+   "body": "‘한빛제과에서 빵을 샀다’를 영어로 옮기려 합니다. 한빛제과는 학습한 문장 쌍에 한 번도 없던 회사 이름입니다. 낱말 목록으로 옮기는 모델과 하위 낱말 조각으로 옮기는 모델은 이 이름을 각각 어떻게 낼까요?",
+   "takeaway": "영어 문장에서 아직 비어 있는 곳을 찾아보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "한빛제과"
+    ],
+    [
+     "방법",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "한국어 문장",
+      "cells": [
+       "한빛제과",
+       "에서",
+       "빵을",
+       "샀다"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "영어 문장",
+      "icon": "file-text",
+      "w": 196,
+      "rows": [
+       "I bought bread at",
+       "?"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "문장",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "영어",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 낱말은 옮겼지만 처음 보는 이름 한빛제과의 자리는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어디를 보나",
+   "role": "해 보기",
+   "title": "어텐션은 원문의 알맞은 자리를 봅니다",
+   "body": "딥러닝에서 배운 것을 되짚어 봅니다. 인코더 신경망이 한국어 문장을 읽고, 디코더 신경망이 영어 낱말을 하나씩 냅니다. ate를 낼 때는 어텐션 가중치가 ‘먹었다’에 0.75로 가장 큽니다. 그래서 어순이 달라도 맞는 낱말을 냅니다.",
+   "takeaway": "다섯 자리의 무게 가운데 가장 큰 것을 찾아보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "먹었다"
+    ],
+    [
+     "방법",
+     "어텐션"
+    ],
+    [
+     "결과",
+     "ate"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "원문과 어텐션 가중치",
+      "cells": [
+       "나는",
+       "어제",
+       "친구와",
+       "김치찌개를",
+       "먹었다"
+      ],
+      "cellW": 7.1,
+      "cellSize": 14.6,
+      "nameSide": "below",
+      "labels": [
+       "0.05",
+       "0.05",
+       "0.05",
+       "0.10",
+       "0.75"
+      ],
+      "labelW": 3,
+      "marked": [
+       4
+      ],
+      "at": "w2"
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "인코더 · 디코더",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "영어 문장",
+      "icon": "file-text",
+      "w": 188,
+      "rows": [
+       "I ate …",
+       "지금 낸 낱말: ate",
+       "원문 5번째 → 영어 2번째"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "먹었다 0.75",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "ate",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "ate를 낼 때 맨 끝의 먹었다에 0.75의 무게를 두어 어순이 달라도 옮긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낱말 목록",
+   "role": "해 보기",
+   "title": "낱말 목록에 없으면 이름을 잃습니다",
+   "body": "이 모델은 아는 낱말을 목록으로 갖고 있습니다. 에서, 빵을, 샀다는 목록에 있지만 한빛제과는 없는 미등록어라서 ‘모름’ 표지 하나로 바뀝니다. 어텐션이 그 자리를 잘 보아도 거기에는 이름이 없습니다. 영어 문장에도 모름이 남습니다.",
+   "takeaway": "목록에 없어 ✕가 붙은 낱말이 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "한빛제과"
+    ],
+    [
+     "방법",
+     "낱말 목록"
+    ],
+    [
+     "결과",
+     "이름을 잃음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "한국어 문장",
+      "cells": [
+       "모름",
+       "에서",
+       "빵을",
+       "샀다"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "sub": "한빛제과: 목록에 없음 ✕",
+      "labels": [
+       "없음 ✕",
+       "있음 ✓",
+       "있음 ✓",
+       "있음 ✓"
+      ],
+      "labelW": 4,
+      "harmed": [
+       0
+      ],
+      "at": "w3"
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "낱말 목록",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "영어 문장",
+      "icon": "file-text",
+      "w": 196,
+      "rows": [
+       "I bought bread at",
+       "모름"
+      ],
+      "reveal": [
+       0,
+       1
+      ],
+      "rowTone": {
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "모름",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "모름",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "목록에 없는 한빛제과가 모름 표지로 바뀌어 영어 문장에서도 이름이 사라진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어휘 함께 짓기",
+   "role": "해 보기",
+   "title": "두 언어의 글로 어휘 하나를 만듭니다",
+   "body": "이번에는 낱말보다 작은 조각을 씁니다. 병렬 말뭉치의 한국어 글과 영어 글을 합쳐 바이트 쌍 부호화를 합니다. 자주 붙는 이웃 조각을 이어 가면 두 언어의 조각이 한 어휘에 모입니다. 이 하위 낱말 토큰화로 원문과 번역문을 모두 끊습니다.",
+   "takeaway": "어휘의 칸에서 한국어 조각과 영어 조각을 찾아보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "두 언어"
+    ],
+    [
+     "방법",
+     "바이트 쌍"
+    ],
+    [
+     "결과",
+     "어휘 하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "sheet",
+      "tab": "병렬 말뭉치",
+      "icon": "columns",
+      "w": 196,
+      "rows": [
+       "한국어: 한빛 축제, 제과 학교",
+       "영어: bread, Han River"
+      ],
+      "reveal": []
+     },
+     "s": {
+      "type": "device",
+      "icon": "layers",
+      "name": "바이트 쌍 부호화",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "q": {
+      "type": "slots-row",
+      "name": "조각 어휘",
+      "cells": [
+       "한빛",
+       "제과",
+       "학교",
+       "bread",
+       "Han"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "두 언어의 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "조각",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두 언어의 글을 함께 바이트 쌍 부호화로 끊어 어휘 하나를 만든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조각으로 옮기기",
+   "role": "해 보기",
+   "title": "이름이 아는 조각으로 끊깁니다",
+   "body": "한빛제과는 처음 보지만 한빛과 제과는 어휘에 있는 조각입니다. 그래서 모름이 되지 않고 두 조각으로 들어갑니다. 모델은 한빛을 소리대로 Hanbit으로 적고, 제과는 뜻으로 옮겨 Confectionery를 냅니다.",
+   "takeaway": "이름이 몇 칸으로 들어가는지 세어 보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "한빛 · 제과"
+    ],
+    [
+     "방법",
+     "조각 어휘"
+    ],
+    [
+     "결과",
+     "조각마다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "한국어 문장",
+      "cells": [
+       "한빛",
+       "제과",
+       "에서",
+       "빵을",
+       "샀다"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "조각으로",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "조각마다 옮긴 말",
+      "icon": "columns",
+      "w": 196,
+      "rows": [
+       "한빛: 소리대로 Hanbit",
+       "제과: 뜻으로 Confectionery"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "한빛 · 제과",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "Hanbit …",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "한빛제과가 아는 조각 둘로 끊겨 소리대로 Hanbit, 뜻으로 Confectionery가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 모델의 이름",
+   "role": "답",
+   "title": "목록은 이름을 잃고 조각은 이름을 냅니다",
+   "body": "같은 이름을 두 모델이 다르게 냅니다. 낱말 목록으로 옮기면 목록에 없는 한빛제과가 모름이 되어 사라집니다. 하위 낱말 조각으로 옮기면 한빛과 제과로 끊겨 Hanbit Confectionery가 됩니다. 처음 보는 낱말도 아는 조각을 모아 옮길 수 있습니다.",
+   "takeaway": "같은 이름이 두 줄에서 어떻게 다른지 견줘 보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "한빛제과"
+    ],
+    [
+     "방법",
+     "목록과 조각"
+    ],
+    [
+     "결과",
+     "Hanbit …"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "한국어 문장",
+      "cells": [
+       "한빛",
+       "제과",
+       "에서",
+       "빵을",
+       "샀다"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "조각으로",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "한빛제과의 영어",
+      "icon": "columns",
+      "w": 196,
+      "rows": [
+       "낱말 목록이면: 모름",
+       "조각으로 옮기면:",
+       "Hanbit Confectionery"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "red"
+      }
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "한빛 · 제과",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "Hanbit …",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말 목록은 한빛제과를 모름으로 바꿔 잃고, 조각 어휘는 한빛과 제과로 끊어 Hanbit Confectionery로 낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "틀린 이름",
+   "role": "사례",
+   "title": "조각으로 옮긴 이름도 틀릴 수 있습니다",
+   "body": "한빛을 한과 빛으로 더 잘게 끊으면 뜻으로 옮길 수도 있습니다. 한은 하나, 빛은 light라서 One Light Confectionery가 됩니다. 그럴듯하지만 회사 이름이 아닙니다. 고유 이름은 사람이 회사가 쓰는 이름과 견주어 확인해야 합니다.",
+   "takeaway": "이름을 이룬 칸이 몇 개로 늘었는지 보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "한 · 빛 · 제과"
+    ],
+    [
+     "방법",
+     "뜻으로 옮김"
+    ],
+    [
+     "결과",
+     "틀린 이름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "이름의 조각",
+      "cells": [
+       "한",
+       "빛",
+       "제과"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "조각으로",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "옮긴 이름 확인",
+      "icon": "check",
+      "w": 196,
+      "rows": [
+       "모델: One Light",
+       "Confectionery ✕",
+       "사람이 고친 이름:",
+       "Hanbit Confectionery ✓"
+      ],
+      "rowMarked": [
+       3
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      },
+      "rowGap": 1
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "한 · 빛",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "One Light",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "한과 빛을 뜻으로 옮기면 One Light Confectionery라는 틀린 이름이 되어 사람이 확인해야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "2016년 실험",
+   "role": "사례",
+   "title": "드문 낱말의 번역이 나아졌습니다",
+   "body": "2016년에 젠리히와 동료들이 영어를 독일어와 러시아어로 옮기며 이 방법을 시험했습니다. 독일어에는 낱말을 이어 붙인 긴 합성어가 많고, 러시아어로는 이름을 소리대로 옮겨 적습니다. 두 번역 모두 조각을 쓴 모델이 더 나았습니다.",
+   "takeaway": "어떤 낱말을 넣었을 때 두 번역이 나아졌는지 보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "드문 낱말"
+    ],
+    [
+     "방법",
+     "조각으로"
+    ],
+    [
+     "결과",
+     "둘 다 나아짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "드문 낱말",
+      "cells": [
+       "합성어",
+       "고유 이름"
+      ],
+      "cellW": 8.6,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "at": "w8"
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "조각으로",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "2016년 실험",
+      "icon": "check",
+      "w": 198,
+      "rows": [
+       "영어 → 독일어: 나아짐",
+       "영어 → 러시아어: 나아짐"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "드문 낱말",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "나아짐",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "합성어와 고유 이름처럼 드문 낱말을 조각으로 옮기자 영–독, 영–러 번역이 나아졌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "처음 보는 낱말도 아는 조각으로 옮깁니다",
+   "body": "어텐션은 원문의 어느 자리를 볼지 정하지만, 그 자리가 모름이면 이름을 살릴 수 없습니다. 두 언어의 글로 함께 만든 조각 어휘는 처음 보는 이름도 아는 조각으로 끊습니다. 그래도 고유 이름은 사람이 확인합니다. 다음에는 여러 번역 가운데 하나를 고르는 방법을 봅니다.",
+   "takeaway": "표의 세 줄에서 사람이 할 일을 찾아보세요.",
+   "chips": [
+    [
+     "옮길 말",
+     "처음 보는 이름"
+    ],
+    [
+     "방법",
+     "목록과 조각"
+    ],
+    [
+     "결과",
+     "사람이 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "한국어 문장",
+      "cells": [
+       "한빛",
+       "제과",
+       "에서",
+       "빵을",
+       "샀다"
+      ],
+      "cellW": 6.8,
+      "cellSize": 15.3,
+      "nameSide": "below",
+      "marked": [
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "languages",
+      "name": "번역 모델",
+      "nameSide": "below",
+      "nameShift": -14,
+      "tag": "조각으로",
+      "tagTone": "paper"
+     },
+     "q": {
+      "type": "sheet",
+      "tab": "처음 보는 이름",
+      "icon": "table",
+      "w": 196,
+      "rows": [
+       "낱말 목록: 잃음 ✕",
+       "조각으로: 옮김 ✓",
+       "고유 이름: 사람이 확인"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "red"
+      }
+     }
+    },
+    "links": {
+     "ws": {
+      "from": "w",
+      "to": "s",
+      "carry": {
+       "value": "한빛 · 제과",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "Hanbit …",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "낱말 목록은 처음 보는 이름을 잃고 조각 어휘는 옮기며, 고유 이름은 사람이 확인한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [-17.4, 0], "w2": [-19.05, 0], "w3": [-19.4, 0], "w8": [-18.4, 0], "s": [0, 0], "q": [18.6, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -8961,6 +8961,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "computer-vision/segmentation-boundary-errors"
+            },
+            {
+              "id": "48",
+              "ref": "computer-vision/visual-patch-tokens"
             }
           ]
         },
@@ -8972,23 +8976,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -9001,27 +9005,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9034,27 +9038,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -9214,6 +9218,10 @@ const courseCatalog = {
             },
             {
               "id": "29",
+              "ref": "nlp-language-models/translation-attention"
+            },
+            {
+              "id": "30",
               "ref": "nlp-language-models/translation-metrics"
             }
           ]
@@ -9226,27 +9234,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "nlp-language-models/causal-language-model"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "nlp-language-models/context-window"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/scaling-laws"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/training-token-compute-budget"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9259,7 +9267,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             }
           ]
@@ -9272,7 +9280,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/bits-per-byte"
             }
           ]
@@ -9285,15 +9293,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9306,11 +9314,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33237,6 +33245,26 @@ const courseCatalog = {
           "page": "computer-vision/capstone-design.html"
         },
         {
+          "id": "visual-patch-tokens",
+          "title": "비전 트랜스포머",
+          "titleEn": "Vision transformer",
+          "question": "사진을 16 × 16 칸 조각으로 잘라 딥러닝 주제의 트랜스포머에 넣는 신경망은, 학습 사진이 6만 장일 때와 수천만 장일 때 각각 합성곱 신경망보다 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/transformer-block",
+            "deep-learning/self-attention",
+            "deep-learning/attention",
+            "deep-learning/positional-encoding",
+            "deep-learning/transformer-families",
+            "deep-learning/obtaining-embeddings",
+            "deep-learning/learned-filters",
+            "deep-learning/convolution",
+            "deep-learning/pooling-receptive-field",
+            "math/matrices"
+          ],
+          "page": "computer-vision/visual-patch-tokens.html"
+        },
+        {
           "id": "fully-convolutional-network",
           "title": "완전 합성곱 신경망",
           "titleEn": "Fully convolutional network",
@@ -33854,6 +33882,22 @@ const courseCatalog = {
             "nlp-language-models/perplexity"
           ],
           "page": "nlp-language-models/causal-language-model.html"
+        },
+        {
+          "id": "translation-attention",
+          "title": "하위 낱말 번역",
+          "titleEn": "Subword translation",
+          "question": "학습한 문장 쌍에 한 번도 없던 회사 이름 '한빛제과'가 든 문장을 옮길 때, 낱말 목록으로 옮기는 번역 모델과 하위 낱말 조각으로 옮기는 번역 모델은 각각 그 이름을 어떻게 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/translation-divergence",
+            "nlp-language-models/bpe-train-decode",
+            "nlp-language-models/utf8-byte-fallback",
+            "deep-learning/attention",
+            "deep-learning/encoder-decoder",
+            "deep-learning/cross-attention"
+          ],
+          "page": "nlp-language-models/translation-attention.html"
         },
         {
           "id": "context-window",
@@ -37767,6 +37811,7 @@ const courseCatalog = {
     "computer-vision/semantic-instance-panoptic": "computer-vision",
     "computer-vision/fully-convolutional-network": "computer-vision",
     "computer-vision/segmentation-boundary-errors": "computer-vision",
+    "computer-vision/visual-patch-tokens": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
@@ -37812,6 +37857,7 @@ const courseCatalog = {
     "nlp-language-models/rnn-language-model": "nlp-language-models",
     "nlp-language-models/rnn-text-classification": "nlp-language-models",
     "nlp-language-models/translation-divergence": "nlp-language-models",
+    "nlp-language-models/translation-attention": "nlp-language-models",
     "nlp-language-models/translation-metrics": "nlp-language-models",
     "nlp-language-models/causal-language-model": "nlp-language-models",
     "nlp-language-models/context-window": "nlp-language-models",
