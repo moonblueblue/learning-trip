@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="5.5 의 '배' 문제는, 미리 학습한 트랜스포머가 문장 전체를 본 뒤 내놓는 낱말 벡터를 쓰면 풀릴까요?">
+<title>문장마다 바뀌는 낱말 벡터</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8d65d01835bda6bc"></script>
+<script defer blocking="render" src="./contextual-embeddings.en.js?v=029b4e7909c44a01"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 큰 모델을 미리 학습하기</p>
+    <h1>문장마다 바뀌는 낱말 벡터</h1>
+    <p>5.5 의 '배' 문제는, 미리 학습한 트랜스포머가 문장 전체를 본 뒤 내놓는 낱말 벡터를 쓰면 풀릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">문장마다 다른 배의 벡터</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">문장마다 다른 배의 벡터</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/contextual-embeddings.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 코사인 유사도 0.31과 0.82는 사양의 이야기 속 값이다. 실제 벡터는 수백 칸이고, 두 수로 줄인 벡터는 그 두 값이 나오도록 지은 예이다. 우리말 배는 belly, boat, pear 를 뜻한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "5.5 의 '배' 문제는, 미리 학습한 트랜스포머가 문장 전체를 본 뒤 내놓는 낱말 벡터를 쓰면 풀릴까요?",
+ "terms": [
+  {
+   "term": "문맥 임베딩",
+   "meaning": "같은 낱말이라도 놓인 문장의 앞뒤 말에 따라 값이 달라지는, 사전 학습한 언어 모델의 층에서 꺼낸 낱말 벡터",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 벡터 보기",
+   "role": "문제",
+   "title": "뜻이 달라도 벡터는 하나였습니다",
+   "body": "우리말 배는 아픈 배일 수도, 타는 배일 수도 있습니다. 정적 임베딩은 어느 문장의 배에나 똑같은 벡터를 주어 뜻을 가르지 못했습니다. 문장 전체를 보는 트랜스포머에서 벡터를 꺼내면 풀릴까요?",
+   "takeaway": "정적 임베딩의 이름표에서 문장마다 달라지는지 읽어 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "세 문장"
+    ],
+    [
+     "견줄 것",
+     "정적 1.00"
+    ],
+    [
+     "알아낸 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "배가 든 문장",
+      "tabTone": "paper",
+      "rows": [
+       "배가 아프다",
+       "배를 탔다",
+       "배가 고프다"
+      ],
+      "w": 98
+     },
+     "m": {
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "가림 언어 모델",
+      "sub": "문장 전체를 봄"
+     },
+     "v": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "값 ?",
+       "값 ?"
+      ],
+      "name": "마지막 층이 낸 배의 벡터",
+      "nameSide": "below",
+      "tone": "paper"
+     },
+     "t": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.60",
+       "0.80"
+      ],
+      "name": "정적 임베딩",
+      "sub": "세 문장 모두 같음",
+      "nameSide": "below",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "배의 화살표",
+      "nameSide": "right",
+      "w": 264,
+      "h": 168,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "첫 수",
+        "min": -1.3,
+        "max": 1.3,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": true
+       },
+       "y": {
+        "name": "둘째 수",
+        "min": 0,
+        "max": 1.2,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": []
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "배",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "waiting": true
+     },
+     "mv": {
+      "from": "m",
+      "to": "v",
+      "waiting": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "배가 든 세 문장에서 정적 임베딩 0.60, 0.80으로 선이 가고 세 문장 모두 같음이라고 적혀 있다. 가림 언어 모델과 벡터, 화면으로 가는 길은 아직 점선이고 벡터는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 문장 넣기",
+   "role": "해 보기",
+   "title": "마지막 층에서 배의 벡터를 꺼냅니다",
+   "body": "배가 아프다를 가림 언어 모델에 넣습니다. 모델은 뒤의 아프다까지 함께 본 뒤 마지막 층에서 낱말마다 벡터를 내놓습니다. 그 가운데 배의 벡터를 두 수로 줄여 화살표로 그렸습니다.",
+   "takeaway": "판의 두 수가 화살표 끝의 자리와 맞는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "배가 아프다"
+    ],
+    [
+     "견줄 것",
+     "정적 1.00"
+    ],
+    [
+     "알아낸 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "배가 든 문장",
+      "tabTone": "paper",
+      "rows": [
+       "배가 아프다",
+       "배를 탔다",
+       "배가 고프다"
+      ],
+      "w": 98,
+      "rowTone": {
+       "0": "amber"
+      }
+     },
+     "m": {
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "가림 언어 모델",
+      "sub": "문장 전체를 봄"
+     },
+     "v": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.03",
+       "1.00"
+      ],
+      "name": "마지막 층이 낸 배의 벡터",
+      "nameSide": "below",
+      "tone": "paper",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.60",
+       "0.80"
+      ],
+      "name": "정적 임베딩",
+      "sub": "세 문장 모두 같음",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "배의 화살표",
+      "nameSide": "right",
+      "w": 264,
+      "h": 168,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "첫 수",
+        "min": -1.3,
+        "max": 1.3,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": true
+       },
+       "y": {
+        "name": "둘째 수",
+        "min": 0,
+        "max": 1.2,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "아프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.03,
+           1.0
+          ]
+         ],
+         "arrow": true,
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "배가 아프다",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mv": {
+      "from": "m",
+      "to": "v",
+      "carry": {
+       "value": "0.03, 1.00",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "화살표",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "배가 아프다가 가림 언어 모델의 앞 층들과 마지막 층을 지나 배의 벡터 0.03, 1.00이 판에 차고, 화면에 위로 선 화살표가 그려진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 뜻 넣기",
+   "role": "해 보기",
+   "title": "탄 배는 다른 쪽을 가리킵니다",
+   "body": "이번에는 배를 탔다를 넣습니다. 모델이 뒤의 탔다를 보고 배에 전혀 다른 벡터를 주었습니다. 두 벡터의 코사인 유사도는 0.31로, 정적 임베딩의 1.00보다 훨씬 낮습니다.",
+   "takeaway": "두 화살표 사이가 얼마나 벌어졌는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "배를 탔다"
+    ],
+    [
+     "견줄 것",
+     "정적 1.00"
+    ],
+    [
+     "알아낸 것",
+     "0.31"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "배가 든 문장",
+      "tabTone": "paper",
+      "rows": [
+       "배가 아프다",
+       "배를 탔다",
+       "배가 고프다"
+      ],
+      "w": 98,
+      "rowTone": {
+       "1": "amber"
+      }
+     },
+     "m": {
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "가림 언어 모델",
+      "sub": "문장 전체를 봄"
+     },
+     "v": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.96",
+       "0.28"
+      ],
+      "name": "마지막 층이 낸 배의 벡터",
+      "nameSide": "below",
+      "tone": "paper",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.60",
+       "0.80"
+      ],
+      "name": "정적 임베딩",
+      "sub": "세 문장 모두 같음",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "배의 화살표",
+      "nameSide": "right",
+      "w": 264,
+      "h": 168,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "첫 수",
+        "min": -1.3,
+        "max": 1.3,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": true
+       },
+       "y": {
+        "name": "둘째 수",
+        "min": 0,
+        "max": 1.2,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "아프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.03,
+           1.0
+          ]
+         ],
+         "arrow": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "name": "탔다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.96,
+           0.28
+          ]
+         ],
+         "arrow": true,
+         "tone": "sky",
+         "dash": "8 5",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "배를 탔다",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mv": {
+      "from": "m",
+      "to": "v",
+      "carry": {
+       "value": "0.96, 0.28",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "화살표",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": "아프다와 탔다: 코사인 유사도 0.31"
+   },
+   "description": "배를 탔다가 모델을 지나 둘째 벡터 0.96, 0.28이 차고, 화면의 둘째 화살표는 오른쪽을 가리켜 첫 화살표와 크게 벌어진다. 메모의 코사인 유사도는 0.31이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 뜻 넣기",
+   "role": "해 보기",
+   "title": "고픈 배는 아픈 배에 가깝습니다",
+   "body": "셋째 문장 배가 고프다의 배는 아픈 배와 같은 몸의 배입니다. 모델이 준 벡터도 아프다 쪽에 가까워 코사인 유사도가 0.82입니다. 뜻이 같으면 가깝고 다르면 멀어진 것입니다.",
+   "takeaway": "새 화살표가 앞의 두 화살표 가운데 어느 쪽에 가까운지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "배가 고프다"
+    ],
+    [
+     "견줄 것",
+     "정적 1.00"
+    ],
+    [
+     "알아낸 것",
+     "0.31, 0.82"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "배가 든 문장",
+      "tabTone": "paper",
+      "rows": [
+       "배가 아프다",
+       "배를 탔다",
+       "배가 고프다"
+      ],
+      "w": 98,
+      "rowTone": {
+       "2": "amber"
+      }
+     },
+     "m": {
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "가림 언어 모델",
+      "sub": "문장 전체를 봄"
+     },
+     "v": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "−0.54",
+       "0.84"
+      ],
+      "name": "마지막 층이 낸 배의 벡터",
+      "nameSide": "below",
+      "tone": "paper",
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "t": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.60",
+       "0.80"
+      ],
+      "name": "정적 임베딩",
+      "sub": "세 문장 모두 같음",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "배의 화살표",
+      "nameSide": "right",
+      "w": 264,
+      "h": 168,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "첫 수",
+        "min": -1.3,
+        "max": 1.3,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": true
+       },
+       "y": {
+        "name": "둘째 수",
+        "min": 0,
+        "max": 1.2,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "아프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.03,
+           1.0
+          ]
+         ],
+         "arrow": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "name": "탔다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.96,
+           0.28
+          ]
+         ],
+         "arrow": true,
+         "tone": "sky",
+         "dash": "8 5"
+        },
+        {
+         "kind": "line",
+         "name": "고프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.54,
+           0.84
+          ]
+         ],
+         "arrow": true,
+         "tone": "green",
+         "dash": "2 5",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "배가 고프다",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mv": {
+      "from": "m",
+      "to": "v",
+      "carry": {
+       "value": "−0.54, 0.84",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "화살표",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": "아프다와 고프다: 코사인 유사도 0.82"
+   },
+   "description": "배가 고프다가 모델을 지나 셋째 벡터 −0.54, 0.84가 차고, 화면의 셋째 화살표가 아프다 화살표 가까이에 선다. 메모의 코사인 유사도는 0.82다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "문장에 따라 벡터가 바뀝니다",
+   "body": "이렇게 같은 낱말도 놓인 문장에 따라 값이 바뀌는 낱말 벡터가 문맥 임베딩입니다. 정적 임베딩은 세 문장에서 모두 같았지만 문맥 임베딩은 세 화살표가 저마다 다릅니다. 그래서 뜻의 목록을 따로 두지 않아도 배의 뜻이 갈립니다.",
+   "takeaway": "두 판의 이름표 둘째 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "세 문장"
+    ],
+    [
+     "견줄 것",
+     "정적 1.00"
+    ],
+    [
+     "알아낸 것",
+     "0.31, 0.82"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "배가 든 문장",
+      "tabTone": "paper",
+      "rows": [
+       "배가 아프다",
+       "배를 탔다",
+       "배가 고프다"
+      ],
+      "w": 98,
+      "rowTone": {
+       "2": "amber"
+      }
+     },
+     "m": {
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "가림 언어 모델",
+      "sub": "문장 전체를 봄"
+     },
+     "v": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "−0.54",
+       "0.84"
+      ],
+      "name": "문맥 임베딩",
+      "nameSide": "below",
+      "tone": "teal",
+      "sub": "문장마다 바뀜"
+     },
+     "t": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.60",
+       "0.80"
+      ],
+      "name": "정적 임베딩",
+      "sub": "세 문장 모두 같음",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "배의 화살표",
+      "nameSide": "right",
+      "w": 264,
+      "h": 168,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "첫 수",
+        "min": -1.3,
+        "max": 1.3,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": true
+       },
+       "y": {
+        "name": "둘째 수",
+        "min": 0,
+        "max": 1.2,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "아프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.03,
+           1.0
+          ]
+         ],
+         "arrow": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "name": "탔다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.96,
+           0.28
+          ]
+         ],
+         "arrow": true,
+         "tone": "sky",
+         "dash": "8 5"
+        },
+        {
+         "kind": "line",
+         "name": "고프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.54,
+           0.84
+          ]
+         ],
+         "arrow": true,
+         "tone": "green",
+         "dash": "2 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     },
+     "mv": {
+      "from": "m",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "문맥 임베딩 판에는 문장마다 바뀜, 정적 임베딩 판에는 세 문장 모두 같음이라고 적혀 있다. 화면의 세 화살표 가운데 아프다와 고프다가 가깝고 탔다는 떨어져 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나를 나눠 쓰기",
+   "role": "사례",
+   "title": "모델 하나 위에서 조금씩 고칩니다",
+   "body": "문맥 임베딩은 어디에 쓸까요? 뜻 고르기, 이름 찾기, 감성 분석은 모두 낱말의 뜻을 알아야 합니다. 문맥 임베딩을 내는 사전 학습한 모델 하나를 과제마다 조금씩 미세 조정하면, 정답을 단 글이 적어도 됩니다. 딥러닝에서 본 전이 학습과 기반 모델을 말에 쓴 것입니다.",
+   "takeaway": "세 과제로 가는 선이 어디에서 갈라지는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "과제 셋"
+    ],
+    [
+     "견줄 것",
+     "모델 하나"
+    ],
+    [
+     "알아낸 것",
+     "정답 조금"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "정답을 단 글",
+      "tabTone": "paper",
+      "rows": [
+       "과제마다 조금 모음"
+      ],
+      "w": 164,
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "s": {
+      "at": "o1",
+      "type": "device",
+      "size": "small",
+      "icon": "list-checks",
+      "name": "뜻 고르기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "미세 조정",
+      "reveal": "tag"
+     },
+     "v": {
+      "at": "o2",
+      "type": "device",
+      "size": "small",
+      "icon": "search",
+      "name": "이름 찾기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "미세 조정",
+      "reveal": "tag"
+     },
+     "t": {
+      "at": "o3",
+      "type": "device",
+      "size": "small",
+      "icon": "message-square",
+      "name": "감성 분석",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "미세 조정",
+      "reveal": "tag"
+     },
+     "m": {
+      "at": "m6",
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "문맥 임베딩 모델",
+      "sub": "사전 학습함"
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "정답 단 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ls": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "문맥 임베딩",
+       "tone": "green"
+      },
+      "phase": 1,
+      "bend": "x"
+     },
+     "lv": {
+      "from": "m",
+      "to": "v",
+      "carry": {
+       "value": "문맥 임베딩",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "lt": {
+      "from": "m",
+      "to": "t",
+      "carry": {
+       "value": "문맥 임베딩",
+       "tone": "green"
+      },
+      "phase": 1,
+      "bend": "x"
+     }
+    },
+    "memo": "기반 모델 하나로 전이 학습"
+   },
+   "description": "정답을 단 글이 문맥 임베딩을 내는 사전 학습한 모델 하나로 가고, 거기서 뜻 고르기, 이름 찾기, 감성 분석으로 선이 갈라진다. 세 과제 위에는 미세 조정이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모델이 없다면",
+   "role": "사례",
+   "title": "없으면 과제마다 처음부터 배웁니다",
+   "body": "가운데 모델을 빼 보겠습니다. 그러면 과제마다 모델을 처음부터 학습해야 합니다. 문맥 임베딩을 내는 법까지 저마다 새로 배워야 하니 정답을 단 글이 과제마다 많이 듭니다.",
+   "takeaway": "점선만 남은 가운데 자리와 종이의 빨간 줄을 앞 그림과 견주어 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "과제 셋"
+    ],
+    [
+     "견줄 것",
+     "모델 없음"
+    ],
+    [
+     "알아낸 것",
+     "정답 많이"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "정답을 단 글",
+      "tabTone": "paper",
+      "rows": [
+       "과제마다 많이 모음"
+      ],
+      "w": 164,
+      "rowTone": {
+       "0": "red"
+      }
+     },
+     "s": {
+      "at": "o1",
+      "type": "device",
+      "size": "small",
+      "icon": "list-checks",
+      "name": "뜻 고르기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "처음부터 학습",
+      "reveal": "tag"
+     },
+     "v": {
+      "at": "o2",
+      "type": "device",
+      "size": "small",
+      "icon": "search",
+      "name": "이름 찾기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "처음부터 학습",
+      "reveal": "tag"
+     },
+     "t": {
+      "at": "o3",
+      "type": "device",
+      "size": "small",
+      "icon": "message-square",
+      "name": "감성 분석",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "처음부터 학습",
+      "reveal": "tag"
+     },
+     "m": {
+      "at": "m6",
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "문맥 임베딩 모델",
+      "sub": "빠짐",
+      "gone": true
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "정답 단 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ls": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "정답 단 글",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "bend": "x"
+     },
+     "lv": {
+      "from": "m",
+      "to": "v",
+      "carry": {
+       "value": "정답 단 글",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "lt": {
+      "from": "m",
+      "to": "t",
+      "carry": {
+       "value": "정답 단 글",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "bend": "x"
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 문맥 임베딩 모델이 빠져 점선 테두리만 남고, 정답을 단 글이 그 빈자리를 그대로 지나 세 과제로 간다. 세 과제 위에는 모두 처음부터 학습이라고 적혀 있고, 종이에는 과제마다 많이 모음이 빨갛게 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "문장을 보고 나온 벡터라 뜻이 갈립니다",
+   "body": "문장 전체를 본 모델의 마지막 층에서 꺼내면 같은 배도 문장마다 다른 벡터가 됩니다. 뜻이 다르면 0.31로 멀고, 같으면 0.82로 가깝습니다. 이 문맥 임베딩을 내는 모델 하나를 여러 과제가 나눠 씁니다.",
+   "takeaway": "화면에서 가까운 두 화살표의 문장을 다시 읽어 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "세 문장"
+    ],
+    [
+     "견줄 것",
+     "정적 1.00"
+    ],
+    [
+     "알아낸 것",
+     "0.31, 0.82"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "배가 든 문장",
+      "tabTone": "paper",
+      "rows": [
+       "배가 아프다",
+       "배를 탔다",
+       "배가 고프다"
+      ],
+      "w": 98,
+      "rowTone": {
+       "2": "amber"
+      }
+     },
+     "m": {
+      "type": "slots-stack",
+      "cells": [
+       "앞 층들",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "가림 언어 모델",
+      "sub": "문장 전체를 봄"
+     },
+     "v": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "−0.54",
+       "0.84"
+      ],
+      "name": "문맥 임베딩",
+      "nameSide": "below",
+      "tone": "teal",
+      "sub": "문장마다 바뀜"
+     },
+     "t": {
+      "type": "slots-row",
+      "cellW": 4.3,
+      "cellSnug": true,
+      "cellSize": 14.4,
+      "cells": [
+       "0.60",
+       "0.80"
+      ],
+      "name": "정적 임베딩",
+      "sub": "세 문장 모두 같음",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "배의 화살표",
+      "nameSide": "right",
+      "w": 264,
+      "h": 168,
+      "plot": {
+       "legend": "near",
+       "equal": true,
+       "x": {
+        "name": "첫 수",
+        "min": -1.3,
+        "max": 1.3,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": true
+       },
+       "y": {
+        "name": "둘째 수",
+        "min": 0,
+        "max": 1.2,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "아프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.03,
+           1.0
+          ]
+         ],
+         "arrow": true,
+         "tone": "amber"
+        },
+        {
+         "kind": "line",
+         "name": "탔다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.96,
+           0.28
+          ]
+         ],
+         "arrow": true,
+         "tone": "sky",
+         "dash": "8 5"
+        },
+        {
+         "kind": "line",
+         "name": "고프다",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           -0.54,
+           0.84
+          ]
+         ],
+         "arrow": true,
+         "tone": "green",
+         "dash": "2 5"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "reference": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     },
+     "mv": {
+      "from": "m",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": "다른 뜻 0.31, 같은 뜻 0.82"
+   },
+   "description": "세 문장이 가림 언어 모델을 지나 문장마다 바뀌는 문맥 임베딩이 되고, 화면에서 아프다와 고프다의 화살표는 가깝고 탔다의 화살표는 멀다. 정적 임베딩은 세 문장에서 모두 같다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "sheet", "slots-row", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -14.7], "m": [0, 0], "m6": [0, 3.9], "v": [14.7, 0], "s": [14.7, 14.9], "t": [11.7, -14.7], "o1": [-13.5, 18.1], "o2": [0, 17.8], "o3": [12.6, 17.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.9});
+</script>
+</body>
+</html>

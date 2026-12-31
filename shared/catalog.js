@@ -9283,18 +9283,22 @@ const courseCatalog = {
             },
             {
               "id": "35",
-              "ref": "nlp-language-models/pretraining-data-filtering"
+              "ref": "nlp-language-models/contextual-embeddings"
             },
             {
               "id": "36",
-              "ref": "nlp-language-models/scaling-laws"
+              "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
               "id": "37",
-              "ref": "nlp-language-models/training-token-compute-budget"
+              "ref": "nlp-language-models/scaling-laws"
             },
             {
               "id": "38",
+              "ref": "nlp-language-models/training-token-compute-budget"
+            },
+            {
+              "id": "39",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9307,15 +9311,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/autoregressive-decoding-eos"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/temperature-distribution"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/top-k-nucleus-sampling"
             }
           ]
@@ -9328,35 +9332,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/reward-model-score-limits"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/dpo-preference-log-ratio"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/value-alignment"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/in-context-learning"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/lora-low-rank-update"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9369,15 +9373,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9390,15 +9394,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9411,27 +9415,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34546,6 +34550,25 @@ const courseCatalog = {
           "page": "nlp-language-models/speaker-sound-recognition.html"
         },
         {
+          "id": "contextual-embeddings",
+          "title": "문장마다 바뀌는 낱말 벡터",
+          "titleEn": "Word vectors that change with the sentence",
+          "question": "5.5 의 '배' 문제는, 미리 학습한 트랜스포머가 문장 전체를 본 뒤 내놓는 낱말 벡터를 쓰면 풀릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/word-senses",
+            "nlp-language-models/skip-gram",
+            "nlp-language-models/masked-language-model",
+            "nlp-language-models/sentiment-lexicon-logistic",
+            "deep-learning/transformer-block",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/foundation-models",
+            "deep-learning/obtaining-embeddings",
+            "machine-learning/curse-of-dimensionality"
+          ],
+          "page": "nlp-language-models/contextual-embeddings.html"
+        },
+        {
           "id": "dpo-preference-log-ratio",
           "title": "선호 쌍으로 언어 모델 고치기",
           "titleEn": "Fixing a language model with preference pairs",
@@ -38894,6 +38917,7 @@ const courseCatalog = {
     "nlp-language-models/causal-language-model": "nlp-language-models",
     "nlp-language-models/context-window": "nlp-language-models",
     "nlp-language-models/masked-language-model": "nlp-language-models",
+    "nlp-language-models/contextual-embeddings": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/training-token-compute-budget": "nlp-language-models",
