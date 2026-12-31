@@ -9464,6 +9464,10 @@ const courseCatalog = {
             },
             {
               "id": "69",
+              "ref": "nlp-language-models/vision-language-models"
+            },
+            {
+              "id": "70",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -10107,6 +10111,19 @@ const courseCatalog = {
       "titleEn": "LLM apps & AI agents",
       "chapters": [
         {
+          "id": "01",
+          "title": "LLM 응용",
+          "titleEn": "LLM apps",
+          "color": "#009184",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "1",
+              "ref": "llm-agents/what-llm-apps-do"
+            }
+          ]
+        },
+        {
           "id": "03",
           "title": "정보 검색",
           "titleEn": "Retrieval",
@@ -10114,15 +10131,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "1",
+              "id": "2",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "2",
+              "id": "3",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "3",
+              "id": "4",
               "ref": "llm-agents/dense-retrieval"
             }
           ]
@@ -34829,6 +34846,22 @@ const courseCatalog = {
             "ai-intro/learning-kinds"
           ],
           "page": "nlp-language-models/reasoning-models.html"
+        },
+        {
+          "id": "vision-language-models",
+          "title": "비전 언어 모델",
+          "titleEn": "Vision-language model",
+          "question": "영수증 사진을 올리고 '합계가 얼마야?'라고 물으면, 글만 다루던 언어 모델이 어떻게 사진을 보고 답할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/causal-language-model",
+            "nlp-language-models/hallucination",
+            "computer-vision/visual-patch-tokens",
+            "computer-vision/image-captioning",
+            "computer-vision/image-text-shared-space",
+            "ai-intro/human-oversight"
+          ],
+          "page": "nlp-language-models/vision-language-models.html"
         }
       ]
     },
@@ -36654,6 +36687,21 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "llm-agents/bm25.html"
+        },
+        {
+          "id": "what-llm-apps-do",
+          "title": "혼자서는 글만 쓰는 모델에 이어 붙인 것들",
+          "titleEn": "What gets linked to a model that only writes",
+          "question": "휴대폰의 대화형 AI 에게 '이 메일 세 줄로 줄여 줘', '오늘 서울 날씨 어때?', '우리 회사 규정으로 내 연차가 며칠 남았어?', '내일 오후 3시에 회의실 잡아 줘'를 차례로 부탁하면, 언어 모델 혼자서 제대로 해낼 수 있는 것은 어느 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/computer-tasks",
+            "nlp-language-models/language-model",
+            "nlp-language-models/scaling-laws",
+            "nlp-language-models/hallucination",
+            "ai-intro/generative-ai"
+          ],
+          "page": "llm-agents/what-llm-apps-do.html"
         },
         {
           "id": "dense-retrieval",
@@ -39332,6 +39380,7 @@ const courseCatalog = {
     "nlp-language-models/text-to-speech": "nlp-language-models",
     "nlp-language-models/speaker-sound-recognition": "nlp-language-models",
     "nlp-language-models/multilingual-gaps": "nlp-language-models",
+    "nlp-language-models/vision-language-models": "nlp-language-models",
     "nlp-language-models/memorization-privacy": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
@@ -39449,6 +39498,7 @@ const courseCatalog = {
     "robotics/form-force-closure": "robotics",
     "robotics/reactive-subsumption": "robotics",
     "robotics/robot-software-ros": "robotics",
+    "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
