@@ -9238,6 +9238,10 @@ const courseCatalog = {
             },
             {
               "id": "30",
+              "ref": "nlp-language-models/beam-length-normalization"
+            },
+            {
+              "id": "31",
               "ref": "nlp-language-models/translation-metrics"
             }
           ]
@@ -9250,27 +9254,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "nlp-language-models/causal-language-model"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/context-window"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/scaling-laws"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/training-token-compute-budget"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9283,15 +9287,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/lora-low-rank-update"
             }
           ]
@@ -9304,11 +9308,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/benchmark-contamination"
             }
           ]
@@ -9321,15 +9325,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9342,19 +9346,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34013,6 +34017,20 @@ const courseCatalog = {
           "page": "nlp-language-models/translation-attention.html"
         },
         {
+          "id": "beam-length-normalization",
+          "title": "길이 정규화",
+          "titleEn": "Length normalization",
+          "question": "빔 탐색으로 고른 번역이 'I ate.'처럼 짧게 끝나 버린다면, 확률을 곱해 고르는 방식의 어디가 짧은 답을 편들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/translation-attention",
+            "ai-search-reasoning/weighted-beam",
+            "deep-learning/encoder-decoder",
+            "deep-learning/sequence-models"
+          ],
+          "page": "nlp-language-models/beam-length-normalization.html"
+        },
+        {
           "id": "context-window",
           "title": "한 번에 볼 수 있는 글의 길이",
           "titleEn": "How much text fits at once",
@@ -36293,7 +36311,8 @@ const courseCatalog = {
             "ai-systems/weight-memory",
             "deep-learning/chain-rule-backprop",
             "deep-learning/adam",
-            "deep-learning/pretrained-vision-transfer"
+            "deep-learning/pretrained-vision-transfer",
+            "nlp-language-models/lora-low-rank-update"
           ],
           "page": "ai-systems/finetune-memory.html"
         },
@@ -38085,6 +38104,7 @@ const courseCatalog = {
     "nlp-language-models/rnn-text-classification": "nlp-language-models",
     "nlp-language-models/translation-divergence": "nlp-language-models",
     "nlp-language-models/translation-attention": "nlp-language-models",
+    "nlp-language-models/beam-length-normalization": "nlp-language-models",
     "nlp-language-models/translation-metrics": "nlp-language-models",
     "nlp-language-models/causal-language-model": "nlp-language-models",
     "nlp-language-models/context-window": "nlp-language-models",
