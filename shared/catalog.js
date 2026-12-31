@@ -10154,6 +10154,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "더 작고 빠르게",
+          "titleEn": "Compression",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "25",
+              "ref": "ai-systems/kernel-fusion"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "모델 배포",
           "titleEn": "Deployment",
@@ -10161,7 +10174,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10174,27 +10187,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10207,7 +10220,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36484,6 +36497,24 @@ const courseCatalog = {
           "page": "ai-systems/request-lifecycle.html"
         },
         {
+          "id": "kernel-fusion",
+          "title": "커널 융합",
+          "titleEn": "Kernel fusion",
+          "question": "어텐션을 셈할 때 큰 중간 행렬을 장치 메모리에 썼다가 다시 읽는 대신, 스트리밍 다중 프로세서 안의 작은 메모리에서 조각조각 끝내면 무엇이 빨라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/memory-or-compute-bound",
+            "ai-systems/gpu-kernel-transfer",
+            "ai-systems/gpu-for-ai",
+            "deep-learning/self-attention",
+            "deep-learning/attention",
+            "machine-learning/multiclass-softmax",
+            "computer-architecture/memory",
+            "ai-systems/request-lifecycle"
+          ],
+          "page": "ai-systems/kernel-fusion.html"
+        },
+        {
           "id": "prefill-decode",
           "title": "입력 처리와 생성",
           "titleEn": "Prefill and decode",
@@ -38447,6 +38478,7 @@ const courseCatalog = {
     "ai-systems/prefill-decode": "ai-systems",
     "ai-systems/kv-cache": "ai-systems",
     "ai-systems/kv-cache-size": "ai-systems",
+    "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
