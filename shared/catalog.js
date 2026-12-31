@@ -9180,6 +9180,10 @@ const courseCatalog = {
             {
               "id": "32",
               "ref": "nlp-language-models/constituency-cky"
+            },
+            {
+              "id": "33",
+              "ref": "nlp-language-models/dependency-parsing"
             }
           ]
         },
@@ -9191,11 +9195,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33404,6 +33408,21 @@ const courseCatalog = {
             "deep-learning/encoder-decoder"
           ],
           "page": "nlp-language-models/translation-divergence.html"
+        },
+        {
+          "id": "dependency-parsing",
+          "title": "의존 구문 분석",
+          "titleEn": "Dependency parsing",
+          "question": "한국어는 '철수가 어제 산 책을 읽었다'를 '어제 산 책을 철수가 읽었다'로 낱말 차례를 바꿔도 같은 뜻인데, 문장의 짜임을 묶음 대신 낱말 사이의 화살표로 그리면 무엇이 편해질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/constituency-cky",
+            "nlp-language-models/translation-divergence",
+            "programming/stack",
+            "machine-learning/multiclass-softmax",
+            "algorithms/mst"
+          ],
+          "page": "nlp-language-models/dependency-parsing.html"
         }
       ]
     },
@@ -37117,6 +37136,7 @@ const courseCatalog = {
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
+    "nlp-language-models/dependency-parsing": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
