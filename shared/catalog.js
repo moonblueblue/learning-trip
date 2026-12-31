@@ -10472,6 +10472,10 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "llm-agents/run-records"
+            },
+            {
+              "id": "43",
+              "ref": "llm-agents/agent-error-analysis"
             }
           ]
         },
@@ -10483,15 +10487,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/memory-kinds"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/memory-retrieval-writing"
             }
           ]
@@ -10504,23 +10508,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "48",
-              "ref": "llm-agents/improper-output-handling"
-            },
-            {
               "id": "49",
-              "ref": "llm-agents/misinformation-automation-bias"
+              "ref": "llm-agents/excessive-agency"
             },
             {
               "id": "50",
+              "ref": "llm-agents/improper-output-handling"
+            },
+            {
+              "id": "51",
+              "ref": "llm-agents/misinformation-automation-bias"
+            },
+            {
+              "id": "52",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38421,6 +38429,46 @@ const courseCatalog = {
             "os/shell"
           ],
           "page": "llm-agents/improper-output-handling.html"
+        },
+        {
+          "id": "agent-error-analysis",
+          "title": "실패를 갈래별로 세어 고치기",
+          "titleEn": "Counting failures by kind to fix them",
+          "question": "에이전트 실행 기록 100건 가운데 실패 23건을 열어 보니 '없는 도구 이름을 부름', '인자를 잘못 넣음', '같은 호출을 되풀이', '시킨 일과 다른 일을 함', '다 됐다고 했지만 안 됨'이 섞여 있다면, 무엇부터 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/run-records",
+            "llm-agents/stopping-conditions",
+            "llm-agents/compounding-errors",
+            "llm-agents/tool-design-aci",
+            "llm-agents/tool-results-loop",
+            "llm-agents/plan-then-act",
+            "llm-agents/tool-definition-call",
+            "software-engineering/exploratory-defects",
+            "software-engineering/debugging",
+            "programming/exceptions",
+            "programming/loop-termination"
+          ],
+          "page": "llm-agents/agent-error-analysis.html"
+        },
+        {
+          "id": "excessive-agency",
+          "title": "과도한 행위 권한",
+          "titleEn": "Excessive agency",
+          "question": "12.2 의 메일 비서에게 '메일 읽기'만 필요했는데 '보내기·지우기'까지 되는 도구 묶음과 메일함 전체 권한을 주었다면, 공격이 통했을 때 피해를 무엇으로 줄일 수 있었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/indirect-prompt-injection",
+            "llm-agents/tool-definition-call",
+            "llm-agents/permission-aware-retrieval",
+            "os/least-privilege",
+            "security/privilege-separation",
+            "security/auth",
+            "security/oauth",
+            "parallel-distributed/ratelimit",
+            "ai-intro/autonomy-adaptivity"
+          ],
+          "page": "llm-agents/excessive-agency.html"
         }
       ]
     },
@@ -41503,11 +41551,13 @@ const courseCatalog = {
     "llm-agents/plan-then-act": "llm-agents",
     "llm-agents/subagents": "llm-agents",
     "llm-agents/run-records": "llm-agents",
+    "llm-agents/agent-error-analysis": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/memory-retrieval-writing": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
+    "llm-agents/excessive-agency": "llm-agents",
     "llm-agents/improper-output-handling": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
