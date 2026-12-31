@@ -10198,6 +10198,10 @@ const courseCatalog = {
             },
             {
               "id": "5",
+              "ref": "llm-agents/clear-instructions-examples"
+            },
+            {
+              "id": "6",
               "ref": "llm-agents/context-window-budget"
             }
           ]
@@ -10210,27 +10214,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -37043,6 +37047,20 @@ const courseCatalog = {
           "page": "llm-agents/hybrid-rrf.html"
         },
         {
+          "id": "clear-instructions-examples",
+          "title": "지시와 예시",
+          "titleEn": "Clear instructions and examples",
+          "question": "'이 리뷰들 요약해 줘'라고 넣었더니 긴 문단이 나왔다면, 무엇을 더 적어야 빵집 사장님이 아침에 30초 안에 읽을 세 줄을 받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/system-user-prompts",
+            "nlp-language-models/in-context-learning",
+            "nlp-language-models/chain-of-thought",
+            "programming/specification"
+          ],
+          "page": "llm-agents/clear-instructions-examples.html"
+        },
+        {
           "id": "context-window-budget",
           "title": "문맥 창 예산",
           "titleEn": "Token budget",
@@ -39914,6 +39932,7 @@ const courseCatalog = {
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
+    "llm-agents/clear-instructions-examples": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
