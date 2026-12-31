@@ -8936,6 +8936,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "영상 분할과 사진–글 모델",
+          "titleEn": "Segment & vision–language",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "44",
+              "ref": "computer-vision/semantic-instance-panoptic"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "움직임과 동영상",
           "titleEn": "Video",
@@ -8943,23 +8956,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8972,27 +8985,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9005,23 +9018,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/demographic-error-rates"
             }
           ]
@@ -9978,6 +9991,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "04",
+          "title": "언어 모델 서빙과 측정",
+          "titleEn": "Inference",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "ai-systems/request-lifecycle"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "모델 배포",
           "titleEn": "Deployment",
@@ -9985,7 +10011,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9998,27 +10024,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10031,7 +10057,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -33096,6 +33122,20 @@ const courseCatalog = {
             "deep-learning/transformer-block"
           ],
           "page": "computer-vision/two-stage-one-stage.html"
+        },
+        {
+          "id": "semantic-instance-panoptic",
+          "title": "의미·인스턴스 분할",
+          "titleEn": "Semantic and instance segmentation",
+          "question": "횡단보도 사진에서 '칸마다 도로·사람·차·하늘 가운데 무엇인가', '사람 세 명을 각각 다른 색으로 칠하라', '둘 다 하라'는 세 요청은 답이 어떻게 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/thresholding-otsu",
+            "computer-vision/bounding-box",
+            "computer-vision/two-stage-one-stage",
+            "computer-vision/vision-tasks"
+          ],
+          "page": "computer-vision/semantic-instance-panoptic.html"
         }
       ]
     },
@@ -35773,6 +35813,22 @@ const courseCatalog = {
             "deep-learning/pretrained-vision-transfer"
           ],
           "page": "ai-systems/finetune-memory.html"
+        },
+        {
+          "id": "request-lifecycle",
+          "title": "모델 서버",
+          "titleEn": "Model server",
+          "question": "상담 도우미 앱에서 '환불 기한이 며칠이에요?'를 보내면, 답의 첫 글자가 화면에 뜨기까지 서버 안에서 어떤 일이 차례로 일어날까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/model-to-service",
+            "ai-systems/first-and-last",
+            "computing-basics/web-http",
+            "programming/api",
+            "nlp-language-models/corpus-vocabulary",
+            "ai-systems/gpu-for-ai"
+          ],
+          "page": "ai-systems/request-lifecycle.html"
         }
       ]
     },
@@ -37475,6 +37531,7 @@ const courseCatalog = {
     "computer-vision/nonmaximum-suppression": "computer-vision",
     "computer-vision/two-stage-one-stage": "computer-vision",
     "computer-vision/feature-pyramid": "computer-vision",
+    "computer-vision/semantic-instance-panoptic": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
@@ -37657,6 +37714,7 @@ const courseCatalog = {
     "ai-systems/training-memory-ledger": "ai-systems",
     "ai-systems/activation-recompute": "ai-systems",
     "ai-systems/finetune-memory": "ai-systems",
+    "ai-systems/request-lifecycle": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",

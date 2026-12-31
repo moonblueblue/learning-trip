@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="횡단보도 사진에서 '칸마다 도로·사람·차·하늘 가운데 무엇인가', '사람 세 명을 각각 다른 색으로 칠하라', '둘 다 하라'는 세 요청은 답이 어떻게 다를까요?">
+<title>의미·인스턴스 분할</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ae6bfd742e82dd32"></script>
+<script defer blocking="render" src="./semantic-instance-panoptic.en.js?v=24326e673ce5d9ba"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 칸마다 갈래 붙이기: 학습하는 영상 분할</p>
+    <h1>의미·인스턴스 분할</h1>
+    <p>횡단보도 사진에서 '칸마다 도로·사람·차·하늘 가운데 무엇인가', '사람 세 명을 각각 다른 색으로 칠하라', '둘 다 하라'는 세 요청은 답이 어떻게 다를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">횡단보도 위 세 사람</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">횡단보도 위 세 사람</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/semantic-instance-panoptic.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 도로와 사람의 색을 비교하세요.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "횡단보도 사진에서 '칸마다 도로·사람·차·하늘 가운데 무엇인가', '사람 세 명을 각각 다른 색으로 칠하라', '둘 다 하라'는 세 요청은 답이 어떻게 다를까요?",
+ "terms": [
+  {
+   "term": "의미 분할",
+   "meaning": "모든 칸에 갈래를 붙이는 일",
+   "step": 2
+  },
+  {
+   "term": "인스턴스 분할",
+   "meaning": "물건마다 차지한 칸을 따로 찾는 일",
+   "step": 4
+  },
+  {
+   "term": "파놉틱 분할",
+   "meaning": "모든 칸을 분류하고 물건도 구별하는 일",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 요청",
+   "role": "문제",
+   "title": "사람 셋은 한 색일까요?",
+   "body": "횡단보도에서 세 사람이 나란히 걷습니다. 위 판의 가운데 한 줄은 왼쪽부터 한 열에 한 사람씩입니다. 차도 보입니다. 사진을 아홉 칸으로 줄여 봅시다. 갈래를 묻거나, 물건을 하나씩 찾거나, 둘 다 묻는다면 어떻게 칠해야 할까요?",
+   "takeaway": "두 물음표 판이 사람 셋을 어떻게 나눌지 예상하세요.",
+   "chips": [
+    [
+     "요청",
+     "세 요청"
+    ],
+    [
+     "출력",
+     "1,280 × 720"
+    ],
+    [
+     "사람 구별",
+     "셋"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "횡단보도 · 사람 셋과 차",
+      "sub": "세 번째는 둘 다?",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 180
+         }
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 160
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 130
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 150
+         }
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "갈래마다 한 색?",
+      "sub": "사람은 같은 색?",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "물건마다 한 색?",
+      "sub": "사람은 다른 색?",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "갈래와 물건을 구분하는 질문은 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈래",
+   "role": "해 보기",
+   "title": "세 사람을 초록으로 칠합니다",
+   "body": "모든 칸에 갈래를 붙이는 일을 의미 분할이라고 합니다. 가운데 세 칸은 모두 사람입니다. 세 사람이 어깨를 붙이면 초록 덩어리 하나가 됩니다. 초록만 보고 사람 수를 셀 수 있을까요?",
+   "takeaway": "하늘과 도로에도 색이 있는지 보세요.",
+   "chips": [
+    [
+     "요청",
+     "갈래"
+    ],
+    [
+     "출력",
+     "모든 칸"
+    ],
+    [
+     "사람 구별",
+     "한 색"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "횡단보도 · 사람 셋과 차",
+      "sub": "세 번째는 둘 다?",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 180
+         }
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 160
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 130
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 150
+         }
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "모든 칸 · 사람 한 색",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": "green"
+        },
+        {
+         "value": "사람",
+         "colour": "green"
+        },
+        {
+         "value": "사람",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "물건마다 한 색?",
+      "sub": "사람은 다른 색?",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "의미 분할에서는 세 사람의 갈래가 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번호",
+   "role": "해 보기",
+   "title": "사진 한 장의 답은 몇 개일까요?",
+   "body": "하늘은 0, 사람은 1, 차는 2, 도로는 3으로 정했습니다. 왼쪽 판에는 1이 세 개입니다. 가로 1,280칸, 세로 720칸인 원래 사진에서는 갈래 번호가 1,280 × 720 = 921,600개 필요합니다.",
+   "takeaway": "1 세 개가 세 사람을 뜻할까요?",
+   "chips": [
+    [
+     "요청",
+     "1,280 × 720"
+    ],
+    [
+     "출력",
+     "921,600개"
+    ],
+    [
+     "사람 구별",
+     "모두 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "횡단보도 · 사람 셋과 차",
+      "sub": "세 번째는 둘 다?",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 180
+         }
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 160
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 130
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 150
+         }
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "물건마다 한 색?",
+      "sub": "사람은 다른 색?",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "?",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "갈래 번호는 사람마다가 아니라 칸마다 하나다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물건",
+   "role": "해 보기",
+   "title": "사람을 한 명씩 나눕니다",
+   "body": "인스턴스 분할은 물건 하나하나가 차지한 칸을 따로 찾습니다. 오른쪽의 초록 1, 주황 2, 분홍 3은 다른 사람입니다. 노란 칸은 차 한 대입니다. 이 요청에서는 하늘과 도로를 찾지 않아 줄표로 비웠습니다.",
+   "takeaway": "왼쪽의 1 세 개와 오른쪽 세 색을 견주어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "물건"
+    ],
+    [
+     "출력",
+     "물건마다"
+    ],
+    [
+     "사람 구별",
+     "세 색"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "횡단보도 · 사람 셋과 차",
+      "sub": "세 번째는 둘 다?",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 180
+         }
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 160
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 130
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 150
+         }
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "인스턴스 분할",
+      "sub": "사람 1·2·3 · 배경 제외",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        },
+        {
+         "value": "3",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "인스턴스 분할은 같은 갈래 안에서도 물건을 나눈다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 사람",
+   "role": "답",
+   "title": "가운데 사람만 남깁니다",
+   "body": "사람 2가 있는 칸만 1, 나머지는 0으로 적으면 한 사람의 모양이 남습니다. 물건마다 이런 판을 한 장씩 냅니다. 왼쪽의 1은 사람이라는 갈래이고 오른쪽의 1은 이 사람에게 속한다는 뜻입니다.",
+   "takeaway": "오른쪽 1 한 개는 몇 사람의 답일까요?",
+   "chips": [
+    [
+     "요청",
+     "사람 2"
+    ],
+    [
+     "출력",
+     "물건마다 0·1 판"
+    ],
+    [
+     "사람 구별",
+     "한 명만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "횡단보도 · 사람 셋과 차",
+      "sub": "세 번째는 둘 다?",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 180
+         }
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 160
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 130
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 150
+         }
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "인스턴스 분할",
+      "sub": "사람 2만 1 · 나머지 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "1",
+         "colour": "orange"
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "물건 하나의 답은 0·1 판 한 장이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상자",
+   "role": "답",
+   "title": "상자 안에서 어느 칸일까요?",
+   "body": "두 단계 검출기가 사람의 경계 상자를 찾았어도 모서리에 도로가 들어갈 수 있습니다. Mask R-CNN은 상자마다 0·1 판을 내는 갈래를 더합니다. 사람 2의 판에서 사람 3의 판으로 바꾸니 1이 오른쪽으로 옮겨 갑니다.",
+   "takeaway": "사람 2의 판과 사람 3의 판에서 1을 찾아보세요.",
+   "chips": [
+    [
+     "요청",
+     "두 단계 검출기"
+    ],
+    [
+     "출력",
+     "상자별 판 갈래 추가"
+    ],
+    [
+     "사람 구별",
+     "사람 3만 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "횡단보도 · 사람 셋과 차",
+      "sub": "세 번째는 둘 다?",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "하늘",
+         "colour": {
+          "gray": 230
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 180
+         }
+        }
+       ],
+       [
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 160
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 130
+         }
+        },
+        {
+         "value": "사람",
+         "colour": {
+          "gray": 150
+         }
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        },
+        {
+         "value": "도로",
+         "colour": {
+          "gray": 205
+         }
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "인스턴스 분할",
+      "sub": "Mask R-CNN · 상자 3의 판",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "1",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "0",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1",
+      "label": "상자 3"
+     }
+    },
+    "memo": null
+   },
+   "description": "Mask R-CNN은 상자마다 물건의 모양도 낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "둘 다",
+   "role": "사례",
+   "title": "도로까지 빠짐없이 칠합니다",
+   "body": "파놉틱 분할은 모든 칸에 갈래를 주면서 셀 수 있는 물건은 하나씩 나눕니다. 위 판의 사람은 셋으로 나뉘고 하늘과 도로에는 갈래만 있습니다. 도로의 두 부분이 떨어져 보여도 도로 번호를 따로 매길 필요가 없습니다.",
+   "takeaway": "4단계처럼 오른쪽은 배경이 비었습니다. 위 판은 어떤가요?",
+   "chips": [
+    [
+     "요청",
+     "둘 다"
+    ],
+    [
+     "출력",
+     "모든 칸"
+    ],
+    [
+     "사람 구별",
+     "세 색"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "파놉틱 분할",
+      "sub": "모든 칸 · 사람 1·2·3",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        },
+        {
+         "value": "3",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "인스턴스 분할",
+      "sub": "사람 1·2·3 · 배경 제외",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        },
+        {
+         "value": "3",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "파놉틱 분할은 배경까지 채우면서 사람을 구별한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답",
+   "role": "사례",
+   "title": "색이 닮으면 같은 사람일까요?",
+   "body": "두 사람이 같은 옷을 입어도 따로 구별해야 할 때가 있습니다. 오른쪽의 숫자는 사람을 구별한 정답입니다. 바탕의 회색 두 톤은 7장처럼 정답 없이 밝기만으로 나눈 예입니다. 밝은 하늘과 도로가 같은 무리입니다. 여기서는 세 방식 모두 칸마다 정답을 붙인 사진으로 학습합니다. 물건을 나눌 때는 어느 사람의 칸인지도 알려 줍니다.",
+   "takeaway": "왼쪽 정답과 오른쪽의 두 무리를 견주어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "세 방식 학습"
+    ],
+    [
+     "출력",
+     "사진 칸마다 정답"
+    ],
+    [
+     "사람 구별",
+     "7장 정답 없이 닮음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "파놉틱 분할",
+      "sub": "모든 칸 · 사람 1·2·3",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        },
+        {
+         "value": "3",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "숫자 · 인스턴스 분할",
+      "sub": "회색 두 톤 · 7장 닮음",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 215
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 215
+         }
+        },
+        {
+         "value": "차",
+         "colour": {
+          "gray": 105
+         }
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": {
+          "gray": 105
+         }
+        },
+        {
+         "value": "2",
+         "colour": {
+          "gray": 105
+         }
+        },
+        {
+         "value": "3",
+         "colour": {
+          "gray": 105
+         }
+        }
+       ],
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 215
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 215
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 215
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "세 방식 모두 칸마다 붙인 정답으로 학습한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 질문",
+   "role": "정리",
+   "title": "두 곳만 보고 답을 가려 보세요",
+   "body": "먼저 도로가 비었는지 보세요. 비었다면 물건만 찾았습니다. 도로까지 칠했다면 사람 셋의 색을 보세요. 세 사람이 한 색인 판과 세 색인 판에서 각각 어떤 질문에 답했나요?",
+   "takeaway": "도로와 가운데 사람을 차례로 짚어 보세요.",
+   "chips": [
+    [
+     "요청",
+     "세 답"
+    ],
+    [
+     "출력",
+     "배경도 비교"
+    ],
+    [
+     "사람 구별",
+     "한 색 또는 세 색"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "slots-grid",
+      "name": "파놉틱 분할",
+      "sub": "모든 칸 · 사람 1·2·3",
+      "nameSide": "right",
+      "cells": [
+       [
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "하늘",
+         "colour": "sky"
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        },
+        {
+         "value": "3",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        },
+        {
+         "value": "도로",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "의미 분할",
+      "sub": "하늘 0 사람 1 차 2 도로 3",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "0",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "인스턴스 분할",
+      "sub": "사람 1·2·3 · 차 한 대",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "차",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "2",
+         "colour": "orange"
+        },
+        {
+         "value": "3",
+         "colour": "pink"
+        }
+       ],
+       [
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        },
+        {
+         "value": "–",
+         "colour": {
+          "gray": 245
+         }
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "a": {
+      "from": "s",
+      "to": "a",
+      "relation": true,
+      "fromPart": "col-2",
+      "toPart": "col-1"
+     },
+     "b": {
+      "from": "s",
+      "to": "b",
+      "relation": true,
+      "fromPart": "row-2",
+      "toPart": "row-1"
+     }
+    },
+    "memo": null
+   },
+   "description": "의미 분할은 갈래를, 인스턴스 분할은 물건을 나누며 파놉틱 분할은 둘 다 한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"b": [21.3, -2.9], "a": [2.9, -21.3], "s": [0, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.8});
+</script>
+</body>
+</html>
