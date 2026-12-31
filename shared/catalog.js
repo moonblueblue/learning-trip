@@ -10441,6 +10441,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "llm-agents/misinformation-automation-bias"
+            },
+            {
+              "id": "39",
+              "ref": "llm-agents/unbounded-consumption"
             }
           ]
         }
@@ -38003,6 +38007,22 @@ const courseCatalog = {
           "page": "llm-agents/stopping-conditions.html"
         },
         {
+          "id": "unbounded-consumption",
+          "title": "끝없이 쓰게 만드는 공격",
+          "titleEn": "An attack that makes you spend without end",
+          "question": "누군가 상담 챗봇에 10만 조각짜리 글을 1분에 1,000번씩 넣거나, 에이전트가 도구를 끝없이 부르게 만든다면, 하루 뒤 청구서와 다른 손님은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/stopping-conditions",
+            "llm-agents/context-window-budget",
+            "network/dos",
+            "security/ddos-defense",
+            "parallel-distributed/ratelimit",
+            "parallel-distributed/overload"
+          ],
+          "page": "llm-agents/unbounded-consumption.html"
+        },
+        {
           "id": "compounding-errors",
           "title": "오류 누적",
           "titleEn": "Error buildup",
@@ -41051,6 +41071,7 @@ const courseCatalog = {
     "llm-agents/compounding-errors": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
+    "llm-agents/unbounded-consumption": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
