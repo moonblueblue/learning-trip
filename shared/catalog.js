@@ -10303,6 +10303,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "llm-agents/start-simple"
+            },
+            {
+              "id": "5",
+              "ref": "llm-agents/capstone-review"
             }
           ]
         },
@@ -10314,43 +10318,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "llm-agents/system-user-prompts"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/clear-instructions-examples"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/prompt-template"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/structured-output"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/prompt-regression-tests"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/context-window-budget"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "llm-agents/position-in-long-context"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "llm-agents/context-compaction"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "llm-agents/long-document-map-reduce"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "llm-agents/rag-basics"
             }
           ]
@@ -10363,27 +10367,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -10396,23 +10400,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "llm-agents/parse-and-chunk"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "llm-agents/permission-aware-retrieval"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "llm-agents/citation-source-ids"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "llm-agents/conflicting-documents-abstention"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "llm-agents/tables-images-retrieval"
             }
           ]
@@ -10425,43 +10429,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "llm-agents/tool-definition-call"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "llm-agents/tool-results-loop"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "llm-agents/parallel-tool-calls"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "llm-agents/tool-design-aci"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "llm-agents/tool-protocol-mcp"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "llm-agents/augmented-llm-chaining"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "llm-agents/input-routing"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "llm-agents/sectioning-voting"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "llm-agents/orchestrator-workers"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "llm-agents/evaluator-optimizer"
             }
           ]
@@ -10474,39 +10478,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "llm-agents/agent-loop"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "llm-agents/stopping-conditions"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "llm-agents/compounding-errors"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "llm-agents/when-to-use-agents"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/plan-then-act"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "llm-agents/subagents"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/run-records"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/agent-error-analysis"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/retries-idempotency"
             }
           ]
@@ -10519,19 +10523,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/memory-kinds"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "llm-agents/memory-retrieval-writing"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "llm-agents/context-engineering"
             }
           ]
@@ -10544,23 +10548,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "llm-agents/criteria-and-test-cases"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "llm-agents/grading-methods"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "llm-agents/gold-context-diagnosis"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/agent-trajectory-reliability"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/model-selection"
             }
           ]
@@ -10573,47 +10577,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "llm-agents/human-approval-sandbox"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "llm-agents/guardrails-defense-in-depth"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "llm-agents/sensitive-info-leak"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "llm-agents/unbounded-consumption"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "llm-agents/genai-risk-checklist"
             }
           ]
@@ -10626,11 +10630,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "llm-agents/prompt-rag-finetune"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "llm-agents/capstone-design"
             }
           ]
@@ -10967,18 +10971,22 @@ const courseCatalog = {
             },
             {
               "id": "62",
-              "ref": "ai-systems/semantic-cache"
+              "ref": "ai-systems/router-gateway"
             },
             {
               "id": "63",
-              "ref": "ai-systems/production-quality"
+              "ref": "ai-systems/semantic-cache"
             },
             {
               "id": "64",
-              "ref": "ai-systems/user-feedback"
+              "ref": "ai-systems/production-quality"
             },
             {
               "id": "65",
+              "ref": "ai-systems/user-feedback"
+            },
+            {
+              "id": "66",
               "ref": "ai-systems/model-cards"
             }
           ]
@@ -10991,27 +10999,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-systems/why-local"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-systems/fit-model-to-memory"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "ai-systems/local-model-server"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "ai-systems/local-speed-context"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "ai-systems/model-file-integrity"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "ai-systems/local-agent-compare"
             }
           ]
@@ -38983,6 +38991,29 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "llm-agents/human-approval-sandbox.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "에이전트 점검 과제",
+          "titleEn": "Agent review",
+          "question": "그 에이전트를 사내 시범으로 2주 돌린 기록(답한 질문 4,200개, 결재 요청 310건, 막힌 공격 시도, 비용 기록)을 받았을 때, 점검표 여덟 줄을 모두 통과해 '전 직원에게 열어도 된다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/capstone-design",
+            "llm-agents/gold-context-diagnosis",
+            "llm-agents/conflicting-documents-abstention",
+            "llm-agents/permission-aware-retrieval",
+            "llm-agents/run-records",
+            "llm-agents/tool-definition-call",
+            "llm-agents/indirect-prompt-injection",
+            "llm-agents/misinformation-automation-bias",
+            "llm-agents/stopping-conditions",
+            "parallel-distributed/idempotency-key",
+            "software-engineering/testing",
+            "nlp-language-models/capstone-review",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/capstone-review.html"
         }
       ]
     },
@@ -40134,6 +40165,25 @@ const courseCatalog = {
             "software-engineering/testing"
           ],
           "page": "ai-systems/production-quality.html"
+        },
+        {
+          "id": "router-gateway",
+          "title": "모델 라우터와 게이트웨이",
+          "titleEn": "Model router and gateway",
+          "question": "에이전트가 쓰는 모델이 회사 서버의 작은 모델, 바깥 API 의 큰 모델 둘, 임베딩 모델 하나인데 바깥 API 가 갑자기 429 를 돌려준다면, 앱의 어디를 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/input-routing",
+            "security/auth",
+            "parallel-distributed/ratelimit",
+            "parallel-distributed/retry-backoff",
+            "parallel-distributed/breaker",
+            "network/http",
+            "nlp-language-models/model-judges",
+            "programming/api",
+            "deep-learning/embedding-layer"
+          ],
+          "page": "ai-systems/router-gateway.html"
         },
         {
           "id": "local-agent-compare",
@@ -42117,6 +42167,7 @@ const courseCatalog = {
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
     "llm-agents/start-simple": "llm-agents",
+    "llm-agents/capstone-review": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/clear-instructions-examples": "llm-agents",
     "llm-agents/prompt-template": "llm-agents",
@@ -42240,6 +42291,7 @@ const courseCatalog = {
     "ai-systems/sharded-training-state": "ai-systems",
     "ai-systems/failures-checkpoints": "ai-systems",
     "ai-systems/app-layers": "ai-systems",
+    "ai-systems/router-gateway": "ai-systems",
     "ai-systems/semantic-cache": "ai-systems",
     "ai-systems/production-quality": "ai-systems",
     "ai-systems/user-feedback": "ai-systems",
