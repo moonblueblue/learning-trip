@@ -40304,7 +40304,10 @@ const courseCatalog = {
             "computer-architecture/cache",
             "security/crypto-hash",
             "llm-agents/system-user-prompts",
-            "computing-basics/internet"
+            "computing-basics/internet",
+            "ai-systems/router-gateway",
+            "llm-agents/capstone-review",
+            "ai-systems/capstone-design"
           ],
           "page": "ai-systems/capstone-review.html"
         },
