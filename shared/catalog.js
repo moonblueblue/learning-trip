@@ -9110,6 +9110,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "nlp-language-models/fixed-window-lm"
+            },
+            {
+              "id": "26",
+              "ref": "nlp-language-models/rnn-language-model"
             }
           ]
         },
@@ -9121,11 +9125,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9138,11 +9142,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -9155,7 +9159,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -33187,6 +33191,25 @@ const courseCatalog = {
             "ai-intro/explainability"
           ],
           "page": "nlp-language-models/rules-to-learning.html"
+        },
+        {
+          "id": "rnn-language-model",
+          "title": "순환 신경망 언어 모델",
+          "titleEn": "Recurrent language model",
+          "question": "'할머니께서 어제 시장에서 산 사과를 이웃에게 나눠 주…' 다음에 '셨다'와 '었다' 가운데 무엇이 올지 맞히려면, 일곱 낱말 앞의 '께서'를 어떻게 들고 가야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/fixed-window-lm",
+            "nlp-language-models/perplexity",
+            "nlp-language-models/ngram-counting",
+            "deep-learning/rnn-hidden-state",
+            "deep-learning/lstm-gru",
+            "deep-learning/bptt-long-term",
+            "deep-learning/encoder-decoder",
+            "deep-learning/cross-entropy",
+            "deep-learning/embedding-layer"
+          ],
+          "page": "nlp-language-models/rnn-language-model.html"
         }
       ]
     },
@@ -36822,6 +36845,7 @@ const courseCatalog = {
     "nlp-language-models/analogy-bias": "nlp-language-models",
     "nlp-language-models/word-senses": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
+    "nlp-language-models/rnn-language-model": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
