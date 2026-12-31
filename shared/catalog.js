@@ -9751,6 +9751,10 @@ const courseCatalog = {
             },
             {
               "id": "55",
+              "ref": "reinforcement-learning/safe-exploration"
+            },
+            {
+              "id": "56",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9763,15 +9767,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -35675,6 +35679,26 @@ const courseCatalog = {
             "ai-search-reasoning/think-before-moving"
           ],
           "page": "reinforcement-learning/intrinsic-curiosity.html"
+        },
+        {
+          "id": "safe-exploration",
+          "title": "안전한 탐험",
+          "titleEn": "Safe exploration",
+          "question": "실제 공장 설비를 다루는 에이전트가 열 번에 한 번 아무 행동이나 해 보며 배운다면, 학습을 시작하기 전에 무엇을 막아 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/explore-exploit",
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/mc-control-exploration",
+            "reinforcement-learning/sarsa-q-learning",
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "ai-search-reasoning/csp",
+            "ai-intro/human-oversight",
+            "ai-intro/future-and-safety",
+            "programming/simulation"
+          ],
+          "page": "reinforcement-learning/safe-exploration.html"
         }
       ]
     },
@@ -39197,6 +39221,7 @@ const courseCatalog = {
     "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
     "reinforcement-learning/sparse-reward-shaping": "reinforcement-learning",
     "reinforcement-learning/intrinsic-curiosity": "reinforcement-learning",
+    "reinforcement-learning/safe-exploration": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
