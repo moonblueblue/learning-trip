@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="바둑에서 지금 둘 한 수만을 위해 배운 정책으로 수천 번을 끝까지 시뮬레이션해 보고 가장 잘된 수를 고르면, 배운 정책을 그대로 따를 때보다 나을까요?">
+<title>지금 한 수를 위한 계획</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=19dfd9c3563abb05"></script>
+<script defer blocking="render" src="./decision-time-planning.en.js?v=9aaea665df7652b1"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 머릿속으로 미리 해 보기: 모델과 계획</p>
+    <h1>지금 한 수를 위한 계획</h1>
+    <p>바둑에서 지금 둘 한 수만을 위해 배운 정책으로 수천 번을 끝까지 시뮬레이션해 보고 가장 잘된 수를 고르면, 배운 정책을 그대로 따를 때보다 나을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">지금 판에서만 펼치는 나무</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">지금 판에서만 펼치는 나무</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/decision-time-planning.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 두 수의 확률은 이 레슨이 지은 예이고 시뮬레이션은 실제로 돌려 셌다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "바둑에서 지금 둘 한 수만을 위해 배운 정책으로 수천 번을 끝까지 시뮬레이션해 보고 가장 잘된 수를 고르면, 배운 정책을 그대로 따를 때보다 나을까요?",
+ "terms": [
+  {
+   "term": "결정 시점 계획",
+   "meaning": "모든 상태의 값을 미리 고쳐 두지 않고, 지금 상태에서 행동을 고를 때만 모델로 앞을 펼쳐 보아 그 행동을 정하는 계획",
+   "step": 3
+  },
+  {
+   "term": "자기 대국",
+   "meaning": "다른 상대나 사람의 기록 없이 자기 자신과 겨루며 경험을 만드는 방법",
+   "step": 8
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책대로",
+   "role": "문제",
+   "title": "배운 정책대로 두면 충분할까요?",
+   "body": "바둑에서 지금 둘 만한 수가 가와 나 둘이라고 합시다. 신경망이 배운 정책은 나를 0.7로 더 자주 고릅니다. 지금 이 한 수만을 위해 앞을 더 펼쳐 보면 더 나은 수를 찾을 수 있을까요?",
+   "takeaway": "정책이 가장 자주 고르는 수를 찾으세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "배운 정책"
+    ],
+    [
+     "셈",
+     "없음"
+    ],
+    [
+     "결과",
+     "나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "정책 30%",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "정책 70%",
+      "nameSide": "below",
+      "state": "marked"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "w1": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w2": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w3": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w": {
+      "type": "zone",
+      "name": "다른 판은 그대로",
+      "around": [
+       "w1",
+       "w2",
+       "w3"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "name": "지금 둘 한 수",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "신경망의 정책이 지금 판에서 가 30%, 나 70%로 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 두기",
+   "role": "해 보기",
+   "title": "한 수마다 끝까지 두어 봅니다",
+   "body": "바둑은 규칙을 정확히 아니 실제로 두지 않고도 시뮬레이션할 수 있습니다. 가와 나를 두고 저마다 배운 정책으로 끝까지 1,000번씩 두어 보았습니다. 이긴 비율은 61%와 50%입니다. 정책이 드물게 고르던 가가 더 좋습니다. 바둑 규칙이 다음 판을 알려 주는 모델 노릇을 합니다.",
+   "takeaway": "초록 원판이 어느 수로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "시뮬레이션"
+    ],
+    [
+     "셈",
+     "2,000번"
+    ],
+    [
+     "결과",
+     "가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,000번 중 61% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked",
+      "reveal": true
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "1,000번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "w1": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w2": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w3": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w": {
+      "type": "zone",
+      "name": "다른 판은 그대로",
+      "around": [
+       "w1",
+       "w2",
+       "w3"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "name": "지금 둘 한 수 · 바둑 규칙이 모델",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "carry": {
+       "value": "끝까지 1,000번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "carry": {
+       "value": "끝까지 1,000번",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지금 판에서 두 수로 1,000번씩 시뮬레이션이 가고, 이긴 비율은 가 61%, 나 50%이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지금 판만",
+   "role": "해 보기",
+   "title": "둘 때만 앞을 펼쳐 봅니다",
+   "body": "다이나처럼 모든 상태의 값을 미리 고쳐 두는 계획도 있습니다. 여기서는 다른 판은 건드리지 않고 지금 판에서만 앞을 펼쳤습니다. 이렇게 행동을 고를 때만 모델로 앞을 펼쳐 보는 계획이 결정 시점 계획입니다.",
+   "takeaway": "어느 판에서만 수를 펼쳤는지 보세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "시뮬레이션"
+    ],
+    [
+     "셈",
+     "지금 판만"
+    ],
+    [
+     "결과",
+     "가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,000번 중 61% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "1,000번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "w1": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w2": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w3": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w": {
+      "type": "zone",
+      "name": "다른 판은 그대로",
+      "around": [
+       "w1",
+       "w2",
+       "w3"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 판 셋은 그대로 두고 지금 판에서만 두 수를 펼쳤으며, 그 나무를 결정 시점 계획 구역이 두른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "골라서 두기",
+   "role": "해 보기",
+   "title": "트리 탐색도 결정 시점 계획입니다",
+   "body": "탐색·추론·계획에서 본 몬테카를로 트리 탐색이 바로 이 계획입니다. 두 수를 똑같이 해 보는 대신 잘되는 수를 더 자주 해 봅니다. 1,600번 가운데 가를 1,306번, 나를 294번 해 보았습니다.",
+   "takeaway": "두 수를 해 본 횟수를 견주세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "몬테카를로 탐색"
+    ],
+    [
+     "셈",
+     "1,600번"
+    ],
+    [
+     "결과",
+     "가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,306번 중 63% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "294번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "w1": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w2": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w3": {
+      "type": "node",
+      "inside": true,
+      "name": "판"
+     },
+     "w": {
+      "type": "zone",
+      "name": "다른 판은 그대로",
+      "around": [
+       "w1",
+       "w2",
+       "w3"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획 · 몬테카를로 트리 탐색",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1,600번 가운데 가를 1,306번, 나를 294번 해 본다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "견주어 보기",
+   "role": "답",
+   "title": "펼쳐 보고 두면 더 자주 이깁니다",
+   "body": "가와 나로 이길 참 확률이 0.6과 0.5라면, 정책대로 둘 때는 0.3 × 0.6 + 0.7 × 0.5로 53% 이깁니다. 펼쳐 보고 가를 두면 60%입니다. 배운 정책이 서툴러도 지금 한 수에 셈을 몰아 쓰면 그보다 나은 수를 찾을 수 있습니다. 대신 둘 때마다 셈할 시간이 듭니다.",
+   "takeaway": "둔 수에 적힌 두 비율을 견주세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "정책 · 탐색"
+    ],
+    [
+     "셈",
+     "1,600번"
+    ],
+    [
+     "결과",
+     "53% · 60%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,306번 중 63% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "294번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "둔 수",
+      "sub": "이김: 정책 53%, 탐색 60%",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획 · 몬테카를로 트리 탐색",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "수 가",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "탐색이 고른 가를 둔다. 정책대로 두면 53%, 탐색대로 두면 60% 이긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "신경망이 이끎",
+   "role": "사례",
+   "title": "신경망이 어디를 펼칠지 알려 줍니다",
+   "body": "바둑 프로그램 AlphaGo Zero는 끝까지 아무렇게나 두어 보지 않습니다. 신경망의 정책이 해 볼 만한 수를, 가치가 그 판에서 이길 가망을 알려 줍니다. 이 도움으로 한 수마다 1,600번, 약 0.4초를 탐색했습니다.",
+   "takeaway": "신경망에서 지금 판으로 무엇이 가는지 보세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "AlphaGo Zero"
+    ],
+    [
+     "셈",
+     "1,600번"
+    ],
+    [
+     "결과",
+     "약 0.4초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,306번 중 63% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "294번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "둔 수",
+      "sub": "이김: 정책 53%, 탐색 60%",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획 · 몬테카를로 트리 탐색",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "label": "한 수에 1,600번, 약 0.4초",
+      "carry": {
+       "value": "정책과 가치",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "신경망에서 정책과 가치가 지금 판으로 가고, 한 수에 1,600번 약 0.4초를 탐색한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따라 배우기",
+   "role": "사례",
+   "title": "탐색이 고른 수를 신경망이 배웁니다",
+   "body": "탐색이 고른 수는 신경망 혼자 고른 수보다 낫습니다. 그래서 신경망은 그 수를 따라 하도록 다시 배웁니다. 나아진 신경망이 다음 탐색을 더 잘 이끌고, 그 탐색에서 또 배웁니다.",
+   "takeaway": "신경망에서 나와 신경망으로 돌아오는 길을 따라가세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "AlphaGo Zero"
+    ],
+    [
+     "셈",
+     "탐색에서 배움"
+    ],
+    [
+     "결과",
+     "더 나은 정책"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,306번 중 63% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "294번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "정책과 가치",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "둔 수",
+      "sub": "이김: 정책 53%, 탐색 60%",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획 · 몬테카를로 트리 탐색",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true
+     },
+     "gn": {
+      "from": "g",
+      "to": "n",
+      "label": "따라 배움",
+      "carry": {
+       "value": "탐색이 고른 수",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "탐색이 고른 수로 둔 판이 신경망으로 돌아가 고리가 이어진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자신과 두기",
+   "role": "사례",
+   "title": "사람 기보 없이 자신과 두며 배웁니다",
+   "body": "두 쪽을 모두 자기가 두니 상대도, 사람의 기보도 필요 없습니다. 이렇게 자신과 겨루며 경험을 만드는 방법이 자기 대국입니다. AlphaGo Zero는 약 3일 동안 490만 판을 두었습니다.",
+   "takeaway": "신경망과 판을 묶은 구역의 이름을 보세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "AlphaGo Zero"
+    ],
+    [
+     "셈",
+     "490만 판"
+    ],
+    [
+     "결과",
+     "약 3일"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,306번 중 63% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "294번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "사람 기보 없이",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "자신과 둔 판",
+      "sub": "490만 판, 약 3일",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획 · 몬테카를로 트리 탐색",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "zone",
+      "name": "자기 대국 · 모델 기반 강화 학습(바둑 규칙)",
+      "around": [
+       "n",
+       "g"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true
+     },
+     "gn": {
+      "from": "g",
+      "to": "n",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "신경망과 자신과 둔 판 490만 판을 자기 대국 구역이 두른다. 사람 기보는 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "규칙을 아는 게임의 모델 기반 강화 학습입니다",
+   "body": "이렇게 배운 AlphaGo Zero는 이세돌에게 이긴 AlphaGo를 100 대 0으로 이겼습니다. 바둑은 규칙이 정확히 알려져 있어 규칙이 곧 틀리지 않는 모델입니다. 그 모델로 둘 때마다 앞을 펼치고, 그 결과로 배우니 모델 기반 강화 학습입니다.",
+   "takeaway": "두 구역의 이름과 오른쪽 상대의 성적을 보세요.",
+   "chips": [
+    [
+     "고르는 법",
+     "모델 기반"
+    ],
+    [
+     "셈",
+     "규칙이 모델"
+    ],
+    [
+     "결과",
+     "100 대 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 가",
+      "sub": "1,306번 중 63% 이김",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": 17,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "circle-dot",
+      "name": "수 나",
+      "sub": "294번 중 50% 이김",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "node",
+      "inside": true,
+      "name": "지금"
+     },
+     "n": {
+      "type": "node",
+      "icon": "network",
+      "name": "신경망",
+      "sub": "사람 기보 없이",
+      "nameSide": "right",
+      "nameGap": 23,
+      "nameShift": -15
+     },
+     "g": {
+      "type": "node",
+      "icon": "flag",
+      "name": "자신과 둔 판",
+      "sub": "490만 판, 약 3일",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "결정 시점 계획 · 몬테카를로 트리 탐색",
+      "around": [
+       "r",
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "s": {
+      "type": "zone",
+      "name": "자기 대국 · 모델 기반 강화 학습(바둑 규칙)",
+      "around": [
+       "n",
+       "g"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     },
+     "o": {
+      "type": "node",
+      "icon": "circle-x",
+      "name": "이세돌 이긴 AlphaGo",
+      "sub": "0승 100패",
+      "nameSide": "left",
+      "nameShift": -15
+     }
+    },
+    "links": {
+     "ra": {
+      "from": "r",
+      "to": "a",
+      "relation": true
+     },
+     "rc": {
+      "from": "r",
+      "to": "c",
+      "relation": true
+     },
+     "nr": {
+      "from": "n",
+      "to": "r",
+      "relation": true
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "relation": true
+     },
+     "gn": {
+      "from": "g",
+      "to": "n",
+      "relation": true
+     },
+     "ro": {
+      "from": "r",
+      "to": "o",
+      "relation": true,
+      "label": "100판 겨룸"
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙을 모델로 쓰는 결정 시점 계획과 자기 대국이 고리로 이어지고, 이세돌을 이긴 AlphaGo는 0 대 100으로 졌다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"r": [0, 0], "a": [0, -10.5], "c": [10.5, 0], "n": [-27, 0], "g": [0, -27], "w1": [-1, 17], "w2": [-7, 17], "w3": [-1, 23], "o": [0, 18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
