@@ -10157,6 +10157,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "02",
+          "title": "넣는 글과 문맥 창",
+          "titleEn": "Prompts & context windows",
+          "color": "#b95954",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "3",
+              "ref": "llm-agents/system-user-prompts"
+            }
+          ]
+        },
+        {
           "id": "03",
           "title": "정보 검색",
           "titleEn": "Retrieval",
@@ -10164,23 +10177,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "3",
+              "id": "4",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "4",
+              "id": "5",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/hybrid-rrf"
             }
           ]
@@ -36844,6 +36857,20 @@ const courseCatalog = {
           "page": "llm-agents/dense-retrieval.html"
         },
         {
+          "id": "system-user-prompts",
+          "title": "시스템 프롬프트",
+          "titleEn": "System prompt",
+          "question": "같은 쇼핑몰 상담 모델에게 손님이 '환불돼요?'라고만 물을 때, 그 앞에 '당신은 ○○몰 상담원입니다. 운영 규정 문서에 없는 것은 모른다고 답하세요'라는 글을 붙이면 답이 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/what-llm-apps-do",
+            "nlp-language-models/supervised-chat-target-mask",
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/hallucination"
+          ],
+          "page": "llm-agents/system-user-prompts.html"
+        },
+        {
           "id": "is-llm-the-right-tool",
           "title": "이 일에 언어 모델이 맞을까",
           "titleEn": "Is a language model the right tool",
@@ -39689,6 +39716,7 @@ const courseCatalog = {
     "robotics/robot-software-ros": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
+    "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
