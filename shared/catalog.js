@@ -10407,6 +10407,10 @@ const courseCatalog = {
             {
               "id": "34",
               "ref": "llm-agents/stopping-conditions"
+            },
+            {
+              "id": "35",
+              "ref": "llm-agents/compounding-errors"
             }
           ]
         },
@@ -10418,7 +10422,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37947,6 +37951,22 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "llm-agents/stopping-conditions.html"
+        },
+        {
+          "id": "compounding-errors",
+          "title": "오류 누적",
+          "titleEn": "Error buildup",
+          "question": "걸음 하나를 0.95 의 확률로 맞게 해내는 에이전트가 20걸음짜리 일을 처음부터 끝까지 맞게 해낼 확률은 얼마이고, 그것을 무엇으로 끌어올릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/agent-loop",
+            "math/independence",
+            "reinforcement-learning/compounding-errors-dagger",
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "software-engineering/tdd",
+            "os/sandbox"
+          ],
+          "page": "llm-agents/compounding-errors.html"
         }
       ]
     },
@@ -40977,6 +40997,7 @@ const courseCatalog = {
     "llm-agents/evaluator-optimizer": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stopping-conditions": "llm-agents",
+    "llm-agents/compounding-errors": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
