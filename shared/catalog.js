@@ -9747,6 +9747,10 @@ const courseCatalog = {
             },
             {
               "id": "54",
+              "ref": "reinforcement-learning/intrinsic-curiosity"
+            },
+            {
+              "id": "55",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9759,15 +9763,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -35655,6 +35659,22 @@ const courseCatalog = {
             "ai-search-reasoning/csp"
           ],
           "page": "reinforcement-learning/ppo-clip.html"
+        },
+        {
+          "id": "intrinsic-curiosity",
+          "title": "내재적 보상",
+          "titleEn": "Intrinsic reward",
+          "question": "바깥에서 오는 보상이 거의 없는 게임에서 에이전트에게 '예측이 빗나간 장면일수록 점수를 더 준다'면 더 넓게 돌아다닐까요, 그리고 그 점수는 어디에서 함정이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/sparse-reward-shaping",
+            "reinforcement-learning/wrong-model",
+            "reinforcement-learning/optimism-ucb",
+            "reinforcement-learning/explore-exploit",
+            "deep-learning/layer-matrix",
+            "ai-search-reasoning/think-before-moving"
+          ],
+          "page": "reinforcement-learning/intrinsic-curiosity.html"
         }
       ]
     },
@@ -39176,6 +39196,7 @@ const courseCatalog = {
     "reinforcement-learning/ppo-clip": "reinforcement-learning",
     "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
     "reinforcement-learning/sparse-reward-shaping": "reinforcement-learning",
+    "reinforcement-learning/intrinsic-curiosity": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
