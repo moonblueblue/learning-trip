@@ -10628,6 +10628,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "llm-agents/prompt-rag-finetune"
+            },
+            {
+              "id": "66",
+              "ref": "llm-agents/capstone-design"
             }
           ]
         }
@@ -38897,6 +38901,41 @@ const courseCatalog = {
           "page": "llm-agents/genai-risk-checklist.html"
         },
         {
+          "id": "capstone-design",
+          "title": "에이전트 설계 과제",
+          "titleEn": "Design it",
+          "question": "연차·출장비 질문에 답하고 휴가 신청서를 대신 써 결재 요청까지 하는 사내 규정 상담 에이전트를 만든다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/workflow-vs-agent",
+            "llm-agents/rag-basics",
+            "llm-agents/hybrid-rrf",
+            "llm-agents/cross-encoder-reranking",
+            "llm-agents/exact-approx-neighbors",
+            "llm-agents/parse-and-chunk",
+            "llm-agents/permission-aware-retrieval",
+            "llm-agents/conflicting-documents-abstention",
+            "llm-agents/tool-definition-call",
+            "llm-agents/human-approval-sandbox",
+            "llm-agents/stopping-conditions",
+            "llm-agents/stateless-long-term-memory",
+            "llm-agents/grading-methods",
+            "llm-agents/gold-context-diagnosis",
+            "llm-agents/agent-trajectory-reliability",
+            "llm-agents/indirect-prompt-injection",
+            "llm-agents/system-user-prompts",
+            "llm-agents/sensitive-info-leak",
+            "llm-agents/unbounded-consumption",
+            "database/views-access",
+            "security/oauth",
+            "security/penetration-testing",
+            "software-engineering/testing",
+            "parallel-distributed/ratelimit",
+            "nlp-language-models/capstone-design"
+          ],
+          "page": "llm-agents/capstone-design.html"
+        },
+        {
           "id": "guardrails-defense-in-depth",
           "title": "가드레일과 겹친 방어",
           "titleEn": "Guardrails in layers",
@@ -42110,6 +42149,7 @@ const courseCatalog = {
     "llm-agents/unbounded-consumption": "llm-agents",
     "llm-agents/genai-risk-checklist": "llm-agents",
     "llm-agents/prompt-rag-finetune": "llm-agents",
+    "llm-agents/capstone-design": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
