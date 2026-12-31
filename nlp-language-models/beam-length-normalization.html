@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="빔 탐색으로 고른 번역이 'I ate.'처럼 짧게 끝나 버린다면, 확률을 곱해 고르는 방식의 어디가 짧은 답을 편들까요?">
+<title>길이 정규화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d33128263bc4ea0d"></script>
+<script defer blocking="render" src="./beam-length-normalization.en.js?v=037bfebd44e76aaf"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 기계 번역</p>
+    <h1>길이 정규화</h1>
+    <p>빔 탐색으로 고른 번역이 'I ate.'처럼 짧게 끝나 버린다면, 확률을 곱해 고르는 방식의 어디가 짧은 답을 편들까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">길이 정규화</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">길이 정규화</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/beam-length-normalization.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 확률은 설명용입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "빔 탐색으로 고른 번역이 'I ate.'처럼 짧게 끝나 버린다면, 확률을 곱해 고르는 방식의 어디가 짧은 답을 편들까요?",
+ "terms": [
+  {
+   "term": "길이 정규화",
+   "meaning": "문장 길이를 반영해 후보 점수를 조정하는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번역",
+   "role": "문제",
+   "title": "무엇을 누구와 먹었을까요?",
+   "body": "친구와 김치찌개를 먹었다는 문장을 번역합니다. 디코더가 I ate 뒤에 마침표를 붙이면 음식과 친구가 사라집니다. 빔 탐색에서 남기는 후보 수를 빔 너비라고 합니다. 여기서는 끝까지 남은 두 후보의 점수만 비교합니다.",
+   "takeaway": "<eos>는 문장 끝 표지입니다.",
+   "chips": [
+    [
+     "대상",
+     "친구와 김치찌개"
+    ],
+    [
+     "기준",
+     "후보 두 개"
+    ],
+    [
+     "결과",
+     "I ate. 선택?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "짧은 후보",
+      "sub": "내용 빠짐",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "I",
+         "colour": "white"
+        },
+        {
+         "value": "ate",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": ".",
+         "colour": "white"
+        },
+        {
+         "value": "<eos>",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "아홉 자리",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "I",
+         "colour": "white"
+        },
+        {
+         "value": "ate",
+         "colour": "white"
+        },
+        {
+         "value": "kimchi",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "stew",
+         "colour": "white"
+        },
+        {
+         "value": "with",
+         "colour": "white"
+        },
+        {
+         "value": "a",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "friend",
+         "colour": "white"
+        },
+        {
+         "value": ".",
+         "colour": "white"
+        },
+        {
+         "value": "<eos>",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 두 낱말에서 갈라진 후보 중 짧은 쪽이 두 줄이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "네 확률",
+   "role": "해 보기",
+   "title": "짧은 후보의 점수는 얼마일까요?",
+   "body": "각 자리에서 앞말이 주어졌을 때 다음 조각이 나올 확률을 곱합니다. 예시에서 I와 ate는 0.5와 0.3, 마침표와 끝 표지는 0.4와 0.9입니다. 앞 두 수의 곱 0.15에 0.4를 곱하면 0.06입니다.",
+   "takeaway": "마지막에 0.9를 곱해 0.054를 얻습니다.",
+   "chips": [
+    [
+     "대상",
+     "짧은 후보"
+    ],
+    [
+     "기준",
+     "0.06 × 0.9"
+    ],
+    [
+     "결과",
+     "0.054"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "짧은 후보",
+      "sub": "곱 0.054",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.5",
+         "colour": "white"
+        },
+        {
+         "value": "0.3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0.4",
+         "colour": "sky"
+        },
+        {
+         "value": "0.9",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "아홉 자리",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "I",
+         "colour": "white"
+        },
+        {
+         "value": "ate",
+         "colour": "white"
+        },
+        {
+         "value": "kimchi",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "stew",
+         "colour": "white"
+        },
+        {
+         "value": "with",
+         "colour": "white"
+        },
+        {
+         "value": "a",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "friend",
+         "colour": "white"
+        },
+        {
+         "value": ".",
+         "colour": "white"
+        },
+        {
+         "value": "<eos>",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "짧은 후보의 칸 판에 네 수와 곱이 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "아홉 확률",
+   "role": "해 보기",
+   "title": "완전한 후보는 어디서 갈라질까요?",
+   "body": "I ate까지는 같은 0.15입니다. 마침표 대신 kimchi가 올 확률은 0.6입니다. 이어서 stew, with, a, friend, 마침표, 끝 표지의 확률을 차례로 곱하면 0.01524096입니다.",
+   "takeaway": "세 줄을 이어서 하나의 곱으로 읽습니다.",
+   "chips": [
+    [
+     "대상",
+     "완전한 후보"
+    ],
+    [
+     "기준",
+     "확률 아홉 개"
+    ],
+    [
+     "결과",
+     "약 0.0152"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "짧은 후보",
+      "sub": "곱 0.054",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.5",
+         "colour": "white"
+        },
+        {
+         "value": "0.3",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0.4",
+         "colour": "sky"
+        },
+        {
+         "value": "0.9",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "곱 약 0.0152",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.5",
+         "colour": "white"
+        },
+        {
+         "value": "0.3",
+         "colour": "white"
+        },
+        {
+         "value": "0.6",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0.8",
+         "colour": "white"
+        },
+        {
+         "value": "0.7",
+         "colour": "white"
+        },
+        {
+         "value": "0.6",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0.7",
+         "colour": "white"
+        },
+        {
+         "value": "0.8",
+         "colour": "white"
+        },
+        {
+         "value": "0.9",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "완전한 후보의 확률 아홉 개가 세 줄에 놓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "곱의 한계",
+   "role": "해 보기",
+   "title": "세 번째 확률이 더 큰데 왜 질까요?",
+   "body": "세 번째 자리에서는 0.6이 0.4보다 큽니다. 하지만 0과 1 사이의 수를 곱할 때마다 곱은 작아집니다. 긴 후보는 더 많이 곱하므로 불리할 수 있습니다. 이 예에서는 짧은 번역이 이깁니다.",
+   "takeaway": "짧은 쪽의 초록 칸은 점수가 크다는 뜻입니다.",
+   "chips": [
+    [
+     "대상",
+     "0.054 > 0.0152"
+    ],
+    [
+     "기준",
+     "1 미만을 곱함"
+    ],
+    [
+     "결과",
+     "긴 쪽 불리"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "짧은 후보",
+      "sub": "곱 0.054 선택",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.5",
+         "colour": "green"
+        },
+        {
+         "value": "0.3",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.4",
+         "colour": "green"
+        },
+        {
+         "value": "0.9",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "곱 약 0.0152",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.5",
+         "colour": "white"
+        },
+        {
+         "value": "0.3",
+         "colour": "white"
+        },
+        {
+         "value": "0.6",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0.8",
+         "colour": "white"
+        },
+        {
+         "value": "0.7",
+         "colour": "white"
+        },
+        {
+         "value": "0.6",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0.7",
+         "colour": "white"
+        },
+        {
+         "value": "0.8",
+         "colour": "white"
+        },
+        {
+         "value": "0.9",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "작은 수를 더 많이 곱한 후보가 진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 정규화",
+   "role": "해 보기",
+   "title": "곱을 네 번의 같은 선택으로 바꾸면요?",
+   "body": "같은 수를 네 번 곱해 0.054가 되게 하면 그 수는 약 0.482입니다. 이렇게 확률의 곱을 길이에 맞춰 한 자리당 점수로 바꾸는 방법을 길이 정규화라고 합니다. 여기서 길이는 마침표와 끝 표지도 세어 구합니다.",
+   "takeaway": "곱 자체를 4로 나누지 않습니다.",
+   "chips": [
+    [
+     "대상",
+     "짧은 후보"
+    ],
+    [
+     "기준",
+     "네 번 같은 수"
+    ],
+    [
+     "결과",
+     "약 0.482"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "길이 정규화",
+      "sub": "짧은 후보 0.054 → 0.482",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.482",
+         "colour": "white"
+        },
+        {
+         "value": "0.482",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0.482",
+         "colour": "white"
+        },
+        {
+         "value": "0.482",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "곱 약 0.0152",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.5",
+         "colour": "white"
+        },
+        {
+         "value": "0.3",
+         "colour": "white"
+        },
+        {
+         "value": "0.6",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0.8",
+         "colour": "white"
+        },
+        {
+         "value": "0.7",
+         "colour": "white"
+        },
+        {
+         "value": "0.6",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "0.7",
+         "colour": "white"
+        },
+        {
+         "value": "0.8",
+         "colour": "white"
+        },
+        {
+         "value": "0.9",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "네 번 곱할 같은 값이 짧은 후보에 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "순위 변화",
+   "role": "답",
+   "title": "같은 기준으로 아홉 자리를 바꾸면요?",
+   "body": "완전한 후보에는 아홉 번 곱하면 원래 곱이 되는 수를 씁니다. 약 0.628입니다. 짧은 후보의 0.482보다 커서 이번에는 친구와 김치찌개가 모두 남습니다. 곱에 로그를 취해 길이로 나눠도 순위가 같습니다.",
+   "takeaway": "두 후보 모두 반올림하기 전의 곱에서 계산합니다.",
+   "chips": [
+    [
+     "대상",
+     "0.628 > 0.482"
+    ],
+    [
+     "기준",
+     "한 자리당 점수"
+    ],
+    [
+     "결과",
+     "완전한 후보"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "길이 정규화",
+      "sub": "짧은 후보 0.054 → 0.482",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.482",
+         "colour": "white"
+        },
+        {
+         "value": "0.482",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0.482",
+         "colour": "white"
+        },
+        {
+         "value": "0.482",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "0.0152 → 0.628",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "완전한 후보에서 강조 칸이 나타난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 벌점",
+   "role": "사례",
+   "title": "실제 번역 시스템은 어떻게 조절했을까요?",
+   "body": "2016년 구글 신경망 번역 시스템인 GNMT는 먼저 로그 확률을 길이로 나누어 보았습니다. 이후에는 길이가 늘 때 더 천천히 커지는 수로 로그 확률을 나누는 길이 벌점을 빔 탐색에 넣었습니다. 긴 문장에 주는 이득을 줄이기 위해서입니다.",
+   "takeaway": "로그 확률을 길이로 나누면 한 자리당 점수에 로그를 취한 값이라 순위가 같습니다. 벌점 예는 ((5 + 길이) ÷ 6)의 0.6제곱입니다. 길이가 4에서 9로 늘 때 벌점은 1.28에서 1.66으로 늘어납니다.",
+   "chips": [
+    [
+     "대상",
+     "log P÷길이 순위 유지"
+    ],
+    [
+     "기준",
+     "이후 ÷벌점 α=0.6"
+    ],
+    [
+     "결과",
+     "벌점 증가<길이 증가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "길이 정규화",
+      "sub": "GNMT · 2016 · 7절",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "길이4",
+         "colour": "white"
+        },
+        {
+         "value": "길이9",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1.28",
+         "colour": "white"
+        },
+        {
+         "value": "1.66",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "0.0152 → 0.628",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "한 자리 기준과 길이 벌점의 차이를 본다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 기준",
+   "role": "정리",
+   "title": "두 점수는 각각 무엇을 고르나요?",
+   "body": "곱만 보면 짧은 후보가 이겼습니다. 한 자리당 점수로 보면 완전한 후보가 이겼습니다. 길이를 반영해도 빠진 내용이 없는지는 원문과 따로 대조해야 합니다.",
+   "takeaway": "길이가 길다고 언제나 좋은 번역은 아닙니다.",
+   "chips": [
+    [
+     "대상",
+     "같은 두 후보"
+    ],
+    [
+     "기준",
+     "곱과 한 자리"
+    ],
+    [
+     "결과",
+     "순위 뒤집힘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "stem": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "I ate",
+      "sub": "빔 탐색",
+      "nameSide": "below",
+      "nameGap": 22
+     },
+     "short": {
+      "type": "slots-grid",
+      "name": "길이 정규화",
+      "sub": "곱은 짧은 쪽",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "곱",
+         "colour": "white"
+        },
+        {
+         "value": "0.054",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "조정",
+         "colour": "white"
+        },
+        {
+         "value": "0.482",
+         "colour": "white"
+        }
+       ]
+      ],
+      "marked": []
+     },
+     "full": {
+      "type": "slots-grid",
+      "name": "완전한 후보",
+      "sub": "0.0152 → 0.628",
+      "nameSide": "below",
+      "nameGap": 25,
+      "wider": true,
+      "cells": [
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        },
+        {
+         "value": "0.628",
+         "colour": "green"
+        }
+       ]
+      ],
+      "marked": []
+     }
+    },
+    "links": {
+     "shortpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "short"
+     },
+     "fullpath": {
+      "relation": true,
+      "from": "stem",
+      "to": "full"
+     }
+    },
+    "memo": null
+   },
+   "description": "두 기준의 선택을 나란히 적는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"stem": [0, 0], "short": [-12.5, 0], "full": [0, 12.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.86});
+</script>
+</body>
+</html>
