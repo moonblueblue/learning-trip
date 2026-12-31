@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="영수증 사진을 올리고 '합계가 얼마야?'라고 물으면, 글만 다루던 언어 모델이 어떻게 사진을 보고 답할까요?">
+<title>비전 언어 모델</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ee019150525842ce"></script>
+<script defer blocking="render" src="./vision-language-models.en.js?v=c3a18fb8ddd5f5ae"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 여러 언어와 책임</p>
+    <h1>비전 언어 모델</h1>
+    <p>영수증 사진을 올리고 '합계가 얼마야?'라고 물으면, 글만 다루던 언어 모델이 어떻게 사진을 보고 답할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">영수증 사진에서 합계까지</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">영수증 사진에서 합계까지</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/vision-language-models.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 금액과 벡터 길이는 예시입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "영수증 사진을 올리고 '합계가 얼마야?'라고 물으면, 글만 다루던 언어 모델이 어떻게 사진을 보고 답할까요?",
+ "terms": [
+  {
+   "term": "비전 언어 모델",
+   "meaning": "사진과 글을 함께 다루는 모델",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "영수증",
+   "role": "문제",
+   "title": "사진 속 합계는 얼마일까요?",
+   "body": "영수증에 합계 8,300원이 작게 적혀 있습니다. 사진을 올리고 합계가 얼마냐고 물었습니다. 글 조각을 받는 언어 모델은 사진을 어떻게 함께 읽을까요?",
+   "takeaway": "왼쪽 사진과 오른쪽 질문 사이를 보세요.",
+   "chips": [
+    [
+     "조건",
+     "영수증 사진"
+    ],
+    [
+     "관찰",
+     "원본 8,300원"
+    ],
+    [
+     "결과",
+     "합계는 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "영수증 사진"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "크기가 다름"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "질문 글 조각",
+      "nameDrop": 3,
+      "tag": "합계는 ?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사진과 질문을 함께 읽어야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사진 조각",
+   "role": "해 보기",
+   "title": "사진을 196개 벡터로 바꿉니다",
+   "body": "한 변이 224픽셀인 정사각형 사진을 가로세로 16픽셀씩 자르면 한 줄에 14조각, 모두 196조각입니다. 비전 트랜스포머가 각 조각을 주변 정보까지 담은 벡터로 바꿉니다.",
+   "takeaway": "왼쪽 원판 아래에서 벡터 수를 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "224 ÷ 16 = 14"
+    ],
+    [
+     "관찰",
+     "14 × 14"
+    ],
+    [
+     "결과",
+     "벡터 196개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "크기가 다름"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "질문 글 조각",
+      "nameDrop": 3,
+      "tag": "합계는 ?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "14줄에 14개씩 196개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 맞추기",
+   "role": "해 보기",
+   "title": "벡터마다 수가 몇 개 필요한가요?",
+   "body": "사진 벡터 하나에 수가 768개이고 글 임베딩 하나에는 2,048개라고 합시다. 작은 층이 사진 벡터마다 수를 2,048개로 바꿉니다. 벡터 개수는 여전히 196개입니다.",
+   "takeaway": "가운데 원판에서 무엇의 크기에 맞추는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "사진 벡터 하나"
+    ],
+    [
+     "관찰",
+     "작은 층"
+    ],
+    [
+     "결과",
+     "768 → 2,048"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "질문 글 조각",
+      "nameDrop": 3,
+      "tag": "합계는 ?",
+      "tagTone": "gray"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "벡터 수를 유지하고 각 벡터의 길이를 맞춘다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어 붙이기",
+   "role": "해 보기",
+   "title": "사진 벡터 뒤에 질문을 붙입니다",
+   "body": "크기를 맞춘 사진 벡터 196개를 먼저 놓고 질문 글 조각의 임베딩을 뒤에 붙입니다. 인과 언어 모델은 앞의 사진과 질문을 함께 보고 다음 조각을 하나씩 지어 8,300원이라고 답합니다.",
+   "takeaway": "오른쪽 상자 아래에서 입력 순서를 읽고 위에서 답을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "사진 먼저"
+    ],
+    [
+     "관찰",
+     "질문 뒤에"
+    ],
+    [
+     "결과",
+     "다음 조각 생성"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "벡터 196개 → 질문",
+      "nameDrop": 3,
+      "tag": "답 8,300원",
+      "tagTone": "green",
+      "done": true
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사진이 질문 앞에 있어 답을 지을 때 둘 다 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 모델",
+   "role": "답",
+   "title": "사진과 글로 묻고 답합니다",
+   "body": "사진과 글을 함께 다루는 모델을 비전 언어 모델이라고 합니다. 영어 머리글자로 VLM이라고 씁니다. 여기서는 사진을 읽는 부분과 크기를 맞추는 층, 답을 짓는 부분이 하나의 모델을 이룹니다.",
+   "takeaway": "새로 생긴 테두리 안에서 세 부분을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "VLM"
+    ],
+    [
+     "관찰",
+     "합계는 ?"
+    ],
+    [
+     "결과",
+     "8,300원"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "벡터 196개 → 질문",
+      "nameDrop": 3,
+      "tag": "답 8,300원",
+      "tagTone": "green",
+      "done": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p",
+       "d"
+      ],
+      "name": "비전 언어 모델",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 부분이 하나의 모델로 사진 질문에 답한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사진 설명",
+   "role": "사례",
+   "title": "사진을 설명하면 무엇이 나올까요?",
+   "body": "같은 영수증 사진에 설명을 붙이면 탁자 위에 영수증이 놓여 있다는 문장이 나올 수 있습니다. 이미지 캡셔닝은 사진을 설명합니다. 합계를 묻는 질문에는 그중 특정한 금액이 필요합니다.",
+   "takeaway": "오른쪽 상자에서 금액 대신 나온 문장을 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "이미지 캡셔닝"
+    ],
+    [
+     "관찰",
+     "같은 모델"
+    ],
+    [
+     "결과",
+     "설명 문장"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "사진 설명 요청",
+      "nameDrop": 3,
+      "tag": "영수증이 놓여 있다",
+      "tagTone": "amber"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p",
+       "d"
+      ],
+      "name": "비전 언어 모델",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 설명과 질문의 답은 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분류",
+   "role": "사례",
+   "title": "보기에서 고르는 일도 가능합니다",
+   "body": "이 분류를 위한 예시를 따로 주지 않고 사진이 영수증인지 표인지 고르게 하면 제로샷 분류입니다. 같은 모델이 설명도 쓰고 갈래도 고르고 질문에 맞춰 합계도 답합니다.",
+   "takeaway": "오른쪽 상자의 두 보기와 고른 갈래를 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "제로샷 분류"
+    ],
+    [
+     "관찰",
+     "예시 없음"
+    ],
+    [
+     "결과",
+     "갈래 선택"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "영수증 또는 표",
+      "nameDrop": 3,
+      "tag": "선택 · 영수증",
+      "tagTone": "green",
+      "done": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p",
+       "d"
+      ],
+      "name": "비전 언어 모델",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "보기에서 고른 갈래는 영수증이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "환각",
+   "role": "사례",
+   "title": "두 마리인데 세 마리라고 답합니다",
+   "body": "이번 사진에 개가 두 마리뿐인데 모델이 세 마리라고 답했습니다. 사진에 없는 개 한 마리를 더 지어낸 환각입니다. 문장이 자연스러워도 원본 사진과 답이 맞는지 따져야 합니다.",
+   "takeaway": "빨간 상자 위의 답과 아래의 실제 수를 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "개 사진"
+    ],
+    [
+     "관찰",
+     "사람이 대조"
+    ],
+    [
+     "결과",
+     "환각"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "원본 · 개 두 마리",
+      "nameDrop": 3,
+      "tag": "오답 · 세 마리",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p",
+       "d"
+      ],
+      "name": "비전 언어 모델",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원본보다 개를 한 마리 더 말했다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원본 대조",
+   "role": "정리",
+   "title": "결제 전에는 원본을 확인합니다",
+   "body": "영수증으로 돌아가 봅시다. 사진 벡터를 질문 앞에 붙여 답을 지어도 작은 글자 3을 8로 잘못 읽으면 8,800원이라고 할 수 있습니다. 중요한 금액은 사람이 원본의 8,300원과 직접 대조해야 합니다.",
+   "takeaway": "원본과 답에서 서로 다른 숫자 하나를 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "작은 글씨"
+    ],
+    [
+     "관찰",
+     "3을 8로 오독"
+    ],
+    [
+     "결과",
+     "사람이 대조"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "v": {
+      "type": "node",
+      "icon": "blocks",
+      "name": "비전 트랜스포머",
+      "nameSide": "below",
+      "nameGap": 25,
+      "sub": "사진 → 벡터 196개",
+      "state": "marked"
+     },
+     "p": {
+      "type": "node",
+      "name": "작은 층",
+      "nameSide": "below",
+      "nameGap": -61,
+      "sub": "글 임베딩 크기로",
+      "state": "marked"
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "arrow-right",
+      "name": "인과 언어 모델",
+      "nameSide": "below",
+      "sub": "원본 · 8,300원",
+      "nameDrop": 3,
+      "tag": "오독 · 8,800원",
+      "tagTone": "amber"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "v",
+       "p",
+       "d"
+      ],
+      "name": "비전 언어 모델",
+      "clear": "all",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "vp": {
+      "from": "v",
+      "to": "p",
+      "relation": true
+     },
+     "pd": {
+      "from": "p",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "중요한 답은 사람이 원본과 대조한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"v": [0, 0], "p": [0, 11.4], "d": [11.4, 11.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.9});
+</script>
+</body>
+</html>
