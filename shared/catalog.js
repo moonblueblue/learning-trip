@@ -10585,6 +10585,19 @@ const courseCatalog = {
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "고르기와 졸업 과제",
+          "titleEn": "Choosing",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "60",
+              "ref": "llm-agents/prompt-rag-finetune"
+            }
+          ]
         }
       ]
     },
@@ -38706,6 +38719,25 @@ const courseCatalog = {
           "page": "llm-agents/sensitive-info-leak.html"
         },
         {
+          "id": "prompt-rag-finetune",
+          "title": "넣는 글·RAG·미세 조정",
+          "titleEn": "Prompt, RAG, fine-tune",
+          "question": "상담 에이전트가 ① 새로 바뀐 규정을 모르고, ② 회사 말투를 자꾸 어기고, ③ 답의 JSON 꼴을 가끔 깨뜨린다면, 셋을 각각 프롬프트 엔지니어링, 구조화 출력, RAG, 미세 조정 가운데 무엇으로 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/clear-instructions-examples",
+            "llm-agents/structured-output",
+            "llm-agents/rag-basics",
+            "llm-agents/criteria-and-test-cases",
+            "deep-learning/pretrained-vision-transfer",
+            "nlp-language-models/lora-low-rank-update",
+            "nlp-language-models/domain-adaptation-general-regression",
+            "machine-learning/linear-regression",
+            "software-engineering/testing"
+          ],
+          "page": "llm-agents/prompt-rag-finetune.html"
+        },
+        {
           "id": "gold-context-diagnosis",
           "title": "검색과 답 쓰기 따로 재기",
           "titleEn": "Measuring search and writing apart",
@@ -41852,6 +41884,7 @@ const courseCatalog = {
     "llm-agents/poisoning-supply-chain": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
+    "llm-agents/prompt-rag-finetune": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
