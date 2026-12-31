@@ -10143,6 +10143,19 @@ const courseCatalog = {
               "ref": "robotics/rl-on-real-robots"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "물리 인공지능과 졸업 과제",
+          "titleEn": "Physical AI & capstone",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "60",
+              "ref": "robotics/physical-ai"
+            }
+          ]
         }
       ]
     },
@@ -36868,6 +36881,22 @@ const courseCatalog = {
             "programming/simulation"
           ],
           "page": "robotics/rl-on-real-robots.html"
+        },
+        {
+          "id": "physical-ai",
+          "title": "물리 인공지능",
+          "titleEn": "Physical AI",
+          "question": "글로 묻고 답하는 챗봇과 컵을 집어 옮기는 로봇에 같은 큰 모델을 쓴다면, 로봇 쪽에만 더 필요한 것은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/what-robots-do",
+            "robotics/control-period-latency",
+            "ai-intro/photo-search",
+            "programming/simulation",
+            "nlp-language-models/vision-language-models",
+            "nlp-language-models/corpus-provenance-deduplication"
+          ],
+          "page": "robotics/physical-ai.html"
         }
       ]
     },
@@ -39861,6 +39890,7 @@ const courseCatalog = {
     "robotics/reactive-subsumption": "robotics",
     "robotics/robot-software-ros": "robotics",
     "robotics/rl-on-real-robots": "robotics",
+    "robotics/physical-ai": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
