@@ -8366,6 +8366,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "deep-learning/where-deep-learning"
+            },
+            {
+              "id": "5",
+              "ref": "deep-learning/capstone-review"
             }
           ]
         },
@@ -8377,35 +8381,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "deep-learning/perceptron"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "deep-learning/xor-hidden-layer"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "deep-learning/activation-neuron"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "deep-learning/layer-matrix"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "deep-learning/depth-advantage"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "deep-learning/output-layer"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "deep-learning/entropy"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "deep-learning/cross-entropy"
             }
           ]
@@ -8418,35 +8422,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "deep-learning/training-step"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "deep-learning/computation-graph"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "deep-learning/chain-rule-backprop"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "deep-learning/gradient-check-autodiff"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "deep-learning/momentum"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "deep-learning/adam"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "deep-learning/lr-schedule"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "deep-learning/saddle-points"
             }
           ]
@@ -8459,35 +8463,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "deep-learning/vanishing-exploding"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "deep-learning/weight-init"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "deep-learning/normalization-layers"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "deep-learning/weight-decay"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "deep-learning/dropout"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "deep-learning/data-augmentation"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "deep-learning/adversarial-examples"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/deep-generalization"
             }
           ]
@@ -8500,27 +8504,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/what-to-fix-first"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/debugging-training"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/defer-to-human"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/stable-softmax-logits"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/number-formats"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
@@ -8533,35 +8537,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8574,27 +8578,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "deep-learning/sequence-models"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "deep-learning/rnn-hidden-state"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "deep-learning/bptt-long-term"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "deep-learning/lstm-gru"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "deep-learning/bidirectional-rnn"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "deep-learning/encoder-decoder"
             }
           ]
@@ -8607,7 +8611,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "deep-learning/attention"
             }
           ]
@@ -8620,23 +8624,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8649,7 +8653,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -31887,6 +31891,30 @@ const courseCatalog = {
             "machine-learning/seeds-repeated-runs"
           ],
           "page": "deep-learning/capstone-design.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "신경망 점검 과제",
+          "titleEn": "Review it",
+          "question": "그 우편번호 신경망을 학습한 기록(손실 곡선, 기울기 벡터의 길이, 검증 세트 결과, 저장 파일, 틀린 사진)을 받았을 때, 점검표 여덟 줄을 모두 통과해 '쓸 수 있다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/capstone-design",
+            "deep-learning/debugging-training",
+            "deep-learning/defer-to-human",
+            "deep-learning/stable-softmax-logits",
+            "deep-learning/number-formats",
+            "deep-learning/vanishing-exploding",
+            "deep-learning/training-checkpoint-rng",
+            "deep-learning/adversarial-examples",
+            "deep-learning/domain-adaptation",
+            "machine-learning/seeds-repeated-runs",
+            "machine-learning/early-stopping",
+            "machine-learning/confusion-matrix",
+            "machine-learning/accuracy-precision-recall",
+            "ai-intro/human-oversight"
+          ],
+          "page": "deep-learning/capstone-review.html"
         }
       ]
     },
@@ -36612,6 +36640,7 @@ const courseCatalog = {
     "deep-learning/pixel-distance": "deep-learning",
     "deep-learning/feature-stages": "deep-learning",
     "deep-learning/where-deep-learning": "deep-learning",
+    "deep-learning/capstone-review": "deep-learning",
     "deep-learning/perceptron": "deep-learning",
     "deep-learning/xor-hidden-layer": "deep-learning",
     "deep-learning/activation-neuron": "deep-learning",
