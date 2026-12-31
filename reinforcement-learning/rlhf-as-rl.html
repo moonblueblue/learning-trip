@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="언어 모델을 RLHF 로 고칠 때 상태·행동·보상·정책·에피소드는 각각 무엇이고, 보상 모델의 점수만 오르는 현상은 이 주제의 어느 실패와 같은 것일까요?">
+<title>RLHF로 보기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d8c2820b2133c547"></script>
+<script defer blocking="render" src="./rlhf-as-rl.en.js?v=f3b5bf8f15568a79"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 결과 재기와 응용</p>
+    <h1>RLHF로 보기</h1>
+    <p>언어 모델을 RLHF 로 고칠 때 상태·행동·보상·정책·에피소드는 각각 무엇이고, 보상 모델의 점수만 오르는 현상은 이 주제의 어느 실패와 같은 것일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">정답과 점수가 갈릴 때</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">정답과 점수가 갈릴 때</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/rlhf-as-rl.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 점수와 확률은 예시입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "언어 모델을 RLHF 로 고칠 때 상태·행동·보상·정책·에피소드는 각각 무엇이고, 보상 모델의 점수만 오르는 현상은 이 주제의 어느 실패와 같은 것일까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답",
+   "role": "문제",
+   "title": "정답은 4인데 왜 점수는 낮을까요?",
+   "body": "사람의 선호를 반영하는 강화 학습인 RLHF로 언어 모델을 고칩니다. 질문은 2 + 2입니다. 짧게 4라고 한 답보다 길게 5라고 한 답에 보상 모델이 더 높은 점수를 줬습니다. 점수를 따라 배우면 어느 답이 늘어날까요?",
+   "takeaway": "두 답에서 정답과 높은 점수를 따로 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "RLHF"
+    ],
+    [
+     "비교",
+     "답 두 개"
+    ],
+    [
+     "결과",
+     "높은 쪽은 5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "답과 점수",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "4 → 6",
+       "… 5 → 9"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "2 + 2"
+     }
+    },
+    "memo": null
+   },
+   "description": "정답은 4인데 5를 쓴 답이 9점이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상태",
+   "role": "해 보기",
+   "title": "다음 조각을 고르기 직전입니다",
+   "body": "질문과 함께 답의 첫 조각으로 등호를 썼다고 합시다. 이때 상태는 질문만이 아니라 지금까지의 글 전체입니다. 다음 조각 하나를 고르는 일이 행동입니다. 여기서는 등호와 숫자를 각각 한 조각으로 셉니다.",
+   "takeaway": "등호는 이미 쓴 쪽에, 4는 다음에 쓸 쪽에 있습니다.",
+   "chips": [
+    [
+     "조건",
+     "입력과 쓴 글"
+    ],
+    [
+     "비교",
+     "다음 한 조각"
+    ],
+    [
+     "결과",
+     "행동 4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "상태와 행동",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "상태  2 + 2 =",
+       "행동  4"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "지금까지의 글"
+     }
+    },
+    "memo": null
+   },
+   "description": "상태는 넣은 글과 이미 쓴 조각이고 행동은 다음 한 조각이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정책",
+   "role": "해 보기",
+   "title": "어느 조각을 얼마나 자주 고를까요?",
+   "body": "언어 모델은 지금까지의 글을 보고 다음 조각마다 확률을 줍니다. 이것이 정책입니다. 가능한 행동 전체는 어휘입니다. 예를 들어 GPT-2의 어휘에는 50,257개가 있습니다. 4와 5는 그중 두 후보일 뿐입니다.",
+   "takeaway": "4와 5의 확률을 더하고 나머지가 얼마인지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "GPT-2"
+    ],
+    [
+     "비교",
+     "행동 공간은 어휘"
+    ],
+    [
+     "결과",
+     "50,257"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "정책 예시",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "4   70%",
+       "5   20%",
+       "기타  10%"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "정책은 언어 모델"
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델이 정책이며 어휘의 각 조각에 확률을 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝",
+   "role": "해 보기",
+   "title": "답 하나는 어디서 끝날까요?",
+   "body": "등호와 4를 쓰고 끝 조각을 고르면 답 하나가 끝납니다. 이 한 답을 짓는 과정이 에피소드입니다. 여기서는 보상 모델이 중간에 채점하지 않고 완성된 답에만 점수를 한 번 줍니다. 이런 보상은 희소합니다.",
+   "takeaway": "각 조각 뒤의 점수를 보고 6점이 처음 나오는 줄을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "중간 0"
+    ],
+    [
+     "비교",
+     "끝에서 한 번"
+    ],
+    [
+     "결과",
+     "14.2 희소 보상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "보상 모델 점수",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "= → 0",
+       "4 → 0",
+       "끝 → 6"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "에피소드 한 답"
+     }
+    },
+    "memo": null
+   },
+   "description": "에피소드는 답 하나이고 보상 모델은 끝에서 한 번 채점한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보상",
+   "role": "답",
+   "title": "한 답에서 다섯 자리를 채웁니다",
+   "body": "지금까지의 글이 상태이고 언어 모델이 정책입니다. 다음 조각 하나가 행동이며 끝 조각까지 지은 답 하나가 에피소드입니다. 끝에서 받은 6점이 이 답의 보상입니다. 다음 조각을 고른 모델과 답에 점수를 준 모델의 일을 구별하세요.",
+   "takeaway": "다음 조각의 확률과 끝에서 받은 점수를 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "정책과 보상"
+    ],
+    [
+     "비교",
+     "4의 확률 70%"
+    ],
+    [
+     "결과",
+     "끝 보상 6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "에피소드",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "= 4 끝",
+       "보상  6"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "보상 모델이 끝에 채점"
+     }
+    },
+    "memo": null
+   },
+   "description": "4를 고를 확률 70%와 답에 매긴 보상 6은 다른 값이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "거리",
+   "role": "답",
+   "title": "점수가 같으면 어느 쪽일까요?",
+   "body": "처음 모델에서 멀어지면 KL 발산에 비례해 점수를 깎습니다. 둘 다 6점이고 깎는 양이 1과 3이면 남는 값은 5와 3입니다. PPO도 한 번에 정책이 크게 바뀌지 않게 합니다. 다만 PPO가 견주는 것은 갱신 직전 정책이고 여기의 기준은 처음 모델입니다.",
+   "takeaway": "두 줄에서 6은 그대로 두고 빼는 값만 보세요.",
+   "chips": [
+    [
+     "조건",
+     "변화 억제"
+    ],
+    [
+     "비교",
+     "13.2 PPO 직전 정책"
+    ],
+    [
+     "결과",
+     "KL 처음 모델"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "점수 − 벌점",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "가까움 6−1=5",
+       "멀어짐 6−3=3"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "처음 모델과 KL 벌점"
+     }
+    },
+    "memo": null
+   },
+   "description": "처음 모델과의 KL 벌점과 PPO는 모두 정책 변화를 억제하되 기준이 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해킹",
+   "role": "사례",
+   "title": "점수만 올랐습니다",
+   "body": "보상 모델이 긴 답을 지나치게 좋아한다고 합시다. 모델이 엉뚱한 설명을 길게 붙여 5라고 답하면 점수는 6에서 9로 오르지만 정답을 놓칩니다. 보상 과최적화가 보상 해킹으로 나타난 예입니다.",
+   "takeaway": "점수가 오른 줄에서 2 + 2의 답을 다시 확인하세요.",
+   "chips": [
+    [
+     "조건",
+     "2 + 2"
+    ],
+    [
+     "비교",
+     "6 → 9"
+    ],
+    [
+     "결과",
+     "14.1 보상 해킹"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "답과 점수",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "4 맞음  6",
+       "5 틀림  9"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "보상 과최적화"
+     }
+    },
+    "memo": null
+   },
+   "description": "점수가 오르고 정답을 놓치면 보상 해킹이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검증",
+   "role": "사례",
+   "title": "프로그램이 정답을 확인한다면요?",
+   "body": "이번에는 프로그램이 마지막 숫자를 2 + 2의 정답과 비교합니다. 같으면 1, 다르면 0을 줍니다. 이런 검증 가능한 보상에서는 글을 늘려 봐도 5로는 1점을 받을 수 없습니다. 검사가 다루는 것은 마지막 숫자뿐이므로 풀이까지 옳다는 보장은 없습니다.",
+   "takeaway": "보상 모델의 점수 옆에서 프로그램이 준 값을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "정답 4"
+    ],
+    [
+     "비교",
+     "프로그램 검사"
+    ],
+    [
+     "결과",
+     "검증 가능한 보상"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "답 · 점수 · 검사",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "4    6    1",
+       "5    9    0"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "프로그램으로 검증"
+     }
+    },
+    "memo": null
+   },
+   "description": "정답 검사는 긴 오답이 높은 점수를 얻는 길을 막는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가치",
+   "role": "정리",
+   "title": "가치라는 말이 두 번 나옵니다",
+   "body": "사람이 정직한 답을 소중히 여긴다고 합시다. 그 뜻에 맞추는 일이 가치 정렬입니다. 반면 강화 학습의 가치는 앞으로 받을 보상의 기댓값입니다. 두 답이 반반이고 끝 점수가 6과 9라면 벌점과 할인을 빼고 생각한 가치는 7.5입니다. 이 숫자가 정직함을 재지는 않습니다.",
+   "takeaway": "사람이 원하는 것과 두 점수의 평균을 구분하세요.",
+   "chips": [
+    [
+     "조건",
+     "가치 정렬"
+    ],
+    [
+     "비교",
+     "사람은 정직함"
+    ],
+    [
+     "결과",
+     "미래 보상 기대"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "sheet",
+      "tab": "두 가치",
+      "icon": "table",
+      "w": 146,
+      "rows": [
+       "사람  정직함",
+       "RL (6+9)/2=7.5"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "rel": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "label": "정직함과 보상 기대"
+     }
+    },
+    "memo": null
+   },
+   "description": "가치 정렬은 사람이 소중히 여기는 것에 맞추며 강화 학습 가치는 미래 보상의 기댓값이다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"bot": [0, 0], "graph": [0, 34]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.91});
+</script>
+</body>
+</html>

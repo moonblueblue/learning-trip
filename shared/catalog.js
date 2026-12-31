@@ -9834,6 +9834,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "reinforcement-learning/off-policy-evaluation"
+            },
+            {
+              "id": "65",
+              "ref": "reinforcement-learning/rlhf-as-rl"
             }
           ]
         }
@@ -10214,10 +10218,14 @@ const courseCatalog = {
             },
             {
               "id": "7",
-              "ref": "llm-agents/context-window-budget"
+              "ref": "llm-agents/prompt-regression-tests"
             },
             {
               "id": "8",
+              "ref": "llm-agents/context-window-budget"
+            },
+            {
+              "id": "9",
               "ref": "llm-agents/context-compaction"
             }
           ]
@@ -10230,27 +10238,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -10263,7 +10271,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -36092,6 +36100,30 @@ const courseCatalog = {
             "ai-search-reasoning/preferences-utility"
           ],
           "page": "reinforcement-learning/inverse-rl.html"
+        },
+        {
+          "id": "rlhf-as-rl",
+          "title": "RLHF로 보기",
+          "titleEn": "RLHF",
+          "question": "언어 모델을 RLHF 로 고칠 때 상태·행동·보상·정책·에피소드는 각각 무엇이고, 보상 모델의 점수만 오르는 현상은 이 주제의 어느 실패와 같은 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/dpo-preference-log-ratio",
+            "nlp-language-models/reward-model-score-limits",
+            "nlp-language-models/value-alignment",
+            "nlp-language-models/reasoning-models",
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/language-model",
+            "deep-learning/cross-entropy",
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "reinforcement-learning/sparse-reward-shaping",
+            "reinforcement-learning/ppo-clip",
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/inverse-rl"
+          ],
+          "page": "reinforcement-learning/rlhf-as-rl.html"
         }
       ]
     },
@@ -37208,6 +37240,22 @@ const courseCatalog = {
             "security/risk"
           ],
           "page": "llm-agents/context-compaction.html"
+        },
+        {
+          "id": "prompt-regression-tests",
+          "title": "고친 뒤 회귀 테스트",
+          "titleEn": "Regression tests",
+          "question": "시스템 프롬프트 한 줄을 고쳤더니 말썽이던 질문 하나는 바로잡혔는데, 다른 질문 49개는 어떻게 되었는지 어떻게 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/system-user-prompts",
+            "llm-agents/clear-instructions-examples",
+            "software-engineering/writing-requirements",
+            "software-engineering/testing",
+            "software-engineering/version-control",
+            "nlp-language-models/temperature-distribution"
+          ],
+          "page": "llm-agents/prompt-regression-tests.html"
         }
       ]
     },
@@ -40006,6 +40054,7 @@ const courseCatalog = {
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
+    "reinforcement-learning/rlhf-as-rl": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",
@@ -40072,6 +40121,7 @@ const courseCatalog = {
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/clear-instructions-examples": "llm-agents",
     "llm-agents/prompt-template": "llm-agents",
+    "llm-agents/prompt-regression-tests": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
     "llm-agents/context-compaction": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
