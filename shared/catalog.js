@@ -40190,6 +40190,31 @@ const courseCatalog = {
           "page": "ai-systems/production-quality.html"
         },
         {
+          "id": "local-agent-compare",
+          "title": "원격 판과 로컬 판 견주기",
+          "titleEn": "Comparing remote and local agents",
+          "question": "LLM 응용 주제의 사내 규정 상담 에이전트를 노트북 안에서만 돌게 옮겼다면, 원래의 바깥 API 판과 같은 테스트 스위트로 견줘 무엇이 같고 무엇이 달라졌을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/why-local",
+            "ai-systems/local-model-server",
+            "ai-systems/local-speed-context",
+            "ai-systems/model-file-integrity",
+            "ai-systems/ttft-tpot",
+            "ai-systems/request-lifecycle",
+            "llm-agents/agent-loop",
+            "llm-agents/tool-definition-call",
+            "llm-agents/stateless-long-term-memory",
+            "llm-agents/exact-approx-neighbors",
+            "llm-agents/human-approval-sandbox",
+            "llm-agents/excessive-agency",
+            "llm-agents/agent-error-analysis",
+            "math/confidence-intervals",
+            "software-engineering/testing"
+          ],
+          "page": "ai-systems/local-agent-compare.html"
+        },
+        {
           "id": "capstone-review",
           "title": "모델 서빙 점검 과제",
           "titleEn": "Review it",
@@ -40232,30 +40257,6 @@ const courseCatalog = {
             "deep-learning/embedding-layer"
           ],
           "page": "ai-systems/router-gateway.html"
-        },
-        {
-          "id": "local-agent-compare",
-          "title": "원격 판과 로컬 판 견주기",
-          "titleEn": "Comparing remote and local agents",
-          "question": "LLM 응용 주제의 사내 규정 상담 에이전트를 노트북 안에서만 돌게 옮겼다면, 원래의 바깥 API 판과 같은 테스트 스위트로 견줘 무엇이 같고 무엇이 달라졌을까요?",
-          "format": "단계 그림",
-          "requires": [
-            "ai-systems/why-local",
-            "ai-systems/local-model-server",
-            "ai-systems/local-speed-context",
-            "ai-systems/model-file-integrity",
-            "ai-systems/ttft-tpot",
-            "ai-systems/request-lifecycle",
-            "llm-agents/agent-loop",
-            "llm-agents/tool-definition-call",
-            "llm-agents/stateless-long-term-memory",
-            "llm-agents/exact-approx-neighbors",
-            "llm-agents/excessive-agency",
-            "llm-agents/agent-error-analysis",
-            "math/confidence-intervals",
-            "software-engineering/testing"
-          ],
-          "page": "ai-systems/local-agent-compare.html"
         }
       ]
     },
