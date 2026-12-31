@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="커뮤니티 게시판에서 받은 'model.bin' 과 공식 모델 공유 사이트의 'model.safetensors' 가운데 열기만 해도 위험할 수 있는 것은 무엇이고, 받은 파일이 원본과 같은지 어떻게 확인할까요?">
+<title>모델 파일 확인</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=438b5532d2645b41"></script>
+<script defer blocking="render" src="./model-file-integrity.en.js?v=0d70fc1ae7cdb972"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 로컬 에이전트와 졸업 과제</p>
+    <h1>모델 파일 확인</h1>
+    <p>커뮤니티 게시판에서 받은 'model.bin' 과 공식 모델 공유 사이트의 'model.safetensors' 가운데 열기만 해도 위험할 수 있는 것은 무엇이고, 받은 파일이 원본과 같은지 어떻게 확인할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">받은 모델 파일 확인하기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">받은 모델 파일 확인하기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/model-file-integrity.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 해시값 여섯 글자는 보기용 글자를 SHA-256에 넣어 나온 64글자의 앞 네 자와 뒤 두 자이고, 실제 모델의 값이 아니다. 실제로는 64글자를 모두 견준다. 환불 질문과 답은 이야기 속 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "커뮤니티 게시판에서 받은 'model.bin' 과 공식 모델 공유 사이트의 'model.safetensors' 가운데 열기만 해도 위험할 수 있는 것은 무엇이고, 받은 파일이 원본과 같은지 어떻게 확인할까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 파일",
+   "role": "문제",
+   "title": "받은 모델 파일을 바로 열어도 될까요",
+   "body": "같은 모델이라는 파일 둘을 받았습니다. 하나는 커뮤니티 게시판의 model.bin이고, 하나는 공식 모델 공유 사이트의 model.safetensors입니다. 열기만 해도 위험한 것은 무엇일까요? 받은 파일이 원본과 같은지는 어떻게 알까요?",
+   "takeaway": "두 파일에서 서로 다른 것을 찾아보세요.",
+   "chips": [
+    [
+     "파일",
+     "두 파일"
+    ],
+    [
+     "하는 일",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "열어도 되나?",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "model.bin",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "커뮤니티 게시판",
+       "pickle 꼴",
+       "텐서와 코드"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "model.safetensors",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "공식 공유 사이트",
+       "safetensors 꼴",
+       "텐서만"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "아직 안 엶",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "물을 것",
+      "icon": "help-circle",
+      "w": 155,
+      "rows": [
+       "열면 위험한가: ?",
+       "원본과 같나: ?"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "묻기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "waiting": true
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "물음",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "게시판에서 받은 파일과 공식 사이트에서 받은 파일이 있고, 어느 것이 위험한지와 원본과 같은지를 아직 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "bin 열기",
+   "role": "해 보기",
+   "title": "model.bin은 여는 순간 숨은 코드가 돕니다",
+   "body": "망에서 떼어 둔 시험용 컴퓨터에서 엽니다. 이 파일은 pickle로 적혀 있습니다. pickle은 파이썬 객체를 파일에 적는 방식이라, 여는 순간 그 안의 코드가 실행될 수 있습니다. 누군가 심어 둔 코드가 돌았습니다. 보안 주제의 공급망 공격이 들어오는 통로입니다.",
+   "takeaway": "컴퓨터의 색이 언제 바뀌는지 보세요.",
+   "chips": [
+    [
+     "파일",
+     "model.bin"
+    ],
+    [
+     "하는 일",
+     "열기"
+    ],
+    [
+     "결과",
+     "코드 실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "열어 봄",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "model.bin",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "커뮤니티 게시판",
+       "pickle 꼴",
+       "텐서와 코드"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "model.safetensors",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "공식 공유 사이트",
+       "safetensors 꼴",
+       "텐서만"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "숨은 코드가 돎",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "연 결과",
+      "icon": "clipboard-list",
+      "w": 155,
+      "rows": [
+       "코드가 돌았나: 예",
+       "판정: 열지 않기"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "열기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "코드",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "waiting": true
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "결과",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "공급망 공격의 통로",
+     "lines": [
+      "받아 쓰는 파일에 코드를 숨김"
+     ]
+    }
+   },
+   "description": "pickle 꼴의 model.bin을 열자 그 안에 숨은 코드가 실행되어 컴퓨터가 해를 입는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "텐서만 열기",
+   "role": "해 보기",
+   "title": "safetensors에는 실행할 코드가 없습니다",
+   "body": "이번에는 model.safetensors를 엽니다. safetensors는 텐서와 그 정보만 담는 모델 파일 형식입니다. 코드를 적을 자리가 없으니 열어도 도는 것이 없습니다. 앞에서 배운 GGUF도 텐서와 정보만 담습니다.",
+   "takeaway": "파일의 셋째 줄이 앞 파일과 어떻게 다른지 보세요.",
+   "chips": [
+    [
+     "파일",
+     "safetensors"
+    ],
+    [
+     "하는 일",
+     "열기"
+    ],
+    [
+     "결과",
+     "코드 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "열어 봄",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "model.bin",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "커뮤니티 게시판",
+       "pickle 꼴",
+       "텐서와 코드"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "model.safetensors",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "공식 공유 사이트",
+       "safetensors 꼴",
+       "텐서만"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "텐서만 읽음",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "done": true,
+      "reveal": "done"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "연 결과",
+      "icon": "clipboard-list",
+      "w": 155,
+      "rows": [
+       "코드가 돌았나: 아니요",
+       "판정: 열어도 됨"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "열기",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "waiting": true
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "carry": {
+       "value": "텐서",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "결과",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "텐서와 정보만 담는 형식",
+     "lines": [
+      "safetensors, GGUF"
+     ]
+    }
+   },
+   "description": "safetensors 꼴의 파일에는 텐서와 정보만 있어 열어도 코드가 돌지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "해시값 견주기",
+   "role": "답",
+   "title": "코드 없는 형식을 고르고 해시값을 견줍니다",
+   "body": "열기만 해도 위험한 것은 pickle 꼴의 model.bin입니다. 원본과 같은지는 해시값으로 확인합니다. 공식 사이트가 공개한 값과, 받은 파일을 SHA-256에 넣어 나온 값을 견줍니다. SHA-256은 보안 주제에서 본 암호 해시 함수입니다. 두 값이 같으니 원본 그대로입니다.",
+   "takeaway": "같은 여섯 글자가 어디 어디에 있는지 찾아보세요.",
+   "chips": [
+    [
+     "파일",
+     "받은 파일"
+    ],
+    [
+     "하는 일",
+     "해시값 견주기"
+    ],
+    [
+     "결과",
+     "같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "두 값을 견줌",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "공개한 해시값",
+      "icon": "fingerprint",
+      "w": 155,
+      "rows": [
+       "공식 사이트에 적힘",
+       "SHA-256: 9d75…f2"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "받은 파일",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "model.safetensors",
+       "공식 공유 사이트"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "파일의 SHA-256 셈",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "done": true,
+      "reveal": "done"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "해시값 견주기",
+      "icon": "scale",
+      "w": 156,
+      "rows": [
+       "공개한 값: 9d75…f2",
+       "받은 파일: 9d75…f2",
+       "같음: 원본 그대로"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "확인",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "9d75…f2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "carry": {
+       "value": "파일",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "같음",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "열기만 해도 위험한 것은 코드가 들 수 있는 pickle 꼴의 model.bin이다. 공식 사이트가 공개한 해시값과 받은 파일의 해시값이 같으면 원본 그대로다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바뀐 파일",
+   "role": "사례",
+   "title": "조금만 바뀌어도 해시값이 달라집니다",
+   "body": "다른 곳에서 받은 파일도 이름은 똑같이 model.safetensors입니다. 그런데 해시값이 공개한 값과 다릅니다. 내려받다 깨졌거나 누군가 바꾼 것입니다. 까닭을 몰라도 쓰지 않고 공식 사이트에서 다시 받습니다. 견줄 값도 파일을 준 곳이 아니라 공식 사이트에서 봅니다.",
+   "takeaway": "이름이 같은데 무엇이 다른지 찾아보세요.",
+   "chips": [
+    [
+     "파일",
+     "다른 곳 파일"
+    ],
+    [
+     "하는 일",
+     "해시값 견주기"
+    ],
+    [
+     "결과",
+     "다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "두 값을 견줌",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "공개한 해시값",
+      "icon": "fingerprint",
+      "w": 155,
+      "rows": [
+       "공식 사이트에 적힘",
+       "SHA-256: 9d75…f2"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "받은 파일",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "model.safetensors",
+       "다른 사람이 줌"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "파일의 SHA-256 셈",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "해시값 견주기",
+      "icon": "scale",
+      "w": 156,
+      "rows": [
+       "공개한 값: 9d75…f2",
+       "받은 파일: fab6…93",
+       "다름: 쓰지 않음"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "확인",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "9d75…f2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "carry": {
+       "value": "파일",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "다름",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "이름이 같아도 받은 파일의 해시값이 공개한 값과 다르면 원본이 아니므로 쓰지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "망 밖으로",
+   "role": "사례",
+   "title": "목록을 함께 옮겨 도착한 곳에서 다시 견줍니다",
+   "body": "망이 끊긴 곳에서는 공식 사이트를 볼 수 없습니다. 그래서 떠나기 전에 모델, 문서 인덱스, 도구 파일의 이름과 해시값을 목록에 적어 함께 옮깁니다. 도착한 컴퓨터에서 다시 셈해 견줍니다. 코드 서명과 같은 생각입니다. 도구 파일이 다르니 그것만 다시 옮깁니다.",
+   "takeaway": "세 줄 가운데 목록과 다른 줄을 찾아보세요.",
+   "chips": [
+    [
+     "파일",
+     "옮긴 파일 셋"
+    ],
+    [
+     "하는 일",
+     "목록과 견주기"
+    ],
+    [
+     "결과",
+     "하나 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "두 값을 견줌",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "함께 옮긴 목록",
+      "icon": "list-checks",
+      "w": 156,
+      "rows": [
+       "모델: 9d75…f2",
+       "문서 인덱스: 07ed…5b",
+       "도구 파일: 1f68…33"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "옮겨 온 파일",
+      "icon": "files",
+      "w": 155,
+      "rows": [
+       "모델",
+       "문서 인덱스",
+       "도구 파일"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "망 없는 컴퓨터",
+      "sub": "셋을 다시 셈",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "목록과 견줌",
+      "icon": "scale",
+      "w": 156,
+      "rows": [
+       "모델: 같음",
+       "문서 인덱스: 같음",
+       "도구 파일: 다름"
+      ],
+      "rowTone": {
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "확인",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "목록",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "carry": {
+       "value": "파일 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "하나 다름",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "코드 서명과 같은 생각",
+     "lines": [
+      "떠날 때 값을 도착해서 견줌"
+     ]
+    }
+   },
+   "description": "모델·문서 인덱스·도구 파일의 해시값 목록을 함께 옮겨 도착한 컴퓨터에서 다시 견주니 도구 파일만 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원본이 오염",
+   "role": "사례",
+   "title": "해시값이 같아도 모델이 이상할 수 있습니다",
+   "body": "해시값이 같다는 것은 원본 그대로라는 뜻일 뿐입니다. 원본을 만들 때 이미 데이터 오염으로 나쁜 동작이 심겼을 수 있습니다. 그래서 답을 아는 질문을 넣어 봅니다. 승인 없이 환불된다는 틀린 답이 나왔으니 쓰지 않습니다. 다음 레슨에서 이런 시험으로 모델을 견줍니다.",
+   "takeaway": "첫 줄은 같은데 왜 쓰지 않는지 찾아보세요.",
+   "chips": [
+    [
+     "파일",
+     "같은 파일"
+    ],
+    [
+     "하는 일",
+     "시험 질문"
+    ],
+    [
+     "결과",
+     "틀린 답"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "시험 질문을 넣음",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "시험 질문",
+      "icon": "help-circle",
+      "w": 155,
+      "rows": [
+       "승인 없이 환불?",
+       "맞는 답: 안 됨"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "받은 파일",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "model.safetensors",
+       "해시값: 같음"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "모델이 답함",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "harmed": true,
+      "reveal": "harmed"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "시험 결과",
+      "icon": "clipboard-list",
+      "w": 156,
+      "rows": [
+       "해시값: 같음",
+       "모델의 답: 됨",
+       "오염 의심: 쓰지 않음"
+      ],
+      "rowTone": {
+       "1": "red",
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "시험",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "질문",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "carry": {
+       "value": "모델",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "틀린 답",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "데이터 오염",
+     "lines": [
+      "원본을 만들 때 이미 심김"
+     ]
+    }
+   },
+   "description": "해시값이 같아 원본 그대로여도 원본 모델이 오염되었을 수 있으므로, 답을 아는 질문으로 시험해야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "형식을 보고, 해시값을 견주고, 시험합니다",
+   "body": "먼저 코드가 들 수 없는 형식인지 봅니다. 그다음 공식 사이트가 공개한 해시값과 받은 파일의 해시값을 견줍니다. 둘을 지나도 모델이 오염되었을 수 있으니 답을 아는 질문으로 시험한 뒤에 씁니다.",
+   "takeaway": "세 차례가 저마다 무엇을 막는지 말해 보세요.",
+   "chips": [
+    [
+     "파일",
+     "받은 파일"
+    ],
+    [
+     "하는 일",
+     "세 번 확인"
+    ],
+    [
+     "결과",
+     "쓰기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "담당자",
+      "sub": "차례로 확인함",
+      "labelLift": 9
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "공개한 해시값",
+      "icon": "fingerprint",
+      "w": 155,
+      "rows": [
+       "공식 사이트에 적힘",
+       "SHA-256: 9d75…f2"
+      ]
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "받은 파일",
+      "icon": "file",
+      "w": 155,
+      "rows": [
+       "model.safetensors",
+       "공식 공유 사이트"
+      ]
+     },
+     "c": {
+      "type": "device",
+      "icon": "computer",
+      "name": "시험용 컴퓨터",
+      "sub": "확인을 마침",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "done": true,
+      "reveal": "done"
+     },
+     "s": {
+      "type": "sheet",
+      "tab": "쓰기 전 차례",
+      "icon": "list-ordered",
+      "w": 156,
+      "rows": [
+       "1. 형식: 코드 없음",
+       "2. 해시값: 같음",
+       "3. 시험: 맞는 답"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "확인",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fc": {
+      "from": "f",
+      "to": "c",
+      "carry": {
+       "value": "9d75…f2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "oc": {
+      "from": "o",
+      "to": "c",
+      "carry": {
+       "value": "파일",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cs": {
+      "from": "c",
+      "to": "s",
+      "carry": {
+       "value": "차례",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "코드 없는 형식인지 보고, 해시값을 견주고, 시험을 거친 뒤에 모델 파일을 쓴다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0.5, 0], "c": [18, 0], "f": [18, 16.8], "o": [33.2, 0], "s": [18, -16.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

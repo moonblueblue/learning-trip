@@ -10907,6 +10907,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "ai-systems/local-speed-context"
+            },
+            {
+              "id": "68",
+              "ref": "ai-systems/model-file-integrity"
             }
           ]
         }
@@ -39629,6 +39633,19 @@ const courseCatalog = {
             "llm-agents/dense-retrieval"
           ],
           "page": "ai-systems/local-speed-context.html"
+        },
+        {
+          "id": "model-file-integrity",
+          "title": "모델 파일 확인",
+          "titleEn": "Checking model files",
+          "question": "커뮤니티 게시판에서 받은 'model.bin' 과 공식 모델 공유 사이트의 'model.safetensors' 가운데 열기만 해도 위험할 수 있는 것은 무엇이고, 받은 파일이 원본과 같은지 어떻게 확인할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/local-model-server",
+            "security/supply-chain",
+            "security/crypto-hash"
+          ],
+          "page": "ai-systems/model-file-integrity.html"
         }
       ]
     },
@@ -41698,6 +41715,7 @@ const courseCatalog = {
     "ai-systems/why-local": "ai-systems",
     "ai-systems/fit-model-to-memory": "ai-systems",
     "ai-systems/local-model-server": "ai-systems",
-    "ai-systems/local-speed-context": "ai-systems"
+    "ai-systems/local-speed-context": "ai-systems",
+    "ai-systems/model-file-integrity": "ai-systems"
   }
 };
