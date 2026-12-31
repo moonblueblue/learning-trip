@@ -10553,6 +10553,10 @@ const courseCatalog = {
             },
             {
               "id": "52",
+              "ref": "llm-agents/agent-trajectory-reliability"
+            },
+            {
+              "id": "53",
               "ref": "llm-agents/model-selection"
             }
           ]
@@ -10565,39 +10569,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "llm-agents/sensitive-info-leak"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "llm-agents/unbounded-consumption"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "llm-agents/genai-risk-checklist"
             }
           ]
@@ -10610,7 +10614,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "llm-agents/prompt-rag-finetune"
             }
           ]
@@ -38775,6 +38779,24 @@ const courseCatalog = {
           "page": "llm-agents/sensitive-info-leak.html"
         },
         {
+          "id": "agent-trajectory-reliability",
+          "title": "궤적과 신뢰성",
+          "titleEn": "Agent trajectories",
+          "question": "환불 처리 에이전트를 같은 과제로 네 번 돌렸더니 세 번은 환불이 맞게 끝났지만 한 번은 다른 주문을 환불했다면, 이 에이전트의 성적을 어떻게 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/grading-methods",
+            "llm-agents/run-records",
+            "llm-agents/agent-loop",
+            "llm-agents/tool-definition-call",
+            "reinforcement-learning/policy-trajectory",
+            "math/independence",
+            "software-engineering/debugging",
+            "database/dbms"
+          ],
+          "page": "llm-agents/agent-trajectory-reliability.html"
+        },
+        {
           "id": "model-selection",
           "title": "1위 대신 고른 네 배 싼 모델",
           "titleEn": "A model four times cheaper than the top one",
@@ -41998,6 +42020,7 @@ const courseCatalog = {
     "llm-agents/criteria-and-test-cases": "llm-agents",
     "llm-agents/grading-methods": "llm-agents",
     "llm-agents/gold-context-diagnosis": "llm-agents",
+    "llm-agents/agent-trajectory-reliability": "llm-agents",
     "llm-agents/model-selection": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
