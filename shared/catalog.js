@@ -8629,6 +8629,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "deep-learning/attention-mask"
+            },
+            {
+              "id": "55",
+              "ref": "deep-learning/transformer-block"
             }
           ]
         },
@@ -8640,23 +8644,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8669,15 +8673,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "deep-learning/autoencoder"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "deep-learning/vae-latent-sampling"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -9154,6 +9158,10 @@ const courseCatalog = {
             {
               "id": "28",
               "ref": "nlp-language-models/translation-divergence"
+            },
+            {
+              "id": "29",
+              "ref": "nlp-language-models/translation-metrics"
             }
           ]
         },
@@ -9165,11 +9173,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9182,15 +9190,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9203,11 +9211,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -32087,6 +32095,20 @@ const courseCatalog = {
             "algorithms/space-time"
           ],
           "page": "deep-learning/self-attention.html"
+        },
+        {
+          "id": "transformer-block",
+          "title": "트랜스포머 블록",
+          "titleEn": "Transformer block",
+          "question": "셀프 어텐션 층이 낱말 사이에 정보를 섞기만 한다면, 낱말마다 셈을 더하고 그런 층을 수십 겹 쌓으려면 무엇을 덧붙여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/self-attention",
+            "deep-learning/resnet",
+            "deep-learning/normalization-layers",
+            "deep-learning/rnn-hidden-state"
+          ],
+          "page": "deep-learning/transformer-block.html"
         }
       ]
     },
@@ -33462,6 +33484,21 @@ const courseCatalog = {
             "algorithms/mst"
           ],
           "page": "nlp-language-models/dependency-parsing.html"
+        },
+        {
+          "id": "translation-metrics",
+          "title": "BLEU와 chrF",
+          "titleEn": "BLEU and chrF",
+          "question": "정답 번역 'I ate kimchi stew with a friend yesterday'에 대해 기계가 'Yesterday I ate kimchi stew with my friend'와 'I ate yesterday'를 냈다면, 어느 쪽이 나은지를 사람 없이 수로 잴 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/translation-divergence",
+            "nlp-language-models/ngram-counting",
+            "nlp-language-models/text-normalization",
+            "machine-learning/accuracy-precision-recall",
+            "ai-intro/human-oversight"
+          ],
+          "page": "nlp-language-models/translation-metrics.html"
         }
       ]
     },
@@ -37079,6 +37116,7 @@ const courseCatalog = {
     "deep-learning/query-key-value": "deep-learning",
     "deep-learning/self-attention": "deep-learning",
     "deep-learning/attention-mask": "deep-learning",
+    "deep-learning/transformer-block": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
@@ -37173,6 +37211,7 @@ const courseCatalog = {
     "nlp-language-models/rnn-language-model": "nlp-language-models",
     "nlp-language-models/rnn-text-classification": "nlp-language-models",
     "nlp-language-models/translation-divergence": "nlp-language-models",
+    "nlp-language-models/translation-metrics": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
