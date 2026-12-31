@@ -10258,10 +10258,14 @@ const courseCatalog = {
             },
             {
               "id": "75",
-              "ref": "robotics/evaluating-robot-policies"
+              "ref": "robotics/open-vla-flow"
             },
             {
               "id": "76",
+              "ref": "robotics/evaluating-robot-policies"
+            },
+            {
+              "id": "77",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37762,6 +37766,26 @@ const courseCatalog = {
           "page": "robotics/multimodal-demonstrations.html"
         },
         {
+          "id": "open-vla-flow",
+          "title": "공개 로봇 모델",
+          "titleEn": "Open robot models",
+          "question": "누구나 받아 쓸 수 있는 비전 언어 행동 모델이 팔 움직임을 칸으로 나눈 조각으로 내놓을 때와 이어진 값으로 내놓을 때, 빨래를 개는 손놀림은 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/vision-language-action",
+            "robotics/diffusion-policy-chunks",
+            "nlp-language-models/language-model",
+            "nlp-language-models/vision-language-models",
+            "deep-learning/obtaining-embeddings",
+            "deep-learning/layer-matrix",
+            "nlp-language-models/lora-low-rank-update",
+            "deep-learning/pretrained-vision-transfer",
+            "computer-architecture/gpu",
+            "machine-learning/linear-regression"
+          ],
+          "page": "robotics/open-vla-flow.html"
+        },
+        {
           "id": "diffusion-policy-chunks",
           "title": "확산 정책",
           "titleEn": "Diffusion policy",
@@ -41920,6 +41944,7 @@ const courseCatalog = {
     "robotics/diffusion-policy-chunks": "robotics",
     "robotics/cross-embodiment-data": "robotics",
     "robotics/vision-language-action": "robotics",
+    "robotics/open-vla-flow": "robotics",
     "robotics/evaluating-robot-policies": "robotics",
     "robotics/capstone-design": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
