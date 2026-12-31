@@ -8706,6 +8706,10 @@ const courseCatalog = {
             },
             {
               "id": "69",
+              "ref": "deep-learning/generative-evaluation"
+            },
+            {
+              "id": "70",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -32385,6 +32389,25 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "deep-learning/transformer-families.html"
+        },
+        {
+          "id": "generative-evaluation",
+          "title": "만든 그림 평가하기",
+          "titleEn": "Judging generated pictures",
+          "question": "'빨간 모자를 쓴 고양이'라는 글을 받아 그림을 만드는 모델이 내놓은 그림 100장이 모두 그럴듯하다면, 이 모델을 잘 만들었다고 할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/conditional-generation",
+            "deep-learning/gan-discriminator-mode-collapse",
+            "deep-learning/diffusion",
+            "machine-learning/generative-discriminative",
+            "ai-intro/generative-ai",
+            "ai-intro/deepfakes",
+            "computing-basics/data-bias",
+            "computing-basics/intellectual-property",
+            "computing-basics/personal-data"
+          ],
+          "page": "deep-learning/generative-evaluation.html"
         }
       ]
     },
@@ -37886,6 +37909,7 @@ const courseCatalog = {
     "deep-learning/gan-discriminator-mode-collapse": "deep-learning",
     "deep-learning/diffusion": "deep-learning",
     "deep-learning/conditional-generation": "deep-learning",
+    "deep-learning/generative-evaluation": "deep-learning",
     "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
