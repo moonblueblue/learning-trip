@@ -10375,6 +10375,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "ai-systems/batch-vs-online"
+            },
+            {
+              "id": "42",
+              "ref": "ai-systems/cloud-vs-device"
             }
           ]
         },
@@ -10386,31 +10390,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10423,27 +10427,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37579,6 +37583,21 @@ const courseCatalog = {
             "ai-systems/distillation"
           ],
           "page": "ai-systems/speculative-decoding.html"
+        },
+        {
+          "id": "cloud-vs-device",
+          "title": "단말형 인공지능",
+          "titleEn": "On-device AI",
+          "question": "공장 볼트 검사기를 카메라 옆 작은 기기에서 돌릴까요, 사진을 회사 서버로 보내 돌릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/batch-vs-online",
+            "parallel-distributed/system-architectures",
+            "ai-systems/weight-quantization",
+            "ai-systems/distillation",
+            "computing-basics/personal-data"
+          ],
+          "page": "ai-systems/cloud-vs-device.html"
         }
       ]
     },
@@ -39543,6 +39562,7 @@ const courseCatalog = {
     "ai-systems/speculative-decoding": "ai-systems",
     "ai-systems/overload-cancel": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
+    "ai-systems/cloud-vs-device": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
     "ai-systems/what-to-watch": "ai-systems",
