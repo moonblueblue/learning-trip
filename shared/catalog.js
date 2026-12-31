@@ -10170,6 +10170,10 @@ const courseCatalog = {
             {
               "id": "60",
               "ref": "robotics/physical-ai"
+            },
+            {
+              "id": "61",
+              "ref": "robotics/physics-engine-timestep"
             }
           ]
         }
@@ -37053,6 +37057,22 @@ const courseCatalog = {
             "nlp-language-models/corpus-provenance-deduplication"
           ],
           "page": "robotics/physical-ai.html"
+        },
+        {
+          "id": "physics-engine-timestep",
+          "title": "물리 엔진",
+          "titleEn": "Physics engine",
+          "question": "공을 떨어뜨리는 시뮬레이션에서 한 걸음의 시간을 0.002초에서 0.01초로 늘리면 무엇이 빨라지고 무엇이 망가질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/equations-of-motion",
+            "robotics/friction",
+            "ai-intro/peas",
+            "programming/simulation",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/continuous-control-offpolicy"
+          ],
+          "page": "robotics/physics-engine-timestep.html"
         }
       ]
     },
@@ -40238,6 +40258,7 @@ const courseCatalog = {
     "robotics/robot-software-ros": "robotics",
     "robotics/rl-on-real-robots": "robotics",
     "robotics/physical-ai": "robotics",
+    "robotics/physics-engine-timestep": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
