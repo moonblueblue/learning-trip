@@ -10158,6 +10158,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "llm-agents/dense-retrieval"
+            },
+            {
+              "id": "5",
+              "ref": "llm-agents/exact-approx-neighbors"
             }
           ]
         }
@@ -36771,6 +36775,22 @@ const courseCatalog = {
             "deep-learning/contrastive-hard-negatives"
           ],
           "page": "llm-agents/dense-retrieval.html"
+        },
+        {
+          "id": "exact-approx-neighbors",
+          "title": "거의 가장 가까운 것을 빨리 찾기",
+          "titleEn": "Finding almost the nearest, fast",
+          "question": "문단 100만 개의 벡터(768칸)에서 검색어와 가장 가까운 10개를 찾을 때, 100만 개를 모두 견주면 곱셈을 몇 번 해야 하고, 그것을 줄이려면 무엇을 내줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/dense-retrieval",
+            "machine-learning/nearest-neighbors",
+            "math/graphs",
+            "algorithms/approximation",
+            "database/indexing",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "llm-agents/exact-approx-neighbors.html"
         }
       ]
     },
@@ -39572,6 +39592,7 @@ const courseCatalog = {
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
+    "llm-agents/exact-approx-neighbors": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",

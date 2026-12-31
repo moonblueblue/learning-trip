@@ -1,0 +1,3719 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="문단 100만 개의 벡터(768칸)에서 검색어와 가장 가까운 10개를 찾을 때, 100만 개를 모두 견주면 곱셈을 몇 번 해야 하고, 그것을 줄이려면 무엇을 내줘야 할까요?">
+<title>거의 가장 가까운 것을 빨리 찾기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d4719545f225d8cb"></script>
+<script defer blocking="render" src="./exact-approx-neighbors.en.js?v=5aff7aeeabca2490"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">4장 문서 찾기 · 정보 검색</p>
+    <h1>거의 가장 가까운 것을 빨리 찾기</h1>
+    <p>문단 100만 개의 벡터(768칸)에서 검색어와 가장 가까운 10개를 찾을 때, 100만 개를 모두 견주면 곱셈을 몇 번 해야 하고, 그것을 줄이려면 무엇을 내줘야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">모두 견주기와 건너가며 찾기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">모두 견주기와 건너가며 찾기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/exact-approx-neighbors.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 4,000개와 10개 중 9.5개는 이야기 속 값이다. 점의 자리와 이은 선은 지은 예이고, 실제로는 768칸에서 거리를 잰다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "문단 100만 개의 벡터(768칸)에서 검색어와 가장 가까운 10개를 찾을 때, 100만 개를 모두 견주면 곱셈을 몇 번 해야 하고, 그것을 줄이려면 무엇을 내줘야 할까요?",
+ "terms": [
+  {
+   "term": "벡터 인덱스",
+   "meaning": "벡터들을 가까운 것끼리 미리 이어 두어 가까운 것을 빨리 찾게 만든 인덱스",
+   "step": 3
+  },
+  {
+   "term": "근사 최근접 이웃",
+   "meaning": "진짜 가장 가까운 것 대신 거의 가장 가까운 것을 훨씬 적은 셈으로 빨리 찾는 일",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벡터 수 보기",
+   "role": "문제",
+   "title": "문단이 100만 개면 얼마나 견줘야 할까요?",
+   "body": "밀집 검색은 검색어의 벡터에 가까운 문단을 찾습니다. 문단이 100만 개이고 벡터 하나가 768칸이라면, 가장 가까운 10개를 찾는 데 곱셈이 몇 번 들까요? 그림의 점은 그 가운데 열 개만 그린 것입니다.",
+   "takeaway": "곱셈 수 종이에서 아직 모르는 줄을 찾아보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "100만 개"
+    ],
+    [
+     "곱셈",
+     "?"
+    ],
+    [
+     "찾은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "문단 벡터",
+      "tabTone": "paper",
+      "rows": [
+       "100만 개",
+       "768칸씩"
+      ],
+      "w": 92
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "가까이 있으면 뜻이 비슷함",
+      "nameSide": "right",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.3375000000000004
+          ],
+          [
+           1.9,
+           0.8500000000000001
+          ],
+          [
+           2.5,
+           3.1875
+          ],
+          [
+           3.7,
+           1.785
+          ],
+          [
+           4.6,
+           4.675000000000001
+          ],
+          [
+           5.2,
+           0.8500000000000001
+          ],
+          [
+           6.2,
+           3.4000000000000004
+          ],
+          [
+           7.8,
+           0.8500000000000001
+          ],
+          [
+           11.3,
+           0.8500000000000001
+          ],
+          [
+           10.25,
+           3.6125000000000003
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "points": [
+          [
+           9.35,
+           2.55
+          ]
+         ],
+         "name": "검색어"
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "곱셈 수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 100만 × 768",
+       "= ?번"
+      ],
+      "w": 160,
+      "rowTone": {
+       "1": "amber"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검색어가 문단 벡터 100만 개로 이어지고, 화면에는 문단 점 열 개와 검색어 점이 있다. 곱셈 수 종이에는 모두 100만 × 768 = ?번이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 견주기",
+   "role": "해 보기",
+   "title": "모두 견주면 7억 6,800만 번입니다",
+   "body": "머신러닝에서 본 k-최근접 이웃처럼 검색어를 모든 문단과 하나씩 견줍니다. 문단마다 768번씩 곱하니 100만 × 768 = 7억 6,800만 번입니다. 가장 가까운 것을 빠짐없이 찾지만, 검색할 때마다 이만큼 곱해야 합니다.",
+   "takeaway": "검색어에서 나간 선이 닿지 않은 점이 있는지 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "100만 개"
+    ],
+    [
+     "곱셈",
+     "7억 6,800만"
+    ],
+    [
+     "찾은 것",
+     "10개 중 10"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "sheet",
+      "tab": "문단 벡터",
+      "tabTone": "paper",
+      "rows": [
+       "100만 개",
+       "768칸씩"
+      ],
+      "w": 92
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "가까이 있으면 뜻이 비슷함",
+      "nameSide": "right",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           0.6,
+           2.3375000000000004
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           1.9,
+           0.8500000000000001
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           2.5,
+           3.1875
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           3.7,
+           1.785
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           4.6,
+           4.675000000000001
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           5.2,
+           0.8500000000000001
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           6.2,
+           3.4000000000000004
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           7.8,
+           0.8500000000000001
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           11.3,
+           0.8500000000000001
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "amber",
+         "dash": null,
+         "points": [
+          [
+           9.35,
+           2.55
+          ],
+          [
+           10.25,
+           3.6125000000000003
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.3375000000000004
+          ],
+          [
+           1.9,
+           0.8500000000000001
+          ],
+          [
+           2.5,
+           3.1875
+          ],
+          [
+           3.7,
+           1.785
+          ],
+          [
+           4.6,
+           4.675000000000001
+          ],
+          [
+           5.2,
+           0.8500000000000001
+          ],
+          [
+           6.2,
+           3.4000000000000004
+          ],
+          [
+           7.8,
+           0.8500000000000001
+          ],
+          [
+           11.3,
+           0.8500000000000001
+          ],
+          [
+           10.25,
+           3.6125000000000003
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "points": [
+          [
+           9.35,
+           2.55
+          ]
+         ],
+         "name": "검색어"
+        },
+        {
+         "kind": "dots",
+         "tone": "green",
+         "mark": "round",
+         "points": [
+          [
+           10.25,
+           3.6125000000000003
+          ]
+         ],
+         "tag": "1등",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "곱셈 수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 100만 × 768",
+       "= 7억 6,800만 번"
+      ],
+      "w": 160,
+      "rowTone": {
+       "1": "amber"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "carry": {
+       "value": "벡터",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "모두",
+       "tone": "green"
+      },
+      "phase": 1,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검색어 점에서 문단 점 열 개 모두로 선이 뻗고, 가장 가까운 점이 초록이다. 종이의 둘째 줄이 7억 6,800만 번으로 찬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미리 이어 두기",
+   "role": "해 보기",
+   "title": "가까운 것끼리 미리 이어 둡니다",
+   "body": "검색이 오기 전에 가까운 벡터끼리 간선으로 이어 그래프를 만들어 둡니다. 맨 아래 겹에는 모든 문단이 있고, 위로 갈수록 몇 개만 남아 멀리 이어집니다. 이렇게 빨리 찾도록 미리 짜 둔 것이 벡터 인덱스입니다.",
+   "takeaway": "맨 위 겹과 맨 아래 겹의 점 수와 선 길이를 견주어 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "100만 개"
+    ],
+    [
+     "곱셈",
+     "7억 6,800만"
+    ],
+    [
+     "찾은 것",
+     "10개 중 10"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "가까이 있으면 뜻이 비슷함",
+      "nameSide": "right",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": [
+         0.85,
+         2.6,
+         3.75
+        ],
+        "labels": {
+         "0.85": "맨 아래 겹",
+         "2.6": "가운데 겹",
+         "3.75": "맨 위 겹"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           0.6,
+           0.935
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           3.7,
+           0.714
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           5.2,
+           0.34
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           2.5,
+           1.275
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           6.2,
+           1.36
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "small": true,
+         "points": [
+          [
+           9.35,
+           1.02
+          ],
+          [
+           9.35,
+           2.62
+          ],
+          [
+           9.35,
+           3.77
+          ]
+         ],
+         "name": "검색어"
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "곱셈 수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 100만 × 768",
+       "= 7억 6,800만 번"
+      ],
+      "w": 160,
+      "rowTone": {
+       "1": "amber"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "waiting": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "이은 이웃",
+       "tone": "green"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "reference": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "벡터 인덱스에서 온 간선이 화면의 세 겹에 놓인다. 맨 위 겹은 점 둘이 길게, 가운데 겹은 점 넷이, 맨 아래 겹은 점 열 개가 짧게 이어져 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "멀리 건너기",
+   "role": "해 보기",
+   "title": "맨 위 겹에서 크게 건너갑니다",
+   "body": "이제 검색어를 넣습니다. 맨 위 겹의 정해진 점에서 출발해, 이어진 이웃 가운데 검색어에 더 가까운 쪽으로 건너갑니다. 한 번 건너니 왼쪽의 많은 문단은 견주지 않고 지나쳤습니다.",
+   "takeaway": "1번 표시가 출발한 점보다 검색어에 얼마나 가까워졌는지 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "100만 개"
+    ],
+    [
+     "곱셈",
+     "7억 6,800만"
+    ],
+    [
+     "찾은 것",
+     "10개 중 10"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "가까이 있으면 뜻이 비슷함",
+      "nameSide": "right",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": [
+         0.85,
+         2.6,
+         3.75
+        ],
+        "labels": {
+         "0.85": "맨 아래 겹",
+         "2.6": "가운데 겹",
+         "3.75": "맨 위 겹"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           0.6,
+           0.935
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           3.7,
+           0.714
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           5.2,
+           0.34
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           2.5,
+           1.275
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           6.2,
+           1.36
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "small": true,
+         "arrow": false,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ],
+         "marks": [
+          4.6
+         ],
+         "order": true,
+         "name": "건너간 길",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "small": true,
+         "points": [
+          [
+           9.35,
+           1.02
+          ],
+          [
+           9.35,
+           2.62
+          ],
+          [
+           9.35,
+           3.77
+          ]
+         ],
+         "name": "검색어"
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "곱셈 수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 100만 × 768",
+       "= 7억 6,800만 번"
+      ],
+      "w": 160,
+      "rowTone": {
+       "1": "amber"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "carry": {
+       "value": "벡터",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "1",
+       "tone": "green"
+      },
+      "phase": 1,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "reference": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 위 겹에서 왼쪽 점에서 가운데 점으로 초록 길이 하나 생기고 1이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹을 내려가기",
+   "role": "답",
+   "title": "거의 가장 가까운 곳에 빨리 닿습니다",
+   "body": "더 가까운 이웃이 없으면 같은 문단을 따라 아래 겹으로 내려가, 같은 일을 되풀이합니다. 문단 4,000개만 견줘 곱셈이 약 307만 번으로 줄었습니다. 이렇게 진짜 가장 가까운 것 대신 거의 가장 가까운 것을 빨리 찾는 일이 근사 최근접 이웃(ANN)입니다.",
+   "takeaway": "1, 2, 3번을 따라가며 걸음이 짧아지는지 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "4,000개"
+    ],
+    [
+     "곱셈",
+     "약 307만"
+    ],
+    [
+     "찾은 것",
+     "거의 가까움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "근사 최근접 이웃",
+      "nameSide": "right",
+      "tone": "teal",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": [
+         0.85,
+         2.6,
+         3.75
+        ],
+        "labels": {
+         "0.85": "맨 아래 겹",
+         "2.6": "가운데 겹",
+         "3.75": "맨 위 겹"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           0.6,
+           0.935
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           3.7,
+           0.714
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           5.2,
+           0.34
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           2.5,
+           1.275
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           6.2,
+           1.36
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "small": true,
+         "arrow": false,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ]
+         ],
+         "marks": [
+          4.6,
+          6.2,
+          7.8
+         ],
+         "order": true,
+         "name": "건너간 길",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "small": true,
+         "points": [
+          [
+           9.35,
+           1.02
+          ],
+          [
+           9.35,
+           2.62
+          ],
+          [
+           9.35,
+           3.77
+          ]
+         ],
+         "name": "검색어"
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "곱셈 수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 100만 × 768",
+       "= 7억 6,800만 번",
+       "인덱스 4,000 × 768",
+       "= 약 307만 번"
+      ],
+      "w": 160,
+      "rowTone": {
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "carry": {
+       "value": "벡터",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "2, 3",
+       "tone": "green"
+      },
+      "phase": 1,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "reference": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "초록 길이 맨 위 겹의 1에서 가운데 겹의 2, 맨 아래 겹의 3으로 내려가며 검색어에 가까워진다. 종이에 인덱스 4,000 × 768 = 약 307만 번이 더해진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "놓친 것 보기",
+   "role": "사례",
+   "title": "대신 가끔 하나를 놓칩니다",
+   "body": "초록 길은 3번에서 멈췄습니다. 이어진 이웃이 모두 검색어에서 더 멀기 때문입니다. 그런데 더 가까운 빨간 점이 3번과 이어져 있지 않아 놓쳤습니다. 이런 일이 있어 가까운 10개 가운데 평균 9.5개를 찾습니다.",
+   "takeaway": "3번과 빨간 점 사이에 바로 이은 선이 있는지 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "4,000개"
+    ],
+    [
+     "곱셈",
+     "약 307만"
+    ],
+    [
+     "찾은 것",
+     "10개 중 9.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "근사 최근접 이웃",
+      "nameSide": "right",
+      "tone": "teal",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": [
+         0.85,
+         2.6,
+         3.75
+        ],
+        "labels": {
+         "0.85": "맨 아래 겹",
+         "2.6": "가운데 겹",
+         "3.75": "맨 위 겹"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           0.6,
+           0.935
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           3.7,
+           0.714
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           5.2,
+           0.34
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           2.5,
+           1.275
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           6.2,
+           1.36
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "small": true,
+         "arrow": false,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ]
+         ],
+         "marks": [
+          4.6,
+          6.2,
+          7.8
+         ],
+         "order": true,
+         "name": "건너간 길"
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "small": true,
+         "points": [
+          [
+           9.35,
+           1.02
+          ],
+          [
+           9.35,
+           2.62
+          ],
+          [
+           9.35,
+           3.77
+          ]
+         ],
+         "name": "검색어"
+        },
+        {
+         "kind": "dots",
+         "tone": "red",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "tag": "놓침"
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "10개 중 찾은 개수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 견줌: 10개",
+       "근사 최근접: 9.5개"
+      ],
+      "w": 160,
+      "rowTone": {
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "reference": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "reference": true,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "reference": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "맨 아래 겹에서 검색어에 가장 가까운 점이 빨갛고 놓침이라고 적혀 있다. 그 점은 3번이 아니라 오른쪽 끝 점하고만 이어져 있다. 종이에는 모두 견줌 10개, 근사 최근접 9.5개라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "얻고 내준 것",
+   "role": "사례",
+   "title": "0.5개를 내주고 약 250배 줄였습니다",
+   "body": "곱셈은 7억 6,800만 번에서 약 307만 번으로 250분의 1이 됐고, 찾은 것은 10개에서 9.5개로 줄었습니다. 알고리즘에서 본 근사 알고리즘처럼 정확함을 조금 내주고 시간을 얻는 상충 관계입니다. 하나도 놓치면 안 되는 일이라면 모두 견줍니다.",
+   "takeaway": "두 쪽의 점 개수 차이와 종이의 두 줄 차이를 견주어 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "4,000개"
+    ],
+    [
+     "곱셈",
+     "약 307만"
+    ],
+    [
+     "찾은 것",
+     "10개 중 9.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "두 방법의 곱셈 수",
+      "nameSide": "right",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "title": "점 하나 = 곱셈 약 307만 번",
+       "x": {
+        "min": 0,
+        "max": 29,
+        "ticks": [
+         11,
+         24.8
+        ],
+        "labels": {
+         "11": "모두 견줌 250개",
+         "24.8": "근사 최근접 1개"
+        }
+       },
+       "y": {
+        "min": 0,
+        "max": 14.6,
+        "ticks": false,
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           1.1,
+           0.9
+          ],
+          [
+           1.1,
+           1.97
+          ],
+          [
+           1.1,
+           3.04
+          ],
+          [
+           1.1,
+           4.11
+          ],
+          [
+           1.1,
+           5.18
+          ],
+          [
+           1.1,
+           6.25
+          ],
+          [
+           1.1,
+           7.32
+          ],
+          [
+           1.1,
+           8.39
+          ],
+          [
+           1.1,
+           9.46
+          ],
+          [
+           1.1,
+           10.53
+          ],
+          [
+           1.1,
+           11.6
+          ],
+          [
+           1.1,
+           12.67
+          ],
+          [
+           1.1,
+           13.74
+          ],
+          [
+           2.15,
+           0.9
+          ],
+          [
+           2.15,
+           1.97
+          ],
+          [
+           2.15,
+           3.04
+          ],
+          [
+           2.15,
+           4.11
+          ],
+          [
+           2.15,
+           5.18
+          ],
+          [
+           2.15,
+           6.25
+          ],
+          [
+           2.15,
+           7.32
+          ],
+          [
+           2.15,
+           8.39
+          ],
+          [
+           2.15,
+           9.46
+          ],
+          [
+           2.15,
+           10.53
+          ],
+          [
+           2.15,
+           11.6
+          ],
+          [
+           2.15,
+           12.67
+          ],
+          [
+           2.15,
+           13.74
+          ],
+          [
+           3.2,
+           0.9
+          ],
+          [
+           3.2,
+           1.97
+          ],
+          [
+           3.2,
+           3.04
+          ],
+          [
+           3.2,
+           4.11
+          ],
+          [
+           3.2,
+           5.18
+          ],
+          [
+           3.2,
+           6.25
+          ],
+          [
+           3.2,
+           7.32
+          ],
+          [
+           3.2,
+           8.39
+          ],
+          [
+           3.2,
+           9.46
+          ],
+          [
+           3.2,
+           10.53
+          ],
+          [
+           3.2,
+           11.6
+          ],
+          [
+           3.2,
+           12.67
+          ],
+          [
+           3.2,
+           13.74
+          ],
+          [
+           4.25,
+           0.9
+          ],
+          [
+           4.25,
+           1.97
+          ],
+          [
+           4.25,
+           3.04
+          ],
+          [
+           4.25,
+           4.11
+          ],
+          [
+           4.25,
+           5.18
+          ],
+          [
+           4.25,
+           6.25
+          ],
+          [
+           4.25,
+           7.32
+          ],
+          [
+           4.25,
+           8.39
+          ],
+          [
+           4.25,
+           9.46
+          ],
+          [
+           4.25,
+           10.53
+          ],
+          [
+           4.25,
+           11.6
+          ],
+          [
+           4.25,
+           12.67
+          ],
+          [
+           4.25,
+           13.74
+          ],
+          [
+           5.3,
+           0.9
+          ],
+          [
+           5.3,
+           1.97
+          ],
+          [
+           5.3,
+           3.04
+          ],
+          [
+           5.3,
+           4.11
+          ],
+          [
+           5.3,
+           5.18
+          ],
+          [
+           5.3,
+           6.25
+          ],
+          [
+           5.3,
+           7.32
+          ],
+          [
+           5.3,
+           8.39
+          ],
+          [
+           5.3,
+           9.46
+          ],
+          [
+           5.3,
+           10.53
+          ],
+          [
+           5.3,
+           11.6
+          ],
+          [
+           5.3,
+           12.67
+          ],
+          [
+           5.3,
+           13.74
+          ],
+          [
+           6.35,
+           0.9
+          ],
+          [
+           6.35,
+           1.97
+          ],
+          [
+           6.35,
+           3.04
+          ],
+          [
+           6.35,
+           4.11
+          ],
+          [
+           6.35,
+           5.18
+          ],
+          [
+           6.35,
+           6.25
+          ],
+          [
+           6.35,
+           7.32
+          ],
+          [
+           6.35,
+           8.39
+          ],
+          [
+           6.35,
+           9.46
+          ],
+          [
+           6.35,
+           10.53
+          ],
+          [
+           6.35,
+           11.6
+          ],
+          [
+           6.35,
+           12.67
+          ],
+          [
+           6.35,
+           13.74
+          ],
+          [
+           7.4,
+           0.9
+          ],
+          [
+           7.4,
+           1.97
+          ],
+          [
+           7.4,
+           3.04
+          ],
+          [
+           7.4,
+           4.11
+          ],
+          [
+           7.4,
+           5.18
+          ],
+          [
+           7.4,
+           6.25
+          ],
+          [
+           7.4,
+           7.32
+          ],
+          [
+           7.4,
+           8.39
+          ],
+          [
+           7.4,
+           9.46
+          ],
+          [
+           7.4,
+           10.53
+          ],
+          [
+           7.4,
+           11.6
+          ],
+          [
+           7.4,
+           12.67
+          ],
+          [
+           7.4,
+           13.74
+          ],
+          [
+           8.45,
+           0.9
+          ],
+          [
+           8.45,
+           1.97
+          ],
+          [
+           8.45,
+           3.04
+          ],
+          [
+           8.45,
+           4.11
+          ],
+          [
+           8.45,
+           5.18
+          ],
+          [
+           8.45,
+           6.25
+          ],
+          [
+           8.45,
+           7.32
+          ],
+          [
+           8.45,
+           8.39
+          ],
+          [
+           8.45,
+           9.46
+          ],
+          [
+           8.45,
+           10.53
+          ],
+          [
+           8.45,
+           11.6
+          ],
+          [
+           8.45,
+           12.67
+          ],
+          [
+           8.45,
+           13.74
+          ],
+          [
+           9.5,
+           0.9
+          ],
+          [
+           9.5,
+           1.97
+          ],
+          [
+           9.5,
+           3.04
+          ],
+          [
+           9.5,
+           4.11
+          ],
+          [
+           9.5,
+           5.18
+          ],
+          [
+           9.5,
+           6.25
+          ],
+          [
+           9.5,
+           7.32
+          ],
+          [
+           9.5,
+           8.39
+          ],
+          [
+           9.5,
+           9.46
+          ],
+          [
+           9.5,
+           10.53
+          ],
+          [
+           9.5,
+           11.6
+          ],
+          [
+           9.5,
+           12.67
+          ],
+          [
+           9.5,
+           13.74
+          ],
+          [
+           10.55,
+           0.9
+          ],
+          [
+           10.55,
+           1.97
+          ],
+          [
+           10.55,
+           3.04
+          ],
+          [
+           10.55,
+           4.11
+          ],
+          [
+           10.55,
+           5.18
+          ],
+          [
+           10.55,
+           6.25
+          ],
+          [
+           10.55,
+           7.32
+          ],
+          [
+           10.55,
+           8.39
+          ],
+          [
+           10.55,
+           9.46
+          ],
+          [
+           10.55,
+           10.53
+          ],
+          [
+           10.55,
+           11.6
+          ],
+          [
+           10.55,
+           12.67
+          ],
+          [
+           10.55,
+           13.74
+          ],
+          [
+           11.6,
+           0.9
+          ],
+          [
+           11.6,
+           1.97
+          ],
+          [
+           11.6,
+           3.04
+          ],
+          [
+           11.6,
+           4.11
+          ],
+          [
+           11.6,
+           5.18
+          ],
+          [
+           11.6,
+           6.25
+          ],
+          [
+           11.6,
+           7.32
+          ],
+          [
+           11.6,
+           8.39
+          ],
+          [
+           11.6,
+           9.46
+          ],
+          [
+           11.6,
+           10.53
+          ],
+          [
+           11.6,
+           11.6
+          ],
+          [
+           11.6,
+           12.67
+          ],
+          [
+           11.6,
+           13.74
+          ],
+          [
+           12.65,
+           0.9
+          ],
+          [
+           12.65,
+           1.97
+          ],
+          [
+           12.65,
+           3.04
+          ],
+          [
+           12.65,
+           4.11
+          ],
+          [
+           12.65,
+           5.18
+          ],
+          [
+           12.65,
+           6.25
+          ],
+          [
+           12.65,
+           7.32
+          ],
+          [
+           12.65,
+           8.39
+          ],
+          [
+           12.65,
+           9.46
+          ],
+          [
+           12.65,
+           10.53
+          ],
+          [
+           12.65,
+           11.6
+          ],
+          [
+           12.65,
+           12.67
+          ],
+          [
+           12.65,
+           13.74
+          ],
+          [
+           13.7,
+           0.9
+          ],
+          [
+           13.7,
+           1.97
+          ],
+          [
+           13.7,
+           3.04
+          ],
+          [
+           13.7,
+           4.11
+          ],
+          [
+           13.7,
+           5.18
+          ],
+          [
+           13.7,
+           6.25
+          ],
+          [
+           13.7,
+           7.32
+          ],
+          [
+           13.7,
+           8.39
+          ],
+          [
+           13.7,
+           9.46
+          ],
+          [
+           13.7,
+           10.53
+          ],
+          [
+           13.7,
+           11.6
+          ],
+          [
+           13.7,
+           12.67
+          ],
+          [
+           13.7,
+           13.74
+          ],
+          [
+           14.75,
+           0.9
+          ],
+          [
+           14.75,
+           1.97
+          ],
+          [
+           14.75,
+           3.04
+          ],
+          [
+           14.75,
+           4.11
+          ],
+          [
+           14.75,
+           5.18
+          ],
+          [
+           14.75,
+           6.25
+          ],
+          [
+           14.75,
+           7.32
+          ],
+          [
+           14.75,
+           8.39
+          ],
+          [
+           14.75,
+           9.46
+          ],
+          [
+           14.75,
+           10.53
+          ],
+          [
+           14.75,
+           11.6
+          ],
+          [
+           14.75,
+           12.67
+          ],
+          [
+           14.75,
+           13.74
+          ],
+          [
+           15.8,
+           0.9
+          ],
+          [
+           15.8,
+           1.97
+          ],
+          [
+           15.8,
+           3.04
+          ],
+          [
+           15.8,
+           4.11
+          ],
+          [
+           15.8,
+           5.18
+          ],
+          [
+           15.8,
+           6.25
+          ],
+          [
+           15.8,
+           7.32
+          ],
+          [
+           15.8,
+           8.39
+          ],
+          [
+           15.8,
+           9.46
+          ],
+          [
+           15.8,
+           10.53
+          ],
+          [
+           15.8,
+           11.6
+          ],
+          [
+           15.8,
+           12.67
+          ],
+          [
+           15.8,
+           13.74
+          ],
+          [
+           16.85,
+           0.9
+          ],
+          [
+           16.85,
+           1.97
+          ],
+          [
+           16.85,
+           3.04
+          ],
+          [
+           16.85,
+           4.11
+          ],
+          [
+           16.85,
+           5.18
+          ],
+          [
+           16.85,
+           6.25
+          ],
+          [
+           16.85,
+           7.32
+          ],
+          [
+           16.85,
+           8.39
+          ],
+          [
+           16.85,
+           9.46
+          ],
+          [
+           16.85,
+           10.53
+          ],
+          [
+           16.85,
+           11.6
+          ],
+          [
+           16.85,
+           12.67
+          ],
+          [
+           16.85,
+           13.74
+          ],
+          [
+           17.9,
+           0.9
+          ],
+          [
+           17.9,
+           1.97
+          ],
+          [
+           17.9,
+           3.04
+          ],
+          [
+           17.9,
+           4.11
+          ],
+          [
+           17.9,
+           5.18
+          ],
+          [
+           17.9,
+           6.25
+          ],
+          [
+           17.9,
+           7.32
+          ],
+          [
+           17.9,
+           8.39
+          ],
+          [
+           17.9,
+           9.46
+          ],
+          [
+           17.9,
+           10.53
+          ],
+          [
+           17.9,
+           11.6
+          ],
+          [
+           17.9,
+           12.67
+          ],
+          [
+           17.9,
+           13.74
+          ],
+          [
+           18.95,
+           0.9
+          ],
+          [
+           18.95,
+           1.97
+          ],
+          [
+           18.95,
+           3.04
+          ],
+          [
+           18.95,
+           4.11
+          ],
+          [
+           18.95,
+           5.18
+          ],
+          [
+           18.95,
+           6.25
+          ],
+          [
+           18.95,
+           7.32
+          ],
+          [
+           18.95,
+           8.39
+          ],
+          [
+           18.95,
+           9.46
+          ],
+          [
+           18.95,
+           10.53
+          ],
+          [
+           18.95,
+           11.6
+          ],
+          [
+           18.95,
+           12.67
+          ],
+          [
+           18.95,
+           13.74
+          ],
+          [
+           20.0,
+           0.9
+          ],
+          [
+           20.0,
+           1.97
+          ],
+          [
+           20.0,
+           3.04
+          ],
+          [
+           20.0,
+           4.11
+          ],
+          [
+           20.0,
+           5.18
+          ],
+          [
+           20.0,
+           6.25
+          ],
+          [
+           20.0,
+           7.32
+          ],
+          [
+           20.0,
+           8.39
+          ],
+          [
+           20.0,
+           9.46
+          ],
+          [
+           20.0,
+           10.53
+          ],
+          [
+           20.0,
+           11.6
+          ],
+          [
+           20.0,
+           12.67
+          ],
+          [
+           20.0,
+           13.74
+          ],
+          [
+           21.05,
+           0.9
+          ],
+          [
+           21.05,
+           1.97
+          ],
+          [
+           21.05,
+           3.04
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "tone": "green",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           24.8,
+           0.9
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "10개 중 찾은 개수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 견줌: 10개",
+       "근사 최근접: 9.5개"
+      ],
+      "w": 160,
+      "rowTone": {
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "reference": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "점 250, 1",
+       "tone": "green"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "reference": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "화면에서 점 하나가 곱셈 약 307만 번이다. 모두 견줌에는 주황 점 250개, 근사 최근접에는 초록 점 하나가 있고, 종이에는 찾은 개수가 10개와 9.5개로 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "미리 이어 두면 조금만 견줘도 됩니다",
+   "body": "벡터 인덱스는 가까운 벡터를 미리 이어 둔 것이고, 그것을 따라 거의 가장 가까운 것을 찾는 일이 근사 최근접 이웃입니다. 그림처럼 여러 겹을 내려오는 방법의 이름이 HNSW이고, 이런 검색을 해 주는 라이브러리로 FAISS가 있습니다.",
+   "takeaway": "초록 길과 빨간 점에서 얻은 것과 내준 것을 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "견준 문단",
+     "4,000개"
+    ],
+    [
+     "곱셈",
+     "약 307만"
+    ],
+    [
+     "찾은 것",
+     "10개 중 9.5"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "검색어",
+      "tabTone": "paper",
+      "rows": [
+       "연차 며칠",
+       "남았어요?"
+      ],
+      "w": 100
+     },
+     "v": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "근사 최근접 이웃",
+      "nameSide": "right",
+      "tone": "teal",
+      "w": 318,
+      "h": 216,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 0,
+        "max": 13,
+        "ticks": false
+       },
+       "y": {
+        "min": 0,
+        "max": 4.9,
+        "ticks": [
+         0.85,
+         2.6,
+         3.75
+        ],
+        "labels": {
+         "0.85": "맨 아래 겹",
+         "2.6": "가운데 겹",
+         "3.75": "맨 위 겹"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           0.6,
+           0.935
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           3.7,
+           0.714
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           5.2,
+           0.34
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           2.5,
+           1.275
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           6.2,
+           1.36
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           0.935
+          ],
+          [
+           1.9,
+           0.34
+          ],
+          [
+           2.5,
+           1.275
+          ],
+          [
+           3.7,
+           0.714
+          ],
+          [
+           4.6,
+           1.87
+          ],
+          [
+           5.2,
+           0.34
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ],
+          [
+           11.3,
+           0.34
+          ],
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "name": "문단"
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           2.585
+          ],
+          [
+           2.5,
+           2.725
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ]
+         ]
+        },
+        {
+         "kind": "scatter",
+         "tone": "sky",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "tone": "green",
+         "dash": null,
+         "mark": "round",
+         "small": true,
+         "arrow": false,
+         "points": [
+          [
+           0.6,
+           3.735
+          ],
+          [
+           4.6,
+           4.12
+          ],
+          [
+           4.6,
+           2.97
+          ],
+          [
+           6.2,
+           2.76
+          ],
+          [
+           6.2,
+           1.36
+          ],
+          [
+           7.8,
+           0.34
+          ]
+         ],
+         "marks": [
+          4.6,
+          6.2,
+          7.8
+         ],
+         "order": true,
+         "name": "건너간 길"
+        },
+        {
+         "kind": "scatter",
+         "tone": "amber",
+         "mark": "diamond",
+         "small": true,
+         "points": [
+          [
+           9.35,
+           1.02
+          ],
+          [
+           9.35,
+           2.62
+          ],
+          [
+           9.35,
+           3.77
+          ]
+         ],
+         "name": "검색어"
+        },
+        {
+         "kind": "dots",
+         "tone": "red",
+         "mark": "round",
+         "small": true,
+         "points": [
+          [
+           10.25,
+           1.445
+          ]
+         ],
+         "tag": "놓침"
+        }
+       ]
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "곱셈 수",
+      "tabTone": "paper",
+      "rows": [
+       "모두 100만 × 768",
+       "= 7억 6,800만 번",
+       "인덱스 4,000 × 768",
+       "= 약 307만 번"
+      ],
+      "w": 160,
+      "rowTone": {
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "qv": {
+      "from": "q",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "bend": "x"
+     },
+     "vc": {
+      "from": "v",
+      "to": "c",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": "정확함을 조금 내주고 시간을 얻음"
+   },
+   "description": "초록 길이 세 겹을 내려와 검색어 가까이에서 멈추고, 이어지지 않은 빨간 점은 놓침이다. 종이에는 모두 7억 6,800만 번, 인덱스 약 307만 번이 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet", "store"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [0, -14.6], "v": [0, 0], "s": [5.86, 13.5], "c": [-12.9, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.9});
+</script>
+</body>
+</html>
