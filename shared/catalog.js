@@ -10178,6 +10178,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "llm-agents/is-llm-the-right-tool"
+            },
+            {
+              "id": "3",
+              "ref": "llm-agents/workflow-vs-agent"
             }
           ]
         },
@@ -10189,11 +10193,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "3",
+              "id": "4",
               "ref": "llm-agents/system-user-prompts"
             },
             {
-              "id": "4",
+              "id": "5",
               "ref": "llm-agents/context-window-budget"
             }
           ]
@@ -10206,27 +10210,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -36965,6 +36969,20 @@ const courseCatalog = {
           "page": "llm-agents/dense-retrieval.html"
         },
         {
+          "id": "workflow-vs-agent",
+          "title": "정해 둔 길과 스스로 고르는 길",
+          "titleEn": "A path set in advance, a path picked on the way",
+          "question": "'부산 1박 2일 여행 준비해 줘'를 받은 프로그램이 정해 둔 차례(기차 찾기 → 숙소 찾기 → 일정표 쓰기)대로 모델을 부를 때와, 모델이 결과를 보고 다음에 무엇을 할지 스스로 고를 때, 숙소가 모두 찼다는 결과가 나오면 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/what-llm-apps-do",
+            "ai-intro/agents",
+            "ai-intro/autonomy-adaptivity",
+            "ai-search-reasoning/contingent-replanning"
+          ],
+          "page": "llm-agents/workflow-vs-agent.html"
+        },
+        {
           "id": "system-user-prompts",
           "title": "시스템 프롬프트",
           "titleEn": "System prompt",
@@ -39893,6 +39911,7 @@ const courseCatalog = {
     "robotics/physical-ai": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
+    "llm-agents/workflow-vs-agent": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
