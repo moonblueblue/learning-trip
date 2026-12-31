@@ -1,0 +1,1668 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="다음 조각 확률이 (0.40, 0.25, 0.15, 0.10, 0.06, 0.04)일 때 '확률 큰 3개만 남기기'와 '확률을 큰 것부터 더해 0.9 가 될 때까지 남기기'는 각각 어떤 후보를 남길까요?">
+<title>top-k와 top-p</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6dbbf84af741097c"></script>
+<script defer blocking="render" src="./top-k-nucleus-sampling.en.js?v=d16a46218a7a56e2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 다음 조각 고르기</p>
+    <h1>top-k와 top-p</h1>
+    <p>다음 조각 확률이 (0.40, 0.25, 0.15, 0.10, 0.06, 0.04)일 때 '확률 큰 3개만 남기기'와 '확률을 큰 것부터 더해 0.9 가 될 때까지 남기기'는 각각 어떤 후보를 남길까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">뽑기 전에 꼬리 자르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">뽑기 전에 꼬리 자르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/top-k-nucleus-sampling.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 조각의 이름은 지어낸 것이고 확률은 사양의 예다. 몰린 확률표의 작은 값과 온도 2의 확률은 직접 셈했다. 스무 번 뽑은 횟수는 난수로 실제로 뽑아 센 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "다음 조각 확률이 (0.40, 0.25, 0.15, 0.10, 0.06, 0.04)일 때 '확률 큰 3개만 남기기'와 '확률을 큰 것부터 더해 0.9 가 될 때까지 남기기'는 각각 어떤 후보를 남길까요?",
+ "terms": [
+  {
+   "term": "top-k 표본 추출",
+   "meaning": "다음 조각의 확률이 큰 쪽부터 k개만 남겨 합이 1이 되게 다시 나눈 뒤 그 안에서 뽑는 방법",
+   "step": 2
+  },
+  {
+   "term": "top-p 표본 추출",
+   "meaning": "확률을 큰 쪽부터 더해 정한 기준 p에 이를 때까지의 조각만 남겨 다시 나눈 뒤 뽑는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률표 보기",
+   "role": "문제",
+   "title": "엉뚱한 후보를 어떻게 막을까요?",
+   "body": "김치찌개에 넣을 조각을 확률대로 뽑습니다. 연필 0.06과 구름 0.04를 더하면 0.10이라 열 번에 한 번은 엉뚱한 글이 나옵니다. 뽑기 전에 후보를 몇 개만 남기면 막을 수 있습니다. 어떻게 남길까요?",
+   "takeaway": "확률표의 아래쪽 두 줄을 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "후보 6개"
+    ],
+    [
+     "남기는 법",
+     "?"
+    ],
+    [
+     "남은 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "다음 조각의 확률",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "두부 0.40",
+       "파 0.25",
+       "미나리 0.15",
+       "참치 0.10",
+       "연필 0.06",
+       "구름 0.04"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "남기는 법 ?",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "result": "?",
+      "name": "남은 후보"
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여섯 후보의 확률 0.40, 0.25, 0.15, 0.10, 0.06, 0.04가 남길 후보 고르기로 간다. 방법은 물음표이고 결과 화면도 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 3개 남기기",
+   "role": "해 보기",
+   "title": "개수를 정해 남깁니다",
+   "body": "확률이 큰 쪽부터 3개만 남기고 나머지는 0으로 만듭니다. 남은 셋의 합은 0.80이라, 저마다 0.80으로 나누면 0.500, 0.313, 0.188이 됩니다. 남길 개수 k를 정해 두는 이 방법이 top-k 표본 추출입니다.",
+   "takeaway": "막대가 0이 된 후보를 세어 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "후보 6개"
+    ],
+    [
+     "남기는 법",
+     "k = 3"
+    ],
+    [
+     "남은 것",
+     "3개 남음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "다음 조각의 확률",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "두부 0.40",
+       "파 0.25",
+       "미나리 0.15",
+       "참치 0.10",
+       "연필 0.06",
+       "구름 0.04"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "확률 큰 3개",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "top-k 표본 추출",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "미나리",
+         "3": "참치",
+         "4": "연필",
+         "5": "구름"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.05,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.5
+          ],
+          [
+           1,
+           0.313
+          ],
+          [
+           2,
+           0.188
+          ],
+          [
+           3,
+           0
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "남은 후보",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "확률 큰 3개 규칙을 지나 막대는 두부 0.5, 파 0.313, 미나리 0.188만 남고 참치, 연필, 구름은 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "더해 가기",
+   "role": "해 보기",
+   "title": "큰 것부터 더해 0.9에서 멈춥니다",
+   "body": "이번에는 개수 대신 확률의 합을 정합니다. 큰 것부터 더하면 0.40, 0.65, 0.80, 0.90으로 자랍니다. top-k가 남긴 셋은 0.80까지이고, 넷째 참치에서 0.9에 닿습니다.",
+   "takeaway": "0.9에 처음 닿는 막대를 찾아보세요.",
+   "chips": [
+    [
+     "확률표",
+     "후보 6개"
+    ],
+    [
+     "남기는 법",
+     "p = 0.9"
+    ],
+    [
+     "남은 것",
+     "4개에서 0.9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "큰 것부터 더하기",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "두부 0.40 → 0.40",
+       "파 0.25 → 0.65",
+       "미나리 0.15 → 0.80",
+       "참치 0.10 → 0.90",
+       "연필 0.06 → 버림",
+       "구름 0.04 → 버림"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "더해서 0.9까지",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "top-k 3개는 0.8까지",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "미나리",
+         "3": "참치",
+         "4": "연필",
+         "5": "구름"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "더한 확률",
+        "min": 0,
+        "max": 1.15,
+        "ticks": [
+         0,
+         0.5,
+         0.9
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.4
+          ],
+          [
+           1,
+           0.65
+          ],
+          [
+           2,
+           0.8
+          ],
+          [
+           3,
+           0.9
+          ]
+         ],
+         "tone": "green",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "더한 확률",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "누적 확률의 막대가 0.4, 0.65, 0.8, 0.9로 자라 넷째에서 멈추고, 연필과 구름 자리는 비어 있다. 화면 제목은 top-k 3개는 0.8까지라고 말한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 나누기",
+   "role": "답",
+   "title": "4개가 남아 참치도 뽑힙니다",
+   "body": "0.9에 이른 넷만 남기고 저마다 0.90으로 나눕니다. 0.444, 0.278, 0.167, 0.111이 되고 연필과 구름은 0입니다. 누적 확률의 기준 p를 정해 두는 이 방법이 top-p 표본 추출이고, nucleus sampling이라고도 합니다.",
+   "takeaway": "참치 자리에 어느 색 막대가 있는지 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "후보 6개"
+    ],
+    [
+     "남기는 법",
+     "k = 3, p = 0.9"
+    ],
+    [
+     "남은 것",
+     "3개·4개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "저마다 0.9로 나누기",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "두부 0.40 → 0.444",
+       "파 0.25 → 0.278",
+       "미나리 0.15 → 0.167",
+       "참치 0.10 → 0.111",
+       "연필 버림",
+       "구름 버림"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "3개, 0.9까지",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "top-p 표본 추출",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "미나리",
+         "3": "참치",
+         "4": "연필",
+         "5": "구름"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "남은 뒤 확률",
+        "min": 0,
+        "max": 0.55,
+        "ticks": [
+         0,
+         0.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.5
+          ],
+          [
+           1,
+           0.313
+          ],
+          [
+           2,
+           0.188
+          ],
+          [
+           3,
+           0
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": false,
+         "name": "top-k"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.444
+          ],
+          [
+           1,
+           0.278
+          ],
+          [
+           2,
+           0.167
+          ],
+          [
+           3,
+           0.111
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "green",
+         "label": false,
+         "name": "top-p"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "남은 후보",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "top-k는 두부, 파, 미나리 셋의 막대만 있고, top-p는 두부 0.444, 파 0.278, 미나리 0.167, 참치 0.111 넷의 막대가 있다. 연필과 구름은 둘 다 0이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "스무 번 뽑기",
+   "role": "답",
+   "title": "남긴 후보에서만 뽑힙니다",
+   "body": "다시 나눈 확률로 스무 번씩 뽑아 봅니다. 자르지 않으면 연필이 1번, 구름이 1번 나옵니다. top-k와 top-p에서는 둘 다 한 번도 나오지 않습니다. 참치는 top-p에서 2번 나오고 top-k에서는 나오지 않습니다.",
+   "takeaway": "연필과 구름이 어느 색에서 뽑혔는지 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "후보 6개"
+    ],
+    [
+     "남기는 법",
+     "k = 3, p = 0.9"
+    ],
+    [
+     "남은 것",
+     "연필·구름 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "저마다 0.9로 나누기",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "두부 0.40 → 0.444",
+       "파 0.25 → 0.278",
+       "미나리 0.15 → 0.167",
+       "참치 0.10 → 0.111",
+       "연필 버림",
+       "구름 버림"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "남긴 뒤 20번 뽑기",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "뽑힌 횟수",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "미나리",
+         "3": "참치",
+         "4": "연필",
+         "5": "구름"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ],
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           5
+          ],
+          [
+           3,
+           0
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": false,
+         "name": "top-k"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           8
+          ],
+          [
+           1,
+           7
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           2
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "green",
+         "label": false,
+         "name": "top-p"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           7
+          ],
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ],
+          [
+           5,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "label": false,
+         "name": "안 자름"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "뽑힌 조각",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "스무 번씩 뽑은 횟수의 막대다. top-k는 두부 9, 파 6, 미나리 5번이고, top-p는 두부 8, 파 7, 미나리 3, 참치 2번이다. 연필과 구름은 자르지 않은 쪽에서만 뽑혔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고른 확률",
+   "role": "사례",
+   "title": "고르게 퍼지면 9개를 남깁니다",
+   "body": "열 후보가 모두 0.1인 확률표입니다. 무엇을 넣어도 괜찮은 자리라는 뜻입니다. top-k는 여전히 3개라 좋은 후보 일곱을 버립니다. top-p는 0.9에 이를 때까지 9개를 남깁니다.",
+   "takeaway": "색마다 막대가 몇 번까지 있는지 세어 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "0.1씩 10개"
+    ],
+    [
+     "남기는 법",
+     "k = 3, p = 0.9"
+    ],
+    [
+     "남은 것",
+     "3개·9개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "고르게 퍼진 확률",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "후보 1번 0.10",
+       "후보 2번 0.10",
+       "…",
+       "후보 10번 0.10"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "3개, 0.9까지",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "top-p는 9개",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 9,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "labels": {
+         "0": "1",
+         "1": "2",
+         "2": "3",
+         "3": "4",
+         "4": "5",
+         "5": "6",
+         "6": "7",
+         "7": "8",
+         "8": "9",
+         "9": "10"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "남은 뒤 확률",
+        "min": 0,
+        "max": 0.36,
+        "ticks": [
+         0,
+         0.1,
+         0.3
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.333
+          ],
+          [
+           1,
+           0.333
+          ],
+          [
+           2,
+           0.333
+          ],
+          [
+           3,
+           0
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ],
+          [
+           6,
+           0
+          ],
+          [
+           7,
+           0
+          ],
+          [
+           8,
+           0
+          ],
+          [
+           9,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": false,
+         "name": "top-k"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.111
+          ],
+          [
+           1,
+           0.111
+          ],
+          [
+           2,
+           0.111
+          ],
+          [
+           3,
+           0.111
+          ],
+          [
+           4,
+           0.111
+          ],
+          [
+           5,
+           0.111
+          ],
+          [
+           6,
+           0.111
+          ],
+          [
+           7,
+           0.111
+          ],
+          [
+           8,
+           0.111
+          ],
+          [
+           9,
+           0
+          ]
+         ],
+         "tone": "green",
+         "label": false,
+         "name": "top-p"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "남은 후보",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "열 후보가 0.1씩인 확률표에서 top-k는 1번부터 3번까지, top-p는 1번부터 9번까지 막대가 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "몰린 확률",
+   "role": "사례",
+   "title": "하나에 몰리면 1개만 남깁니다",
+   "body": "두부 하나가 0.92인 확률표입니다. 답이 거의 정해진 자리입니다. top-k는 그래도 3개를 채우느라 0.04와 0.03짜리도 남깁니다. top-p는 두부만으로 0.9를 넘어 1개만 남깁니다.",
+   "takeaway": "파와 미나리 자리에 남은 색을 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "두부 0.92"
+    ],
+    [
+     "남기는 법",
+     "k = 3, p = 0.9"
+    ],
+    [
+     "남은 것",
+     "3개·1개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "하나에 몰린 확률",
+      "tabTone": "paper",
+      "w": 158,
+      "rows": [
+       "두부 0.92: 둘 다",
+       "파 0.04: top-k만",
+       "미나리 0.03: top-k만",
+       "참치 0.01: 버림"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "3개, 0.9까지",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "top-p는 1개",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "미나리",
+         "3": "참치"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.05,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.929
+          ],
+          [
+           1,
+           0.04
+          ],
+          [
+           2,
+           0.03
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": false,
+         "name": "top-k"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           1.0
+          ],
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           0
+          ],
+          [
+           3,
+           0
+          ]
+         ],
+         "tone": "green",
+         "label": false,
+         "name": "top-p"
+        }
+       ],
+       "reveal": true,
+       "gaps": [
+        {
+         "from": 0,
+         "to": 2,
+         "text": "top-k 3개",
+         "tone": "sky"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "남은 후보",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "두부 0.92, 파 0.04, 미나리 0.03, 참치 0.01인 확률표에서 top-k는 셋, top-p는 두부 하나만 남긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "온도와 함께",
+   "role": "사례",
+   "title": "온도를 올려도 꼬리를 막습니다",
+   "body": "온도를 2로 올리면 글이 다양해지지만 연필과 구름도 0.107, 0.088로 커집니다. 이 확률에 top-k 3개나 top-p 0.8을 이어 쓰면 두 꼬리는 0이 됩니다. 다양함은 살리고 엉뚱한 조각만 막습니다.",
+   "takeaway": "연필과 구름 자리에 어느 색만 남았는지 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "온도 2"
+    ],
+    [
+     "남기는 법",
+     "k = 3, p = 0.8"
+    ],
+    [
+     "남은 것",
+     "연필·구름 0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "온도 2의 확률",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "두부 0.277",
+       "파 0.219",
+       "미나리 0.170",
+       "참치 0.139",
+       "연필 0.107",
+       "구름 0.088"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "3개, 0.8까지",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "자르기",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "미나리",
+         "3": "참치",
+         "4": "연필",
+         "5": "구름"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "남은 뒤 확률",
+        "min": 0,
+        "max": 0.45,
+        "ticks": [
+         0,
+         0.2,
+         0.4
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.416
+          ],
+          [
+           1,
+           0.329
+          ],
+          [
+           2,
+           0.255
+          ],
+          [
+           3,
+           0
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": false,
+         "name": "top-k"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.344
+          ],
+          [
+           1,
+           0.272
+          ],
+          [
+           2,
+           0.211
+          ],
+          [
+           3,
+           0.172
+          ],
+          [
+           4,
+           0
+          ],
+          [
+           5,
+           0
+          ]
+         ],
+         "tone": "green",
+         "label": false,
+         "name": "top-p"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.2772796025037767
+          ],
+          [
+           1,
+           0.21920877315451534
+          ],
+          [
+           2,
+           0.16979838555399948
+          ],
+          [
+           3,
+           0.13863980125188835
+          ],
+          [
+           4,
+           0.10738992827401396
+          ],
+          [
+           5,
+           0.08768350926180614
+          ]
+         ],
+         "tone": "amber",
+         "label": false,
+         "name": "안 자름"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "남은 후보",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "온도 2의 확률은 연필과 구름에도 막대가 있다. top-k는 앞의 셋, top-p 0.8은 앞의 넷만 남고 연필과 구름에는 막대가 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남긴 수 세기",
+   "role": "정리",
+   "title": "top-p는 모양에 맞춰 바뀝니다",
+   "body": "네 확률표에서 남긴 수를 모았습니다. top-k는 늘 3개입니다. top-p는 고르게 퍼지면 9개, 하나에 몰리면 1개로 바뀝니다. 확률 분포의 모양에 따라 남기는 수가 달라지는 것이 두 방법의 차이입니다.",
+   "takeaway": "같은 색 막대끼리 높이가 바뀌는지 견줘 보세요.",
+   "chips": [
+    [
+     "확률표",
+     "확률표 4개"
+    ],
+    [
+     "남기는 법",
+     "k · p"
+    ],
+    [
+     "남은 것",
+     "늘 3 · 1~9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "지금까지의 확률표",
+      "tabTone": "paper",
+      "w": 150,
+      "rows": [
+       "처음: 후보 6개",
+       "고름: 0.1씩",
+       "몰림: 두부 0.92",
+       "온도 올림: 2"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "filter",
+      "name": "남길 후보 고르기",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "k = 3, p = 0.9 · 0.8",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 370,
+      "h": 184,
+      "plot": {
+       "title": "남긴 수",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "0": "처음",
+         "1": "고름",
+         "2": "몰림",
+         "3": "온도 올림"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           3
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "tone": "sky",
+         "label": true,
+         "name": "top-k"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           4
+          ],
+          [
+           1,
+           9
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           4
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "name": "top-p"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "남긴 수",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "네 확률표에서 top-k의 막대는 3, 3, 3, 3으로 같고 top-p의 막대는 4, 9, 1, 4로 다르다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -14.9], "m": [0, 0], "s": [0, 13.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
