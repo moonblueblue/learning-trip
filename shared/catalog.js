@@ -10440,6 +10440,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "llm-agents/stateless-long-term-memory"
+            },
+            {
+              "id": "40",
+              "ref": "llm-agents/memory-kinds"
             }
           ]
         },
@@ -10451,15 +10455,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38079,6 +38083,21 @@ const courseCatalog = {
           "page": "llm-agents/stopping-conditions.html"
         },
         {
+          "id": "memory-kinds",
+          "title": "일화·의미·절차 기억",
+          "titleEn": "Kinds of memory",
+          "question": "여행 예약 에이전트가 '지난번 예약에서 창가 자리를 고르다 실패했던 일', '손님은 채식을 한다는 사실', '항공권 환불은 예약 번호부터 확인한다는 요령'을 남긴다면, 셋은 같은 갈래의 기억일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/stateless-long-term-memory",
+            "llm-agents/rag-basics",
+            "llm-agents/system-user-prompts",
+            "llm-agents/evaluator-optimizer",
+            "machine-learning/linear-regression"
+          ],
+          "page": "llm-agents/memory-kinds.html"
+        },
+        {
           "id": "unbounded-consumption",
           "title": "끝없이 쓰게 만드는 공격",
           "titleEn": "An attack that makes you spend without end",
@@ -41198,6 +41217,7 @@ const courseCatalog = {
     "llm-agents/when-to-use-agents": "llm-agents",
     "llm-agents/plan-then-act": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
+    "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
