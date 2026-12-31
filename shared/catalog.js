@@ -10340,14 +10340,18 @@ const courseCatalog = {
             },
             {
               "id": "22",
-              "ref": "llm-agents/citation-source-ids"
+              "ref": "llm-agents/permission-aware-retrieval"
             },
             {
               "id": "23",
-              "ref": "llm-agents/conflicting-documents-abstention"
+              "ref": "llm-agents/citation-source-ids"
             },
             {
               "id": "24",
+              "ref": "llm-agents/conflicting-documents-abstention"
+            },
+            {
+              "id": "25",
               "ref": "llm-agents/tables-images-retrieval"
             }
           ]
@@ -10360,19 +10364,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "llm-agents/tool-definition-call"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "llm-agents/tool-results-loop"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "llm-agents/augmented-llm-chaining"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "llm-agents/input-routing"
             }
           ]
@@ -10385,7 +10389,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "llm-agents/agent-loop"
             }
           ]
@@ -10398,7 +10402,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37740,6 +37744,23 @@ const courseCatalog = {
           "page": "llm-agents/rag-basics.html"
         },
         {
+          "id": "permission-aware-retrieval",
+          "title": "볼 수 있는 문서만 답에 넣기",
+          "titleEn": "Answer from what they may see",
+          "question": "사내 문서 3만 개를 한 벡터 인덱스에 넣은 규정 상담 RAG 에 인사팀만 볼 수 있는 연봉표도 들어 있다면, 영업팀 직원이 '우리 팀장 연봉이 얼마예요?'라고 물을 때 무엇이 그 표를 답에서 빼야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/parse-and-chunk",
+            "llm-agents/rag-basics",
+            "llm-agents/exact-approx-neighbors",
+            "llm-agents/system-user-prompts",
+            "computing-basics/metadata",
+            "database/views-access",
+            "security/auth"
+          ],
+          "page": "llm-agents/permission-aware-retrieval.html"
+        },
+        {
           "id": "tool-results-loop",
           "title": "실행한 결과를 돌려주기",
           "titleEn": "Giving back what ran",
@@ -40842,6 +40863,7 @@ const courseCatalog = {
     "llm-agents/hybrid-rrf": "llm-agents",
     "llm-agents/cross-encoder-reranking": "llm-agents",
     "llm-agents/parse-and-chunk": "llm-agents",
+    "llm-agents/permission-aware-retrieval": "llm-agents",
     "llm-agents/citation-source-ids": "llm-agents",
     "llm-agents/conflicting-documents-abstention": "llm-agents",
     "llm-agents/tables-images-retrieval": "llm-agents",

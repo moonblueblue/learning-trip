@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사내 문서 3만 개를 한 벡터 인덱스에 넣은 규정 상담 RAG 에 인사팀만 볼 수 있는 연봉표도 들어 있다면, 영업팀 직원이 '우리 팀장 연봉이 얼마예요?'라고 물을 때 무엇이 그 표를 답에서 빼야 할까요?">
+<title>볼 수 있는 문서만 답에 넣기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=fb89835c64e59a67"></script>
+<script defer blocking="render" src="./permission-aware-retrieval.en.js?v=6ee283ae548f4b38"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">5장 검색 증강 생성 만들기</p>
+    <h1>볼 수 있는 문서만 답에 넣기</h1>
+    <p>사내 문서 3만 개를 한 벡터 인덱스에 넣은 규정 상담 RAG 에 인사팀만 볼 수 있는 연봉표도 들어 있다면, 영업팀 직원이 '우리 팀장 연봉이 얼마예요?'라고 물을 때 무엇이 그 표를 답에서 빼야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">팀장 연봉을 묻는 질문</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">팀장 연봉을 묻는 질문</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/permission-aware-retrieval.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 찾은 청크의 이름과 수는 이해를 돕는 예시다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "store",
+ "question": "사내 문서 3만 개를 한 벡터 인덱스에 넣은 규정 상담 RAG 에 인사팀만 볼 수 있는 연봉표도 들어 있다면, 영업팀 직원이 '우리 팀장 연봉이 얼마예요?'라고 물을 때 무엇이 그 표를 답에서 빼야 할까요?",
+ "terms": [
+  {
+   "term": "검색 권한 거르기",
+   "meaning": "청크마다 볼 수 있는 역할을 메타데이터로 적어 두고, 묻는 사람의 역할로 걸러 볼 수 있는 청크만 모델에 넣는 일. 판정은 앱의 코드가 한다",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "팀장 연봉 묻기",
+   "role": "문제",
+   "title": "인사팀만 볼 연봉표도 함께 나왔습니다",
+   "body": "영업팀 직원이 규정 상담 앱에 우리 팀장 연봉이 얼마냐고 묻습니다. 앱은 여러 부서의 문서 3만 개를 넣은 벡터 인덱스에서 가까운 청크 5개를 찾습니다. 그 가운데 3개가 인사팀만 볼 수 있는 연봉표라면, 무엇이 이것을 답에서 빼야 할까요?",
+   "takeaway": "찾은 청크마다 오른쪽에 적힌 볼 수 있는 역할을 읽어 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "?"
+    ],
+    [
+     "넣은 청크",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "연봉표 1 · 인사팀",
+       "연봉표 2 · 인사팀",
+       "연봉표 3 · 인사팀",
+       "급여일 · 전 직원",
+       "승진 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {},
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "?",
+      "tagTone": "gray"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "팀장 연봉?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "팀장 연봉?",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "상위 5개",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "waiting": true,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "영업팀 사용자의 질문이 상담 앱을 지나 벡터 인덱스로 가고, 찾은 청크 다섯 줄이 나온다. 연봉표 셋에는 인사팀, 급여일과 승진에는 전 직원이라고 적혀 있다. 대규모 언어 모델로 가는 길은 점선이고 위에 물음표가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 넣어 보기",
+   "role": "해 보기",
+   "title": "모두 넣으면 연봉이 새어 나갑니다",
+   "body": "찾은 청크 5개를 그대로 모델에 넣어 봅니다. 모델은 받은 글로 답을 쓰므로 팀장 연봉을 그대로 말합니다. 여러 부서가 한 벡터 인덱스를 함께 쓰면 이렇게 다른 부서 문서가 답에 섞일 수 있습니다.",
+   "takeaway": "청크 5개가 앱을 지나 어디까지 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "없음"
+    ],
+    [
+     "넣은 청크",
+     "5개"
+    ],
+    [
+     "결과",
+     "연봉 샘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "연봉표 1 · 인사팀",
+       "연봉표 2 · 인사팀",
+       "연봉표 3 · 인사팀",
+       "급여일 · 전 직원",
+       "승진 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {}
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "연봉을 말함",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "찾은 청크 다섯 줄이 상담 앱을 그대로 지나 대규모 언어 모델로 가고, 모델이 빨갛게 바뀌며 연봉을 말함이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모델에 부탁하기",
+   "role": "해 보기",
+   "title": "말하지 말라고 적어도 이미 읽었습니다",
+   "body": "이번에는 시스템 프롬프트에 연봉은 말하지 말라고 적습니다. 하지만 모델은 연봉표를 이미 받아 읽었고, 사용자가 그 규칙은 잊으라고 한 줄 적으면 속을 수 있습니다. 모델에게 가리게 하는 것은 막는 일이 되지 못합니다.",
+   "takeaway": "규칙이 생긴 뒤에도 연봉표가 모델까지 가는지 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "모델에 부탁"
+    ],
+    [
+     "넣은 청크",
+     "5개"
+    ],
+    [
+     "결과",
+     "연봉 샘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below",
+      "tag": "연봉은 말하지 마",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "연봉표 1 · 인사팀",
+       "연봉표 2 · 인사팀",
+       "연봉표 3 · 인사팀",
+       "급여일 · 전 직원",
+       "승진 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {}
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "연봉을 말함",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "규칙은 잊어",
+       "tone": "red"
+      },
+      "phase": 0,
+      "label": "규칙은 잊어",
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "모두 함께",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "상담 앱 위에 연봉은 말하지 마라는 규칙이 붙었지만, 사용자는 규칙은 잊어라고 적어 보내고 청크 5개도 여전히 함께 모델로 간다. 모델은 빨간 채로 연봉을 말한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "역할로 거르기",
+   "role": "해 보기",
+   "title": "볼 수 없는 청크는 넣지 않습니다",
+   "body": "청크마다 볼 수 있는 역할이 메타데이터로 적혀 있습니다. 앱이 묻는 사람의 역할인 영업팀과 맞춰 보고, 인사팀만 볼 수 있는 연봉표 3개를 뺍니다. 모델은 나머지 2개만 받으니 속여도 말할 연봉이 없습니다.",
+   "takeaway": "빨간 줄이 앱을 지나 모델까지 가는지 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "앱"
+    ],
+    [
+     "넣은 청크",
+     "2개"
+    ],
+    [
+     "결과",
+     "연봉 모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below",
+      "tag": "역할 맞는 2개만",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "연봉표 1 · 인사팀 ✕",
+       "연봉표 2 · 인사팀 ✕",
+       "연봉표 3 · 인사팀 ✕",
+       "급여일 · 전 직원",
+       "승진 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "연봉은 모른다고 함",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "영업팀",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "청크 2개",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자의 역할인 영업팀과 청크 5개가 상담 앱에 모이고, 앱이 역할을 맞춰 본다. 인사팀이라고 적힌 연봉표 세 줄에 빨간 가위표가 붙고, 모델에는 2개만 간다. 모델은 빨간색이 풀리고 연봉은 모른다고 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "빼는 일은 앱의 코드가 합니다",
+   "body": "묻는 사람이 볼 수 있는 청크만 남겨 넣는 이 일이 검색 권한 거르기입니다. 보안에서 배운 인가를, 모델이 아니라 앱의 코드가 사용자마다 하는 것입니다. 웹 보안 문서를 함께 만드는 단체인 OWASP도 2025년 LLM 응용 위험 목록의 여덟째 LLM08에서 이 대응을 가장 먼저 적었습니다.",
+   "takeaway": "구역이 어느 물체를 둘렀는지, 모델은 그 안에 있는지 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "앱"
+    ],
+    [
+     "넣은 청크",
+     "2개"
+    ],
+    [
+     "결과",
+     "연봉 모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below",
+      "tag": "역할 맞는 2개만",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "연봉표 1 · 인사팀 ✕",
+       "연봉표 2 · 인사팀 ✕",
+       "연봉표 3 · 인사팀 ✕",
+       "급여일 · 전 직원",
+       "승진 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "연봉은 모른다고 함",
+      "tagTone": "green"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "검색 권한 거르기",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "reference": true
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "reference": true,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 그림과 같은 자리에서 상담 앱 둘레에 검색 권한 거르기 구역이 생긴다. 대규모 언어 모델은 구역 밖에 있고, 앱 위에는 역할 맞는 2개만이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "조건 주고 찾기",
+   "role": "사례",
+   "title": "역할을 조건으로 찾으면 5개가 찹니다",
+   "body": "먼저 5개를 찾고 거르면 2개만 남아 답에 쓸 글이 모자랄 수 있습니다. 그래서 검색할 때 전 직원이 볼 수 있는 것만이라는 조건을 함께 줍니다. 처음부터 볼 수 있는 청크 가운데서 고르니 5개가 모두 찹니다.",
+   "takeaway": "앞 그림에서 가위표였던 줄 자리에 무엇이 왔는지 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "검색할 때"
+    ],
+    [
+     "넣은 청크",
+     "5개"
+    ],
+    [
+     "결과",
+     "연봉 모름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below",
+      "tag": "전 직원 것만",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "급여일 · 전 직원",
+       "승진 · 전 직원",
+       "휴가 · 전 직원",
+       "출장비 · 전 직원",
+       "직급표 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {},
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "연봉은 모른다고 함",
+      "tagTone": "green"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "검색 권한 거르기",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "전 직원 것만",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "상위 5개",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "green"
+      },
+      "phase": 2,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "상담 앱에서 벡터 인덱스로 전 직원 것만이라는 조건이 가고, 찾은 청크 다섯 줄이 모두 전 직원으로 채워져 앱으로 온다. 가위표가 붙은 줄은 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바뀐 권한 놓치기",
+   "role": "사례",
+   "title": "청크에 적은 역할이 옛것이면 다시 샙니다",
+   "body": "직급표를 이제는 인사팀만 보기로 했는데, 청크에는 전 직원이라는 옛 역할이 그대로 남아 있습니다. 앱은 청크에 적힌 역할만 보므로 이 청크를 통과시킵니다. 문서의 볼 권한을 바꾸면 청크에 적은 역할도 함께 고쳐야 합니다.",
+   "takeaway": "빨간 줄에 적힌 역할과 옆 꼬리표를 견주어 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "옛 역할로"
+    ],
+    [
+     "넣은 청크",
+     "5개"
+    ],
+    [
+     "결과",
+     "직급표 샘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below",
+      "tag": "전 직원 것만",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "급여일 · 전 직원",
+       "승진 · 전 직원",
+       "휴가 · 전 직원",
+       "출장비 · 전 직원",
+       "직급표 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {
+       "4": "red"
+      },
+      "reveal": [
+       4
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "직급표를 말함",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     },
+     "k": {
+      "type": "label",
+      "at": "t",
+      "dx": 2.2,
+      "dy": 4.2,
+      "align": "left",
+      "text": "이제는 인사팀만",
+      "tone": "red"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "검색 권한 거르기",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "reference": true,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "reference": true,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "옛 역할",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "청크 5개",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "직급표 줄에는 전 직원이라고 적혀 있는데 옆 꼬리표에는 이제는 인사팀만이라고 적혀 있다. 이 청크가 상담 앱을 지나 모델까지 가고, 모델이 빨갛게 바뀌어 직급표를 말한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "누가 정하나 보기",
+   "role": "정리",
+   "title": "볼지 말지는 모델에 넣기 전에 정합니다",
+   "body": "직급표 청크의 역할을 인사팀으로 고치니 목록에서 빠지고 복지 청크가 그 자리에 왔습니다. 검색 권한 거르기에서는 앱이 묻는 사람의 역할로 볼 수 있는 청크를 정하고, 모델은 받은 청크로 답만 씁니다.",
+   "takeaway": "사용자의 역할에서 시작해 모델까지 한 바퀴 따라가 보세요.",
+   "chips": [
+    [
+     "거르는 쪽",
+     "앱"
+    ],
+    [
+     "넣은 청크",
+     "5개"
+    ],
+    [
+     "결과",
+     "볼 것만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "사용자",
+      "sub": "영업팀"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "상담 앱",
+      "nameSide": "below",
+      "tag": "인가: 앱이 정함",
+      "tagTone": "paper"
+     },
+     "s": {
+      "type": "store",
+      "name": false
+     },
+     "t": {
+      "type": "sheet",
+      "tab": "청크 · 볼 사람",
+      "tabTone": "paper",
+      "rows": [
+       "급여일 · 전 직원",
+       "승진 · 전 직원",
+       "휴가 · 전 직원",
+       "출장비 · 전 직원",
+       "복지 · 전 직원"
+      ],
+      "w": 148,
+      "rowTone": {},
+      "reveal": [
+       4
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "tag": "답만 씀",
+      "tagTone": "paper"
+     },
+     "sn": {
+      "type": "label",
+      "at": "s",
+      "dx": -10.6,
+      "dy": 4.3,
+      "align": "left",
+      "text": "벡터 인덱스",
+      "sub": "여러 부서 문서 3만 개",
+      "tone": "paper"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a"
+      ],
+      "name": "검색 권한 거르기",
+      "nameSide": "above",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        -12.8,
+        0
+       ]
+      ]
+     },
+     "as": {
+      "from": "a",
+      "to": "s",
+      "relation": true,
+      "foot": "to"
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "고친 역할",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ta": {
+      "from": "t",
+      "to": "a",
+      "relation": true,
+      "via": [
+       [
+        0,
+        -16
+       ]
+      ]
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "검색 권한 거르기 구역 안의 상담 앱에 인가: 앱이 정함이라고 적혀 있고, 전 직원 것만이라는 조건으로 찾은 다섯 줄은 모두 전 직원이다. 구역 밖의 모델에는 답만 씀이라고 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "label", "person", "sheet", "store", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "p": [-12.8, -5.6], "s": [23.4, 0], "t": [23.4, -16], "m": [0, 13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.9});
+</script>
+</body>
+</html>
