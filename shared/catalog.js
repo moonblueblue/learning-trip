@@ -9194,10 +9194,14 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "30",
-              "ref": "nlp-language-models/pretraining-data-filtering"
+              "ref": "nlp-language-models/causal-language-model"
             },
             {
               "id": "31",
+              "ref": "nlp-language-models/pretraining-data-filtering"
+            },
+            {
+              "id": "32",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9210,15 +9214,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9231,11 +9235,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33636,6 +33640,21 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "nlp-language-models/translation-metrics.html"
+        },
+        {
+          "id": "causal-language-model",
+          "title": "자리마다 다음 조각 맞히기",
+          "titleEn": "Predicting next at every place",
+          "question": "딥러닝 주제의 트랜스포머 블록을 12겹 쌓고 뒤 자리를 가린 채 다음 조각을 맞히게 하면, 글 하나로 한 번에 몇 개의 문제를 풀며 배우게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/transformer-block",
+            "deep-learning/positional-encoding",
+            "deep-learning/attention-mask",
+            "nlp-language-models/rnn-language-model",
+            "nlp-language-models/perplexity"
+          ],
+          "page": "nlp-language-models/causal-language-model.html"
         }
       ]
     },
@@ -37482,6 +37501,7 @@ const courseCatalog = {
     "nlp-language-models/rnn-text-classification": "nlp-language-models",
     "nlp-language-models/translation-divergence": "nlp-language-models",
     "nlp-language-models/translation-metrics": "nlp-language-models",
+    "nlp-language-models/causal-language-model": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
