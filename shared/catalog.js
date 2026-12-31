@@ -10509,6 +10509,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "시험과 채점",
+          "titleEn": "Evals",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "48",
+              "ref": "llm-agents/criteria-and-test-cases"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "공격과 방어",
           "titleEn": "Security",
@@ -10516,31 +10529,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38541,6 +38554,26 @@ const courseCatalog = {
             "programming/loop-termination"
           ],
           "page": "llm-agents/agent-error-analysis.html"
+        },
+        {
+          "id": "criteria-and-test-cases",
+          "title": "기준과 시험 문항",
+          "titleEn": "Criteria and test items",
+          "question": "사내 규정 상담 에이전트를 '잘 답하게' 만들겠다는 목표를, 고칠 때마다 숫자로 확인할 수 있는 기준과 시험 문항으로 바꾸려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/prompt-regression-tests",
+            "llm-agents/agent-error-analysis",
+            "llm-agents/run-records",
+            "llm-agents/citation-source-ids",
+            "software-engineering/writing-requirements",
+            "programming/testing",
+            "software-engineering/testing",
+            "software-engineering/tdd",
+            "computer-architecture/latency-numbers",
+            "computing-basics/personal-data"
+          ],
+          "page": "llm-agents/criteria-and-test-cases.html"
         }
       ]
     },
@@ -41642,6 +41675,7 @@ const courseCatalog = {
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/memory-retrieval-writing": "llm-agents",
+    "llm-agents/criteria-and-test-cases": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
