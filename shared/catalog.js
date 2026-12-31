@@ -10307,6 +10307,10 @@ const courseCatalog = {
             },
             {
               "id": "41",
+              "ref": "ai-systems/tensor-parallel"
+            },
+            {
+              "id": "42",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36850,6 +36854,21 @@ const courseCatalog = {
           "page": "ai-systems/kv-cache-size.html"
         },
         {
+          "id": "tensor-parallel",
+          "title": "행렬 하나를 두 장치에 나눠 담기",
+          "titleEn": "One matrix split over two devices",
+          "question": "4,096 × 4,096 가중치 행렬 하나를 장치 두 장에 반씩 나눠 담으면, 그 행렬과의 곱셈은 어떻게 나눠 셈하고 무엇을 주고받을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/data-parallel",
+            "math/matrices",
+            "ai-systems/weight-memory",
+            "ai-systems/model-to-service",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "ai-systems/tensor-parallel.html"
+        },
+        {
           "id": "retrain-strategy",
           "title": "증분 학습",
           "titleEn": "Stateful training",
@@ -38871,6 +38890,7 @@ const courseCatalog = {
     "ai-systems/canary-ab-bandit": "ai-systems",
     "ai-systems/retrain-strategy": "ai-systems",
     "ai-systems/data-parallel": "ai-systems",
+    "ai-systems/tensor-parallel": "ai-systems",
     "ai-systems/user-feedback": "ai-systems"
   }
 };
