@@ -10202,6 +10202,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "robotics/reality-gap"
+            },
+            {
+              "id": "64",
+              "ref": "robotics/hil-world-models"
             }
           ]
         }
@@ -37331,6 +37335,23 @@ const courseCatalog = {
             "reinforcement-learning/safe-exploration"
           ],
           "page": "robotics/reality-gap.html"
+        },
+        {
+          "id": "hil-world-models",
+          "title": "세계 모델",
+          "titleEn": "World models",
+          "question": "실물 로봇을 부수지 않고, 제어기 보드와 아이가 뛰어드는 드문 장면을 수천 번 시험해 보려면 무엇을 시뮬레이션으로 바꿀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/physics-engine-timestep",
+            "robotics/reality-gap",
+            "robotics/control-period-latency",
+            "reinforcement-learning/model-based-model-free",
+            "nlp-language-models/hallucination",
+            "nlp-language-models/corpus-provenance-deduplication",
+            "deep-learning/diffusion"
+          ],
+          "page": "robotics/hil-world-models.html"
         }
       ]
     },
@@ -40729,6 +40750,7 @@ const courseCatalog = {
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
     "robotics/reality-gap": "robotics",
+    "robotics/hil-world-models": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
