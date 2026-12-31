@@ -9390,6 +9390,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "reinforcement-learning/deadly-triad"
+            },
+            {
+              "id": "44",
+              "ref": "reinforcement-learning/dqn-pixels-to-actions"
             }
           ]
         },
@@ -9401,7 +9405,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9414,15 +9418,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -31816,6 +31820,7 @@ const courseCatalog = {
           "question": "디코더 신경망이 영어 낱말 하나를 낼 때마다 한국어 문장의 다섯 은닉 상태를 모두 다시 보되, 지금 옮기는 낱말과 관계가 큰 자리에 더 무게를 주려면 어떻게 해야 할까요?",
           "format": "단계 그림",
           "requires": [
+            "deep-learning/encoder-decoder",
             "deep-learning/rnn-hidden-state",
             "machine-learning/multiclass-softmax",
             "programming/dictionaries"
@@ -33917,6 +33922,29 @@ const courseCatalog = {
             "deep-learning/layer-matrix"
           ],
           "page": "reinforcement-learning/decision-time-planning.html"
+        },
+        {
+          "id": "dqn-pixels-to-actions",
+          "title": "화면에서 행동까지",
+          "titleEn": "From screen to action",
+          "question": "아타리 게임 49개를 게임마다 손으로 고른 특징 없이 화면 픽셀만 넣고 같은 신경망과 같은 설정으로 배우게 하려면, 신경망은 무엇을 받아 무엇을 내놓아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/why-function-approximation",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/semi-gradient-features",
+            "reinforcement-learning/where-rl-fits",
+            "reinforcement-learning/pomdp-belief",
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/layer-matrix",
+            "deep-learning/depth-advantage",
+            "deep-learning/output-layer",
+            "deep-learning/learned-features",
+            "machine-learning/learning-rate",
+            "computing-basics/media"
+          ],
+          "page": "reinforcement-learning/dqn-pixels-to-actions.html"
         }
       ]
     },
@@ -36842,6 +36870,7 @@ const courseCatalog = {
     "reinforcement-learning/semi-gradient-features": "reinforcement-learning",
     "reinforcement-learning/mountain-car-control": "reinforcement-learning",
     "reinforcement-learning/deadly-triad": "reinforcement-learning",
+    "reinforcement-learning/dqn-pixels-to-actions": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
