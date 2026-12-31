@@ -11009,6 +11009,10 @@ const courseCatalog = {
             {
               "id": "70",
               "ref": "ai-systems/model-file-integrity"
+            },
+            {
+              "id": "71",
+              "ref": "ai-systems/local-agent-compare"
             }
           ]
         }
@@ -38944,6 +38948,7 @@ const courseCatalog = {
           "requires": [
             "llm-agents/prompt-injection",
             "llm-agents/excessive-agency",
+            "llm-agents/human-approval-sandbox",
             "llm-agents/system-user-prompts",
             "llm-agents/citation-source-ids",
             "security/defense-in-depth",
@@ -40129,6 +40134,30 @@ const courseCatalog = {
             "software-engineering/testing"
           ],
           "page": "ai-systems/production-quality.html"
+        },
+        {
+          "id": "local-agent-compare",
+          "title": "원격 판과 로컬 판 견주기",
+          "titleEn": "Comparing remote and local agents",
+          "question": "LLM 응용 주제의 사내 규정 상담 에이전트를 노트북 안에서만 돌게 옮겼다면, 원래의 바깥 API 판과 같은 테스트 스위트로 견줘 무엇이 같고 무엇이 달라졌을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/why-local",
+            "ai-systems/local-model-server",
+            "ai-systems/local-speed-context",
+            "ai-systems/model-file-integrity",
+            "ai-systems/ttft-tpot",
+            "ai-systems/request-lifecycle",
+            "llm-agents/agent-loop",
+            "llm-agents/tool-definition-call",
+            "llm-agents/stateless-long-term-memory",
+            "llm-agents/exact-approx-neighbors",
+            "llm-agents/excessive-agency",
+            "llm-agents/agent-error-analysis",
+            "math/confidence-intervals",
+            "software-engineering/testing"
+          ],
+          "page": "ai-systems/local-agent-compare.html"
         }
       ]
     },
@@ -42219,6 +42248,7 @@ const courseCatalog = {
     "ai-systems/fit-model-to-memory": "ai-systems",
     "ai-systems/local-model-server": "ai-systems",
     "ai-systems/local-speed-context": "ai-systems",
-    "ai-systems/model-file-integrity": "ai-systems"
+    "ai-systems/model-file-integrity": "ai-systems",
+    "ai-systems/local-agent-compare": "ai-systems"
   }
 };
