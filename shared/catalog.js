@@ -10178,6 +10178,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "26",
+              "ref": "ai-systems/weight-quantization"
+            },
+            {
+              "id": "27",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10190,7 +10194,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10203,31 +10207,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10240,11 +10244,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36620,6 +36624,24 @@ const courseCatalog = {
           "page": "ai-systems/prefill-decode.html"
         },
         {
+          "id": "weight-quantization",
+          "title": "가중치 양자화",
+          "titleEn": "Weight quantization",
+          "question": "80억 가중치 모델을 16비트 대신 8비트, 4비트로 적으면 크기와 빠르기와 답의 품질은 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/sound-depth",
+            "ai-systems/weight-memory",
+            "ai-systems/finetune-memory",
+            "ai-systems/prefill-decode",
+            "nlp-language-models/perplexity",
+            "nlp-language-models/lora-low-rank-update",
+            "software-engineering/testing",
+            "deep-learning/pretrained-vision-transfer"
+          ],
+          "page": "ai-systems/weight-quantization.html"
+        },
+        {
           "id": "ttft-tpot",
           "title": "첫 조각 시간",
           "titleEn": "Time to first token",
@@ -38604,6 +38626,7 @@ const courseCatalog = {
     "ai-systems/kv-cache": "ai-systems",
     "ai-systems/kv-cache-size": "ai-systems",
     "ai-systems/ttft-tpot": "ai-systems",
+    "ai-systems/weight-quantization": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
