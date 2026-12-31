@@ -10321,6 +10321,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "ai-systems/paged-kv-cache"
+            },
+            {
+              "id": "38",
+              "ref": "ai-systems/speculative-decoding"
             }
           ]
         },
@@ -10332,7 +10336,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10345,31 +10349,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10382,27 +10386,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37403,6 +37407,20 @@ const courseCatalog = {
             "computer-architecture/gpu"
           ],
           "page": "ai-systems/failures-checkpoints.html"
+        },
+        {
+          "id": "speculative-decoding",
+          "title": "투기 디코딩",
+          "titleEn": "Speculative decoding",
+          "question": "작은 모델이 다음 다섯 조각을 먼저 어림해 쓰고 큰 모델이 그 다섯을 한 번에 확인하면, 큰 모델이 혼자 다섯 번 셈할 때보다 빨라질 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/out-of-order",
+            "ai-systems/prefill-decode",
+            "ai-systems/memory-or-compute-bound",
+            "ai-systems/distillation"
+          ],
+          "page": "ai-systems/speculative-decoding.html"
         }
       ]
     },
@@ -39358,6 +39376,7 @@ const courseCatalog = {
     "ai-systems/dynamic-batching": "ai-systems",
     "ai-systems/continuous-batching": "ai-systems",
     "ai-systems/paged-kv-cache": "ai-systems",
+    "ai-systems/speculative-decoding": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
