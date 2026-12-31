@@ -10203,6 +10203,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "ai-systems/throughput-cost"
+            },
+            {
+              "id": "27",
+              "ref": "ai-systems/benchmark-workload"
             }
           ]
         },
@@ -10214,15 +10218,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/weight-quantization"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/int8-scale"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10235,7 +10239,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/request-batching"
             }
           ]
@@ -10248,7 +10252,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10261,31 +10265,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10298,11 +10302,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36863,6 +36867,23 @@ const courseCatalog = {
           "page": "ai-systems/retrain-strategy.html"
         },
         {
+          "id": "benchmark-workload",
+          "title": "작업 부하 재기",
+          "titleEn": "Benchmark workloads",
+          "question": "새 설정을 '같은 질문 하나를 100번 보내' 쟀더니 2배 빨라졌는데, 실제 상담 요청에서도 그대로일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/benchmarks",
+            "math/center",
+            "math/histograms",
+            "machine-learning/seeds-repeated-runs",
+            "parallel-distributed/tail-latency",
+            "ai-systems/ttft-tpot",
+            "software-engineering/debugging"
+          ],
+          "page": "ai-systems/benchmark-workload.html"
+        },
+        {
           "id": "int8-scale",
           "title": "양자화 배율",
           "titleEn": "Quantization scale",
@@ -38836,6 +38857,7 @@ const courseCatalog = {
     "ai-systems/kv-cache-size": "ai-systems",
     "ai-systems/ttft-tpot": "ai-systems",
     "ai-systems/throughput-cost": "ai-systems",
+    "ai-systems/benchmark-workload": "ai-systems",
     "ai-systems/weight-quantization": "ai-systems",
     "ai-systems/int8-scale": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
