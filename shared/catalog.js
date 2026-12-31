@@ -8702,6 +8702,10 @@ const courseCatalog = {
             },
             {
               "id": "68",
+              "ref": "deep-learning/conditional-generation"
+            },
+            {
+              "id": "69",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -32343,6 +32347,23 @@ const courseCatalog = {
           "page": "deep-learning/cross-attention.html"
         },
         {
+          "id": "conditional-generation",
+          "title": "조건부 생성",
+          "titleEn": "Conditional generation",
+          "question": "14.3 의 생성적 대립 신경망은 열 숫자 가운데 아무것이나 만들어 내는데, '7' 만 골라 만들게 하려면 신경망에 무엇을 더 넣어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/gan-discriminator-mode-collapse",
+            "deep-learning/diffusion",
+            "deep-learning/vae-latent-sampling",
+            "deep-learning/embedding-layer",
+            "machine-learning/categorical-encoding",
+            "machine-learning/generative-discriminative",
+            "ai-intro/generative-ai"
+          ],
+          "page": "deep-learning/conditional-generation.html"
+        },
+        {
           "id": "transformer-families",
           "title": "세 가지 짜임",
           "titleEn": "Three layouts",
@@ -37823,6 +37844,7 @@ const courseCatalog = {
     "deep-learning/vae-latent-sampling": "deep-learning",
     "deep-learning/gan-discriminator-mode-collapse": "deep-learning",
     "deep-learning/diffusion": "deep-learning",
+    "deep-learning/conditional-generation": "deep-learning",
     "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
