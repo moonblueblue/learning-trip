@@ -9313,6 +9313,10 @@ const courseCatalog = {
             {
               "id": "40",
               "ref": "nlp-language-models/temperature-distribution"
+            },
+            {
+              "id": "41",
+              "ref": "nlp-language-models/top-k-nucleus-sampling"
             }
           ]
         },
@@ -9324,31 +9328,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/reward-model-score-limits"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/dpo-preference-log-ratio"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/in-context-learning"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/lora-low-rank-update"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9361,15 +9365,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9382,15 +9386,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9403,24 +9407,28 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/multilingual-gaps"
+            },
+            {
+              "id": "60",
+              "ref": "nlp-language-models/memorization-privacy"
             }
           ]
         }
@@ -34540,6 +34548,37 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "nlp-language-models/temperature-distribution.html"
+        },
+        {
+          "id": "top-k-nucleus-sampling",
+          "title": "top-k와 top-p",
+          "titleEn": "Top-k and top-p",
+          "question": "다음 조각 확률이 (0.40, 0.25, 0.15, 0.10, 0.06, 0.04)일 때 '확률 큰 3개만 남기기'와 '확률을 큰 것부터 더해 0.9 가 될 때까지 남기기'는 각각 어떤 후보를 남길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/temperature-distribution",
+            "math/random-variables",
+            "ai-search-reasoning/sampling-inference"
+          ],
+          "page": "nlp-language-models/top-k-nucleus-sampling.html"
+        },
+        {
+          "id": "memorization-privacy",
+          "title": "학습 세트 암기",
+          "titleEn": "Memorization",
+          "question": "학습 글에 100번 넘게 들어 있던 누군가의 전화번호가 모델에게 '○○○의 전화번호는'을 넣었을 때 그대로 나온다면, 어디서 막았어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/pretraining-data-filtering",
+            "nlp-language-models/autoregressive-decoding-eos",
+            "machine-learning/holdout-test",
+            "computing-basics/personal-data",
+            "computing-basics/intellectual-property",
+            "machine-learning/training-data-rights",
+            "machine-learning/fit-diagnosis",
+            "algorithms/differential-privacy"
+          ],
+          "page": "nlp-language-models/memorization-privacy.html"
         }
       ]
     },
@@ -38719,6 +38758,7 @@ const courseCatalog = {
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/autoregressive-decoding-eos": "nlp-language-models",
     "nlp-language-models/temperature-distribution": "nlp-language-models",
+    "nlp-language-models/top-k-nucleus-sampling": "nlp-language-models",
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
@@ -38737,6 +38777,7 @@ const courseCatalog = {
     "nlp-language-models/text-to-speech": "nlp-language-models",
     "nlp-language-models/speaker-sound-recognition": "nlp-language-models",
     "nlp-language-models/multilingual-gaps": "nlp-language-models",
+    "nlp-language-models/memorization-privacy": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
