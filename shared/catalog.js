@@ -10189,6 +10189,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "사람과 로봇",
+          "titleEn": "People",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "62",
+              "ref": "robotics/collaborative-robots"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "물리 인공지능과 졸업 과제",
           "titleEn": "Physical AI & capstone",
@@ -10196,23 +10209,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "robotics/reality-gap"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "robotics/domain-randomization"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "robotics/hil-world-models"
             }
           ]
@@ -37475,6 +37488,21 @@ const courseCatalog = {
           "page": "robotics/hil-world-models.html"
         },
         {
+          "id": "collaborative-robots",
+          "title": "협동 로봇",
+          "titleEn": "Collaborative robot",
+          "question": "울타리 안에서만 일하던 공장 팔을 사람이 함께 일하는 작업대로 옮기려면, 무엇을 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/sensor-dropout-safe-stop",
+            "robotics/force-impedance-control",
+            "robotics/range-sensors",
+            "robotics/where-robots-work",
+            "ai-intro/decision-owner"
+          ],
+          "page": "robotics/collaborative-robots.html"
+        },
+        {
           "id": "behavior-trees-recovery",
           "title": "행동 트리와 복구",
           "titleEn": "Behavior trees",
@@ -41219,6 +41247,7 @@ const courseCatalog = {
     "robotics/sensor-dropout-safe-stop": "robotics",
     "robotics/behavior-trees-recovery": "robotics",
     "robotics/rl-on-real-robots": "robotics",
+    "robotics/collaborative-robots": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
     "robotics/reality-gap": "robotics",
