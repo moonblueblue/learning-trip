@@ -10418,6 +10418,10 @@ const courseCatalog = {
             },
             {
               "id": "34",
+              "ref": "llm-agents/orchestrator-workers"
+            },
+            {
+              "id": "35",
               "ref": "llm-agents/evaluator-optimizer"
             }
           ]
@@ -10430,27 +10434,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "llm-agents/agent-loop"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "llm-agents/stopping-conditions"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "llm-agents/compounding-errors"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "llm-agents/when-to-use-agents"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "llm-agents/plan-then-act"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/subagents"
             }
           ]
@@ -10463,15 +10467,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/memory-kinds"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/memory-retrieval-writing"
             }
           ]
@@ -10484,23 +10488,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38232,6 +38236,21 @@ const courseCatalog = {
           "page": "llm-agents/when-to-use-agents.html"
         },
         {
+          "id": "orchestrator-workers",
+          "title": "나눌 일도 모델이 정하는 짜임",
+          "titleEn": "The model decides how to split the work",
+          "question": "'우리 앱의 로그인 버튼 색을 바꿔 줘'라는 요청에 고쳐야 할 파일이 몇 개인지 미리 알 수 없다면, 나눌 일을 누가 정해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/sectioning-voting",
+            "llm-agents/augmented-llm-chaining",
+            "ai-search-reasoning/hierarchical-planning",
+            "parallel-distributed/task-graph",
+            "computing-basics/files-folders"
+          ],
+          "page": "llm-agents/orchestrator-workers.html"
+        },
+        {
           "id": "subagents",
           "title": "일을 나눠 맡는 에이전트",
           "titleEn": "Agents that share the work",
@@ -41370,6 +41389,7 @@ const courseCatalog = {
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
     "llm-agents/sectioning-voting": "llm-agents",
+    "llm-agents/orchestrator-workers": "llm-agents",
     "llm-agents/evaluator-optimizer": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stopping-conditions": "llm-agents",
