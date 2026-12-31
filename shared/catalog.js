@@ -10180,6 +10180,10 @@ const courseCatalog = {
             },
             {
               "id": "60",
+              "ref": "robotics/behavior-trees-recovery"
+            },
+            {
+              "id": "61",
               "ref": "robotics/rl-on-real-robots"
             }
           ]
@@ -10192,23 +10196,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "robotics/reality-gap"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "robotics/domain-randomization"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "robotics/hil-world-models"
             }
           ]
@@ -37457,6 +37461,21 @@ const courseCatalog = {
             "deep-learning/diffusion"
           ],
           "page": "robotics/hil-world-models.html"
+        },
+        {
+          "id": "behavior-trees-recovery",
+          "title": "행동 트리와 복구",
+          "titleEn": "Behavior trees",
+          "question": "선반에서 상자를 집어 옮기던 운반 로봇이 통로가 막혀 멈췄다면, 다시 일하게 하려면 무엇을 어떤 차례로 해 보게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/reactive-subsumption",
+            "robotics/robot-software-ros",
+            "robotics/sensor-dropout-safe-stop",
+            "robotics/localization-problems",
+            "math/state-machines"
+          ],
+          "page": "robotics/behavior-trees-recovery.html"
         }
       ]
     },
@@ -41133,6 +41152,7 @@ const courseCatalog = {
     "robotics/reactive-subsumption": "robotics",
     "robotics/robot-software-ros": "robotics",
     "robotics/sensor-dropout-safe-stop": "robotics",
+    "robotics/behavior-trees-recovery": "robotics",
     "robotics/rl-on-real-robots": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
