@@ -8658,6 +8658,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "57",
+              "ref": "deep-learning/autoencoder"
+            },
+            {
+              "id": "58",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -31865,6 +31869,21 @@ const courseCatalog = {
           "page": "deep-learning/encoder-decoder.html"
         },
         {
+          "id": "autoencoder",
+          "title": "오토인코더",
+          "titleEn": "Autoencoder",
+          "question": "손글씨 숫자 그림을 새로 만들어 내는 신경망을 짓기 전에, 784칸 사진을 32개 수로 줄였다 되살리게 학습하면 가운데 32개 수에는 무엇이 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/encoder-decoder",
+            "deep-learning/layer-matrix",
+            "machine-learning/squared-error",
+            "machine-learning/pca",
+            "computing-basics/compress"
+          ],
+          "page": "deep-learning/autoencoder.html"
+        },
+        {
           "id": "bidirectional-rnn",
           "title": "앞뒤로 읽는 신경망",
           "titleEn": "Reading from both ends",
@@ -36764,6 +36783,7 @@ const courseCatalog = {
     "deep-learning/multitask-learning": "deep-learning",
     "deep-learning/contrastive-hard-negatives": "deep-learning",
     "deep-learning/foundation-models": "deep-learning",
+    "deep-learning/autoencoder": "deep-learning",
     "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
