@@ -8628,10 +8628,14 @@ const courseCatalog = {
             },
             {
               "id": "54",
-              "ref": "deep-learning/attention-mask"
+              "ref": "deep-learning/positional-encoding"
             },
             {
               "id": "55",
+              "ref": "deep-learning/attention-mask"
+            },
+            {
+              "id": "56",
               "ref": "deep-learning/transformer-block"
             }
           ]
@@ -8644,23 +8648,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8673,15 +8677,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "deep-learning/autoencoder"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "deep-learning/vae-latent-sampling"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -9745,6 +9749,10 @@ const courseCatalog = {
             },
             {
               "id": "46",
+              "ref": "robotics/monte-carlo-localization"
+            },
+            {
+              "id": "47",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9757,27 +9765,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -9905,6 +9913,10 @@ const courseCatalog = {
             {
               "id": "17",
               "ref": "ai-systems/weight-memory"
+            },
+            {
+              "id": "18",
+              "ref": "ai-systems/training-memory-ledger"
             }
           ]
         },
@@ -9916,7 +9928,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9929,27 +9941,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9962,7 +9974,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -32109,6 +32121,19 @@ const courseCatalog = {
             "deep-learning/rnn-hidden-state"
           ],
           "page": "deep-learning/transformer-block.html"
+        },
+        {
+          "id": "positional-encoding",
+          "title": "낱말에 자리 더하기",
+          "titleEn": "Adding places to words",
+          "question": "'사과를 먹고 빵을 샀다'와 '빵을 먹고 사과를 샀다'는 낱말 네 개가 똑같고 순서만 다릅니다. 셀프 어텐션은 두 문장의 차이를 알아챌 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/self-attention",
+            "deep-learning/embedding-layer",
+            "math/rotation-translation"
+          ],
+          "page": "deep-learning/positional-encoding.html"
         }
       ]
     },
@@ -35035,6 +35060,22 @@ const courseCatalog = {
             "reinforcement-learning/pomdp-belief"
           ],
           "page": "robotics/localization-problems.html"
+        },
+        {
+          "id": "monte-carlo-localization",
+          "title": "몬테카를로 위치 추정",
+          "titleEn": "Monte Carlo localization",
+          "question": "양쪽 끝이 똑같이 생긴 복도에 위치 후보 1,000개를 고르게 뿌린 로봇은, 문을 하나씩 볼 때마다 후보 무리가 어떻게 바뀔까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/localization-problems",
+            "robotics/robot-bayes-filter",
+            "ai-search-reasoning/particle-filter",
+            "ai-search-reasoning/state-estimation",
+            "ai-search-reasoning/sampling-inference",
+            "reinforcement-learning/monte-carlo-episode-return"
+          ],
+          "page": "robotics/monte-carlo-localization.html"
         }
       ]
     },
@@ -35470,6 +35511,23 @@ const courseCatalog = {
             "ai-systems/gpu-for-ai"
           ],
           "page": "ai-systems/weight-memory.html"
+        },
+        {
+          "id": "training-memory-ledger",
+          "title": "학습 메모리 장부",
+          "titleEn": "Training memory ledger",
+          "question": "같은 80억 가중치 모델을 처음부터 다시 학습하려면, 가중치만 담을 때의 16 GB 말고 무엇이 얼마나 더 들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/weight-memory",
+            "deep-learning/adam",
+            "deep-learning/training-step",
+            "deep-learning/chain-rule-backprop",
+            "deep-learning/number-formats",
+            "math/partial-gradient",
+            "computer-architecture/precision"
+          ],
+          "page": "ai-systems/training-memory-ledger.html"
         }
       ]
     },
@@ -37115,6 +37173,7 @@ const courseCatalog = {
     "deep-learning/attention": "deep-learning",
     "deep-learning/query-key-value": "deep-learning",
     "deep-learning/self-attention": "deep-learning",
+    "deep-learning/positional-encoding": "deep-learning",
     "deep-learning/attention-mask": "deep-learning",
     "deep-learning/transformer-block": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
@@ -37313,6 +37372,7 @@ const courseCatalog = {
     "robotics/extended-kalman-filter": "robotics",
     "robotics/sensor-fusion-timing": "robotics",
     "robotics/localization-problems": "robotics",
+    "robotics/monte-carlo-localization": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
@@ -37339,6 +37399,7 @@ const courseCatalog = {
     "ai-systems/gpu-kernel-transfer": "ai-systems",
     "ai-systems/memory-or-compute-bound": "ai-systems",
     "ai-systems/weight-memory": "ai-systems",
+    "ai-systems/training-memory-ledger": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
