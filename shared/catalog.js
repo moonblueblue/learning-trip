@@ -9801,6 +9801,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "reinforcement-learning/compounding-errors-dagger"
+            },
+            {
+              "id": "60",
+              "ref": "reinforcement-learning/inverse-rl"
             }
           ]
         },
@@ -9812,15 +9816,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -35976,6 +35980,24 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "reinforcement-learning/compounding-errors-dagger.html"
+        },
+        {
+          "id": "inverse-rl",
+          "title": "행동에서 보상 찾기",
+          "titleEn": "From actions to rewards",
+          "question": "운전을 잘하는 사람이 늘 차선 가운데로 달리고 노란불에 멈춘다는 기록만 있다면, 그 사람이 무엇에 점수를 주며 운전하는지를 거꾸로 알아낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "reinforcement-learning/what-rl-does",
+            "reinforcement-learning/policy-trajectory",
+            "reinforcement-learning/grid-value-iteration",
+            "nlp-language-models/reward-model-score-limits",
+            "nlp-language-models/preference-pair-disagreement",
+            "nlp-language-models/dpo-preference-log-ratio",
+            "ai-search-reasoning/preferences-utility"
+          ],
+          "page": "reinforcement-learning/inverse-rl.html"
         }
       ]
     },
@@ -39776,6 +39798,7 @@ const courseCatalog = {
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/behavior-cloning-demonstrations": "reinforcement-learning",
     "reinforcement-learning/compounding-errors-dagger": "reinforcement-learning",
+    "reinforcement-learning/inverse-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
