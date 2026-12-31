@@ -10460,10 +10460,14 @@ const courseCatalog = {
             },
             {
               "id": "39",
-              "ref": "ai-systems/speculative-decoding"
+              "ref": "ai-systems/prefix-caching"
             },
             {
               "id": "40",
+              "ref": "ai-systems/speculative-decoding"
+            },
+            {
+              "id": "41",
               "ref": "ai-systems/overload-cancel"
             }
           ]
@@ -10476,19 +10480,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/batch-vs-online"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/cloud-vs-device"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/model-compilers"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/scale-out-serving"
             }
           ]
@@ -10501,31 +10505,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10538,27 +10542,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -38043,6 +38047,23 @@ const courseCatalog = {
             "software-engineering/frameworks"
           ],
           "page": "ai-systems/model-compilers.html"
+        },
+        {
+          "id": "prefix-caching",
+          "title": "접두사 캐싱",
+          "titleEn": "Prefix caching",
+          "question": "상담 요청마다 같은 시스템 프롬프트 3,000조각이 맨 앞에 붙는다면, 그 3,000조각의 입력 처리를 요청마다 다시 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/paged-kv-cache",
+            "ai-systems/kv-cache",
+            "ai-systems/benchmark-workload",
+            "llm-agents/system-user-prompts",
+            "security/crypto-hash",
+            "computer-architecture/cache-policies",
+            "security/side-channels"
+          ],
+          "page": "ai-systems/prefix-caching.html"
         }
       ]
     },
@@ -40023,6 +40044,7 @@ const courseCatalog = {
     "ai-systems/dynamic-batching": "ai-systems",
     "ai-systems/continuous-batching": "ai-systems",
     "ai-systems/paged-kv-cache": "ai-systems",
+    "ai-systems/prefix-caching": "ai-systems",
     "ai-systems/speculative-decoding": "ai-systems",
     "ai-systems/overload-cancel": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
