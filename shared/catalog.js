@@ -8641,6 +8641,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "deep-learning/cross-attention"
+            },
+            {
+              "id": "58",
+              "ref": "deep-learning/transformer-families"
             }
           ]
         },
@@ -8652,23 +8656,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8681,23 +8685,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "deep-learning/autoencoder"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "deep-learning/vae-latent-sampling"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "deep-learning/gan-discriminator-mode-collapse"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "deep-learning/diffusion"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -32271,6 +32275,21 @@ const courseCatalog = {
             "deep-learning/encoder-decoder"
           ],
           "page": "deep-learning/cross-attention.html"
+        },
+        {
+          "id": "transformer-families",
+          "title": "세 가지 짜임",
+          "titleEn": "Three layouts",
+          "question": "12.7 의 번역용 트랜스포머에서 한국어 쪽 블록 더미만 떼어 쓰거나 영어 쪽 블록 더미만 떼어 쓰면, 각각 어떤 일에 알맞을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/cross-attention",
+            "deep-learning/transformer-block",
+            "deep-learning/attention-mask",
+            "deep-learning/encoder-decoder",
+            "computing-basics/media"
+          ],
+          "page": "deep-learning/transformer-families.html"
         }
       ]
     },
@@ -37527,6 +37546,7 @@ const courseCatalog = {
     "deep-learning/attention-mask": "deep-learning",
     "deep-learning/transformer-block": "deep-learning",
     "deep-learning/cross-attention": "deep-learning",
+    "deep-learning/transformer-families": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
