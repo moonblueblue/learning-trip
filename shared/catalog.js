@@ -9399,6 +9399,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "nlp-language-models/model-judges"
+            },
+            {
+              "id": "58",
+              "ref": "nlp-language-models/probing-interpretability"
             }
           ]
         },
@@ -9410,23 +9414,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/dependency-parsing"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "nlp-language-models/named-entities"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "nlp-language-models/semantic-roles"
             }
           ]
@@ -9439,27 +9443,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -10112,6 +10116,10 @@ const courseCatalog = {
             {
               "id": "2",
               "ref": "llm-agents/bm25"
+            },
+            {
+              "id": "3",
+              "ref": "llm-agents/dense-retrieval"
             }
           ]
         }
@@ -34780,6 +34788,23 @@ const courseCatalog = {
           "page": "nlp-language-models/chain-of-thought.html"
         },
         {
+          "id": "probing-interpretability",
+          "title": "탐침 분류기",
+          "titleEn": "Probing classifier",
+          "question": "언어 모델의 층마다 나온 벡터만 보고 그 낱말이 명사인지 동사인지(품사)를 맞힐 수 있다면, 그 층이 품사를 '알고 있다'고 말해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/contextual-embeddings",
+            "nlp-language-models/causal-language-model",
+            "deep-learning/attention",
+            "machine-learning/explain-decision",
+            "ai-intro/explainability",
+            "machine-learning/logistic-regression",
+            "deep-learning/output-layer"
+          ],
+          "page": "nlp-language-models/probing-interpretability.html"
+        },
+        {
           "id": "reasoning-models",
           "title": "추론 모델",
           "titleEn": "Reasoning model",
@@ -36595,6 +36620,22 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "llm-agents/bm25.html"
+        },
+        {
+          "id": "dense-retrieval",
+          "title": "낱말이 달라도 뜻으로 찾기",
+          "titleEn": "Finding by meaning, not words",
+          "question": "직원이 '연차 며칠 남았는지 어디서 봐요?'라고 물었는데 정답 문서에는 '연차'가 없고 '휴가 잔여 일수 조회'라고만 적혀 있다면, 낱말이 하나도 겹치지 않는 문서를 어떻게 찾을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/bm25",
+            "deep-learning/encoder-decoder",
+            "machine-learning/curse-of-dimensionality",
+            "deep-learning/embedding-space",
+            "nlp-language-models/contextual-embeddings",
+            "deep-learning/contrastive-hard-negatives"
+          ],
+          "page": "llm-agents/dense-retrieval.html"
         }
       ]
     },
@@ -39211,6 +39252,7 @@ const courseCatalog = {
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/benchmark-contamination": "nlp-language-models",
     "nlp-language-models/model-judges": "nlp-language-models",
+    "nlp-language-models/probing-interpretability": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/dependency-parsing": "nlp-language-models",
@@ -39339,6 +39381,7 @@ const courseCatalog = {
     "robotics/robot-software-ros": "robotics",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
+    "llm-agents/dense-retrieval": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
