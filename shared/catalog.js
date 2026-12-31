@@ -10205,6 +10205,10 @@ const courseCatalog = {
             },
             {
               "id": "64",
+              "ref": "robotics/domain-randomization"
+            },
+            {
+              "id": "65",
               "ref": "robotics/hil-world-models"
             }
           ]
@@ -37354,6 +37358,21 @@ const courseCatalog = {
           "page": "robotics/reality-gap.html"
         },
         {
+          "id": "domain-randomization",
+          "title": "도메인 무작위화",
+          "titleEn": "Domain randomization",
+          "question": "시뮬레이션의 마찰을 한 값으로 두지 않고 학습할 때마다 0.5배에서 1.5배 사이로 마구 바꾸면, 실물에서 더 잘 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/reality-gap",
+            "deep-learning/domain-adaptation",
+            "deep-learning/data-augmentation",
+            "programming/random",
+            "computer-vision/bounding-box"
+          ],
+          "page": "robotics/domain-randomization.html"
+        },
+        {
           "id": "hil-world-models",
           "title": "세계 모델",
           "titleEn": "World models",
@@ -40800,6 +40819,7 @@ const courseCatalog = {
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
     "robotics/reality-gap": "robotics",
+    "robotics/domain-randomization": "robotics",
     "robotics/hil-world-models": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",

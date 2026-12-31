@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="시뮬레이션의 마찰을 한 값으로 두지 않고 학습할 때마다 0.5배에서 1.5배 사이로 마구 바꾸면, 실물에서 더 잘 될까요?">
+<title>도메인 무작위화</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1bdf3eacb2a8ddb7"></script>
+<script defer blocking="render" src="./domain-randomization.en.js?v=13dabaa82c896072"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 물리 인공지능과 졸업 과제</p>
+    <h1>도메인 무작위화</h1>
+    <p>시뮬레이션의 마찰을 한 값으로 두지 않고 학습할 때마다 0.5배에서 1.5배 사이로 마구 바꾸면, 실물에서 더 잘 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">연습할 때마다 달라지는 컵</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">연습할 때마다 달라지는 컵</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/domain-randomization.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 마찰과 시간은 예시입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "시뮬레이션의 마찰을 한 값으로 두지 않고 학습할 때마다 0.5배에서 1.5배 사이로 마구 바꾸면, 실물에서 더 잘 될까요?",
+ "terms": [
+  {
+   "term": "도메인 무작위화",
+   "meaning": "모의 환경의 조건을 연습마다 무작위로 바꾸는 방법",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고정",
+   "role": "문제",
+   "title": "같은 컵만 세 번 집습니다",
+   "body": "로봇 팔이 모의 환경에서 컵을 집습니다. 마찰을 늘 기준의 1배로 두었는데 실물은 0.8배였습니다. 화면은 배율에 10을 곱해 그렸습니다. 파란 막대 세 개 중 주황색과 같은 높이가 있나요?",
+   "takeaway": "파랑은 연습 순서이고 주황은 실물입니다.",
+   "chips": [
+    [
+     "조건",
+     "고정 1배"
+    ],
+    [
+     "비교",
+     "실물 0.8배"
+    ],
+    [
+     "결과",
+     "일치 0회"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "고정 학습",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           10
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           10
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           10
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "컵 집기",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "모의 1, 2, 3",
+       "실물 0.8배"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "세 번 모두 10이라 실물 8과 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추첨",
+   "role": "해 보기",
+   "title": "매번 새 값을 뽑습니다",
+   "body": "이번에는 연습을 시작할 때마다 0.5배에서 1.5배 사이의 난수를 뽑습니다. 예를 들어 0.6배, 1.4배, 0.8배가 나왔습니다. 이렇게 모의 환경의 조건을 무작위로 바꾸는 방법을 도메인 무작위화라고 합니다.",
+   "takeaway": "세 번째 파란 막대와 주황 막대를 견주어 보세요.",
+   "chips": [
+    [
+     "조건",
+     "0.5~1.5배"
+    ],
+    [
+     "비교",
+     "매번 난수"
+    ],
+    [
+     "결과",
+     "3회째 일치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           14
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "컵 집기",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "모의 1, 2, 3",
+       "실물 0.8배"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "세 번째 연습의 마찰이 실물과 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물성",
+   "role": "해 보기",
+   "title": "같은 마찰이면 충분할까요?",
+   "body": "세 번째 컵도 실물보다 가벼우면 들기 쉽습니다. 모터가 늦게 움직이면 손이 닫히는 때도 달라집니다. 그래서 마찰을 뽑을 때 질량과 모터가 늦는 시간도 함께 뽑아 봅니다.",
+   "takeaway": "표의 두 줄을 첫째와 둘째 연습 순서로 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "물리 값"
+    ],
+    [
+     "비교",
+     "질량과 늦음"
+    ],
+    [
+     "결과",
+     "매번 추첨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           14
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "질량과 늦음",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "1회 100 g, 20 ms",
+       "2회 150 g, 50 ms"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "질량과 늦음도 연습마다 바꿀 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겉모습",
+   "role": "해 보기",
+   "title": "컵 무늬가 단서라면요?",
+   "body": "항상 줄무늬 컵만 보여 주면 카메라로 컵을 찾을 때 줄무늬에 기댈 수 있습니다. 장면을 그리기 전에 무늬와 빛을 새로 뽑으면 다른 무늬와 그늘에서도 컵을 찾는 연습을 할 수 있습니다.",
+   "takeaway": "같은 컵에 씌운 두 무늬를 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "그림"
+    ],
+    [
+     "비교",
+     "무늬와 빛"
+    ],
+    [
+     "결과",
+     "색 의존 줄이기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           14
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "무늬와 빛",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "1회 /// 밝음 ○",
+       "2회 ••• 어둠 ●"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "그림을 만들 때 무늬와 빛도 바꾼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "범위",
+   "role": "답",
+   "title": "실물도 가능한 한 경우입니다",
+   "body": "실물과 정확히 같은 수를 뽑아야 하는 것은 아닙니다. 실물에 가까운 여러 컵에서 연습하면 낯선 컵도 배운 조건 사이에 들어올 수 있습니다. 하지만 실물 마찰이 0.3배라면 이번 범위 밖입니다. 표에서는 범위 안의 컵을 고정 학습 때보다 두 번 더 들었습니다.",
+   "takeaway": "실물 컵을 각 10번 든 예시에서 성공 횟수를 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "0.5~1.5배"
+    ],
+    [
+     "비교",
+     "0.8배 안쪽"
+    ],
+    [
+     "결과",
+     "보장 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           14
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "실물 0.8배 성공",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "고정 6/10",
+       "무작위 8/10"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "실제 조건을 포함하면 도움이 될 수 있지만 성공을 보장하지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비교",
+   "role": "답",
+   "title": "무엇을 바꾸나요?",
+   "body": "데이터 증강은 이미 찍은 사진을 돌리는 식으로 학습 예를 늘립니다. 여기서는 사진을 만들기 전부터 환경을 바꿉니다. 도메인 적응은 목표 환경의 자료를 활용해 차이를 줄입니다. 무작위화는 실물 사진 없이도 할 수 있습니다.",
+   "takeaway": "사진을 돌릴 때와 목표 자료를 쓸 때를 구별하세요.",
+   "chips": [
+    [
+     "조건",
+     "무작위화"
+    ],
+    [
+     "비교",
+     "그리기 전"
+    ],
+    [
+     "결과",
+     "모의만 가능"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           14
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "딥러닝",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "증강 사진 회전",
+       "적응 목표 자료"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "환경을 먼저 바꾸면 실물 사진 없이도 여러 조건을 배울 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "위치",
+   "role": "사례",
+   "title": "실물에서 무엇을 쟀나요?",
+   "body": "도메인 무작위화 연구에서는 무늬를 무작위로 바꾼 모의 사진만으로 물체 위치를 찾도록 학습했습니다. 실물에서는 위치를 약 1.5 cm 정확도로 찾았습니다. 컵을 집은 성공률이나 마찰만 바꾼 효과를 잰 수치는 아닙니다.",
+   "takeaway": "왼쪽 표에서 길이 단위가 붙은 줄을 보세요.",
+   "chips": [
+    [
+     "조건",
+     "연구 사례"
+    ],
+    [
+     "비교",
+     "모의 사진만"
+    ],
+    [
+     "결과",
+     "물체 위치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "마찰 배율 × 10",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1",
+         "2": "2",
+         "3": "3",
+         "4": "실물"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 21,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           14
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           8
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "위치 찾기",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "학습 모의 무늬",
+       "실물 약 1.5 cm"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "실물 위치를 찾은 정확도가 약 1.5 cm였다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "극단",
+   "role": "사례",
+   "title": "거의 미끄러지는 컵까지 넣으면요?",
+   "body": "다시 컵을 드는 예로 돌아갑니다. 범위를 0.1배부터 1.9배까지 넓히니 세 번에 0.1배, 1.9배, 0.8배가 나왔습니다. 이런 컵까지 놓치지 않으려고 늘 아주 천천히 들어 올리는 정책을 배울 수 있습니다.",
+   "takeaway": "파랑은 기존 범위입니다. 주황 세 번 모두 몇 초가 걸렸나요?",
+   "chips": [
+    [
+     "조건",
+     "0.1~1.9배"
+    ],
+    [
+     "비교",
+     "0.1, 1.9, 0.8배"
+    ],
+    [
+     "결과",
+     "미끄럼 대비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "조심해서 들기 · 초",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "기준",
+         "2": "1",
+         "3": "2",
+         "4": "3"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         2,
+         5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           5
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           5
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           5
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "위치 찾기",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "학습 모의 무늬",
+       "실물 약 1.5 cm"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "범위가 지나치게 넓으면 너무 조심스러워질 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선택",
+   "role": "정리",
+   "title": "같은 실물에서 시간을 재 보세요",
+   "body": "두 정책이 같은 실물 컵을 세 번 중 세 번 모두 성공적으로 들었다고 합시다. 한 번 드는 데 각각 2초와 5초가 걸렸다면 넓게 연습한 쪽이 3초 더 느립니다. 실제로 만날 조건을 담되 성공 횟수와 걸린 시간을 함께 견주어 범위를 정하세요.",
+   "takeaway": "성공 횟수를 맞추고 두 시간을 빼 보세요.",
+   "chips": [
+    [
+     "조건",
+     "둘 다 3/3 성공"
+    ],
+    [
+     "비교",
+     "실물 한 번"
+    ],
+    [
+     "결과",
+     "3초 더 느림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "bot": {
+      "type": "robot-arm",
+      "angles": [
+       -10
+      ],
+      "links": [
+       1
+      ],
+      "name": "로봇 팔",
+      "nameSide": "below"
+     },
+     "graph": {
+      "type": "screen",
+      "w": 244,
+      "h": 158,
+      "facing": "viewer",
+      "name": "도메인 무작위화",
+      "nameSide": "left",
+      "plot": {
+       "title": "조심해서 들기 · 초",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "기준",
+         "2": "1",
+         "3": "2",
+         "4": "3"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 6,
+        "ticks": [
+         0,
+         2,
+         5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           5
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           3,
+           5
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           4,
+           5
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "table": {
+      "type": "sheet",
+      "tab": "예시 한 번 들기",
+      "icon": "table",
+      "w": 176,
+      "rows": [
+       "0.5~1.5배 2초",
+       "0.1~1.9배 5초"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowGap": 3,
+      "rowMarkedLow": true
+     }
+    },
+    "links": {
+     "graph": {
+      "from": "bot",
+      "to": "graph",
+      "relation": true,
+      "foot": "from"
+     },
+     "table": {
+      "from": "bot",
+      "to": "table",
+      "relation": true,
+      "foot": "from"
+     }
+    },
+    "memo": null
+   },
+   "description": "실물 조건을 담는 범위에서 성공과 속도를 함께 확인한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["robot-arm", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"bot": [0, 0], "graph": [0, 21.3], "table": [-19.6, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.68});
+</script>
+</body>
+</html>
