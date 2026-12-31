@@ -9252,6 +9252,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "사후 학습과 적응",
+          "titleEn": "Post-training",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "36",
+              "ref": "nlp-language-models/supervised-chat-target-mask"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "언어 모델 평가",
           "titleEn": "Evaluation",
@@ -9259,7 +9272,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/bits-per-byte"
             }
           ]
@@ -9272,15 +9285,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9293,11 +9306,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33873,6 +33886,22 @@ const courseCatalog = {
           "page": "nlp-language-models/scaling-laws.html"
         },
         {
+          "id": "supervised-chat-target-mask",
+          "title": "지시를 따르게 가르치기",
+          "titleEn": "Teaching it to follow instructions",
+          "question": "인터넷 글로만 사전 학습한 언어 모델에 '김치찌개 끓이는 법 알려 줘'를 넣었더니 '된장찌개 끓이는 법 알려 줘, 부대찌개 …'처럼 비슷한 질문을 이어 쓴다면, 무엇을 더 학습시켜야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/scaling-laws",
+            "nlp-language-models/causal-language-model",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/obtaining-embeddings",
+            "machine-learning/examples-features-labels",
+            "deep-learning/cross-entropy"
+          ],
+          "page": "nlp-language-models/supervised-chat-target-mask.html"
+        },
+        {
           "id": "training-token-compute-budget",
           "title": "학습 연산 예산",
           "titleEn": "Training compute budget",
@@ -37790,6 +37819,7 @@ const courseCatalog = {
     "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/training-token-compute-budget": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
+    "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
