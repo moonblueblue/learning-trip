@@ -10263,6 +10263,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "llm-agents/long-document-map-reduce"
+            },
+            {
+              "id": "14",
+              "ref": "llm-agents/rag-basics"
             }
           ]
         },
@@ -10274,28 +10278,41 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "llm-agents/cross-encoder-reranking"
+            }
+          ]
+        },
+        {
+          "id": "04",
+          "title": "검색 증강 생성",
+          "titleEn": "RAG",
+          "color": "#a17000",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "21",
+              "ref": "llm-agents/parse-and-chunk"
             }
           ]
         },
@@ -10307,7 +10324,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "22",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37489,6 +37506,35 @@ const courseCatalog = {
             "nlp-language-models/context-window"
           ],
           "page": "llm-agents/long-document-map-reduce.html"
+        },
+        {
+          "id": "parse-and-chunk",
+          "title": "청크 나누기",
+          "titleEn": "Chunking",
+          "question": "40쪽짜리 규정 PDF 를 통째로 벡터 하나로 바꾸면 '연차' 질문에 이 문서는 찾히지만 정작 답이 든 줄은 어디 있는지 모른다면, 문서를 어떤 크기로 어디서 잘라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/dense-retrieval",
+            "computing-basics/metadata",
+            "database/semi-structured",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/parse-and-chunk.html"
+        },
+        {
+          "id": "rag-basics",
+          "title": "찾아 넣고 답하게 하기",
+          "titleEn": "Find it, insert it, answer from it",
+          "question": "회사 휴가 규정을 한 번도 본 적 없는 모델에게 '신입 사원 첫해 연차는 며칠이에요?'라고 물을 때, 규정을 다시 학습시키지 않고 맞는 답을 받으려면 무엇을 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/long-document-map-reduce",
+            "llm-agents/system-user-prompts",
+            "llm-agents/prompt-template",
+            "machine-learning/linear-regression",
+            "nlp-language-models/hallucination"
+          ],
+          "page": "llm-agents/rag-basics.html"
         }
       ]
     },
@@ -40453,12 +40499,14 @@ const courseCatalog = {
     "llm-agents/position-in-long-context": "llm-agents",
     "llm-agents/context-compaction": "llm-agents",
     "llm-agents/long-document-map-reduce": "llm-agents",
+    "llm-agents/rag-basics": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
     "llm-agents/exact-approx-neighbors": "llm-agents",
     "llm-agents/hybrid-rrf": "llm-agents",
     "llm-agents/cross-encoder-reranking": "llm-agents",
+    "llm-agents/parse-and-chunk": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
