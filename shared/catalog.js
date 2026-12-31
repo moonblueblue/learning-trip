@@ -9321,6 +9321,14 @@ const courseCatalog = {
             {
               "id": "42",
               "ref": "nlp-language-models/top-k-nucleus-sampling"
+            },
+            {
+              "id": "43",
+              "ref": "nlp-language-models/constrained-decoding"
+            },
+            {
+              "id": "44",
+              "ref": "nlp-language-models/hallucination"
             }
           ]
         },
@@ -9332,39 +9340,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "45",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "44",
+              "id": "46",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "45",
+              "id": "47",
               "ref": "nlp-language-models/reward-model-score-limits"
             },
             {
-              "id": "46",
+              "id": "48",
               "ref": "nlp-language-models/dpo-preference-log-ratio"
             },
             {
-              "id": "47",
+              "id": "49",
               "ref": "nlp-language-models/value-alignment"
             },
             {
-              "id": "48",
+              "id": "50",
               "ref": "nlp-language-models/in-context-learning"
             },
             {
-              "id": "49",
+              "id": "51",
               "ref": "nlp-language-models/lora-low-rank-update"
             },
             {
-              "id": "50",
+              "id": "52",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             },
             {
-              "id": "51",
+              "id": "53",
               "ref": "nlp-language-models/chain-of-thought"
             }
           ]
@@ -9377,15 +9385,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "54",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "53",
+              "id": "55",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "54",
+              "id": "56",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9398,19 +9406,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "57",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "56",
+              "id": "58",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "57",
+              "id": "59",
               "ref": "nlp-language-models/dependency-parsing"
             },
             {
-              "id": "58",
+              "id": "60",
               "ref": "nlp-language-models/named-entities"
             }
           ]
@@ -9423,27 +9431,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "61",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "60",
+              "id": "62",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "61",
+              "id": "63",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "62",
+              "id": "64",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "63",
+              "id": "65",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "64",
+              "id": "66",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34693,6 +34701,38 @@ const courseCatalog = {
           "page": "nlp-language-models/memorization-privacy.html"
         },
         {
+          "id": "hallucination",
+          "title": "그럴듯한 거짓말이 생기는 자리",
+          "titleEn": "Where plausible falsehoods arise",
+          "question": "AI 입문에서 대화형 AI 가 있지도 않은 논문 세 편을 그럴듯한 저자·연도와 함께 지어냈는데, 다음 조각을 고르는 원리의 어디서 그런 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/autoregressive-decoding-eos",
+            "nlp-language-models/temperature-distribution",
+            "nlp-language-models/top-k-nucleus-sampling",
+            "ai-intro/generative-ai",
+            "ai-intro/human-oversight",
+            "ai-intro/explainability"
+          ],
+          "page": "nlp-language-models/hallucination.html"
+        },
+        {
+          "id": "constrained-decoding",
+          "title": "제약 디코딩",
+          "titleEn": "Constrained decoding",
+          "question": "리뷰마다 언어 모델에게 {\"감성\": \"긍정\"} 또는 {\"감성\": \"부정\"} 꼴로만 답하라고 했는데 '좋음'이라고 쓰거나 괄호를 빼먹는다면, 조각을 고를 때 무엇을 막아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/top-k-nucleus-sampling",
+            "nlp-language-models/bpe-train-decode",
+            "algorithms/finite-automata",
+            "algorithms/context-free",
+            "algorithms/regular-languages",
+            "programming/nested-data"
+          ],
+          "page": "nlp-language-models/constrained-decoding.html"
+        },
+        {
           "id": "chain-of-thought",
           "title": "생각의 사슬",
           "titleEn": "Chain of thought",
@@ -39059,6 +39099,8 @@ const courseCatalog = {
     "nlp-language-models/autoregressive-decoding-eos": "nlp-language-models",
     "nlp-language-models/temperature-distribution": "nlp-language-models",
     "nlp-language-models/top-k-nucleus-sampling": "nlp-language-models",
+    "nlp-language-models/constrained-decoding": "nlp-language-models",
+    "nlp-language-models/hallucination": "nlp-language-models",
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
