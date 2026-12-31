@@ -10225,6 +10225,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "ai-systems/canary-ab-bandit"
+            },
+            {
+              "id": "34",
+              "ref": "ai-systems/retrain-strategy"
             }
           ]
         },
@@ -10236,11 +10240,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36660,6 +36664,23 @@ const courseCatalog = {
             "deep-learning/transformer-block"
           ],
           "page": "ai-systems/kv-cache-size.html"
+        },
+        {
+          "id": "retrain-strategy",
+          "title": "증분 학습",
+          "titleEn": "Stateful training",
+          "question": "판매 모델을 다시 학습할 때 1년 치 데이터로 처음부터 할까요, 어제 모델에서 이어 어제 하루 치만으로 더 학습할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/canary-ab-bandit",
+            "ai-systems/training-pipeline",
+            "ai-systems/detect-shift",
+            "machine-learning/static-dynamic-training",
+            "nlp-language-models/domain-adaptation-general-regression",
+            "deep-learning/training-checkpoint-rng",
+            "machine-learning/squared-error"
+          ],
+          "page": "ai-systems/retrain-strategy.html"
         }
       ]
     },
@@ -38591,6 +38612,7 @@ const courseCatalog = {
     "ai-systems/feedback-loops": "ai-systems",
     "ai-systems/shadow-deployment": "ai-systems",
     "ai-systems/canary-ab-bandit": "ai-systems",
+    "ai-systems/retrain-strategy": "ai-systems",
     "ai-systems/data-parallel": "ai-systems",
     "ai-systems/user-feedback": "ai-systems"
   }

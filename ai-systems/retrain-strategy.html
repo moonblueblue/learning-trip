@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="판매 모델을 다시 학습할 때 1년 치 데이터로 처음부터 할까요, 어제 모델에서 이어 어제 하루 치만으로 더 학습할까요?">
+<title>증분 학습</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f6cb590bbb9b9d71"></script>
+<script defer blocking="render" src="./retrain-strategy.en.js?v=7803f02dfe7858bc"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 운영 중에 시험하고 다시 학습하기</p>
+    <h1>증분 학습</h1>
+    <p>판매 모델을 다시 학습할 때 1년 치 데이터로 처음부터 할까요, 어제 모델에서 이어 어제 하루 치만으로 더 학습할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">처음부터, 아니면 이어서</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">처음부터, 아니면 이어서</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/retrain-strategy.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 40시간과 1시간, 판매 수, 오차는 이 이야기에서 지어낸 값이다. 주기를 견주는 실험은 다시 학습하지 않고 지난 기록만으로 해 볼 수 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "판매 모델을 다시 학습할 때 1년 치 데이터로 처음부터 할까요, 어제 모델에서 이어 어제 하루 치만으로 더 학습할까요?",
+ "terms": [
+  {
+   "term": "증분 학습",
+   "meaning": "어제 모델의 가중치에서 시작해 새 데이터만으로 이어 학습하는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 갈래",
+   "role": "문제",
+   "title": "처음부터 할까요, 이어서 할까요",
+   "body": "아이스크림 판매 모델이 낡아 다시 학습하려 합니다. 1년 치 데이터로 처음부터 할 수도 있고, 어제 모델에서 이어 어제 하루 치만 더 배우게 할 수도 있습니다. 어느 쪽이 나을까요?",
+   "takeaway": "두 종이에 적힌 데이터의 양을 견줘 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "1년 치, 하루 치"
+    ],
+    [
+     "방법",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "1년 치 데이터",
+      "icon": "table-properties",
+      "w": 160,
+      "rows": [
+       "365일의 기록",
+       "처음부터 ?"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "다시 학습",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "어제 하루 치",
+      "icon": "table-properties",
+      "w": 160,
+      "rows": [
+       "1일의 기록",
+       "이어서 ?"
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "carry": {
+       "value": "365일",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "o",
+      "to": "m",
+      "carry": {
+       "value": "1일",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "판매 모델을 1년 치 데이터로 다시 만들 수도, 어제 하루 치만 더 배우게 할 수도 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "처음부터",
+   "role": "해 보기",
+   "title": "처음부터 하면 깨끗하지만 40시간이 듭니다",
+   "body": "빈 모델에서 시작해 1년 치 데이터를 모두 다시 배웁니다. 네 계절이 고루 들어 있고, 어제 모델에 있던 흠도 따라오지 않습니다. 그 대신 이 이야기에서는 장치를 40시간 씁니다.",
+   "takeaway": "상자의 색을 보고 모델이 무엇을 알고 시작하는지 말해 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "1년 치"
+    ],
+    [
+     "방법",
+     "빈 모델에서"
+    ],
+    [
+     "결과",
+     "40시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "1년 치 데이터",
+      "icon": "table-properties",
+      "w": 160,
+      "rows": [
+       "365일의 기록",
+       "봄 여름 가을 겨울"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "빈 모델에서",
+      "tagTone": "amber",
+      "tint": "gray"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "처음부터 한 결과",
+      "icon": "clock",
+      "w": 160,
+      "rows": [
+       "장치 40시간",
+       "네 계절 고루 ✓",
+       "옛 흠 없음 ✓"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "carry": {
+       "value": "365일",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "40시간",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "빈 모델에서 1년 치를 모두 배우면 네 계절을 고루 배우지만 40시간이 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어서",
+   "role": "해 보기",
+   "title": "이어서 하면 1시간이면 됩니다",
+   "body": "이번에는 어제 모델의 가중치를 학습 체크포인트에서 읽어 그대로 시작합니다. 새로 배울 것은 어제 하루 치뿐입니다. 이미 배운 것 위에 조금만 더하니 1시간이면 끝납니다.",
+   "takeaway": "모델이 무엇에서 시작하는지 앞 단계와 견줘 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "하루 치"
+    ],
+    [
+     "방법",
+     "어제 모델에서"
+    ],
+    [
+     "결과",
+     "1시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "어제 하루 치",
+      "icon": "table-properties",
+      "w": 160,
+      "rows": [
+       "1일의 기록",
+       "새 기록만"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "어제 모델에서",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "이어서 한 결과",
+      "icon": "clock",
+      "w": 160,
+      "rows": [
+       "장치 1시간",
+       "어제 소식 바로 ✓"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "carry": {
+       "value": "1일",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "1시간",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "어제 모델의 가중치에서 어제 하루 치만 더 배우면 1시간이면 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잃는 것",
+   "role": "해 보기",
+   "title": "잊거나 휩쓸릴 수 있습니다",
+   "body": "이어서만 배우면 위험이 둘 있습니다. 여름 기록만 며칠째 보면 겨울 패턴을 잊습니다. 자연어 처리에서 본 파국적 망각입니다. 또 단체 주문이 잘못 적힌 하루가 들어오면, 그 하루가 전부라서 모델이 크게 휩쓸립니다.",
+   "takeaway": "잘못된 하루의 수가 예측을 어디로 끌고 갔는지 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "치우친 기록"
+    ],
+    [
+     "방법",
+     "어제 모델에서"
+    ],
+    [
+     "결과",
+     "예측 흔들림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "이어 배운 기록",
+      "icon": "table-properties",
+      "w": 160,
+      "rows": [
+       "여름만 며칠째",
+       "딸기 500개 ✕",
+       "실제는 50개"
+      ],
+      "rowTone": {
+       "1": "red"
+      }
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "어제 모델에서",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "다음 날 예측",
+      "icon": "zap",
+      "w": 160,
+      "rows": [
+       "겨울 패턴 잊음 ✕",
+       "예측 210개 ✕"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "carry": {
+       "value": "500개",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "210개",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "하루 치만 이어 배우면 옛 패턴을 잊거나 잘못된 하루에 휩쓸릴 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름과 견주기",
+   "role": "답",
+   "title": "빠르게 잇되 가끔 처음부터 합니다",
+   "body": "어제 모델의 가중치에서 시작해 새 데이터만으로 더 배우는 방법을 증분 학습이라고 합니다. 1시간이면 되니 자주 하기에 좋습니다. 하지만 잊거나 휩쓸릴 수 있으니, 깨끗한 모델이 필요할 때는 40시간을 들여 처음부터 다시 합니다.",
+   "takeaway": "점선 안에 무엇이 함께 들어 있는지 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "하루 치"
+    ],
+    [
+     "방법",
+     "어제 모델에서"
+    ],
+    [
+     "결과",
+     "1시간 · 40시간"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "어제 하루 치",
+      "icon": "table-properties",
+      "w": 160,
+      "rows": [
+       "1일의 기록",
+       "새 기록만"
+      ],
+      "at": "q5"
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "어제 모델에서",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "두 방법 견주기",
+      "icon": "scale",
+      "w": 160,
+      "rows": [
+       "이어서: 1시간",
+       "잊음 · 휩쓸림 ✕",
+       "처음부터: 40시간",
+       "고루 · 깨끗함 ✓"
+      ],
+      "at": "o5",
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "증분 학습",
+      "around": [
+       "q",
+       "m"
+      ],
+      "tone": "teal",
+      "room": 7.5
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "carry": {
+       "value": "1일",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "견주기",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "증분 학습은 1시간이면 되지만 잊거나 휩쓸릴 수 있고, 처음부터 하면 40시간이 들지만 깨끗하다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "얼마나 자주",
+   "role": "사례",
+   "title": "바꾸는 주기는 실험으로 고릅니다",
+   "body": "증분 학습을 얼마나 자주 할까요? 모델을 하루, 일주일, 한 달마다 바꿨다고 치고 지난 기록으로 평균 절대 오차를 잽니다. 하루마다는 8개, 일주일마다는 9개, 한 달마다는 14개 틀립니다. 하루와 일주일은 1개 차이뿐이라, 학습을 덜 하는 일주일마다가 낫습니다.",
+   "takeaway": "오차가 갑자기 커지는 주기를 찾아보세요.",
+   "chips": [
+    [
+     "데이터",
+     "세 주기"
+    ],
+    [
+     "방법",
+     "오차 재기"
+    ],
+    [
+     "결과",
+     "일주일마다"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "증분 학습의 주기",
+      "icon": "repeat",
+      "w": 160,
+      "rows": [
+       "하루마다: 30번",
+       "일주일마다: 4번",
+       "한 달마다: 1번"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "지난 기록으로",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "평균 절대 오차",
+      "icon": "table",
+      "w": 160,
+      "rows": [
+       "하루마다: 8개",
+       "일주일마다: 9개 ✓",
+       "한 달마다: 14개"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "q",
+      "to": "m",
+      "carry": {
+       "value": "세 주기",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "오차",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "하루마다 8개, 일주일마다 9개, 한 달마다 14개 틀리니 비용이 적은 일주일을 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판정하기",
+   "role": "사례",
+   "title": "동적 학습은 두 방법 모두로 할 수 있습니다",
+   "body": "머신러닝에서 본 동적 학습은 새 기록으로 자주 다시 학습하는 방식입니다. 무엇에서 시작하고 어떤 데이터를 쓰는지 보면 두 방법 가운데 무엇인지 가릴 수 있습니다. 두 가게 모두 매일 학습하지만 가게 가는 처음부터, 가게 나는 증분 학습입니다.",
+   "takeaway": "두 종이에서 시작과 데이터 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "두 가게"
+    ],
+    [
+     "방법",
+     "시작과 데이터"
+    ],
+    [
+     "결과",
+     "다른 두 방법"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "가게 가",
+      "icon": "clipboard-list",
+      "w": 160,
+      "rows": [
+       "시작: 빈 모델",
+       "데이터: 1년 치",
+       "→ 처음부터"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "동적 학습: 매일",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "가게 나",
+      "icon": "clipboard-list",
+      "w": 160,
+      "rows": [
+       "시작: 어제 모델",
+       "데이터: 하루 치",
+       "→ 증분 학습"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "m",
+      "to": "q",
+      "carry": {
+       "value": "가게 가",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "가게 나",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "동적 학습이라도 빈 모델에서 1년 치로 하면 처음부터, 어제 모델에서 하루 치로 하면 증분 학습이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "시작과 데이터로 고릅니다",
+   "body": "처음부터 하면 비싸지만 깨끗하고, 증분 학습은 싸고 빠르지만 잊거나 휩쓸릴 수 있습니다. 얼마나 자주 할지는 낡아서 생기는 손해와 학습 비용을 견줘 실험으로 고릅니다. 다음에는 다시 학습부터 교체까지 저절로 이어지게 합니다.",
+   "takeaway": "두 종이의 같은 줄끼리 견줘 보세요.",
+   "chips": [
+    [
+     "데이터",
+     "두 방법"
+    ],
+    [
+     "방법",
+     "시작과 데이터"
+    ],
+    [
+     "결과",
+     "실험으로 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "처음부터 하기",
+      "icon": "clock",
+      "w": 160,
+      "rows": [
+       "빈 모델, 1년 치",
+       "40시간",
+       "깨끗함 ✓"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "판매 모델",
+      "nameSide": "below",
+      "tag": "고르기",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "이어서 하기",
+      "icon": "clock",
+      "w": 160,
+      "rows": [
+       "증분 학습, 하루 치",
+       "1시간",
+       "잊음 · 휩쓸림 ✕"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qm": {
+      "from": "m",
+      "to": "q",
+      "carry": {
+       "value": "40시간",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mo": {
+      "from": "m",
+      "to": "o",
+      "carry": {
+       "value": "1시간",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "처음부터는 40시간에 깨끗하고, 증분 학습은 1시간이지만 잊거나 휩쓸릴 수 있어 실험으로 주기를 고른다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [-18.5, 0], "m": [0, 0], "o": [18.5, 0], "q5": [-13.8, 0], "o5": [0, 19]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
