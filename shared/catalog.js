@@ -9476,6 +9476,10 @@ const courseCatalog = {
             },
             {
               "id": "72",
+              "ref": "nlp-language-models/harms-bias-safety"
+            },
+            {
+              "id": "73",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -10203,6 +10207,10 @@ const courseCatalog = {
             {
               "id": "6",
               "ref": "llm-agents/context-window-budget"
+            },
+            {
+              "id": "7",
+              "ref": "llm-agents/context-compaction"
             }
           ]
         },
@@ -10214,27 +10222,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -35000,6 +35008,26 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "nlp-language-models/vision-language-models.html"
+        },
+        {
+          "id": "harms-bias-safety",
+          "title": "해로운 답과 AI 안전",
+          "titleEn": "Harms & AI safety",
+          "question": "상담 챗봇이 어떤 이름에는 더 거칠게 답하고, 해로운 화학 물질 만드는 법을 묻는 말에 친절히 답하고, 사실이 아닌 건강 정보를 자신 있게 말한다면, 출시 전에 무엇을 시험해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/value-alignment",
+            "nlp-language-models/hallucination",
+            "nlp-language-models/analogy-bias",
+            "nlp-language-models/coreference-entity-linking",
+            "nlp-language-models/rules-to-learning",
+            "computing-basics/data-bias",
+            "computing-basics/algorithmic-bias",
+            "ai-intro/evaluation-bias",
+            "ai-intro/future-and-safety",
+            "machine-learning/fairness-metrics"
+          ],
+          "page": "nlp-language-models/harms-bias-safety.html"
         }
       ]
     },
@@ -37089,6 +37117,21 @@ const courseCatalog = {
             "computing-basics/search"
           ],
           "page": "llm-agents/cross-encoder-reranking.html"
+        },
+        {
+          "id": "context-compaction",
+          "title": "문맥 압축",
+          "titleEn": "Compaction",
+          "question": "상담 대화가 80번을 넘겨 문맥 창이 거의 찼을 때, 가장 오래된 말부터 잘라 낼까요, 지금까지를 요약해 새로 시작할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/context-window-budget",
+            "nlp-language-models/context-window",
+            "computing-basics/compress",
+            "computing-basics/compress-lossless",
+            "security/risk"
+          ],
+          "page": "llm-agents/context-compaction.html"
         }
       ]
     },
@@ -39804,6 +39847,7 @@ const courseCatalog = {
     "nlp-language-models/speaker-sound-recognition": "nlp-language-models",
     "nlp-language-models/multilingual-gaps": "nlp-language-models",
     "nlp-language-models/vision-language-models": "nlp-language-models",
+    "nlp-language-models/harms-bias-safety": "nlp-language-models",
     "nlp-language-models/memorization-privacy": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
@@ -39934,6 +39978,7 @@ const courseCatalog = {
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/clear-instructions-examples": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
+    "llm-agents/context-compaction": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
