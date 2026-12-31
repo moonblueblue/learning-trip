@@ -10201,6 +10201,10 @@ const courseCatalog = {
             },
             {
               "id": "63",
+              "ref": "robotics/predicting-people"
+            },
+            {
+              "id": "64",
               "ref": "robotics/learning-from-people"
             }
           ]
@@ -10213,24 +10217,28 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "robotics/reality-gap"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "robotics/domain-randomization"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "robotics/hil-world-models"
+            },
+            {
+              "id": "70",
+              "ref": "robotics/capstone-design"
             }
           ]
         }
@@ -10456,6 +10464,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "llm-agents/subagents"
+            },
+            {
+              "id": "42",
+              "ref": "llm-agents/run-records"
             }
           ]
         },
@@ -10467,15 +10479,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/memory-kinds"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/memory-retrieval-writing"
             }
           ]
@@ -10488,23 +10500,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -37538,6 +37550,51 @@ const courseCatalog = {
           "page": "robotics/behavior-trees-recovery.html"
         },
         {
+          "id": "predicting-people",
+          "title": "읽기 쉬운 움직임",
+          "titleEn": "Legibility",
+          "question": "복도에서 마주 오는 사람을 비켜 가는 로봇은 사람이 어디로 갈지 어떻게 짐작하고, 사람이 로봇의 다음 움직임을 알아보게 하려면 어떻게 움직여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/collaborative-robots",
+            "robotics/trajectory-optimization",
+            "ai-search-reasoning/preferences-utility",
+            "math/bayes",
+            "ai-intro/multiagent"
+          ],
+          "page": "robotics/predicting-people.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "운반 로봇 설계 과제",
+          "titleEn": "Design a transport robot",
+          "question": "사람이 일하는 창고에 운반 로봇을 실물로 들이겠다는 설계서 열한 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/differential-drive",
+            "robotics/range-sensors",
+            "robotics/body-sensors",
+            "robotics/frame-chain",
+            "robotics/mass-acceleration",
+            "robotics/dead-reckoning",
+            "robotics/localization-problems",
+            "robotics/monte-carlo-localization",
+            "robotics/configuration-space",
+            "robotics/potential-fields",
+            "robotics/trapezoidal-profile",
+            "robotics/control-period-latency",
+            "robotics/sensor-dropout-safe-stop",
+            "robotics/behavior-trees-recovery",
+            "robotics/collaborative-robots",
+            "robotics/domain-randomization",
+            "math/rotation-translation",
+            "algorithms/heuristic-search",
+            "os/os-fault-tolerance",
+            "reinforcement-learning/capstone-design"
+          ],
+          "page": "robotics/capstone-design.html"
+        },
+        {
           "id": "learning-from-people",
           "title": "사람에게서 배우기",
           "titleEn": "Learning from people",
@@ -38234,6 +38291,27 @@ const courseCatalog = {
             "software-engineering/version-control"
           ],
           "page": "llm-agents/when-to-use-agents.html"
+        },
+        {
+          "id": "run-records",
+          "title": "걸음마다 적어 두기",
+          "titleEn": "Writing down every step",
+          "question": "환불 에이전트가 손님에게 '환불했습니다'라고 답했는데 실제로는 환불되지 않았다는 신고가 왔다면, 그 실행의 까닭을 찾으려고 걸음마다 무엇을 적어 두었어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/agent-loop",
+            "llm-agents/stopping-conditions",
+            "llm-agents/tool-definition-call",
+            "llm-agents/tool-results-loop",
+            "llm-agents/subagents",
+            "llm-agents/system-user-prompts",
+            "software-engineering/debugging",
+            "reinforcement-learning/policy-trajectory",
+            "network/ack-retransmit",
+            "computing-basics/personal-data",
+            "security/privacy-principles"
+          ],
+          "page": "llm-agents/run-records.html"
         },
         {
           "id": "orchestrator-workers",
@@ -41350,12 +41428,14 @@ const courseCatalog = {
     "robotics/behavior-trees-recovery": "robotics",
     "robotics/rl-on-real-robots": "robotics",
     "robotics/collaborative-robots": "robotics",
+    "robotics/predicting-people": "robotics",
     "robotics/learning-from-people": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
     "robotics/reality-gap": "robotics",
     "robotics/domain-randomization": "robotics",
     "robotics/hil-world-models": "robotics",
+    "robotics/capstone-design": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
@@ -41397,6 +41477,7 @@ const courseCatalog = {
     "llm-agents/when-to-use-agents": "llm-agents",
     "llm-agents/plan-then-act": "llm-agents",
     "llm-agents/subagents": "llm-agents",
+    "llm-agents/run-records": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/memory-retrieval-writing": "llm-agents",

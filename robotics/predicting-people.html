@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="복도에서 마주 오는 사람을 비켜 가는 로봇은 사람이 어디로 갈지 어떻게 짐작하고, 사람이 로봇의 다음 움직임을 알아보게 하려면 어떻게 움직여야 할까요?">
+<title>읽기 쉬운 움직임</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=88b69388f98d3af3"></script>
+<script defer blocking="render" src="./predicting-people.en.js?v=21b623c1f5711717"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 사람 곁의 로봇</p>
+    <h1>읽기 쉬운 움직임</h1>
+    <p>복도에서 마주 오는 사람을 비켜 가는 로봇은 사람이 어디로 갈지 어떻게 짐작하고, 사람이 로봇의 다음 움직임을 알아보게 하려면 어떻게 움직여야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">복도에서 서로 비켜 가기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">복도에서 서로 비켜 가기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/predicting-people.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 복도의 크기와 걸음의 가능도는 이야기 속 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "복도에서 마주 오는 사람을 비켜 가는 로봇은 사람이 어디로 갈지 어떻게 짐작하고, 사람이 로봇의 다음 움직임을 알아보게 하려면 어떻게 움직여야 할까요?",
+ "terms": [
+  {
+   "term": "읽기 쉬운 움직임",
+   "meaning": "가장 짧은 움직임이 아니라 가려는 쪽으로 일찍 기울어, 지켜보는 사람이 뜻을 빨리 알아채게 하는 움직임",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "마주 온 둘",
+   "role": "문제",
+   "title": "어느 쪽으로 비켜야 할지 모릅니다",
+   "body": "복도 양 끝에서 사람과 로봇이 마주 옵니다. 사람은 복도 끝의 문 A나 문 B로 가려고 합니다. 로봇은 사람이 어디로 갈지 어떻게 짐작하고, 사람은 로봇의 뜻을 어떻게 알아볼까요?",
+   "takeaway": "두 점이 모두 복도의 가운데에 있는지 보세요.",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "?"
+    ],
+    [
+     "본 것",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "위에서 본 복도",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "자리 (m)",
+        "min": -0.4,
+        "max": 8.8,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 1.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽 1 m",
+         "0": "가운데",
+         "-1": "문 B 쪽 1 m"
+        }
+       },
+       "series": [
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ]
+         ],
+         "name": "사람",
+         "tone": "sky",
+         "mark": "round"
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           8,
+           0
+          ]
+         ],
+         "name": "로봇",
+         "tone": "amber",
+         "mark": "square"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "위에서 본 복도의 양 끝 가운데에 사람과 로봇이 있고, 아직 어느 쪽으로도 기울지 않았다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫걸음 보기",
+   "role": "해 보기",
+   "title": "한 걸음마다 짐작을 고칩니다",
+   "body": "처음에는 두 문의 확률이 0.5로 같습니다. 사람이 문 A 쪽으로 조금 기운 걸음을 뗍니다. 이런 걸음은 문 A로 갈 때 0.6, 문 B로 갈 때 0.3의 가능도로 나오므로, 베이즈 규칙으로 고치면 문 A의 확률이 0.667이 됩니다.",
+   "takeaway": "걸음을 보기 전과 뒤에 문 A의 막대는 얼마나 커졌나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "로봇"
+    ],
+    [
+     "본 것",
+     "한 걸음"
+    ],
+    [
+     "결과",
+     "문 A 0.667"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사람이 갈 문의 확률",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "문 A",
+         "2": "문 B"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "확률",
+        "min": 0,
+        "max": 1.12,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.5
+          ],
+          [
+           2,
+           0.5
+          ]
+         ],
+         "name": "걸음 전",
+         "tone": "gray",
+         "label": true,
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.667
+          ],
+          [
+           2,
+           0.333
+          ]
+         ],
+         "name": "한 걸음 뒤",
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "한 걸음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": {
+     "title": "앞 확률 × 걸음의 가능도",
+     "lines": [
+      "A 0.5 × 0.6, B 0.5 × 0.3",
+      "0.30 ÷ (0.30 + 0.15) = 0.667"
+     ]
+    }
+   },
+   "description": "문 A 쪽으로 기운 한 걸음을 보고 문 A로 갈 확률을 0.5에서 0.667로 고친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 걸음 보기",
+   "role": "해 보기",
+   "title": "걸음이 쌓일수록 짐작이 뚜렷해집니다",
+   "body": "다음 걸음도 문 A 쪽으로 기울면 앞에서 고친 확률에서 다시 고칩니다. 문 A의 확률은 0.667에서 0.8, 0.889로 올라갑니다. 문 B는 그만큼 내려가 0.111이 됩니다.",
+   "takeaway": "걸음마다 두 막대의 차이가 어떻게 달라지나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "로봇"
+    ],
+    [
+     "본 것",
+     "세 걸음"
+    ],
+    [
+     "결과",
+     "문 A 0.889"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "사람이 갈 문의 확률",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "slots": true
+       },
+       "y": {
+        "name": "확률",
+        "min": 0,
+        "max": 1.12,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.5
+          ],
+          [
+           1,
+           0.667
+          ],
+          [
+           2,
+           0.8
+          ],
+          [
+           3,
+           0.889
+          ]
+         ],
+         "name": "문 A",
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.5
+          ],
+          [
+           1,
+           0.333
+          ],
+          [
+           2,
+           0.2
+          ],
+          [
+           3,
+           0.111
+          ]
+         ],
+         "name": "문 B",
+         "tone": "sky",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "세 걸음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "문 A 쪽 걸음을 세 번 보면 문 A의 확률이 0.5, 0.667, 0.8, 0.889로 오르고 문 B는 0.111까지 내려간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈 길 그리기",
+   "role": "해 보기",
+   "title": "갈 길을 확률로 예측합니다",
+   "body": "짐작한 문까지 이으면 사람이 갈 길이 나옵니다. 문 A로 가는 길이 0.889, 문 B로 가는 길이 0.111입니다. 그래서 로봇은 사람이 거의 가지 않을 문 B 쪽으로 비키기로 합니다.",
+   "takeaway": "두 길 가운데 확률이 낮은 쪽은 어디인가요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "로봇"
+    ],
+    [
+     "본 것",
+     "세 걸음"
+    ],
+    [
+     "결과",
+     "B 쪽으로 비킴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "위에서 본 복도",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "자리 (m)",
+        "min": -0.4,
+        "max": 8.8,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 1.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽 1 m",
+         "0": "가운데",
+         "-1": "문 B 쪽 1 m"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.7,
+           0.1
+          ],
+          [
+           1.4,
+           0.2
+          ],
+          [
+           2.1,
+           0.3
+          ]
+         ],
+         "name": "걸어온 길",
+         "tone": "sky",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2.1,
+           0.3
+          ],
+          [
+           8,
+           1
+          ]
+         ],
+         "name": "문 A로 0.889",
+         "tone": "green",
+         "dash": "8 4",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           2.1,
+           0.3
+          ],
+          [
+           8,
+           -1
+          ]
+         ],
+         "name": "문 B로 0.111",
+         "tone": "sky",
+         "dash": "2 5",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "갈 길",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 걸음 뒤 사람이 갈 길은 문 A 쪽이 0.889, 문 B 쪽이 0.111이라 로봇은 문 B 쪽으로 비키기로 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 짧은 길",
+   "role": "해 보기",
+   "title": "가장 짧은 길은 뜻을 늦게 알립니다",
+   "body": "이번에는 사람이 로봇을 봅니다. 로봇이 문 B 쪽 끝까지 가장 짧은 곧은 길로 가면 2 m를 와도 옆으로 0.25 m밖에 기울지 않습니다. 그래서 사람은 로봇이 어느 쪽으로 비킬지 알기 어렵습니다.",
+   "takeaway": "로봇이 6 m 자리에 왔을 때 가운데에서 얼마나 벗어났나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "사람"
+    ],
+    [
+     "본 것",
+     "0.25 m 기욺"
+    ],
+    [
+     "결과",
+     "모름 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "위에서 본 복도",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "자리 (m)",
+        "min": -0.4,
+        "max": 8.8,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 1.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽 1 m",
+         "0": "가운데",
+         "-1": "문 B 쪽 1 m"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           8,
+           0
+          ],
+          [
+           0,
+           -1
+          ]
+         ],
+         "name": "짧은 길 8.06 m",
+         "tone": "amber",
+         "dash": "8 4",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           6,
+           -0.25
+          ]
+         ],
+         "name": "2 m 뒤",
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "carry": {
+       "value": "짧은 길",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로봇이 가장 짧은 길로 가면 2 m를 온 6 m 자리에서도 가운데에서 0.25 m만 벗어나 뜻이 잘 안 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일찍 기울기",
+   "role": "답",
+   "title": "일찍 기울어 뜻을 드러냅니다",
+   "body": "로봇이 처음 2 m 동안 문 B 쪽으로 1 m를 기울면 사람은 바로 알아봅니다. 길은 8.06 m에서 8.24 m로 조금 길어집니다. 이렇게 가려는 쪽으로 일찍 기울어 뜻을 드러내는 움직임을 읽기 쉬운 움직임, 영어로 legible motion이라고 합니다.",
+   "takeaway": "6 m 자리에서 두 길은 가운데에서 얼마나 벗어났나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "사람"
+    ],
+    [
+     "본 것",
+     "1 m 기욺"
+    ],
+    [
+     "결과",
+     "B 쪽임을 앎"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "위에서 본 복도",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "자리 (m)",
+        "min": -0.4,
+        "max": 8.8,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 1.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽 1 m",
+         "0": "가운데",
+         "-1": "문 B 쪽 1 m"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           8,
+           0
+          ],
+          [
+           0,
+           -1
+          ]
+         ],
+         "name": "짧은 길 8.06 m",
+         "tone": "amber",
+         "dash": "8 4",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           8,
+           0
+          ],
+          [
+           6,
+           -1
+          ],
+          [
+           0,
+           -1
+          ]
+         ],
+         "name": "읽기 쉬운 움직임 8.24 m",
+         "tone": "teal",
+         "dash": "400 0",
+         "reveal": true
+        },
+        {
+         "kind": "scatter",
+         "points": [
+          [
+           6,
+           -0.25
+          ],
+          [
+           6,
+           -1
+          ]
+         ],
+         "name": "2 m 뒤",
+         "tone": "amber",
+         "mark": "square",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "carry": {
+       "value": "일찍 기움",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "사람의 걸음을 보고 갈 길을 예측한 로봇은, 가장 짧은 길 대신 문 B 쪽으로 일찍 기우는 읽기 쉬운 움직임으로 뜻을 드러낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 쪽으로",
+   "role": "사례",
+   "title": "서로 피하려다 같은 쪽으로 비킵니다",
+   "body": "둘 다 상대가 가만히 있을 거라 보고 동시에 비키면 같은 쪽에서 다시 마주칩니다. 놀라서 반대로 가도 또 같은 쪽입니다. AI 입문에서 본 다중 에이전트 환경처럼, 서로가 서로를 예측해 움직이는 고리에서 생기는 일입니다.",
+   "takeaway": "1초, 2초, 3초에 두 선은 같은 쪽에 있나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "서로"
+    ],
+    [
+     "본 것",
+     "동시에 비킴"
+    ],
+    [
+     "결과",
+     "또 마주침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "읽기 쉬운 움직임이 없을 때",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "초",
+        "min": -0.1,
+        "max": 3.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.72,
+        "max": 1.5,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽",
+         "0": "가운데",
+         "-1": "문 B 쪽"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0.32
+          ],
+          [
+           1,
+           -0.68
+          ],
+          [
+           2,
+           1.32
+          ],
+          [
+           3,
+           -0.68
+          ]
+         ],
+         "name": "사람",
+         "tone": "sky",
+         "dash": "8 5",
+         "marks": true,
+         "mark": "round",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           -0.32
+          ],
+          [
+           1,
+           -1.32
+          ],
+          [
+           2,
+           0.68
+          ],
+          [
+           3,
+           -1.32
+          ]
+         ],
+         "name": "로봇",
+         "tone": "amber",
+         "dash": "400 0",
+         "marks": true,
+         "mark": "square",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "비킴",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "carry": {
+       "value": "비킴",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "다중 에이전트 환경",
+     "lines": [
+      "둘 다 상대는 가만있다고 봄",
+      "동시에 비켜 또 마주침"
+     ]
+    }
+   },
+   "description": "사람과 로봇이 동시에 비켜 1초에는 문 B 쪽, 2초에는 문 A 쪽, 3초에는 다시 문 B 쪽에서 마주친다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "먼저 드러내기",
+   "role": "사례",
+   "title": "한쪽이 먼저 드러내면 고리가 풀립니다",
+   "body": "이번에는 로봇이 먼저 문 B 쪽으로 뚜렷이 기울고 그대로 갑니다. 사람은 그것을 보고 문 A 쪽으로 비킵니다. 로봇의 뜻이 정해져 보이니 사람이 다시 바꿀 까닭이 없습니다.",
+   "takeaway": "누가 먼저 가운데를 벗어났나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "서로"
+    ],
+    [
+     "본 것",
+     "로봇이 먼저"
+    ],
+    [
+     "결과",
+     "비켜 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "시간마다 비킨 쪽",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "초",
+        "min": -0.1,
+        "max": 3.3,
+        "ticks": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.72,
+        "max": 1.5,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽",
+         "0": "가운데",
+         "-1": "문 B 쪽"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0.32
+          ],
+          [
+           1,
+           0.32
+          ],
+          [
+           2,
+           1.32
+          ],
+          [
+           3,
+           1.32
+          ]
+         ],
+         "name": "사람",
+         "tone": "sky",
+         "dash": "8 5",
+         "marks": true,
+         "mark": "round",
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           -0.32
+          ],
+          [
+           1,
+           -1.32
+          ],
+          [
+           2,
+           -1.32
+          ],
+          [
+           3,
+           -1.32
+          ]
+         ],
+         "name": "로봇: 읽기 쉬운 움직임",
+         "tone": "teal",
+         "dash": "400 0",
+         "marks": true,
+         "mark": "square",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "보고 비킴",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "carry": {
+       "value": "먼저 기움",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로봇이 1초에 먼저 문 B 쪽으로 가고, 그것을 본 사람이 2초에 문 A 쪽으로 가 둘이 갈라진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "짐작하고, 짐작하기 쉽게 움직입니다",
+   "body": "로봇은 사람의 걸음마다 갈 문의 확률을 고쳐 길을 예측합니다. 그리고 가장 짧은 길보다 조금 돌더라도 일찍 기울어 제 뜻을 알립니다. 둘이 서로를 읽을 수 있어야 복도에서 부드럽게 비켜 갑니다.",
+   "takeaway": "두 길이 가장 가까운 곳에서도 서로 다른 쪽에 있나요?",
+   "chips": [
+    [
+     "짐작하는 쪽",
+     "서로"
+    ],
+    [
+     "본 것",
+     "서로의 뜻"
+    ],
+    [
+     "결과",
+     "비켜 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "label": "마주 오는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "r": {
+      "type": "robot",
+      "name": "로봇",
+      "nameSide": "right"
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "위에서 본 복도",
+      "nameSide": "left",
+      "w": 436,
+      "h": 172,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "자리 (m)",
+        "min": -0.4,
+        "max": 8.8,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": -1.4,
+        "max": 1.4,
+        "ticks": [
+         -1,
+         0,
+         1
+        ],
+        "zero": false,
+        "labels": {
+         "1": "문 A 쪽 1 m",
+         "0": "가운데",
+         "-1": "문 B 쪽 1 m"
+        }
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           0.7,
+           0.1
+          ],
+          [
+           1.4,
+           0.2
+          ],
+          [
+           2.1,
+           0.3
+          ],
+          [
+           8,
+           1
+          ]
+         ],
+         "name": "사람",
+         "tone": "sky",
+         "dash": "8 5"
+        },
+        {
+         "kind": "line",
+         "points": [
+          [
+           8,
+           0
+          ],
+          [
+           6,
+           -1
+          ],
+          [
+           0,
+           -1
+          ]
+         ],
+         "name": "읽기 쉬운 움직임",
+         "tone": "teal",
+         "dash": "400 0"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "relation": true
+     },
+     "rb": {
+      "from": "r",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사람은 문 A 쪽으로, 로봇은 읽기 쉬운 움직임으로 문 B 쪽으로 가서 서로 비켜 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "robot", "screen"].map(name => [name, Stage.objects[name]]));
+const CFG = {"b": [0, 0], "p": [0, -18], "r": [16.5, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
