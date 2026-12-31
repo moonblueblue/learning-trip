@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="스마트 스피커가 '초인종 소리', '불 꺼 줘'라는 말, '엄마 목소리'를 알아들어야 한다면, 세 일은 같은 소리 값에서 무엇을 다르게 볼까요?">
+<title>화자 인식</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e4354e7847aadac9"></script>
+<script defer blocking="render" src="./speaker-sound-recognition.en.js?v=b79d3514781bfb7b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">16장 음성</p>
+    <h1>화자 인식</h1>
+    <p>스마트 스피커가 '초인종 소리', '불 꺼 줘'라는 말, '엄마 목소리'를 알아들어야 한다면, 세 일은 같은 소리 값에서 무엇을 다르게 볼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">녹음 하나에 세 질문</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">녹음 하나에 세 질문</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/speaker-sound-recognition.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 마이크와 두 표를 견줍니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "microphone",
+ "question": "스마트 스피커가 '초인종 소리', '불 꺼 줘'라는 말, '엄마 목소리'를 알아들어야 한다면, 세 일은 같은 소리 값에서 무엇을 다르게 볼까요?",
+ "terms": [
+  {
+   "term": "화자 인식",
+   "meaning": "목소리로 누가 말했는지 가리는 일",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 질문",
+   "role": "문제",
+   "title": "딩동 뒤에 누가 뭐라고 했을까요?",
+   "body": "스마트 스피커가 있는 방에서 딩동 소리가 났습니다. 이어서 엄마가 불 꺼 줘라고 말합니다. 마이크가 받은 한 녹음에서 서로 다른 세 가지 답을 찾아봅시다.",
+   "takeaway": "들은 소리와 물음표 세 줄을 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "녹음 하나"
+    ],
+    [
+     "관찰",
+     "딩동"
+    ],
+    [
+     "결과",
+     "세 질문"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "들은 소리",
+      "rows": [
+       "딩동",
+       "엄마가 한 말",
+       "불 꺼 줘"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": []
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "세 질문",
+      "rows": [
+       "소리 종류 ?",
+       "무슨 말 ?",
+       "누구 ?"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "녹음 하나에 소리 종류와 말과 사람을 묻는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "종류",
+   "role": "해 보기",
+   "title": "딩동은 초인종 소리입니다",
+   "body": "소리의 종류를 가릴 때는 초인종이 울렸는지 유리가 깨졌는지 구별합니다. 뒤에서 엄마가 말하든 아빠가 말하든 앞의 딩동 소리에 붙일 이름은 같습니다.",
+   "takeaway": "딩동과 와장창을 견주고 녹음에 맞는 답을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "초인종 · 유리 깨짐"
+    ],
+    [
+     "관찰",
+     "누가 말해도"
+    ],
+    [
+     "결과",
+     "초인종"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "들은 소리",
+      "rows": [
+       "딩동",
+       "엄마가 한 말",
+       "불 꺼 줘"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": []
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "세 질문",
+      "rows": [
+       "딩동 → 초인종",
+       "와장창 → 유리 깨짐",
+       "무슨 말 ?",
+       "누구 ?"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤에서 말한 사람이 달라도 초인종이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "말",
+   "role": "해 보기",
+   "title": "누가 말해도 같은 문장이 남습니다",
+   "body": "음성 인식은 무슨 말을 했는지 글로 옮깁니다. 엄마와 아빠의 목소리가 달라도 둘 다 불 꺼 줘라고 했다면 같은 글이 나와야 합니다.",
+   "takeaway": "둘째 줄에서 인식한 말을 읽으세요.",
+   "chips": [
+    [
+     "조건",
+     "엄마 · 아빠"
+    ],
+    [
+     "관찰",
+     "음성 인식"
+    ],
+    [
+     "결과",
+     "같은 글"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "들은 소리",
+      "rows": [
+       "딩동",
+       "엄마가 한 말",
+       "불 꺼 줘"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": []
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "세 질문",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "누구 ?"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "엄마와 아빠가 같은 말을 하면 같은 글이 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사람",
+   "role": "해 보기",
+   "title": "같은 녹음에서 엄마를 찾습니다",
+   "body": "이번에는 말한 사람을 찾습니다. 엄마가 불 꺼 줘라고 하든 문 열어 줘라고 하든 말한 사람은 같습니다. 문장이 바뀌어도 목소리에서 그 사람의 특징을 찾습니다.",
+   "takeaway": "둘째와 셋째 줄에서 문장이 달라도 누가 말했는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "문 열어 줘"
+    ],
+    [
+     "관찰",
+     "같은 엄마"
+    ],
+    [
+     "결과",
+     "엄마"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "들은 소리",
+      "rows": [
+       "딩동",
+       "엄마가 한 말",
+       "불 꺼 줘"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": []
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "세 질문",
+      "rows": [
+       "종류 · 초인종",
+       "불 꺼 줘 → 엄마",
+       "문 열어 줘 → 엄마"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "엄마가 다른 말을 해도 사람은 엄마다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남길 단서",
+   "role": "답",
+   "title": "세 번째 질문은 목소리의 주인을 묻습니다",
+   "body": "누가 말했는지 가리는 일을 화자 인식이라고 합니다. 음성 인식은 말한 사람이 바뀌어도 문장을 남기고, 화자 인식은 문장이 바뀌어도 사람의 특징을 남깁니다. 사람을 알아볼 수 있는 목소리는 개인정보입니다.",
+   "takeaway": "사람 줄과 그 아래의 개인정보 표시를 보세요.",
+   "chips": [
+    [
+     "조건",
+     "말 바뀜"
+    ],
+    [
+     "관찰",
+     "사람 유지"
+    ],
+    [
+     "결과",
+     "개인정보"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "들은 소리",
+      "rows": [
+       "딩동",
+       "엄마가 한 말",
+       "불 꺼 줘"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": []
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "화자 인식",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "사람 · 엄마",
+       "목소리는 개인정보"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "화자 인식은 말한 사람을 가린다. 목소리는 개인정보다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바꿔 보기",
+   "role": "사례",
+   "title": "아빠가 같은 말을 하면 한 답만 달라집니다",
+   "body": "딩동 다음에 아빠가 불 꺼 줘라고 말한 녹음을 원래 녹음과 견줍니다. 초인종과 문장은 같습니다. 달라지는 것은 세 번째 답인 사람입니다.",
+   "takeaway": "두 표의 첫 두 줄과 마지막 사람을 비교하세요.",
+   "chips": [
+    [
+     "조건",
+     "엄마 → 아빠"
+    ],
+    [
+     "관찰",
+     "종류와 말 유지"
+    ],
+    [
+     "결과",
+     "사람만 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "아빠의 녹음",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "사람 · 아빠"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "화자 인식",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "사람 · 엄마",
+       "목소리는 개인정보"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사람만 엄마에서 아빠로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "목소리 흉내",
+   "role": "사례",
+   "title": "엄마처럼 들려도 문을 열어도 될까요?",
+   "body": "음성 합성은 3초짜리 목소리 표본만으로도 그 사람을 흉내 낼 수 있습니다. 출입문이 목소리 하나만 확인하면 실제로 엄마가 오지 않았는데도 엄마라고 잘못 판단할 수 있습니다.",
+   "takeaway": "흉내 낸 소리가 어떤 오인으로 이어지는지 보세요.",
+   "chips": [
+    [
+     "조건",
+     "출입문"
+    ],
+    [
+     "관찰",
+     "음성 합성"
+    ],
+    [
+     "결과",
+     "오인 위험"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "목소리만 확인",
+      "rows": [
+       "표본 3초",
+       "엄마 목소리 흉내",
+       "엄마로 오인 가능"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       1
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "화자 인식",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "사람 · 엄마",
+       "목소리는 개인정보"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "합성한 소리에 속아 다른 사람을 엄마로 볼 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "추가 확인",
+   "role": "사례",
+   "title": "출입 카드를 함께 확인합니다",
+   "body": "목소리가 비슷하다는 이유만으로 문을 열지 않습니다. 등록한 출입 카드처럼 그 사람이 가진 것도 함께 확인합니다. 서로 다른 종류의 증거를 요구하는 다중 인증입니다.",
+   "takeaway": "출입에 필요한 두 확인을 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "출입문"
+    ],
+    [
+     "관찰",
+     "다중 인증"
+    ],
+    [
+     "결과",
+     "두 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "출입 조건",
+      "rows": [
+       "목소리 확인",
+       "출입 카드 확인",
+       "둘 다 필요"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "화자 인식",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "사람 · 엄마",
+       "목소리는 개인정보"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "목소리와 출입 카드를 함께 확인한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "무엇이 달라져도 답이 같아야 할까요?",
+   "body": "소리의 종류와 말은 말하는 사람이 바뀌어도 같아야 합니다. 화자 인식에서는 같은 사람이 다른 말을 해도 같은 사람으로 알아봐야 합니다. 출입에는 목소리와 다른 확인을 함께 씁니다.",
+   "takeaway": "말을 바꿀 때와 사람을 바꿀 때를 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "녹음 하나"
+    ],
+    [
+     "관찰",
+     "질문 세 개"
+    ],
+    [
+     "결과",
+     "다른 단서"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "microphone",
+      "name": "마이크",
+      "nameSide": "left"
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "남길 단서",
+      "rows": [
+       "사람 변경 → 종류 유지",
+       "사람 변경 → 말 유지",
+       "말 변경 → 사람 유지"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       0
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "화자 인식",
+      "rows": [
+       "종류 · 초인종",
+       "말 · 불 꺼 줘",
+       "사람 · 엄마",
+       "목소리는 개인정보"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "table",
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사람을 바꾸면 말이 남고 말을 바꾸면 사람이 남는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["microphone", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-10.2, -10.2], "x": [-10.2, 10.2], "y": [10.2, -10.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.88});
+</script>
+</body>
+</html>

@@ -9055,6 +9055,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "computer-vision/neural-style-transfer"
+            },
+            {
+              "id": "65",
+              "ref": "computer-vision/face-swap-detection"
             }
           ]
         },
@@ -9066,27 +9070,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -9312,10 +9316,14 @@ const courseCatalog = {
             },
             {
               "id": "41",
-              "ref": "nlp-language-models/lora-low-rank-update"
+              "ref": "nlp-language-models/in-context-learning"
             },
             {
               "id": "42",
+              "ref": "nlp-language-models/lora-low-rank-update"
+            },
+            {
+              "id": "43",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9328,15 +9336,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9349,15 +9357,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9370,19 +9378,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "52",
+              "id": "53",
+              "ref": "nlp-language-models/speaker-sound-recognition"
+            },
+            {
+              "id": "54",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -33537,6 +33549,23 @@ const courseCatalog = {
             "math/vectors"
           ],
           "page": "computer-vision/image-captioning.html"
+        },
+        {
+          "id": "face-swap-detection",
+          "title": "얼굴 바꾸기 탐지",
+          "titleEn": "Detecting face swaps",
+          "question": "동영상 속 사람의 얼굴을 다른 사람 얼굴로 바꿔 넣는 합성은 어떤 차례로 만들어지고, 그렇게 만든 동영상을 어떤 흔적으로 가려낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/inpainting",
+            "computer-vision/video-compression",
+            "computer-vision/bounding-box",
+            "ai-intro/deepfakes",
+            "deep-learning/autoencoder",
+            "deep-learning/encoder-decoder",
+            "deep-learning/gan-discriminator-mode-collapse"
+          ],
+          "page": "computer-vision/face-swap-detection.html"
         }
       ]
     },
@@ -34336,6 +34365,39 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "nlp-language-models/model-judges.html"
+        },
+        {
+          "id": "in-context-learning",
+          "title": "문맥 내 학습",
+          "titleEn": "In-context learning",
+          "question": "가중치는 하나도 고치지 않고 모델에 넣는 글 앞에 '리뷰: 맛있어요 → 긍정', '리뷰: 별로예요 → 부정' 같은 예시 몇 개를 붙이기만 해도, 처음 보는 리뷰를 가를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/scaling-laws",
+            "nlp-language-models/context-window",
+            "nlp-language-models/task-shapes",
+            "nlp-language-models/rules-to-learning",
+            "computer-vision/image-text-shared-space",
+            "machine-learning/learn-from-examples",
+            "machine-learning/learning-rate"
+          ],
+          "page": "nlp-language-models/in-context-learning.html"
+        },
+        {
+          "id": "speaker-sound-recognition",
+          "title": "화자 인식",
+          "titleEn": "Speaker recognition",
+          "question": "스마트 스피커가 '초인종 소리', '불 꺼 줘'라는 말, '엄마 목소리'를 알아들어야 한다면, 세 일은 같은 소리 값에서 무엇을 다르게 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ctc-collapse-alignment",
+            "nlp-language-models/text-to-speech",
+            "computing-basics/personal-data",
+            "computing-basics/authentication",
+            "computer-vision/face-recognition-surveillance",
+            "math/bayes"
+          ],
+          "page": "nlp-language-models/speaker-sound-recognition.html"
         }
       ]
     },
@@ -38305,6 +38367,7 @@ const courseCatalog = {
     "computer-vision/point-clouds-voxels": "computer-vision",
     "computer-vision/inpainting": "computer-vision",
     "computer-vision/neural-style-transfer": "computer-vision",
+    "computer-vision/face-swap-detection": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "computer-vision/lighting-pair-first-failure": "computer-vision",
     "computer-vision/shortcut-saliency": "computer-vision",
@@ -38351,6 +38414,7 @@ const courseCatalog = {
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
+    "nlp-language-models/in-context-learning": "nlp-language-models",
     "nlp-language-models/lora-low-rank-update": "nlp-language-models",
     "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
@@ -38362,6 +38426,7 @@ const courseCatalog = {
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "nlp-language-models/text-to-speech": "nlp-language-models",
+    "nlp-language-models/speaker-sound-recognition": "nlp-language-models",
     "nlp-language-models/multilingual-gaps": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
