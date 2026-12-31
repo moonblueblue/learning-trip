@@ -8960,10 +8960,14 @@ const courseCatalog = {
             },
             {
               "id": "47",
-              "ref": "computer-vision/segmentation-boundary-errors"
+              "ref": "computer-vision/transposed-convolution"
             },
             {
               "id": "48",
+              "ref": "computer-vision/segmentation-boundary-errors"
+            },
+            {
+              "id": "49",
               "ref": "computer-vision/visual-patch-tokens"
             }
           ]
@@ -8976,23 +8980,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -9005,27 +9009,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9038,27 +9042,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -9323,6 +9327,10 @@ const courseCatalog = {
             },
             {
               "id": "44",
+              "ref": "nlp-language-models/text-to-speech"
+            },
+            {
+              "id": "45",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -33323,6 +33331,21 @@ const courseCatalog = {
             "computer-vision/color-constancy-white-balance"
           ],
           "page": "computer-vision/capstone-review.html"
+        },
+        {
+          "id": "transposed-convolution",
+          "title": "전치 합성곱",
+          "titleEn": "Transposed convolution",
+          "question": "11.2 의 신경망 끝에서 10 × 15 점수 맵을 320 × 480 으로 키우는 층은, 작은 맵의 칸 값 하나하나를 큰 맵의 어디에 어떻게 옮겨 놓을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/fully-convolutional-network",
+            "computer-vision/resize-padding-coordinates",
+            "deep-learning/convolution",
+            "deep-learning/padding-stride",
+            "deep-learning/pooling-receptive-field"
+          ],
+          "page": "computer-vision/transposed-convolution.html"
         }
       ]
     },
@@ -33995,6 +34018,20 @@ const courseCatalog = {
             "ai-intro/evaluation-bias"
           ],
           "page": "nlp-language-models/multilingual-gaps.html"
+        },
+        {
+          "id": "text-to-speech",
+          "title": "음성 합성",
+          "titleEn": "Speech synthesis",
+          "question": "내비게이션이 '같이 가요'를 [가치 가요]로, '신라'를 [실라]로 읽으려면, 글자에서 소리로 가는 길에 무엇을 거쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/samples-to-spectrogram",
+            "nlp-language-models/causal-language-model",
+            "ai-intro/deepfakes",
+            "computing-basics/sound"
+          ],
+          "page": "nlp-language-models/text-to-speech.html"
         }
       ]
     },
@@ -37833,6 +37870,7 @@ const courseCatalog = {
     "computer-vision/feature-pyramid": "computer-vision",
     "computer-vision/semantic-instance-panoptic": "computer-vision",
     "computer-vision/fully-convolutional-network": "computer-vision",
+    "computer-vision/transposed-convolution": "computer-vision",
     "computer-vision/segmentation-boundary-errors": "computer-vision",
     "computer-vision/visual-patch-tokens": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
@@ -37895,6 +37933,7 @@ const courseCatalog = {
     "nlp-language-models/dependency-parsing": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
+    "nlp-language-models/text-to-speech": "nlp-language-models",
     "nlp-language-models/multilingual-gaps": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
