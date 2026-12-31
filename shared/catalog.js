@@ -10359,6 +10359,10 @@ const courseCatalog = {
             },
             {
               "id": "47",
+              "ref": "ai-systems/failures-checkpoints"
+            },
+            {
+              "id": "48",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37187,6 +37191,22 @@ const courseCatalog = {
             "computer-architecture/pipelining"
           ],
           "page": "ai-systems/continuous-batching.html"
+        },
+        {
+          "id": "failures-checkpoints",
+          "title": "고장과 학습 체크포인트",
+          "titleEn": "Failures and training checkpoints",
+          "question": "그래픽 처리 장치 1,024장으로 3주 동안 학습할 때 장치 한 장이 평균 50일에 한 번 고장 난다면, 학습 중에 고장은 몇 번쯤 나고 무엇을 얼마나 자주 저장해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/data-parallel",
+            "ai-systems/sharded-training-state",
+            "software-engineering/reliability",
+            "parallel-distributed/why-hard",
+            "deep-learning/training-checkpoint-rng",
+            "computer-architecture/gpu"
+          ],
+          "page": "ai-systems/failures-checkpoints.html"
         }
       ]
     },
@@ -39144,6 +39164,7 @@ const courseCatalog = {
     "ai-systems/tensor-parallel": "ai-systems",
     "ai-systems/pipeline-parallel": "ai-systems",
     "ai-systems/sharded-training-state": "ai-systems",
+    "ai-systems/failures-checkpoints": "ai-systems",
     "ai-systems/user-feedback": "ai-systems"
   }
 };
