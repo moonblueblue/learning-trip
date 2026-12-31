@@ -8670,6 +8670,10 @@ const courseCatalog = {
             },
             {
               "id": "60",
+              "ref": "deep-learning/vae-latent-sampling"
+            },
+            {
+              "id": "61",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -32035,6 +32039,22 @@ const courseCatalog = {
           "page": "deep-learning/resnet.html"
         },
         {
+          "id": "vae-latent-sampling",
+          "title": "변분 오토인코더",
+          "titleEn": "Variational autoencoder",
+          "question": "오토인코더의 가운데 32개 수를 아무렇게나 골라 디코더 신경망에 넣어도 숫자 그림이 나오게 하려면, 학습을 어떻게 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/autoencoder",
+            "deep-learning/cross-entropy",
+            "math/continuous-normal",
+            "math/random-variables",
+            "math/variance",
+            "machine-learning/generative-discriminative"
+          ],
+          "page": "deep-learning/vae-latent-sampling.html"
+        },
+        {
           "id": "self-attention",
           "title": "셀프 어텐션",
           "titleEn": "Self-attention",
@@ -37045,6 +37065,7 @@ const courseCatalog = {
     "deep-learning/contrastive-hard-negatives": "deep-learning",
     "deep-learning/foundation-models": "deep-learning",
     "deep-learning/autoencoder": "deep-learning",
+    "deep-learning/vae-latent-sampling": "deep-learning",
     "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
