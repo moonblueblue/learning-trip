@@ -9759,6 +9759,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "reinforcement-learning/ppo-clip"
+            },
+            {
+              "id": "53",
+              "ref": "reinforcement-learning/continuous-control-offpolicy"
             }
           ]
         },
@@ -9770,23 +9774,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "reinforcement-learning/high-reward-failed-trajectory"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/sparse-reward-shaping"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/intrinsic-curiosity"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/safe-exploration"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9799,15 +9803,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "reinforcement-learning/behavior-cloning-demonstrations"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "reinforcement-learning/compounding-errors-dagger"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "reinforcement-learning/inverse-rl"
             }
           ]
@@ -9820,15 +9824,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -36052,6 +36056,26 @@ const courseCatalog = {
           "page": "reinforcement-learning/compounding-errors-dagger.html"
         },
         {
+          "id": "continuous-control-offpolicy",
+          "title": "이어진 행동",
+          "titleEn": "Continuous actions",
+          "question": "로봇 팔 관절 일곱 개에 줄 힘처럼 행동이 이어진 수일 때, 행동 가치가 가장 큰 행동을 어떻게 고를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/policy-trajectory",
+            "reinforcement-learning/policy-gradient-actor-critic",
+            "reinforcement-learning/experience-replay-target-network",
+            "reinforcement-learning/maximization-bias-double",
+            "reinforcement-learning/explore-exploit",
+            "deep-learning/entropy",
+            "machine-learning/l2-regularization",
+            "machine-learning/seeds-repeated-runs",
+            "ai-search-reasoning/hill-climbing"
+          ],
+          "page": "reinforcement-learning/continuous-control-offpolicy.html"
+        },
+        {
           "id": "inverse-rl",
           "title": "행동에서 보상 찾기",
           "titleEn": "From actions to rewards",
@@ -39970,6 +39994,7 @@ const courseCatalog = {
     "reinforcement-learning/policy-gradient-actor-critic": "reinforcement-learning",
     "reinforcement-learning/algorithm-taxonomy": "reinforcement-learning",
     "reinforcement-learning/ppo-clip": "reinforcement-learning",
+    "reinforcement-learning/continuous-control-offpolicy": "reinforcement-learning",
     "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
     "reinforcement-learning/sparse-reward-shaping": "reinforcement-learning",
     "reinforcement-learning/intrinsic-curiosity": "reinforcement-learning",
