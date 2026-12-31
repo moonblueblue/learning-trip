@@ -10370,6 +10370,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "LLM 에이전트",
+          "titleEn": "Agents",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "28",
+              "ref": "llm-agents/agent-loop"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "기억",
           "titleEn": "Memory",
@@ -10377,7 +10390,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37762,6 +37775,23 @@ const courseCatalog = {
           "page": "llm-agents/augmented-llm-chaining.html"
         },
         {
+          "id": "agent-loop",
+          "title": "결과를 보고 다시 생각하기",
+          "titleEn": "See the result, think again",
+          "question": "'지난달 가장 많이 팔린 메뉴의 재료 재고를 확인해 줘'를 받은 LLM 에이전트는 매출 보기, 메뉴 확인, 재고 확인을 몇 번, 어떤 차례로 할지를 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/workflow-vs-agent",
+            "llm-agents/tool-results-loop",
+            "llm-agents/tool-definition-call",
+            "programming/loops",
+            "robotics/sense-plan-act",
+            "nlp-language-models/chain-of-thought",
+            "nlp-language-models/hallucination"
+          ],
+          "page": "llm-agents/agent-loop.html"
+        },
+        {
           "id": "tables-images-retrieval",
           "title": "표와 그림에서 찾아 답하기",
           "titleEn": "Answering from tables and images",
@@ -40778,6 +40808,7 @@ const courseCatalog = {
     "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/tool-results-loop": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
+    "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
