@@ -9219,14 +9219,18 @@ const courseCatalog = {
             },
             {
               "id": "31",
-              "ref": "nlp-language-models/pretraining-data-filtering"
+              "ref": "nlp-language-models/context-window"
             },
             {
               "id": "32",
-              "ref": "nlp-language-models/scaling-laws"
+              "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
               "id": "33",
+              "ref": "nlp-language-models/scaling-laws"
+            },
+            {
+              "id": "34",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9239,15 +9243,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9260,11 +9264,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33754,6 +33758,21 @@ const courseCatalog = {
           "page": "nlp-language-models/causal-language-model.html"
         },
         {
+          "id": "context-window",
+          "title": "한 번에 볼 수 있는 글의 길이",
+          "titleEn": "How much text fits at once",
+          "question": "한 번에 1,024 조각까지만 볼 수 있는 언어 모델에 5,000 조각짜리 보고서를 넣고 퍼플렉서티를 재거나 요약을 시키면, 넘치는 조각은 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/causal-language-model",
+            "nlp-language-models/perplexity",
+            "deep-learning/self-attention",
+            "deep-learning/padding-stride",
+            "algorithms/complexity"
+          ],
+          "page": "nlp-language-models/context-window.html"
+        },
+        {
           "id": "scaling-laws",
           "title": "규모 법칙",
           "titleEn": "Scaling law",
@@ -37648,6 +37667,7 @@ const courseCatalog = {
     "nlp-language-models/translation-divergence": "nlp-language-models",
     "nlp-language-models/translation-metrics": "nlp-language-models",
     "nlp-language-models/causal-language-model": "nlp-language-models",
+    "nlp-language-models/context-window": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
