@@ -10246,14 +10246,18 @@ const courseCatalog = {
             },
             {
               "id": "72",
-              "ref": "robotics/cross-embodiment-data"
+              "ref": "robotics/diffusion-policy-chunks"
             },
             {
               "id": "73",
-              "ref": "robotics/vision-language-action"
+              "ref": "robotics/cross-embodiment-data"
             },
             {
               "id": "74",
+              "ref": "robotics/vision-language-action"
+            },
+            {
+              "id": "75",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -10906,14 +10910,18 @@ const courseCatalog = {
             },
             {
               "id": "61",
-              "ref": "ai-systems/semantic-cache"
+              "ref": "ai-systems/app-layers"
             },
             {
               "id": "62",
-              "ref": "ai-systems/user-feedback"
+              "ref": "ai-systems/semantic-cache"
             },
             {
               "id": "63",
+              "ref": "ai-systems/user-feedback"
+            },
+            {
+              "id": "64",
               "ref": "ai-systems/model-cards"
             }
           ]
@@ -10926,23 +10934,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-systems/why-local"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-systems/fit-model-to-memory"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-systems/local-model-server"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-systems/local-speed-context"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "ai-systems/model-file-integrity"
             }
           ]
@@ -37721,6 +37729,21 @@ const courseCatalog = {
           "page": "robotics/multimodal-demonstrations.html"
         },
         {
+          "id": "diffusion-policy-chunks",
+          "title": "확산 정책",
+          "titleEn": "Diffusion policy",
+          "question": "잡음에서 사진을 만들던 확산 모델로 '앞으로 16걸음의 팔 움직임'을 만들고 그 가운데 8걸음만 실행한 뒤 다시 만들면, 왜 시연을 더 잘 따라 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/multimodal-demonstrations",
+            "robotics/control-period-latency",
+            "deep-learning/diffusion",
+            "computer-architecture/benchmarks",
+            "reinforcement-learning/hierarchical-rl"
+          ],
+          "page": "robotics/diffusion-policy-chunks.html"
+        },
+        {
           "id": "vision-language-action",
           "title": "말을 듣고 팔을 움직이는 모델",
           "titleEn": "A model that moves an arm on command",
@@ -39782,6 +39805,22 @@ const courseCatalog = {
             "security/crypto-hash"
           ],
           "page": "ai-systems/model-file-integrity.html"
+        },
+        {
+          "id": "app-layers",
+          "title": "응용의 층",
+          "titleEn": "Layers of an app",
+          "question": "사내 규정 상담 에이전트를 회사 전체에 열 때, LLM 응용 주제에서 만든 에이전트 둘레에 모델 앞의 관문·답 저장·운영 중 지켜보기를 어떤 차례로 덧붙여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/what-llm-apps-do",
+            "llm-agents/start-simple",
+            "llm-agents/rag-basics",
+            "llm-agents/input-routing",
+            "llm-agents/tool-definition-call",
+            "llm-agents/workflow-vs-agent"
+          ],
+          "page": "ai-systems/app-layers.html"
         }
       ]
     },
@@ -41730,6 +41769,7 @@ const courseCatalog = {
     "robotics/domain-randomization": "robotics",
     "robotics/hil-world-models": "robotics",
     "robotics/multimodal-demonstrations": "robotics",
+    "robotics/diffusion-policy-chunks": "robotics",
     "robotics/cross-embodiment-data": "robotics",
     "robotics/vision-language-action": "robotics",
     "robotics/capstone-design": "robotics",
@@ -41851,6 +41891,7 @@ const courseCatalog = {
     "ai-systems/pipeline-parallel": "ai-systems",
     "ai-systems/sharded-training-state": "ai-systems",
     "ai-systems/failures-checkpoints": "ai-systems",
+    "ai-systems/app-layers": "ai-systems",
     "ai-systems/semantic-cache": "ai-systems",
     "ai-systems/user-feedback": "ai-systems",
     "ai-systems/model-cards": "ai-systems",
