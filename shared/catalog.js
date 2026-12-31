@@ -10206,6 +10206,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "robotics/learning-from-people"
+            },
+            {
+              "id": "65",
+              "ref": "robotics/robot-ethics"
             }
           ]
         },
@@ -10217,27 +10221,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "robotics/reality-gap"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "robotics/domain-randomization"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "robotics/hil-world-models"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37550,6 +37554,24 @@ const courseCatalog = {
           "page": "robotics/behavior-trees-recovery.html"
         },
         {
+          "id": "robot-ethics",
+          "title": "로봇 윤리",
+          "titleEn": "Robot ethics",
+          "question": "집 안을 찍으며 다니는 청소기, 사람 일을 맡는 창고 로봇, 사람을 다치게 한 자율 주행차, 스스로 표적을 고르는 무기는 각각 어떤 물음을 남길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/sensor-dropout-safe-stop",
+            "robotics/collaborative-robots",
+            "ai-intro/human-oversight",
+            "ai-intro/changing-work",
+            "ai-intro/decision-owner",
+            "ai-intro/future-and-safety",
+            "computing-basics/personal-data",
+            "algorithms/accountability"
+          ],
+          "page": "robotics/robot-ethics.html"
+        },
+        {
           "id": "predicting-people",
           "title": "읽기 쉬운 움직임",
           "titleEn": "Legibility",
@@ -41432,6 +41454,7 @@ const courseCatalog = {
     "robotics/collaborative-robots": "robotics",
     "robotics/predicting-people": "robotics",
     "robotics/learning-from-people": "robotics",
+    "robotics/robot-ethics": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
     "robotics/reality-gap": "robotics",
