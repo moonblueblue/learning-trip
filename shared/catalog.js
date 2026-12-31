@@ -10242,22 +10242,26 @@ const courseCatalog = {
             },
             {
               "id": "8",
-              "ref": "llm-agents/prompt-regression-tests"
+              "ref": "llm-agents/structured-output"
             },
             {
               "id": "9",
-              "ref": "llm-agents/context-window-budget"
+              "ref": "llm-agents/prompt-regression-tests"
             },
             {
               "id": "10",
-              "ref": "llm-agents/position-in-long-context"
+              "ref": "llm-agents/context-window-budget"
             },
             {
               "id": "11",
-              "ref": "llm-agents/context-compaction"
+              "ref": "llm-agents/position-in-long-context"
             },
             {
               "id": "12",
+              "ref": "llm-agents/context-compaction"
+            },
+            {
+              "id": "13",
               "ref": "llm-agents/long-document-map-reduce"
             }
           ]
@@ -10270,27 +10274,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -10303,7 +10307,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37428,6 +37432,21 @@ const courseCatalog = {
           "page": "llm-agents/context-compaction.html"
         },
         {
+          "id": "structured-output",
+          "title": "구조화 출력",
+          "titleEn": "Structured output",
+          "question": "리뷰 1,000개마다 '감성·메뉴·불만 내용' 세 칸을 채운 표를 만들려는데, 모델이 JSON 꼴로는 답하지만 '감성' 칸에 '대체로 좋음'을 넣거나 '메뉴' 칸을 빠뜨려 표를 채우는 프로그램이 멈춘다면, 모델에게 건네는 꼴에 무엇을 더 적어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/prompt-template",
+            "database/data-models",
+            "nlp-language-models/constrained-decoding",
+            "programming/values-types",
+            "programming/nested-data"
+          ],
+          "page": "llm-agents/structured-output.html"
+        },
+        {
           "id": "prompt-regression-tests",
           "title": "고친 뒤 회귀 테스트",
           "titleEn": "Regression tests",
@@ -40428,6 +40447,7 @@ const courseCatalog = {
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/clear-instructions-examples": "llm-agents",
     "llm-agents/prompt-template": "llm-agents",
+    "llm-agents/structured-output": "llm-agents",
     "llm-agents/prompt-regression-tests": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
     "llm-agents/position-in-long-context": "llm-agents",
