@@ -8625,6 +8625,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "deep-learning/self-attention"
+            },
+            {
+              "id": "54",
+              "ref": "deep-learning/attention-mask"
             }
           ]
         },
@@ -8636,23 +8640,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8665,15 +8669,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "deep-learning/autoencoder"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "deep-learning/vae-latent-sampling"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -32039,6 +32043,21 @@ const courseCatalog = {
           "page": "deep-learning/resnet.html"
         },
         {
+          "id": "attention-mask",
+          "title": "어텐션 마스크",
+          "titleEn": "Attention mask",
+          "question": "다음 낱말을 맞히도록 트랜스포머를 학습할 때 셀프 어텐션이 뒤 자리의 낱말까지 볼 수 있다면, 무엇이 잘못될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/self-attention",
+            "deep-learning/attention",
+            "deep-learning/sequence-models",
+            "deep-learning/padding-stride",
+            "machine-learning/multiclass-softmax"
+          ],
+          "page": "deep-learning/attention-mask.html"
+        },
+        {
           "id": "vae-latent-sampling",
           "title": "변분 오토인코더",
           "titleEn": "Variational autoencoder",
@@ -37059,6 +37078,7 @@ const courseCatalog = {
     "deep-learning/attention": "deep-learning",
     "deep-learning/query-key-value": "deep-learning",
     "deep-learning/self-attention": "deep-learning",
+    "deep-learning/attention-mask": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
