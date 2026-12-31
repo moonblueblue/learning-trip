@@ -8958,6 +8958,10 @@ const courseCatalog = {
             {
               "id": "52",
               "ref": "computer-vision/point-clouds-voxels"
+            },
+            {
+              "id": "53",
+              "ref": "computer-vision/neural-style-transfer"
             }
           ]
         },
@@ -8969,23 +8973,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/demographic-error-rates"
             }
           ]
@@ -9717,6 +9721,10 @@ const courseCatalog = {
             },
             {
               "id": "45",
+              "ref": "robotics/localization-problems"
+            },
+            {
+              "id": "46",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9729,27 +9737,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -9873,6 +9881,10 @@ const courseCatalog = {
             {
               "id": "16",
               "ref": "ai-systems/memory-or-compute-bound"
+            },
+            {
+              "id": "17",
+              "ref": "ai-systems/weight-memory"
             }
           ]
         },
@@ -9884,7 +9896,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9897,27 +9909,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9930,7 +9942,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -32856,6 +32868,25 @@ const courseCatalog = {
             "computing-basics/data-bias"
           ],
           "page": "computer-vision/shortcut-saliency.html"
+        },
+        {
+          "id": "neural-style-transfer",
+          "title": "스타일 전이",
+          "titleEn": "Style transfer",
+          "question": "내 사진의 건물 모양은 그대로 두고 붓질과 색만 고흐의 그림처럼 바꾸려면, 미리 학습한 합성곱 신경망의 특징 맵을 어떻게 쓸 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/cnn-architectures",
+            "deep-learning/learned-filters",
+            "deep-learning/convolution",
+            "deep-learning/pretrained-vision-transfer",
+            "math/dot-product",
+            "machine-learning/gradient-descent",
+            "computing-basics/intellectual-property",
+            "deep-learning/pooling-receptive-field",
+            "machine-learning/squared-error"
+          ],
+          "page": "computer-vision/neural-style-transfer.html"
         }
       ]
     },
@@ -34892,6 +34923,23 @@ const courseCatalog = {
             "reinforcement-learning/pomdp-belief"
           ],
           "page": "robotics/sensor-fusion-timing.html"
+        },
+        {
+          "id": "localization-problems",
+          "title": "위치 추정",
+          "titleEn": "Localization",
+          "question": "창고 지도를 가진 로봇이 출발 자리를 알고 켜질 때, 모르고 켜질 때, 누가 몰래 들어 다른 통로에 옮겨 놓았을 때 각각 무엇이 어려울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/robot-bayes-filter",
+            "robotics/extended-kalman-filter",
+            "robotics/rigid-body-pose",
+            "robotics/range-sensors",
+            "ai-search-reasoning/state-estimation",
+            "math/continuous-normal",
+            "reinforcement-learning/pomdp-belief"
+          ],
+          "page": "robotics/localization-problems.html"
         }
       ]
     },
@@ -35312,6 +35360,21 @@ const courseCatalog = {
             "computer-architecture/profiling"
           ],
           "page": "ai-systems/memory-or-compute-bound.html"
+        },
+        {
+          "id": "weight-memory",
+          "title": "가중치 메모리",
+          "titleEn": "Memory for weights",
+          "question": "가중치 80억 개 모델을 32비트로 적으면 메모리가 얼마나 들고, 16비트로 적으면 A100 80 GB 한 장에 무엇이 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computing-basics/units",
+            "computer-architecture/float-format",
+            "deep-learning/number-formats",
+            "machine-learning/linear-regression",
+            "ai-systems/gpu-for-ai"
+          ],
+          "page": "ai-systems/weight-memory.html"
         }
       ]
     },
@@ -37016,6 +37079,7 @@ const courseCatalog = {
     "computer-vision/structure-from-motion": "computer-vision",
     "computer-vision/monocular-depth": "computer-vision",
     "computer-vision/point-clouds-voxels": "computer-vision",
+    "computer-vision/neural-style-transfer": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "computer-vision/lighting-pair-first-failure": "computer-vision",
     "computer-vision/shortcut-saliency": "computer-vision",
@@ -37148,6 +37212,7 @@ const courseCatalog = {
     "robotics/robot-bayes-filter": "robotics",
     "robotics/extended-kalman-filter": "robotics",
     "robotics/sensor-fusion-timing": "robotics",
+    "robotics/localization-problems": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
@@ -37173,6 +37238,7 @@ const courseCatalog = {
     "ai-systems/gpu-for-ai": "ai-systems",
     "ai-systems/gpu-kernel-transfer": "ai-systems",
     "ai-systems/memory-or-compute-bound": "ai-systems",
+    "ai-systems/weight-memory": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
