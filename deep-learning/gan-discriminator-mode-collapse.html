@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가짜 숫자 그림을 만드는 신경망과 진짜·가짜를 가르는 신경망을 서로 겨루게 학습하면, 가짜 그림은 어떻게 바뀌고 어떤 식으로 실패할 수 있을까요?">
+<title>생성적 대립 신경망</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=822d03062ea0027f"></script>
+<script defer blocking="render" src="./gan-discriminator-mode-collapse.en.js?v=e067968d4182795c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">14장 새 예시 만들기 · 생성 모델의 구조</p>
+    <h1>생성적 대립 신경망</h1>
+    <p>가짜 숫자 그림을 만드는 신경망과 진짜·가짜를 가르는 신경망을 서로 겨루게 학습하면, 가짜 그림은 어떻게 바뀌고 어떤 식으로 실패할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가짜 숫자와 두 손실</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가짜 숫자와 두 손실</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/gan-discriminator-mode-collapse.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 격자는 숫자 모양을 줄여 그렸다. 로그의 밑은 e다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "가짜 숫자 그림을 만드는 신경망과 진짜·가짜를 가르는 신경망을 서로 겨루게 학습하면, 가짜 그림은 어떻게 바뀌고 어떤 식으로 실패할 수 있을까요?",
+ "terms": [
+  {
+   "term": "생성적 대립 신경망",
+   "meaning": "생성과 판별을 번갈아 학습하는 두 신경망의 짜임",
+   "step": 5
+  },
+  {
+   "term": "모드 붕괴",
+   "meaning": "잘 속이는 몇 가지 출력만 거듭 만드는 실패",
+   "step": 9
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 역할",
+   "role": "문제",
+   "title": "얼룩이 숫자가 될 수 있을까요?",
+   "body": "생성 모델 쪽 신경망은 잡음으로 뽑은 32개 수에서 가짜 그림을 만듭니다. 판별 모델 쪽 신경망은 그림 한 장을 보고 진짜일 확률을 냅니다. 진짜 0과 가짜 얼룩을 한 장씩 보여 주면 어느 쪽에 높은 값을 줄까요?",
+   "takeaway": "두 그림에서 화살표를 따라가 보세요.",
+   "chips": [
+    [
+     "입력",
+     "잡음 32개 수"
+    ],
+    [
+     "비교",
+     "얼룩과 0"
+    ],
+    [
+     "결과",
+     "진짜일 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "얼룩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "진짜일 확률"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "잡음으로 만든 얼룩과 진짜 0을 같은 신경망이 판별한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "판별 차례",
+   "role": "해 보기",
+   "title": "두 장에서 정답에 준 확률은 얼마일까요?",
+   "body": "생성 쪽을 고정합니다. 판별 쪽이 진짜에 0.9, 가짜에 0.2를 냈습니다. 둘 다 진짜일 확률이라 가짜를 맞힐 확률은 1 − 0.2 = 0.8입니다. 자연로그로 두 손실을 더하면 −log 0.9 − log 0.8 ≈ 0.329입니다. 이 값을 줄이도록 판별 쪽만 고칩니다.",
+   "takeaway": "가짜에서 0.2 대신 왜 0.8을 쓰나요?",
+   "chips": [
+    [
+     "입력",
+     "1 − 0.2 = 0.8"
+    ],
+    [
+     "비교",
+     "−log 0.9 − log 0.8"
+    ],
+    [
+     "결과",
+     "손실 합 0.329"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "얼룩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "진짜 0.9 · 가짜 0.2",
+      "tag": "손실 0.329",
+      "tagTone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "판별 쪽의 두 정답 확률은 0.9와 0.8이고 손실 합은 0.329다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "생성 차례",
+   "role": "해 보기",
+   "title": "이번에는 0.2를 키워야 합니다",
+   "body": "같은 판별 값을 두고 이번에는 판별 쪽을 고정합니다. 생성 쪽의 목표는 가짜를 진짜로 믿게 하는 것입니다. 그래서 손실은 −log 0.2 ≈ 1.609입니다. 진짜일 확률이 0.9까지 오르면 −log 0.9 ≈ 0.105로 줄어듭니다.",
+   "takeaway": "같은 가짜에 두 쪽이 바라는 답은 어떻게 다른가요?",
+   "chips": [
+    [
+     "입력",
+     "판별 고정"
+    ],
+    [
+     "비교",
+     "−log 0.2"
+    ],
+    [
+     "결과",
+     "생성 손실 1.609"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 1.609",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "얼룩",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "진짜 0.9 · 가짜 0.2",
+      "tag": "손실 0.329",
+      "tagTone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "생성 쪽은 가짜의 진짜일 확률을 키워 손실을 줄인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "번갈아",
+   "role": "해 보기",
+   "title": "한쪽씩 고치니 획이 생깁니다",
+   "body": "판별 쪽이 가짜의 어색한 부분을 배우면 생성 쪽은 그 판단을 이용해 다음 그림을 고칩니다. 두 차례를 반복한 뒤 가짜에 7의 윗획이 나타났습니다. 두 상자의 수는 처음 비교한 손실입니다.",
+   "takeaway": "어느 그림이 얼룩에서 7로 바뀌었나요?",
+   "chips": [
+    [
+     "입력",
+     "① 판별 학습"
+    ],
+    [
+     "비교",
+     "② 생성 학습"
+    ],
+    [
+     "결과",
+     "반복 후 7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 1.609",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "숫자 7",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "진짜 0.9 · 가짜 0.2",
+      "tag": "손실 0.329",
+      "tagTone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "생성 쪽과 판별 쪽을 번갈아 고치면 가짜가 숫자에 가까워진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 신경망",
+   "role": "답",
+   "title": "서로 다른 목표로 겨룹니다",
+   "body": "생성 모델 쪽 신경망과 판별 모델 쪽 신경망을 이렇게 번갈아 학습하는 짜임이 생성적 대립 신경망입니다. 가짜를 잘 가려낼수록 판별 쪽의 손실이 줄고, 잘 속일수록 생성 쪽의 손실이 줄어듭니다.",
+   "takeaway": "점선 안에서 그림을 만드는 쪽과 점수를 내는 쪽을 짚으세요.",
+   "chips": [
+    [
+     "입력",
+     "가짜 만들기"
+    ],
+    [
+     "비교",
+     "진짜와 구별"
+    ],
+    [
+     "결과",
+     "번갈아 학습"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 1.609",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "숫자 7",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "진짜 0.9 · 가짜 0.2",
+      "tag": "손실 0.329",
+      "tagTone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "name": "생성적 대립 신경망",
+      "around": [
+       "g",
+       "f",
+       "d",
+       "r"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "생성적 대립 신경망은 두 쪽이 번갈아 배우는 짜임이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반반",
+   "role": "사례",
+   "title": "늘 0.5라면 구별할 수 있을까요?",
+   "body": "진짜와 가짜를 같은 수로 섞고 충분히 학습한 판별 쪽이 어느 그림에도 0.5를 준다고 합시다. 구별할 단서를 찾지 못한 상태입니다. 생성 손실은 −log 0.5 ≈ 0.693입니다. 판별 쪽이 덜 배워도 0.5가 나올 수 있습니다.",
+   "takeaway": "진짜와 가짜의 점수가 얼마나 다른가요?",
+   "chips": [
+    [
+     "입력",
+     "진짜 0.5"
+    ],
+    [
+     "비교",
+     "가짜 0.5"
+    ],
+    [
+     "결과",
+     "늘 0.5 · 구별 못 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 0.693",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "숫자 7",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "모든 그림 0.5",
+      "tag": "확률 0.5",
+      "tagTone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "name": "생성적 대립 신경망",
+      "around": [
+       "g",
+       "f",
+       "d",
+       "r"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 쪽에 늘 0.5를 주면 판별 쪽은 구별하지 못한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "잘 속이는 1",
+   "role": "사례",
+   "title": "숫자 1 하나로 높은 점수를 받습니다",
+   "body": "다른 학습 사례를 봅시다. 잡음 A에서 만든 1에 판별 쪽이 0.9를 줍니다. 생성 손실은 0.105로 작습니다. 이 한 장만 보고 나머지 아홉 숫자도 잘 만든다고 말할 수 있을까요?",
+   "takeaway": "높은 점수를 받은 그림의 종류를 세어 보세요.",
+   "chips": [
+    [
+     "입력",
+     "잡음 A"
+    ],
+    [
+     "비교",
+     "가짜 0.9"
+    ],
+    [
+     "결과",
+     "생성 손실 0.105"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 0.105",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 A → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "가짜 0.9",
+      "tag": "확률 0.9",
+      "tagTone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "name": "생성적 대립 신경망",
+      "around": [
+       "g",
+       "f",
+       "d",
+       "r"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "relation": true
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 장을 잘 만든 것만으로 열 종류를 판단할 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 번 뽑기",
+   "role": "사례",
+   "title": "잡음을 바꿔도 1만 나옵니다",
+   "body": "잡음을 A, B, C로 바꾸며 세 번 만들었습니다. 그림은 세 장이지만 숫자의 종류는 하나입니다. 더 많이 뽑아도 열 숫자 중 1만 계속 나온다면 어떤 문제가 있을까요?",
+   "takeaway": "그림 수와 서로 다른 숫자 수를 따로 세세요.",
+   "chips": [
+    [
+     "입력",
+     "잡음 A·B·C"
+    ],
+    [
+     "비교",
+     "출력 1·1·1"
+    ],
+    [
+     "결과",
+     "한 종류"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 0.105",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 A → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "가짜 0.9",
+      "tag": "확률 0.9",
+      "tagTone": "teal"
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 B → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "j": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 C → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "batch": {
+      "type": "zone",
+      "name": "생성적 대립 신경망",
+      "around": [
+       "g",
+       "f",
+       "d",
+       "r",
+       "h",
+       "j"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     },
+     "gh": {
+      "from": "g",
+      "to": "h",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "gj": {
+      "from": "g",
+      "to": "j",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "세 번의 출력이 모두 1이라 종류는 하나다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다양성",
+   "role": "정리",
+   "title": "그럴듯함과 다양성을 따로 봅니다",
+   "body": "생성 쪽이 잘 속이는 몇 가지 그림만 되풀이하는 실패를 모드 붕괴라고 합니다. 여기서는 여러 번 뽑아도 열 종류 중 1만 남았습니다. 생성적 대립 신경망을 평가할 때는 한 장씩 그럴듯한지 보고 여러 장에 걸쳐 각 숫자가 얼마나 고루 나오는지도 셉니다.",
+   "takeaway": "다시 뽑아도 늘 1이라면 무엇을 놓친 걸까요?",
+   "chips": [
+    [
+     "입력",
+     "생성적 대립 신경망"
+    ],
+    [
+     "비교",
+     "품질과 다양성"
+    ],
+    [
+     "결과",
+     "10종 중 1종"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "device",
+      "size": "part",
+      "icon": "wand",
+      "name": "생성 모델 쪽 신경망",
+      "nameSide": "below",
+      "sub": "잡음 32개 수",
+      "nameShift": 13,
+      "nameDrop": 3,
+      "run": "running",
+      "tag": "손실 0.105",
+      "tagTone": "amber"
+     },
+     "f": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 A → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "r": {
+      "type": "slots-grid",
+      "name": "진짜 그림",
+      "sub": "숫자 0",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        "white",
+        {
+         "gray": 45
+        }
+       ],
+       [
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        },
+        {
+         "gray": 45
+        }
+       ]
+      ]
+     },
+     "d": {
+      "type": "device",
+      "size": "part",
+      "icon": "scale",
+      "name": "판별 모델 쪽 신경망",
+      "nameShift": 21,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "가짜 0.9",
+      "tag": "확률 0.9",
+      "tagTone": "teal"
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 B → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "j": {
+      "type": "slots-grid",
+      "name": "가짜 그림",
+      "sub": "잡음 C → 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ],
+       [
+        "white",
+        {
+         "gray": 45
+        },
+        "white"
+       ]
+      ]
+     },
+     "m": {
+      "type": "zone",
+      "name": "모드 붕괴",
+      "around": [
+       "g",
+       "f",
+       "d",
+       "r",
+       "h",
+       "j"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "red",
+      "icon": "triangle-alert"
+     }
+    },
+    "links": {
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fd": {
+      "from": "f",
+      "to": "d",
+      "relation": true
+     },
+     "rd": {
+      "from": "r",
+      "to": "d",
+      "relation": true
+     },
+     "gh": {
+      "from": "g",
+      "to": "h",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "gj": {
+      "from": "g",
+      "to": "j",
+      "carry": {
+       "value": "1",
+       "tone": "amber"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "모드 붕괴를 찾으려면 한 장의 품질과 여러 장의 다양성을 함께 본다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "f": [0, 14], "d": [14.8, 14], "r": [14.8, 0], "h": [-14, 0], "j": [0, -14]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

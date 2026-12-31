@@ -8637,6 +8637,10 @@ const courseCatalog = {
             {
               "id": "56",
               "ref": "deep-learning/transformer-block"
+            },
+            {
+              "id": "57",
+              "ref": "deep-learning/cross-attention"
             }
           ]
         },
@@ -8648,23 +8652,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8677,19 +8681,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "deep-learning/autoencoder"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "deep-learning/vae-latent-sampling"
             },
             {
-              "id": "64",
+              "id": "65",
+              "ref": "deep-learning/gan-discriminator-mode-collapse"
+            },
+            {
+              "id": "66",
               "ref": "deep-learning/diffusion"
             },
             {
-              "id": "65",
+              "id": "67",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -9950,6 +9958,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "ai-systems/activation-recompute"
+            },
+            {
+              "id": "20",
+              "ref": "ai-systems/finetune-memory"
             }
           ]
         },
@@ -9961,7 +9973,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9974,27 +9986,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10007,7 +10019,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -32142,6 +32154,20 @@ const courseCatalog = {
           "page": "deep-learning/self-attention.html"
         },
         {
+          "id": "gan-discriminator-mode-collapse",
+          "title": "생성적 대립 신경망",
+          "titleEn": "Generative adversarial network",
+          "question": "가짜 숫자 그림을 만드는 신경망과 진짜·가짜를 가르는 신경망을 서로 겨루게 학습하면, 가짜 그림은 어떻게 바뀌고 어떤 식으로 실패할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/vae-latent-sampling",
+            "deep-learning/training-step",
+            "machine-learning/generative-discriminative",
+            "machine-learning/logistic-log-loss"
+          ],
+          "page": "deep-learning/gan-discriminator-mode-collapse.html"
+        },
+        {
           "id": "diffusion",
           "title": "확산 모델",
           "titleEn": "Diffusion model",
@@ -32185,6 +32211,20 @@ const courseCatalog = {
             "math/rotation-translation"
           ],
           "page": "deep-learning/positional-encoding.html"
+        },
+        {
+          "id": "cross-attention",
+          "title": "교차 어텐션",
+          "titleEn": "Cross-attention",
+          "question": "한국어를 영어로 옮기는 트랜스포머에서, 영어 쪽 트랜스포머 블록은 한국어 쪽이 만든 벡터를 어떻게 볼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/transformer-block",
+            "deep-learning/attention-mask",
+            "deep-learning/query-key-value",
+            "deep-learning/encoder-decoder"
+          ],
+          "page": "deep-learning/cross-attention.html"
         }
       ]
     },
@@ -35660,6 +35700,21 @@ const courseCatalog = {
             "algorithms/space-time"
           ],
           "page": "ai-systems/activation-recompute.html"
+        },
+        {
+          "id": "finetune-memory",
+          "title": "미세 조정 메모리",
+          "titleEn": "Memory for fine-tuning",
+          "question": "상담 기록으로 80억 가중치 모델을 미세 조정할 때, 모든 가중치를 고치는 것과 자연어 처리 주제의 저랭크 적응으로 작은 행렬만 배우는 것은 메모리가 얼마나 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/training-memory-ledger",
+            "ai-systems/weight-memory",
+            "deep-learning/chain-rule-backprop",
+            "deep-learning/adam",
+            "deep-learning/pretrained-vision-transfer"
+          ],
+          "page": "ai-systems/finetune-memory.html"
         }
       ]
     },
@@ -37308,6 +37363,7 @@ const courseCatalog = {
     "deep-learning/positional-encoding": "deep-learning",
     "deep-learning/attention-mask": "deep-learning",
     "deep-learning/transformer-block": "deep-learning",
+    "deep-learning/cross-attention": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
@@ -37315,6 +37371,7 @@ const courseCatalog = {
     "deep-learning/foundation-models": "deep-learning",
     "deep-learning/autoencoder": "deep-learning",
     "deep-learning/vae-latent-sampling": "deep-learning",
+    "deep-learning/gan-discriminator-mode-collapse": "deep-learning",
     "deep-learning/diffusion": "deep-learning",
     "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
@@ -37538,6 +37595,7 @@ const courseCatalog = {
     "ai-systems/weight-memory": "ai-systems",
     "ai-systems/training-memory-ledger": "ai-systems",
     "ai-systems/activation-recompute": "ai-systems",
+    "ai-systems/finetune-memory": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
