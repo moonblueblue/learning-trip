@@ -10397,6 +10397,10 @@ const courseCatalog = {
             },
             {
               "id": "33",
+              "ref": "llm-agents/sectioning-voting"
+            },
+            {
+              "id": "34",
               "ref": "llm-agents/evaluator-optimizer"
             }
           ]
@@ -10409,23 +10413,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "llm-agents/agent-loop"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "llm-agents/stopping-conditions"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "llm-agents/compounding-errors"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "llm-agents/when-to-use-agents"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "llm-agents/plan-then-act"
             }
           ]
@@ -10438,11 +10442,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/memory-kinds"
             }
           ]
@@ -10455,15 +10459,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38114,6 +38118,24 @@ const courseCatalog = {
           "page": "llm-agents/unbounded-consumption.html"
         },
         {
+          "id": "sectioning-voting",
+          "title": "나눠 맡기기와 투표하기",
+          "titleEn": "Sharing out and voting",
+          "question": "쇼핑몰 이용 약관에서 '손님에게 불리한 조항 찾기'를 모델에게 시킬 때마다 짚는 조항이 달라진다면, 같은 일을 다섯 번 따로 돌려 셋 이상이 짚은 것만 남기는 방법은 한 번 돌리기보다 얼마나 믿을 만할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/augmented-llm-chaining",
+            "llm-agents/parallel-tool-calls",
+            "llm-agents/long-document-map-reduce",
+            "parallel-distributed/reduction",
+            "math/uniform-binomial",
+            "math/independence",
+            "machine-learning/ensembles",
+            "computing-basics/personal-data"
+          ],
+          "page": "llm-agents/sectioning-voting.html"
+        },
+        {
           "id": "compounding-errors",
           "title": "오류 누적",
           "titleEn": "Error buildup",
@@ -41210,6 +41232,7 @@ const courseCatalog = {
     "llm-agents/tool-protocol-mcp": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
+    "llm-agents/sectioning-voting": "llm-agents",
     "llm-agents/evaluator-optimizer": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stopping-conditions": "llm-agents",
