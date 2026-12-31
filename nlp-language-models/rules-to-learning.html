@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1966년의 대화 프로그램 ELIZA 와 오늘의 대화형 AI 에게 '요즘 너무 피곤해'라고 쓰면, 두 프로그램은 각각 어떻게 답을 만들까요?">
+<title>규칙에서 학습으로</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=bc8ecf99d795d97e"></script>
+<script defer blocking="render" src="./rules-to-learning.en.js?v=042a3d1001847143"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">1장 자연어 처리</p>
+    <h1>규칙에서 학습으로</h1>
+    <p>1966년의 대화 프로그램 ELIZA 와 오늘의 대화형 AI 에게 '요즘 너무 피곤해'라고 쓰면, 두 프로그램은 각각 어떻게 답을 만들까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 말에 두 가지로 답한다</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 말에 두 가지로 답한다</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/rules-to-learning.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// ELIZA의 규칙은 영어 원본을 한국어 꼴로 옮겨 쓴 예이고, 낱말의 확률은 지어낸 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "1966년의 대화 프로그램 ELIZA 와 오늘의 대화형 AI 에게 '요즘 너무 피곤해'라고 쓰면, 두 프로그램은 각각 어떻게 답을 만들까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 답",
+   "role": "문제",
+   "title": "두 답은 어떻게 만들었을까요?",
+   "body": "ELIZA는 1966년 와이젠바움이 만든 대화 프로그램입니다. ELIZA와 오늘의 대화형 AI에게 똑같이 '요즘 너무 피곤해'라고 썼습니다. 둘 다 그럴듯하게 답했는데, 답을 만든 방법도 같을까요?",
+   "takeaway": "같은 말에서 갈라진 두 답을 읽어 보세요.",
+   "chips": [
+    [
+     "받은 말",
+     "피곤해"
+    ],
+    [
+     "ELIZA",
+     "?"
+    ],
+    [
+     "대화형 AI",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "요즘 너무 피곤해"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "ELIZA의 답",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "“왜 피곤하다고",
+       "생각하나요?”"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "대화형 AI의 답",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "“푹 쉬지 못했나",
+       "봐요. 잘 자나요?”"
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "carry": {
+       "value": "피곤해",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "피곤해",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자의 말이 ELIZA와 대화형 AI로 갈라져 가고 두 답이 각각 종이에 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 열기",
+   "role": "해 보기",
+   "title": "ELIZA는 규칙대로 낱말을 바꿔 씁니다",
+   "body": "ELIZA 안에는 사람이 정규 표현식처럼 적어 둔 규칙이 있습니다. '(나는) … X해' 꼴을 찾으면 '왜 X하다고 생각하나요?'로 바꿔 씁니다. '나는'은 빠져도 맞습니다. 이번에는 X에 '피곤'이 들어갔습니다.",
+   "takeaway": "찾는 꼴의 X에 어떤 낱말이 들어갔는지 보세요.",
+   "chips": [
+    [
+     "받은 말",
+     "피곤해"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "요즘 너무 피곤해"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "사람이 적은 규칙",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "찾기: (나는) … X해",
+       "쓰기: 왜 X하다고",
+       "생각하나요?",
+       "→ X는 피곤"
+      ],
+      "reveal": [
+       3
+      ],
+      "rowTone": {
+       "3": "amber"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "대화형 AI의 답",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "“푹 쉬지 못했나",
+       "봐요. 잘 자나요?”"
+      ]
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "reference": true
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "reference": true,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "carry": {
+       "value": "피곤",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "ELIZA의 종이가 사람이 적은 규칙으로 바뀌고 X에 '피곤'이 들어간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률 열기",
+   "role": "해 보기",
+   "title": "대화형 AI는 확률로 다음 낱말을 고릅니다",
+   "body": "대화형 AI 안에는 많은 글에서 배운 언어 모델이 있습니다. 앞말 뒤에 올 낱말마다 확률을 매기고, 여기서는 가장 큰 '푹'을 골랐습니다. 고른 낱말을 붙이고 다시 셈하기를 되풀이해 답을 짓습니다.",
+   "takeaway": "세 낱말 가운데 어느 것이 뽑혔는지 수로 확인하세요.",
+   "chips": [
+    [
+     "받은 말",
+     "피곤해"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "요즘 너무 피곤해"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "사람이 적은 규칙",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "찾기: (나는) … X해",
+       "쓰기: 왜 X하다고",
+       "생각하나요?",
+       "→ X는 피곤"
+      ],
+      "rowTone": {
+       "3": "amber"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "글에서 배운 확률",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "→ 푹 0.4",
+       "잠을 0.3",
+       "많이 0.1"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "amber"
+      }
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "reference": true
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "reference": true,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "reference": true
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "확률",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "대화형 AI의 종이에 다음 낱말 셋의 확률 0.4, 0.3, 0.1이 뜨고 0.4인 푹에 화살표가 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "까닭 묻기",
+   "role": "답",
+   "title": "규칙은 까닭이 보이고 확률은 흐립니다",
+   "body": "이제 두 답의 까닭을 찾습니다. 규칙으로 바꾼 ELIZA의 답은 규칙 1번에서 나왔다고 짚을 수 있습니다. 확률로 지은 대화형 AI의 답은 배운 수 1,750억 개(2020년에 나온 큰 언어 모델 GPT-3의 경우)가 함께 정해, 사람이 읽을 까닭 한 줄로 줄이기 어렵습니다.",
+   "takeaway": "까닭이 적힌 종이와 물음표인 종이를 견주어 보세요.",
+   "chips": [
+    [
+     "받은 말",
+     "피곤해"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "왜 그렇게 답했나?"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "규칙 답의 까닭",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "까닭: 규칙 1번",
+       "X는 피곤",
+       "→ 사람이 읽음"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "확률 답의 까닭",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "까닭: ?",
+       "배운 수 1,750억 개",
+       "→ 사람이 못 읽음"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "carry": {
+       "value": "왜?",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "왜?",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "carry": {
+       "value": "까닭",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "까닭",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "규칙 답의 까닭은 규칙 1번으로 적히고, 확률 답의 까닭은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "규칙 밖의 말",
+   "role": "사례",
+   "title": "규칙에 없는 말에는 ELIZA가 막힙니다",
+   "body": "이번에는 '어제 이사했어'라고 씁니다. ELIZA는 맞는 규칙이 없어 아무 말에나 쓰는 '계속 말해 보세요'를 내놓습니다. 대화형 AI는 같은 방법으로 확률을 셈해 이사에 맞는 답을 짓습니다.",
+   "takeaway": "두 답 가운데 이사 이야기가 들어간 쪽을 찾으세요.",
+   "chips": [
+    [
+     "받은 말",
+     "이사했어"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "어제 이사했어"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "사람이 적은 규칙",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "찾기: (나는) … X해",
+       "✕ 맞는 곳 없음",
+       "답: 계속 말해 보세요"
+      ],
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "1": "red"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "글에서 배운 확률",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "→ 이사하느라 0.5",
+       "답: 이사하느라",
+       "힘들었겠어요"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "0": "amber"
+      }
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "carry": {
+       "value": "이사",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "이사",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "사용자의 말이 바뀌자 규칙 종이에는 맞는 곳 없음이 빨갛게 뜨고, 확률 종이에는 이사에 맞는 답이 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "앞 시기",
+   "role": "사례",
+   "title": "먼저 규칙을 적고, 다음에 수를 셌습니다",
+   "body": "1965년 무렵부터 1990년대 초까지는 ELIZA나 전문가 시스템처럼 사람이 규칙을 적었습니다. 그다음에는 많은 글에서 횟수를 세어 확률을 구했습니다. 은닉 마르코프 모델과 통계 번역이 이때 널리 쓰였습니다.",
+   "takeaway": "규칙이 통계로 바뀌는 때와 무엇을 셌는지 찾으세요.",
+   "chips": [
+    [
+     "받은 말",
+     "이사했어"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "어제 이사했어"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "앞 시기: 규칙 → 통계",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "1966 ELIZA: 규칙",
+       "1990년대: 통계",
+       "글 속 횟수 → 확률",
+       "예: 은닉 마르코프",
+       "예: 통계 번역"
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "글에서 배운 확률",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "→ 이사하느라 0.5",
+       "답: 이사하느라",
+       "힘들었겠어요"
+      ],
+      "rowTone": {
+       "0": "amber"
+      }
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "reference": true
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "reference": true,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "reference": true
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "앞 시기 종이에 1966년 ELIZA의 규칙, 1990년대에 글에서 횟수를 센 통계, 그 예인 은닉 마르코프 모델과 통계 번역이 차례로 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뒤 시기",
+   "role": "사례",
+   "title": "신경망이 배우며 모델이 커졌습니다",
+   "body": "2013년 word2vec은 글에서 낱말의 임베딩을 배우는 도구입니다. 2017년에는 트랜스포머가, 2020년에는 큰 언어 모델 GPT-3이 나왔습니다. 오늘의 대화형 AI는 이 흐름의 끝에 있습니다.",
+   "takeaway": "두 종이의 연도를 앞에서 뒤로 이어 읽으세요.",
+   "chips": [
+    [
+     "받은 말",
+     "이사했어"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "어제 이사했어"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "앞 시기: 규칙 → 통계",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "1966 ELIZA: 규칙",
+       "1990년대: 통계",
+       "글 속 횟수 → 확률",
+       "예: 은닉 마르코프",
+       "예: 통계 번역"
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "뒤 시기: 신경망 → 큰 모델",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "2013 word2vec",
+       "낱말 임베딩",
+       "2017 트랜스포머",
+       "2020 GPT-3",
+       "→ 오늘의 대화형 AI"
+      ],
+      "rowTone": {
+       "4": "amber"
+      }
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "reference": true
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "reference": true,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "reference": true
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "뒤 시기 종이에 2013 word2vec의 낱말 임베딩, 2017 트랜스포머, 2020 GPT-3이 차례로 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "속마음 털기",
+   "role": "사례",
+   "title": "말을 잘해도 이해했다는 근거는 아닙니다",
+   "body": "와이젠바움의 비서는 ELIZA가 프로그램인 줄 알면서도 속마음을 털어놓고, 자리를 비켜 달라고 했습니다. 그런데 ELIZA가 한 일은 낱말 바꿔 쓰기였습니다. 대화형 AI는 말을 더 잘하니 사람처럼 믿기도 더 쉽습니다.",
+   "takeaway": "두 종이의 마지막 줄을 견주어 보세요.",
+   "chips": [
+    [
+     "받은 말",
+     "속마음"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "사람처럼 믿고 털어놓음"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "ELIZA가 한 일",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "규칙에 맞는 말 찾기",
+       "낱말 바꿔 쓰기",
+       "✕ 이해한 근거 없음"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "red"
+      }
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "대화형 AI가 한 일",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "낱말 확률 셈하기",
+       "다음 낱말 고르기",
+       "✕ 이해 근거 없음"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "carry": {
+       "value": "속마음",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "속마음",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "걱정: 믿음과 실제가 다름",
+     "lines": [
+      "믿음: 사람처럼 알아줌",
+      "실제: 낱말만 고름"
+     ]
+    }
+   },
+   "description": "사람처럼 믿는 사용자의 속마음이 두 프로그램으로 간다. ELIZA와 대화형 AI가 한 일의 마지막 줄은 둘 다 이해한 근거가 없다는 빨간 줄이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 방법",
+   "role": "정리",
+   "title": "규칙은 좁고 또렷하며, 배운 확률은 넓고 흐립니다",
+   "body": "같은 말에도 ELIZA는 사람이 적은 규칙으로, 대화형 AI는 글에서 배운 확률로 답합니다. 규칙은 까닭이 보이지만 처음 보는 말에 약합니다. 배운 확률은 넓게 답하지만 까닭을 보이기 어렵습니다.",
+   "takeaway": "두 종이에서 같은 줄끼리 견주어 보세요.",
+   "chips": [
+    [
+     "받은 말",
+     "피곤해"
+    ],
+    [
+     "ELIZA",
+     "규칙"
+    ],
+    [
+     "대화형 AI",
+     "낱말 확률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "u": {
+      "type": "person",
+      "labelLift": 5,
+      "label": "사용자",
+      "sub": "요즘 너무 피곤해"
+     },
+     "e": {
+      "type": "device",
+      "size": "part",
+      "icon": "app-window",
+      "name": "ELIZA",
+      "nameSide": "below"
+     },
+     "c": {
+      "type": "device",
+      "size": "part",
+      "icon": "bot-message-square",
+      "name": "대화형 AI",
+      "nameSide": "below"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "사람이 적은 규칙",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "낱말 바꿔 쓰기",
+       "까닭: 보임",
+       "처음 보는 말: 약함"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "p": {
+      "type": "sheet",
+      "tab": "글에서 배운 확률",
+      "tabTone": "paper",
+      "w": 146,
+      "rows": [
+       "다음 낱말 고르기",
+       "까닭: 보이기 어려움",
+       "처음 보는 말: 넓음"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ue": {
+      "from": "u",
+      "to": "e",
+      "carry": {
+       "value": "피곤해",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "uc": {
+      "from": "u",
+      "to": "c",
+      "carry": {
+       "value": "피곤해",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "bend": "x"
+     },
+     "er": {
+      "from": "e",
+      "to": "r",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "cp": {
+      "from": "c",
+      "to": "p",
+      "carry": {
+       "value": "답",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "규칙은 좁지만 까닭이 보이고, 배운 확률은 넓지만 까닭이 흐리다"
+   },
+   "description": "사람이 적은 규칙은 까닭이 보이고 처음 보는 말에 약하며, 글에서 배운 확률은 까닭을 보이기 어렵고 처음 보는 말에 넓게 답한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "person", "sheet"].map(name => [name, Stage.objects[name]]));
+const PERSON_COLOR = Stage.objects.randomPersonColor();
+const CFG = {"u": [-8, -18], "e": [-8, -5], "c": [8, -5], "r": [-8, 9], "p": [8, 9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), ...(e.type === 'person' ? {color: PERSON_COLOR} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

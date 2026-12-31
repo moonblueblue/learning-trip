@@ -8686,6 +8686,10 @@ const courseCatalog = {
             },
             {
               "id": "64",
+              "ref": "deep-learning/diffusion"
+            },
+            {
+              "id": "65",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -9470,6 +9474,23 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "07",
+          "title": "정책 경사",
+          "titleEn": "Policy gradients",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "47",
+              "ref": "reinforcement-learning/reinforce"
+            },
+            {
+              "id": "48",
+              "ref": "reinforcement-learning/reward-to-go-advantage"
+            }
+          ]
+        },
+        {
           "id": "08",
           "title": "보상 설계·안전·묶음 행동",
           "titleEn": "Rewards, safety, options",
@@ -9477,7 +9498,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "49",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9490,15 +9511,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "50",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "49",
+              "id": "51",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "50",
+              "id": "52",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -9757,6 +9778,10 @@ const courseCatalog = {
             },
             {
               "id": "47",
+              "ref": "robotics/occupancy-grid-mapping"
+            },
+            {
+              "id": "48",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9769,27 +9794,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -9921,6 +9946,10 @@ const courseCatalog = {
             {
               "id": "18",
               "ref": "ai-systems/training-memory-ledger"
+            },
+            {
+              "id": "19",
+              "ref": "ai-systems/activation-recompute"
             }
           ]
         },
@@ -9932,7 +9961,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9945,27 +9974,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9978,7 +10007,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -32113,6 +32142,23 @@ const courseCatalog = {
           "page": "deep-learning/self-attention.html"
         },
         {
+          "id": "diffusion",
+          "title": "확산 모델",
+          "titleEn": "Diffusion model",
+          "question": "사진에 잡음을 조금씩 1,000번 더해 완전한 잡음으로 만든 뒤 그 걸음을 거꾸로 되짚는 신경망을 학습하면, 잡음에서 새 사진을 만들 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/vae-latent-sampling",
+            "deep-learning/autoencoder",
+            "math/continuous-normal",
+            "math/variance",
+            "machine-learning/squared-error",
+            "machine-learning/generative-discriminative",
+            "ai-intro/generative-ai"
+          ],
+          "page": "deep-learning/diffusion.html"
+        },
+        {
           "id": "transformer-block",
           "title": "트랜스포머 블록",
           "titleEn": "Transformer block",
@@ -33433,6 +33479,7 @@ const courseCatalog = {
             "ai-intro/expert-systems",
             "ai-search-reasoning/hmm-viterbi",
             "deep-learning/embedding-layer",
+            "deep-learning/transformer-block",
             "ai-intro/explainability"
           ],
           "page": "nlp-language-models/rules-to-learning.html"
@@ -34322,6 +34369,38 @@ const courseCatalog = {
             "deep-learning/depth-advantage"
           ],
           "page": "reinforcement-learning/overestimation-sample-efficiency.html"
+        },
+        {
+          "id": "reinforce",
+          "title": "정책 경사",
+          "titleEn": "Policy gradient",
+          "question": "한 에피소드를 끝내고 수익이 +10 이었다면 그 에피소드에서 고른 행동들의 확률을 얼마나 올리고, −10 이었다면 얼마나 내려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/monte-carlo-episode-return",
+            "reinforcement-learning/episodes-returns",
+            "machine-learning/gradient-descent",
+            "machine-learning/squared-error",
+            "math/partial-gradient",
+            "machine-learning/logistic-regression"
+          ],
+          "page": "reinforcement-learning/reinforce.html"
+        },
+        {
+          "id": "reward-to-go-advantage",
+          "title": "이점 함수",
+          "titleEn": "Advantage function",
+          "question": "모든 에피소드의 수익이 100 근처라면 정책 경사는 모든 행동의 확률을 함께 올리게 되는데, 무엇을 빼야 평소보다 잘한 행동만 올라갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/reinforce",
+            "reinforcement-learning/state-value",
+            "reinforcement-learning/state-action-value",
+            "reinforcement-learning/episodes-returns",
+            "math/variance",
+            "math/expectation"
+          ],
+          "page": "reinforcement-learning/reward-to-go-advantage.html"
         }
       ]
     },
@@ -35099,6 +35178,20 @@ const courseCatalog = {
             "reinforcement-learning/monte-carlo-episode-return"
           ],
           "page": "robotics/monte-carlo-localization.html"
+        },
+        {
+          "id": "occupancy-grid-mapping",
+          "title": "점유 격자 지도",
+          "titleEn": "Occupancy grid map",
+          "question": "10 m × 10 m 방을 5 cm 칸으로 나눠 칸마다 '막혔을 확률'을 적는다면, 라이다가 같은 칸에 세 번 닿았을 때 그 확률은 얼마가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/localization-problems",
+            "robotics/range-sensors",
+            "math/bayes",
+            "math/independence"
+          ],
+          "page": "robotics/occupancy-grid-mapping.html"
         }
       ]
     },
@@ -35551,6 +35644,22 @@ const courseCatalog = {
             "computer-architecture/precision"
           ],
           "page": "ai-systems/training-memory-ledger.html"
+        },
+        {
+          "id": "activation-recompute",
+          "title": "활성값 재계산",
+          "titleEn": "Activation recomputation",
+          "question": "학습할 때 순전파에서 셈한 값을 역전파 때까지 모두 남겨 두면 메모리가 모자라는데, 일부를 버렸다가 필요할 때 다시 셈하면 무엇을 얻고 무엇을 내줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/training-memory-ledger",
+            "deep-learning/chain-rule-backprop",
+            "deep-learning/computation-graph",
+            "machine-learning/minibatch-epoch",
+            "deep-learning/resnet",
+            "algorithms/space-time"
+          ],
+          "page": "ai-systems/activation-recompute.html"
         }
       ]
     },
@@ -37206,6 +37315,7 @@ const courseCatalog = {
     "deep-learning/foundation-models": "deep-learning",
     "deep-learning/autoencoder": "deep-learning",
     "deep-learning/vae-latent-sampling": "deep-learning",
+    "deep-learning/diffusion": "deep-learning",
     "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
@@ -37347,6 +37457,8 @@ const courseCatalog = {
     "reinforcement-learning/dqn-pixels-to-actions": "reinforcement-learning",
     "reinforcement-learning/experience-replay-target-network": "reinforcement-learning",
     "reinforcement-learning/overestimation-sample-efficiency": "reinforcement-learning",
+    "reinforcement-learning/reinforce": "reinforcement-learning",
+    "reinforcement-learning/reward-to-go-advantage": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
@@ -37397,6 +37509,7 @@ const courseCatalog = {
     "robotics/sensor-fusion-timing": "robotics",
     "robotics/localization-problems": "robotics",
     "robotics/monte-carlo-localization": "robotics",
+    "robotics/occupancy-grid-mapping": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
@@ -37424,6 +37537,7 @@ const courseCatalog = {
     "ai-systems/memory-or-compute-bound": "ai-systems",
     "ai-systems/weight-memory": "ai-systems",
     "ai-systems/training-memory-ledger": "ai-systems",
+    "ai-systems/activation-recompute": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
