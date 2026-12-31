@@ -8735,6 +8735,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "computer-vision/where-vision"
+            },
+            {
+              "id": "5",
+              "ref": "computer-vision/capstone-review"
             }
           ]
         },
@@ -8746,35 +8750,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "computer-vision/pinhole-focal-length"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "computer-vision/vanishing-points"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "computer-vision/lens-depth-of-field"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "computer-vision/camera-matrix"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "computer-vision/calibration-distortion"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "computer-vision/shading-reflectance"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "computer-vision/color-constancy-white-balance"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "computer-vision/sensor-color-channels"
             }
           ]
@@ -8787,35 +8791,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "computer-vision/point-operations-histogram"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "computer-vision/smoothing-filters"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "computer-vision/sharpening"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "computer-vision/spatial-frequency"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "computer-vision/downsample-pyramid"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "computer-vision/resize-padding-coordinates"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "computer-vision/projective-warp"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "computer-vision/augmentation-for-images"
             }
           ]
@@ -8828,27 +8832,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "computer-vision/image-gradient-edges"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "computer-vision/canny-nms"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "computer-vision/corners-keypoints"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "computer-vision/descriptors-correspondences"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "computer-vision/ransac"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "computer-vision/panorama-stitching"
             }
           ]
@@ -8861,23 +8865,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "computer-vision/thresholding-otsu"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "computer-vision/erosion-dilation"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "computer-vision/connected-components"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "computer-vision/contours-shape"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "computer-vision/region-growing"
             }
           ]
@@ -8890,51 +8894,51 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "computer-vision/template-matching"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "computer-vision/hog-features"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "computer-vision/handcrafted-vs-learned"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "computer-vision/cnn-architectures"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "computer-vision/bounding-box"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "computer-vision/intersection-over-union"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "computer-vision/two-boxes"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "computer-vision/threshold-defect-misses"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "computer-vision/anchor-boxes"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "computer-vision/nonmaximum-suppression"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "computer-vision/two-stage-one-stage"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-vision/feature-pyramid"
             }
           ]
@@ -8947,11 +8951,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-vision/semantic-instance-panoptic"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-vision/segmentation-boundary-errors"
             }
           ]
@@ -8964,23 +8968,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8993,27 +8997,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9026,27 +9030,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -33216,6 +33220,27 @@ const courseCatalog = {
             "machine-learning/accuracy-precision-recall"
           ],
           "page": "computer-vision/segmentation-boundary-errors.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "비전 점검 과제",
+          "titleEn": "Vision audit project",
+          "question": "그 볼트 검사기를 한 달 돌린 기록(놓친 불량, 헛경보, 형광등을 바꾼 날, 새 카메라, 틀린 사진, 근거 그림)을 받았을 때, 점검표 여덟 줄을 모두 통과해 '계속 써도 된다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/demand-distribution-shift",
+            "computing-basics/personal-data",
+            "ai-intro/human-oversight",
+            "machine-learning/accuracy-precision-recall",
+            "computer-vision/capstone-design",
+            "computer-vision/camera-time-split",
+            "computer-vision/lighting-pair-first-failure",
+            "computer-vision/shortcut-saliency",
+            "computer-vision/nonmaximum-suppression",
+            "computer-vision/threshold-defect-misses",
+            "computer-vision/color-constancy-white-balance"
+          ],
+          "page": "computer-vision/capstone-review.html"
         }
       ]
     },
@@ -37616,6 +37641,7 @@ const courseCatalog = {
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",
     "computer-vision/where-vision": "computer-vision",
+    "computer-vision/capstone-review": "computer-vision",
     "computer-vision/pinhole-focal-length": "computer-vision",
     "computer-vision/vanishing-points": "computer-vision",
     "computer-vision/lens-depth-of-field": "computer-vision",
