@@ -36847,6 +36847,7 @@ const courseCatalog = {
           "requires": [
             "robotics/occupancy-grid-mapping",
             "robotics/slam-loop-closure",
+            "robotics/information-gathering",
             "reinforcement-learning/explore-exploit",
             "ai-search-reasoning/frontier",
             "reinforcement-learning/pomdp-belief"
