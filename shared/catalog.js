@@ -10246,6 +10246,19 @@ const courseCatalog = {
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
+        },
+        {
+          "id": "07",
+          "title": "기억",
+          "titleEn": "Memory",
+          "color": "#aa5a91",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "14",
+              "ref": "llm-agents/stateless-long-term-memory"
+            }
+          ]
         }
       ]
     },
@@ -37123,6 +37136,22 @@ const courseCatalog = {
           "page": "llm-agents/cross-encoder-reranking.html"
         },
         {
+          "id": "stateless-long-term-memory",
+          "title": "대화가 끝나도 남기는 기억",
+          "titleEn": "Memory that outlasts a chat",
+          "question": "어제 상담에서 '저는 땅콩 알레르기가 있어요'라고 말한 손님이 오늘 새 대화에서 메뉴를 물으면, 모델은 그 말을 기억할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/context-window-budget",
+            "network/cookies",
+            "machine-learning/linear-regression",
+            "computing-basics/personal-data",
+            "security/privacy-principles",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/stateless-long-term-memory.html"
+        },
+        {
           "id": "context-compaction",
           "title": "문맥 압축",
           "titleEn": "Compaction",
@@ -40006,6 +40035,7 @@ const courseCatalog = {
     "llm-agents/exact-approx-neighbors": "llm-agents",
     "llm-agents/hybrid-rrf": "llm-agents",
     "llm-agents/cross-encoder-reranking": "llm-agents",
+    "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
