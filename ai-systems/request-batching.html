@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A100 에서 상담 요청 하나의 답을 만들 때 조각 하나에 8 ms 가 드는데, 요청 32개의 조각을 한 번에 셈하면 조각 하나 만드는 데 얼마가 들까요?">
+<title>요청 배칭</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=34566da08ef9de10"></script>
+<script defer blocking="render" src="./request-batching.en.js?v=a7071fd3074dce64"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 요청을 묶어 돌리기</p>
+    <h1>요청 배칭</h1>
+    <p>A100 에서 상담 요청 하나의 답을 만들 때 조각 하나에 8 ms 가 드는데, 요청 32개의 조각을 한 번에 셈하면 조각 하나 만드는 데 얼마가 들까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">읽기 한 번을 나눠 쓰기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">읽기 한 번을 나눠 쓰기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/request-batching.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 약 8 ms는 가중치를 읽는 시간만 셈한 어림이다. 묶은 수마다 잰 조각 사이 시간 8, 9, 10 ms는 이야기 속 값이고, 처리량은 그것으로 셈했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "A100 에서 상담 요청 하나의 답을 만들 때 조각 하나에 8 ms 가 드는데, 요청 32개의 조각을 한 번에 셈하면 조각 하나 만드는 데 얼마가 들까요?",
+ "terms": [
+  {
+   "term": "요청 배칭",
+   "meaning": "여러 요청의 조각을 한 번의 계산에 묶어, 한 번 읽은 가중치로 함께 셈하는 일",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "32개면 얼마",
+   "role": "문제",
+   "title": "요청이 32개면 32배 걸릴까요",
+   "body": "80억 가중치 모델을 A100에서 돌립니다. 상담 요청 하나의 답을 만들 때 조각 하나에 약 8 ms가 듭니다. 이제 요청 32개가 왔습니다. 32개의 조각을 한 번에 셈하면 조각 하나를 만드는 데 얼마가 들까요?",
+   "takeaway": "지금 셈에 드는 조각이 몇 개인지 보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "1개"
+    ],
+    [
+     "방법",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "조각 하나",
+      "cells": [
+       "요청 1"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 14,
+      "marked": [
+       0
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "걸린 시간",
+      "icon": "clock",
+      "w": 160,
+      "rows": [
+       "1개: 약 8 ms",
+       "32개: ?"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "1조각",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "8 ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "요청 하나의 조각 하나를 만드는 데 약 8 ms가 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "하나씩 돌리기",
+   "role": "해 보기",
+   "title": "하나씩 돌리면 가중치를 32번 읽습니다",
+   "body": "요청을 하나씩 차례로 돌려 봅니다. 조각 하나마다 가중치 16 GB를 처음부터 끝까지 읽으니 32번 읽습니다. 32 × 8 ms로 256 ms입니다. 셈은 금방 끝나고 거의 내내 읽기를 기다립니다.",
+   "takeaway": "초록 칸이 몇 개이고 가중치를 몇 번 읽는지 보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "32개"
+    ],
+    [
+     "방법",
+     "하나씩"
+    ],
+    [
+     "결과",
+     "256 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "요청마다 조각 하나",
+      "cells": [
+       "요청 1",
+       "…",
+       "요청 32"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 14,
+      "marked": [
+       0
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "하나씩",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "하나씩 돌리면",
+      "icon": "repeat",
+      "w": 160,
+      "rows": [
+       "가중치 읽기: 32번",
+       "32 × 8 ms",
+       "= 256 ms"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "1조각씩",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "256 ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "하나씩 돌리면 가중치를 32번 읽어 32조각에 256 ms가 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "묶어 돌리기",
+   "role": "해 보기",
+   "title": "묶으면 한 번만 읽습니다",
+   "body": "이번에는 요청 32개의 조각을 한 행렬로 묶어 넣습니다. 한 번 읽은 가중치로 32조각을 함께 셈합니다. 읽기는 약 7.8 ms 그대로이고, 32조각의 셈은 약 1.6 ms입니다. 읽는 동안 셈도 끝나니 모두 약 8 ms입니다.",
+   "takeaway": "읽기와 셈 가운데 어느 쪽이 더 긴지 보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "32개"
+    ],
+    [
+     "방법",
+     "묶어서 한 번"
+    ],
+    [
+     "결과",
+     "약 8 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "요청마다 조각 하나",
+      "cells": [
+       "요청 1",
+       "…",
+       "요청 32"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 14,
+      "marked": [
+       0,
+       1,
+       2
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "한꺼번에",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "묶어 돌리면",
+      "icon": "layers",
+      "w": 160,
+      "rows": [
+       "가중치 읽기: 1번",
+       "읽기: 약 7.8 ms",
+       "셈: 약 1.6 ms"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "32조각",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "8 ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "묶으면 가중치를 한 번 읽는 약 7.8 ms 안에 32조각의 셈 약 1.6 ms도 끝난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름과 답",
+   "role": "답",
+   "title": "조각 하나에 0.25 ms꼴이 됩니다",
+   "body": "여러 요청의 조각을 한 번의 계산에 묶어 셈하는 일을 요청 배칭이라고 합니다. 약 8 ms에 32조각이 나오니 조각 하나에 0.25 ms꼴이고, 1초에 약 4,000조각입니다. 기다리던 읽기 시간을 32요청이 나눠 갖습니다.",
+   "takeaway": "점선 안에서 한 번에 셈에 드는 조각을 세어 보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "32개"
+    ],
+    [
+     "방법",
+     "8 ms ÷ 32"
+    ],
+    [
+     "결과",
+     "0.25 ms"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "요청마다 조각 하나",
+      "cells": [
+       "요청 1",
+       "…",
+       "요청 32"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 14,
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "at": "q4"
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "한꺼번에",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "한 번에 나온 것",
+      "icon": "calculator",
+      "w": 160,
+      "rows": [
+       "약 8 ms에 32조각",
+       "조각당 0.25 ms",
+       "1초에 약 4,000조각"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "at": "o4"
+     },
+     "z": {
+      "type": "zone",
+      "name": "요청 배칭",
+      "around": [
+       "q",
+       "s"
+      ],
+      "tone": "teal",
+      "room": 8
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "32조각",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "0.25 ms",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "요청 32개를 묶으면 약 8 ms에 32조각이라 조각 하나에 약 0.25 ms, 1초에 약 4,000조각이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "미니배치와 같음",
+   "role": "사례",
+   "title": "학습 때의 미니배치와 같은 생각입니다",
+   "body": "머신러닝에서 본 미니배치는 사진 여러 장을 묶어 가중치를 한 번 고치는 방법이었습니다. 요청 배칭도 여러 입력을 한 행렬로 묶습니다. 다른 것은 묶는 까닭입니다. 학습은 기울기를 함께 구하려고, 서빙은 읽기 시간을 나누려고 묶습니다.",
+   "takeaway": "두 종이에서 같은 줄과 다른 줄을 찾아보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "사진과 요청"
+    ],
+    [
+     "방법",
+     "한 행렬로"
+    ],
+    [
+     "결과",
+     "같은 생각"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "미니배치",
+      "icon": "image",
+      "w": 160,
+      "rows": [
+       "사진 32장",
+       "한 행렬로 묶음",
+       "→ 기울기 구하기"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "묶어 셈하기",
+      "tagTone": "amber"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "요청 배칭",
+      "icon": "layers",
+      "w": 160,
+      "rows": [
+       "요청 32개의 조각",
+       "한 행렬로 묶음",
+       "→ 읽기 나누기"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "학습",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "서빙",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "미니배치와 요청 배칭은 여러 입력을 한 행렬로 묶는 같은 생각이고, 묶는 까닭이 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "몇 개까지",
+   "role": "사례",
+   "title": "묶을 수 있는 수는 메모리가 정합니다",
+   "body": "묶은 요청마다 키·값 캐시가 장치 메모리에 있어야 합니다. 80 GB에서 가중치 16 GB를 빼면 64 GB가 남습니다. 앞에서 셈한 대로 2,048조각짜리 요청 하나가 약 1.07 GB라면 59개까지 들어갑니다. 요청이 길수록 덜 묶습니다.",
+   "takeaway": "가중치 다음 칸부터 무엇이 메모리를 채우는지 보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "80 GB"
+    ],
+    [
+     "방법",
+     "64 ÷ 1.07"
+    ],
+    [
+     "결과",
+     "59개까지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "slots-row",
+      "name": "장치 메모리 80 GB",
+      "cells": [
+       "가중치",
+       "캐시 1",
+       "…",
+       "캐시 59"
+      ],
+      "nameSide": "below",
+      "cellW": 7,
+      "cellSize": 14,
+      "marked": [
+       1,
+       2,
+       3
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "요청 배칭",
+      "tagTone": "teal"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "캐시가 들 자리",
+      "icon": "calculator",
+      "w": 160,
+      "rows": [
+       "80 − 16 = 64 GB",
+       "요청 하나: 1.07 GB",
+       "64 ÷ 1.07 → 59개"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "캐시",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "59개",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "묶은 요청마다 캐시가 있어야 해서 남은 64 GB에는 1.07 GB짜리 요청이 59개까지 든다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "얻고 내주기",
+   "role": "사례",
+   "title": "많이 묶을수록 한 사람은 조금 느려집니다",
+   "body": "실제로는 묶은 요청의 캐시도 읽어야 해서 한 번이 조금씩 길어집니다. 1개일 때 8 ms이던 조각 사이 시간이 32개면 10 ms입니다. 대신 처리량은 1초에 125조각에서 3,200조각으로 뜁니다. 앞에서 본 상충 관계입니다.",
+   "takeaway": "두 종이의 마지막 줄이 첫 줄의 몇 배인지 견줘 보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "1 → 32개"
+    ],
+    [
+     "방법",
+     "묶는 수 늘림"
+    ],
+    [
+     "결과",
+     "25배, 2 ms ↑"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "1초에 내는 조각",
+      "icon": "layers",
+      "w": 160,
+      "rows": [
+       "1개: 125",
+       "16개: 1,778",
+       "32개: 3,200"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "요청 배칭",
+      "tagTone": "teal"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "조각 사이 시간",
+      "icon": "clock",
+      "w": 160,
+      "rows": [
+       "1개: 8 ms",
+       "16개: 9 ms",
+       "32개: 10 ms"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "장치 전체",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "한 사람",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "32개를 묶으면 처리량은 125에서 3,200으로 크게 오르고 조각 사이 시간은 8 ms에서 10 ms로 조금 는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "한 번 읽고 여럿이 나눠 씁니다",
+   "body": "요청 배칭은 여러 요청의 조각을 한 번에 셈해 가중치 읽기를 나눠 갖습니다. 처리량은 크게 오르지만 한 사람의 조각 사이 시간은 조금 늘고, 묶을 수 있는 수는 장치 메모리가 정합니다. 다음에는 묶음이 찰 때까지 얼마나 기다릴지 정합니다.",
+   "takeaway": "얻는 것과 내주는 것을 두 종이에서 찾아보세요.",
+   "chips": [
+    [
+     "묶는 것",
+     "여러 요청"
+    ],
+    [
+     "방법",
+     "한 번에 묶음"
+    ],
+    [
+     "결과",
+     "빠름 ↔ 메모리"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "sheet",
+      "tab": "얻는 것",
+      "icon": "layers",
+      "w": 160,
+      "rows": [
+       "읽기 1번을 나눔",
+       "처리량 ↑"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "s": {
+      "type": "device",
+      "icon": "gpu",
+      "name": "A100",
+      "sub": "가중치 16 GB",
+      "nameSide": "below",
+      "tag": "요청 배칭",
+      "tagTone": "teal"
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "내주는 것",
+      "icon": "scale",
+      "w": 160,
+      "rows": [
+       "캐시 메모리 ↑",
+       "조각 사이 시간 ↑"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "얻음",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "so": {
+      "from": "s",
+      "to": "o",
+      "carry": {
+       "value": "내줌",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "요청 배칭은 읽기를 나눠 처리량을 올리고, 대신 메모리를 쓰고 한 사람의 시간을 조금 늘린다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [-19, 0], "s": [0, 0], "o": [19, 0], "q4": [-16.2, 0], "o4": [0, 18.6]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

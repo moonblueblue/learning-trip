@@ -10224,6 +10224,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "요청 배칭과 접두사 캐싱",
+          "titleEn": "Batching",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "29",
+              "ref": "ai-systems/request-batching"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "모델 배포",
           "titleEn": "Deployment",
@@ -10231,7 +10244,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10244,31 +10257,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10281,11 +10294,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36857,6 +36870,24 @@ const courseCatalog = {
             "software-engineering/quality-attributes"
           ],
           "page": "ai-systems/throughput-cost.html"
+        },
+        {
+          "id": "request-batching",
+          "title": "요청 배칭",
+          "titleEn": "Request batching",
+          "question": "A100 에서 상담 요청 하나의 답을 만들 때 조각 하나에 8 ms 가 드는데, 요청 32개의 조각을 한 번에 셈하면 조각 하나 만드는 데 얼마가 들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/memory-or-compute-bound",
+            "ai-systems/kv-cache",
+            "ai-systems/kv-cache-size",
+            "ai-systems/ttft-tpot",
+            "ai-systems/throughput-cost",
+            "machine-learning/minibatch-epoch",
+            "computer-architecture/pipelining",
+            "ai-systems/gpu-for-ai"
+          ],
+          "page": "ai-systems/request-batching.html"
         }
       ]
     },
@@ -38789,6 +38820,7 @@ const courseCatalog = {
     "ai-systems/throughput-cost": "ai-systems",
     "ai-systems/weight-quantization": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
+    "ai-systems/request-batching": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
