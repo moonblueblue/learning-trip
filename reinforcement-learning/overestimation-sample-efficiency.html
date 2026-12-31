@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="심층 신경망으로 행동 가치를 배운 DQN 이 몇몇 아타리 게임에서 그 값을 실제로 받은 수익보다 크게 셈했다면, 무엇이 그렇게 만들었고, 지난 경험을 다시 쓰는 이 방법은 무엇을 얻고 무엇을 내주었을까요?">
+<title>값 부풀림과 표본 효율</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=8bc997c4c4058a02"></script>
+<script defer blocking="render" src="./overestimation-sample-efficiency.en.js?v=9f6e1b7b24980ffb"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 화면에서 행동 가치로: 심층 강화 학습의 시작</p>
+    <h1>값 부풀림과 표본 효율</h1>
+    <p>심층 신경망으로 행동 가치를 배운 DQN 이 몇몇 아타리 게임에서 그 값을 실제로 받은 수익보다 크게 셈했다면, 무엇이 그렇게 만들었고, 지난 경험을 다시 쓰는 이 방법은 무엇을 얻고 무엇을 내주었을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">부풀린 값, 아낀 걸음</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">부풀린 값, 아낀 걸음</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/overestimation-sample-efficiency.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 숫자는 이 레슨이 작은 격자 게임에서 돌린 결과다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "심층 신경망으로 행동 가치를 배운 DQN 이 몇몇 아타리 게임에서 그 값을 실제로 받은 수익보다 크게 셈했다면, 무엇이 그렇게 만들었고, 지난 경험을 다시 쓰는 이 방법은 무엇을 얻고 무엇을 내주었을까요?",
+ "terms": [
+  {
+   "term": "표본 효율",
+   "meaning": "같은 성능에 이르는 데 에이전트가 환경과 몇 번 주고받아야 하는지로 잰 학습의 아낌 정도",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "값과 수익",
+   "role": "문제",
+   "title": "DQN은 받을 것보다 크게 셉니다",
+   "body": "보상에 잡음이 섞인 작은 격자 길 찾기 게임을 DQN으로 배우게 했습니다. 1,500걸음쯤 신경망은 앞으로 1.02를 받는다고 셈합니다. 그런데 그 행동을 따라 실제로 받은 수익은 평균 −0.75입니다. 몇몇 아타리 게임에서도 이렇게 값이 크게 부풀었습니다. 무엇이 그렇게 만들었을까요?",
+   "takeaway": "1,500걸음에서 두 선이 얼마나 떨어졌는지 보세요.",
+   "chips": [
+    [
+     "방법",
+     "DQN"
+    ],
+    [
+     "수",
+     "1.02 대 −0.75"
+    ],
+    [
+     "결과",
+     "까닭 ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "심층 신경망으로 배운 DQN",
+       "셈한 값: 1.02",
+       "받은 수익: −0.75",
+       "왜 크게 셀까 ?"
+      ],
+      "w": 200,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 4200,
+        "ticks": [
+         1500,
+         3000
+        ]
+       },
+       "y": {
+        "name": "값",
+        "min": -1,
+        "max": 1.6,
+        "ticks": [
+         -0.75,
+         0,
+         1.02
+        ]
+       },
+       "series": [
+        {
+         "name": "신경망이 셈한 값",
+         "points": [
+          [
+           250,
+           0.28
+          ],
+          [
+           500,
+           0.44
+          ],
+          [
+           750,
+           0.65
+          ],
+          [
+           1000,
+           0.92
+          ],
+          [
+           1250,
+           1.01
+          ],
+          [
+           1500,
+           1.02
+          ],
+          [
+           1750,
+           1.0
+          ],
+          [
+           2000,
+           0.96
+          ],
+          [
+           2250,
+           0.89
+          ],
+          [
+           2500,
+           0.84
+          ],
+          [
+           2750,
+           0.78
+          ],
+          [
+           3000,
+           0.75
+          ],
+          [
+           3250,
+           0.71
+          ],
+          [
+           3500,
+           0.7
+          ],
+          [
+           3750,
+           0.66
+          ],
+          [
+           4000,
+           0.66
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "name": "실제로 받은 수익",
+         "points": [
+          [
+           250,
+           -0.68
+          ],
+          [
+           500,
+           -0.53
+          ],
+          [
+           750,
+           -0.67
+          ],
+          [
+           1000,
+           -0.69
+          ],
+          [
+           1250,
+           -0.73
+          ],
+          [
+           1500,
+           -0.75
+          ],
+          [
+           1750,
+           -0.72
+          ],
+          [
+           2000,
+           -0.73
+          ],
+          [
+           2250,
+           -0.61
+          ],
+          [
+           2500,
+           -0.52
+          ],
+          [
+           2750,
+           -0.45
+          ],
+          [
+           3000,
+           -0.44
+          ],
+          [
+           3250,
+           -0.37
+          ],
+          [
+           3500,
+           -0.4
+          ],
+          [
+           3750,
+           -0.32
+          ],
+          [
+           4000,
+           -0.36
+          ]
+         ],
+         "tone": "teal",
+         "dash": "8 5"
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "신경망이 셈한 값은 1.02까지 오르는데 실제로 받은 수익은 −0.75에 머문다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가장 큰 추정",
+   "role": "해 보기",
+   "title": "잡음 섞인 것 가운데 가장 큰 것을 씁니다",
+   "body": "행동 18개의 참값이 모두 0이라고 합시다. 신경망의 추정에는 잡음이 섞여 어떤 막대는 위로, 어떤 막대는 아래로 갑니다. DQN은 이 가운데 가장 큰 값으로 고칩니다. 그 값의 평균은 0이 아니라 1.82입니다. 7장에서 본 최대화 편향이 신경망에서도 나타납니다.",
+   "takeaway": "가장 높은 막대와 참값 0을 견주세요.",
+   "chips": [
+    [
+     "방법",
+     "DQN"
+    ],
+    [
+     "수",
+     "0 → 1.82"
+    ],
+    [
+     "결과",
+     "최대화 편향"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "최대화 편향",
+       "행동 18개, 참값 모두 0",
+       "추정 = 0 + 잡음",
+       "가장 큰 것: 평균 1.82"
+      ],
+      "w": 200,
+      "rowMarked": [
+       3
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "title": "한 상태의 추정값",
+       "x": {
+        "name": "행동",
+        "min": 1,
+        "max": 18,
+        "ticks": [
+         1,
+         9,
+         18
+        ]
+       },
+       "y": {
+        "name": "값",
+        "min": -2,
+        "max": 2.4,
+        "ticks": [
+         0,
+         1.8
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "추정값",
+         "points": [
+          [
+           1,
+           0.3
+          ],
+          [
+           2,
+           -0.9
+          ],
+          [
+           3,
+           1.2
+          ],
+          [
+           4,
+           -0.5
+          ],
+          [
+           5,
+           0.7
+          ],
+          [
+           6,
+           -0.9
+          ],
+          [
+           7,
+           0.4
+          ],
+          [
+           8,
+           0.2
+          ],
+          [
+           9,
+           -0.1
+          ],
+          [
+           10,
+           1.2
+          ],
+          [
+           11,
+           -0.8
+          ],
+          [
+           12,
+           -1.8
+          ],
+          [
+           13,
+           -0.6
+          ],
+          [
+           14,
+           1.1
+          ],
+          [
+           15,
+           -0.9
+          ],
+          [
+           16,
+           1.8
+          ],
+          [
+           17,
+           -1.3
+          ],
+          [
+           18,
+           0.9
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "추정 18개",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "참값이 모두 0인 행동 18개의 추정이 흩어져 있고 가장 큰 것은 1.8이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 재기",
+   "role": "해 보기",
+   "title": "다른 신경망으로 재면 부풀림이 빠집니다",
+   "body": "이중 학습처럼 고르는 일과 재는 일을 나눕니다. 고치는 신경망이 가장 큰 행동을 고르고, 그 행동의 값은 목표 신경망에서 읽습니다. 두 신경망의 잡음이 서로 상관없다면 평균은 0.00이 됩니다. 이중 학습을 DQN에 맞춘 이 방법이 Double DQN입니다.",
+   "takeaway": "같은 행동을 두 신경망이 잰 값을 견주세요.",
+   "chips": [
+    [
+     "방법",
+     "Double DQN"
+    ],
+    [
+     "수",
+     "1.82 → 0.00"
+    ],
+    [
+     "결과",
+     "고르기와 재기"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "이중 학습 → Double DQN",
+       "고르기: 고치는 신경망",
+       "재기: 목표 신경망",
+       "1.82 → 0.00"
+      ],
+      "w": 200,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "title": "고른 행동의 값, 평균",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "고른 신경망이 잼",
+         "2": "다른 신경망이 잼"
+        }
+       },
+       "y": {
+        "name": "값",
+        "min": 0,
+        "max": 2.4,
+        "ticks": [
+         0,
+         1,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "잰 값",
+         "points": [
+          [
+           1,
+           1.82
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "다시 잰 값",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "고른 신경망이 그대로 재면 1.82, 다른 신경망으로 다시 재면 0.00이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 게임",
+   "role": "해 보기",
+   "title": "덜 부풀리고 점수도 오릅니다",
+   "body": "처음의 길 찾기 게임을 두 방법으로 3,000걸음씩 배웠습니다. 셈한 값과 받은 수익의 차이가 DQN은 1.19, Double DQN은 0.74입니다. 받은 수익도 −0.44에서 −0.12로 올랐습니다. 아타리에서도 부풀림이 줄고 여러 게임에서 점수가 올랐습니다. 목표 신경망은 고치는 신경망의 옛 사본이라 부풀림이 다 사라지지는 않습니다.",
+   "takeaway": "두 방법에서 두 막대의 끝이 얼마나 벌어졌는지 보세요.",
+   "chips": [
+    [
+     "방법",
+     "Double DQN"
+    ],
+    [
+     "수",
+     "1.19 → 0.74"
+    ],
+    [
+     "결과",
+     "점수도 오름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "같은 게임, 3,000걸음",
+       "부풀림 1.19 → 0.74",
+       "수익 −0.44 → −0.12",
+       "아타리 여러 게임도 점수 ↑"
+      ],
+      "w": 200,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "DQN",
+         "2": "Double DQN"
+        }
+       },
+       "y": {
+        "name": "값",
+        "min": -0.7,
+        "max": 1.2,
+        "ticks": [
+         -0.5,
+         0,
+         0.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "셈한 값",
+         "points": [
+          [
+           1,
+           0.75
+          ],
+          [
+           2,
+           0.62
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "name": "받은 수익",
+         "points": [
+          [
+           1,
+           -0.44
+          ],
+          [
+           2,
+           -0.12
+          ]
+         ],
+         "tone": "teal",
+         "label": true,
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "두 방법",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "DQN은 셈한 값 0.75에 수익 −0.44, Double DQN은 0.62에 −0.12라 덜 부풀고 수익도 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 쓰기",
+   "role": "해 보기",
+   "title": "한 경험을 여덟 번쯤 다시 씁니다",
+   "body": "이제 경험 재생을 봅니다. DQN은 게임을 네 걸음 할 때마다 저장한 경험 32개를 뽑아 한 번 고칩니다. 새로 겪은 것은 넷인데 쓰는 것은 서른둘이니, 한 경험을 평균 여덟 번 씁니다. 옛 정책의 경험으로도 배우는 오프폴리시 학습이라 할 수 있는 일입니다.",
+   "takeaway": "두 막대의 높이는 몇 배 차이인가요?",
+   "chips": [
+    [
+     "방법",
+     "경험 재생"
+    ],
+    [
+     "수",
+     "1번 → 8번"
+    ],
+    [
+     "결과",
+     "옛 경험도 씀"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "오프폴리시: 옛 경험도 씀",
+       "4걸음마다 32개로 고침",
+       "32 ÷ 4 = 8번"
+      ],
+      "w": 200,
+      "rowMarked": [
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "title": "한 경험을 쓰는 횟수",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "한 번 쓰고 버림",
+         "2": "경험 재생"
+        }
+       },
+       "y": {
+        "name": "번",
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         4,
+         8
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "쓰는 횟수",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           8
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "32 ÷ 4",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번 쓰고 버리면 1번, 경험 재생은 32 ÷ 4 = 8번 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸음 세기",
+   "role": "해 보기",
+   "title": "게임을 덜 하고 같은 성적에 이릅니다",
+   "body": "보상의 잡음을 뺀 같은 길 찾기에서 가장 좋은 길을 꾸준히 찾을 때까지 걸음을 셌습니다. 경험을 한 번씩만 쓰면 12,500걸음, 여덟 번 쓰면 1,600걸음입니다. 같은 성능에 이르는 데 환경과 적게 주고받을수록 표본 효율이 높다고 합니다. 로봇처럼 한 걸음이 비싼 곳에서 중요합니다.",
+   "takeaway": "어느 쪽 막대가 낮고, 낮으면 무엇이 좋은가요?",
+   "chips": [
+    [
+     "방법",
+     "경험 재생"
+    ],
+    [
+     "수",
+     "12,500 → 1,600"
+    ],
+    [
+     "결과",
+     "걸음을 아낌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "표본 효율",
+       "주고받은 걸음이 적을수록 높음",
+       "12,500 → 1,600걸음"
+      ],
+      "w": 200,
+      "rowMarked": [
+       2
+      ],
+      "rowTone": {
+       "0": "teal"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "title": "같은 성적까지 걸음 수",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "한 번 쓰기",
+         "2": "여덟 번 쓰기"
+        }
+       },
+       "y": {
+        "name": "걸음",
+        "min": 0,
+        "max": 15500,
+        "ticks": [
+         0,
+         5000,
+         10000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "걸음 수",
+         "points": [
+          [
+           1,
+           12500
+          ],
+          [
+           2,
+           1600
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "걸음 수",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 성적까지 한 번 쓰면 12,500걸음, 여덟 번 쓰면 1,600걸음이라 다시 쓰는 쪽의 표본 효율이 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번의 실행",
+   "role": "답",
+   "title": "맞추는 것은 점수가 아닙니다",
+   "body": "한 번의 실행을 따라가 봅시다. DQN이 줄이는 것은 벨만 방정식의 양쪽 차이입니다. 그 차이는 조금씩 줄어드는데, 받은 수익은 0.55와 −0.79 사이를 뛰어다닙니다. 값이 조금만 어긋나도 가장 큰 행동이 바뀌기 때문입니다. 성능을 직접 키우지 않고 간접으로 배우니 덜 안정합니다. 표본 효율을 얻고 내준 것이 이 안정입니다.",
+   "takeaway": "두 선 가운데 어느 쪽이 출렁이나요?",
+   "chips": [
+    [
+     "방법",
+     "경험 재생"
+    ],
+    [
+     "수",
+     "0.55와 −0.79"
+    ],
+    [
+     "결과",
+     "덜 안정"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "까닭: 최대화 편향",
+       "얻은 것: 표본 효율",
+       "맞추는 것: 벨만 방정식",
+       "내준 것: 점수는 간접, 덜 안정"
+      ],
+      "w": 200,
+      "rowMarked": [
+       3
+      ],
+      "rowTone": {
+       "1": "teal"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 6500,
+        "ticks": [
+         3000,
+         6000
+        ]
+       },
+       "y": {
+        "name": "값",
+        "min": -1,
+        "max": 1.1,
+        "ticks": [
+         -0.79,
+         0,
+         0.55
+        ]
+       },
+       "series": [
+        {
+         "name": "벨만 방정식과의 차이",
+         "points": [
+          [
+           250,
+           0.15
+          ],
+          [
+           500,
+           0.18
+          ],
+          [
+           750,
+           0.22
+          ],
+          [
+           1000,
+           0.17
+          ],
+          [
+           1250,
+           0.12
+          ],
+          [
+           1500,
+           0.13
+          ],
+          [
+           1750,
+           0.11
+          ],
+          [
+           2000,
+           0.11
+          ],
+          [
+           2250,
+           0.11
+          ],
+          [
+           2500,
+           0.1
+          ],
+          [
+           2750,
+           0.1
+          ],
+          [
+           3000,
+           0.1
+          ],
+          [
+           3250,
+           0.07
+          ],
+          [
+           3500,
+           0.09
+          ],
+          [
+           3750,
+           0.08
+          ],
+          [
+           4000,
+           0.09
+          ],
+          [
+           4250,
+           0.09
+          ],
+          [
+           4500,
+           0.08
+          ],
+          [
+           4750,
+           0.07
+          ],
+          [
+           5000,
+           0.06
+          ],
+          [
+           5250,
+           0.09
+          ],
+          [
+           5500,
+           0.07
+          ],
+          [
+           5750,
+           0.07
+          ],
+          [
+           6000,
+           0.04
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "name": "받은 수익",
+         "points": [
+          [
+           250,
+           -0.79
+          ],
+          [
+           500,
+           -0.79
+          ],
+          [
+           750,
+           -0.79
+          ],
+          [
+           1000,
+           -0.79
+          ],
+          [
+           1250,
+           -0.79
+          ],
+          [
+           1500,
+           -0.79
+          ],
+          [
+           1750,
+           -0.79
+          ],
+          [
+           2000,
+           -0.79
+          ],
+          [
+           2250,
+           -0.79
+          ],
+          [
+           2500,
+           0.55
+          ],
+          [
+           2750,
+           0.55
+          ],
+          [
+           3000,
+           -0.79
+          ],
+          [
+           3250,
+           0.55
+          ],
+          [
+           3500,
+           0.55
+          ],
+          [
+           3750,
+           0.55
+          ],
+          [
+           4000,
+           0.55
+          ],
+          [
+           4250,
+           0.55
+          ],
+          [
+           4500,
+           0.55
+          ],
+          [
+           4750,
+           -0.79
+          ],
+          [
+           5000,
+           0.55
+          ],
+          [
+           5250,
+           -0.79
+          ],
+          [
+           5500,
+           0.55
+          ],
+          [
+           5750,
+           0.55
+          ],
+          [
+           6000,
+           0.55
+          ]
+         ],
+         "tone": "teal",
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "한 번의 실행",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "벨만 방정식과의 차이는 0 가까이로 줄지만 받은 수익은 0.55와 −0.79를 오간다. 값은 최대화 편향으로 부풀고, 다시 쓰기는 표본 효율을 얻는 대신 안정을 내주었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "횟수 바꾸기",
+   "role": "사례",
+   "title": "두 배로 다시 쓰면 걸음이 절반쯤 됩니다",
+   "body": "같은 게임에서 경험을 쓰는 횟수만 바꿔 봅시다. 1번이면 12,500걸음, 2번이면 6,200걸음, 4번이면 3,000걸음, 8번이면 1,600걸음입니다. 이 작은 게임에서는 두 배로 쓸 때마다 걸음이 절반쯤으로 줄었습니다. 더 큰 게임에서도 꼭 이만큼 줄지는 않습니다.",
+   "takeaway": "막대가 옆 막대의 몇 배쯤인지 차례로 견주세요.",
+   "chips": [
+    [
+     "방법",
+     "경험 재생"
+    ],
+    [
+     "수",
+     "1번 → 8번"
+    ],
+    [
+     "결과",
+     "걸음을 아낌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "표본 효율",
+       "같은 게임, 쓰는 횟수만 바꿈",
+       "두 배로 쓰면 걸음은 절반쯤"
+      ],
+      "w": 200,
+      "rowMarked": [
+       2
+      ],
+      "rowTone": {
+       "0": "teal"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "title": "같은 성적까지 걸음 수",
+       "x": {
+        "name": "쓰는 횟수",
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1번",
+         "2": "2번",
+         "3": "4번",
+         "4": "8번"
+        }
+       },
+       "y": {
+        "name": "걸음",
+        "min": 0,
+        "max": 15500,
+        "ticks": [
+         0,
+         5000,
+         10000
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "걸음 수",
+         "points": [
+          [
+           1,
+           12500
+          ],
+          [
+           2,
+           6200
+          ],
+          [
+           3,
+           3000
+          ],
+          [
+           4,
+           1600
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "네 가지 횟수",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "경험을 1, 2, 4, 8번 쓰면 같은 성적까지 12,500, 6,200, 3,000, 1,600걸음으로 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 보기",
+   "role": "정리",
+   "title": "부풀림의 까닭과 주고받은 것을 압니다",
+   "body": "처음의 두 선으로 돌아왔습니다. 두 선이 벌어진 까닭은 잡음 섞인 추정 가운데 가장 큰 것을 쓰는 최대화 편향입니다. 경험을 다시 쓰는 이 방법은 표본 효율을 얻고, 간접으로 배우느라 안정을 내주었습니다.",
+   "takeaway": "표의 첫 줄이 두 선의 어느 곳을 설명하는지 짚어 보세요.",
+   "chips": [
+    [
+     "방법",
+     "DQN"
+    ],
+    [
+     "수",
+     "1.02 대 −0.75"
+    ],
+    [
+     "결과",
+     "최대화 편향"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "DQN이 배우는 법",
+      "icon": "table",
+      "rows": [
+       "까닭: 최대화 편향",
+       "얻은 것: 표본 효율",
+       "내준 것: 안정"
+      ],
+      "w": 200,
+      "rowMarked": [
+       0
+      ],
+      "rowTone": {
+       "1": "teal"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 365,
+      "h": 206,
+      "plot": {
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 4200,
+        "ticks": [
+         1500,
+         3000
+        ]
+       },
+       "y": {
+        "name": "값",
+        "min": -1,
+        "max": 1.6,
+        "ticks": [
+         -0.75,
+         0,
+         1.02
+        ]
+       },
+       "series": [
+        {
+         "name": "신경망이 셈한 값",
+         "points": [
+          [
+           250,
+           0.28
+          ],
+          [
+           500,
+           0.44
+          ],
+          [
+           750,
+           0.65
+          ],
+          [
+           1000,
+           0.92
+          ],
+          [
+           1250,
+           1.01
+          ],
+          [
+           1500,
+           1.02
+          ],
+          [
+           1750,
+           1.0
+          ],
+          [
+           2000,
+           0.96
+          ],
+          [
+           2250,
+           0.89
+          ],
+          [
+           2500,
+           0.84
+          ],
+          [
+           2750,
+           0.78
+          ],
+          [
+           3000,
+           0.75
+          ],
+          [
+           3250,
+           0.71
+          ],
+          [
+           3500,
+           0.7
+          ],
+          [
+           3750,
+           0.66
+          ],
+          [
+           4000,
+           0.66
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "name": "실제로 받은 수익",
+         "points": [
+          [
+           250,
+           -0.68
+          ],
+          [
+           500,
+           -0.53
+          ],
+          [
+           750,
+           -0.67
+          ],
+          [
+           1000,
+           -0.69
+          ],
+          [
+           1250,
+           -0.73
+          ],
+          [
+           1500,
+           -0.75
+          ],
+          [
+           1750,
+           -0.72
+          ],
+          [
+           2000,
+           -0.73
+          ],
+          [
+           2250,
+           -0.61
+          ],
+          [
+           2500,
+           -0.52
+          ],
+          [
+           2750,
+           -0.45
+          ],
+          [
+           3000,
+           -0.44
+          ],
+          [
+           3250,
+           -0.37
+          ],
+          [
+           3500,
+           -0.4
+          ],
+          [
+           3750,
+           -0.32
+          ],
+          [
+           4000,
+           -0.36
+          ]
+         ],
+         "tone": "teal",
+         "dash": "8 5"
+        }
+       ],
+       "legend": "near"
+      }
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     }
+    },
+    "memo": "아낀 걸음, 내준 안정"
+   },
+   "description": "최대화 편향 때문에 셈한 값이 받은 수익보다 높게 벌어졌고, 경험을 다시 써서 표본 효율을 얻는 대신 안정을 내주었다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 25.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
