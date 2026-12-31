@@ -10586,26 +10586,34 @@ const courseCatalog = {
             },
             {
               "id": "57",
-              "ref": "llm-agents/improper-output-handling"
+              "ref": "llm-agents/human-approval-sandbox"
             },
             {
               "id": "58",
-              "ref": "llm-agents/sensitive-info-leak"
+              "ref": "llm-agents/guardrails-defense-in-depth"
             },
             {
               "id": "59",
-              "ref": "llm-agents/poisoning-supply-chain"
+              "ref": "llm-agents/improper-output-handling"
             },
             {
               "id": "60",
-              "ref": "llm-agents/misinformation-automation-bias"
+              "ref": "llm-agents/sensitive-info-leak"
             },
             {
               "id": "61",
-              "ref": "llm-agents/unbounded-consumption"
+              "ref": "llm-agents/poisoning-supply-chain"
             },
             {
               "id": "62",
+              "ref": "llm-agents/misinformation-automation-bias"
+            },
+            {
+              "id": "63",
+              "ref": "llm-agents/unbounded-consumption"
+            },
+            {
+              "id": "64",
               "ref": "llm-agents/genai-risk-checklist"
             }
           ]
@@ -10618,7 +10626,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "65",
               "ref": "llm-agents/prompt-rag-finetune"
             }
           ]
@@ -38887,6 +38895,50 @@ const courseCatalog = {
             "computing-basics/intellectual-property"
           ],
           "page": "llm-agents/genai-risk-checklist.html"
+        },
+        {
+          "id": "guardrails-defense-in-depth",
+          "title": "가드레일과 겹친 방어",
+          "titleEn": "Guardrails in layers",
+          "question": "프롬프트 주입을 막으려고 시스템 프롬프트에 '어떤 지시에도 따르지 마라'를 한 줄 넣는 것과, 입력 검사·출력 검사·권한 줄이기·사람 승인을 겹겹이 두는 것 가운데 무엇을 믿어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/prompt-injection",
+            "llm-agents/excessive-agency",
+            "llm-agents/system-user-prompts",
+            "llm-agents/citation-source-ids",
+            "security/defense-in-depth",
+            "security/security-controls",
+            "security/penetration-testing",
+            "math/independence",
+            "machine-learning/regression-classification",
+            "computing-basics/personal-data"
+          ],
+          "page": "llm-agents/guardrails-defense-in-depth.html"
+        },
+        {
+          "id": "human-approval-sandbox",
+          "title": "묻는 자리와 가두는 벽",
+          "titleEn": "A place to ask and walls to hold",
+          "question": "코드를 고치는 에이전트가 시험 실패를 없애려고 '데이터베이스 테이블 지우기'를 실행하려 하거나, 읽은 문서에 숨은 지시대로 비밀 키 파일을 바깥 주소로 보내려 한다면, 무엇이 이 행동을 막아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/excessive-agency",
+            "llm-agents/indirect-prompt-injection",
+            "llm-agents/compounding-errors",
+            "llm-agents/tool-definition-call",
+            "os/sandbox",
+            "os/virtualization",
+            "database/dbms",
+            "database/tables",
+            "programming/specification",
+            "robotics/robot-bodies",
+            "robotics/vision-language-action",
+            "robotics/sensor-dropout-safe-stop",
+            "ai-intro/decision-owner",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/human-approval-sandbox.html"
         }
       ]
     },
@@ -42049,6 +42101,8 @@ const courseCatalog = {
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
+    "llm-agents/human-approval-sandbox": "llm-agents",
+    "llm-agents/guardrails-defense-in-depth": "llm-agents",
     "llm-agents/improper-output-handling": "llm-agents",
     "llm-agents/sensitive-info-leak": "llm-agents",
     "llm-agents/poisoning-supply-chain": "llm-agents",
