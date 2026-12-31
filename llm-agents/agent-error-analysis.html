@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="에이전트 실행 기록 100건 가운데 실패 23건을 열어 보니 '없는 도구 이름을 부름', '인자를 잘못 넣음', '같은 호출을 되풀이', '시킨 일과 다른 일을 함', '다 됐다고 했지만 안 됨'이 섞여 있다면, 무엇부터 고쳐야 할까요?">
+<title>실패를 갈래별로 세어 고치기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a575ffd84d8b0956"></script>
+<script defer blocking="render" src="./agent-error-analysis.en.js?v=072ccab4aa25ecae"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 큰 일을 나누어 맡기: 계획과 하위 에이전트</p>
+    <h1>실패를 갈래별로 세어 고치기</h1>
+    <p>에이전트 실행 기록 100건 가운데 실패 23건을 열어 보니 '없는 도구 이름을 부름', '인자를 잘못 넣음', '같은 호출을 되풀이', '시킨 일과 다른 일을 함', '다 됐다고 했지만 안 됨'이 섞여 있다면, 무엇부터 고쳐야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">실패한 실행 23건</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">실패한 실행 23건</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/agent-error-analysis.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 100건, 23건과 갈래별 건수, 고친 뒤의 14건은 지어낸 것이다. 14는 23에서 9를 뺀 수다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "에이전트 실행 기록 100건 가운데 실패 23건을 열어 보니 '없는 도구 이름을 부름', '인자를 잘못 넣음', '같은 호출을 되풀이', '시킨 일과 다른 일을 함', '다 됐다고 했지만 안 됨'이 섞여 있다면, 무엇부터 고쳐야 할까요?",
+ "terms": [
+  {
+   "term": "오류 분석",
+   "meaning": "실패한 실행 기록을 열어 실패를 갈래별로 세고, 가장 많은 갈래부터 그 까닭을 찾아 고치는 일",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 열어 보기",
+   "role": "문제",
+   "title": "여러 실패가 뒤섞여 있습니다",
+   "body": "에이전트의 실행 기록 100건 가운데 실패한 23건을 열어 봤습니다. 없는 도구 이름을 부른 것, 인자를 잘못 넣은 것, 같은 호출을 되풀이한 것이 뒤섞여 있습니다. 무엇부터 고쳐야 할까요?",
+   "takeaway": "기록에 적힌 실패가 모두 같은 까닭인지 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "?"
+    ],
+    [
+     "먼저 고칠 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": []
+      }
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "기록 23건에 없는 도구 이름, 잘못 넣은 인자, 같은 호출 또가 섞여 적혀 있다. 막대 화면은 비어 있고 거기로 가는 선은 점선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈래로 나눠 세기",
+   "role": "해 보기",
+   "title": "실패를 갈래로 나눠 셉니다",
+   "body": "기록을 한 건씩 읽어 까닭이 같은 것끼리 모읍니다. 없는 도구 이름이 9건, 인자가 6건, 되풀이가 4건입니다. 시킨 일과 다른 일을 한 것이 3건, 다 됐다고 했지만 안 된 것이 1건입니다.",
+   "takeaway": "다섯 막대 가운데 가장 높은 것을 찾아보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "carry": {
+       "value": "23건",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "기록에서 막대 화면으로 23건이 가고 막대 다섯이 선다. 도구 이름 9, 인자 6, 되풀이 4, 다른 일 3, 다 됐다 1이고 도구 이름만 붉다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "해 보기",
+   "title": "세어 보고 많은 것부터 고칩니다",
+   "body": "이렇게 실패한 기록을 갈래별로 세고 가장 많은 갈래부터 까닭을 찾아 고치는 일을 오류 분석이라고 합니다. 소프트웨어 공학의 결함 추적처럼 찾은 실패를 하나씩 흘려보내지 않고 모아 봅니다.",
+   "takeaway": "막대 화면의 이름과 붉은 막대를 함께 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "막대 화면의 이름이 오류 분석: 갈래별 실패 수로 바뀐다. 막대 다섯은 그대로이고 도구 이름 9가 붉다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "맨 위부터 고치기",
+   "role": "답",
+   "title": "도구 정의부터 고칩니다",
+   "body": "가장 많은 9건부터 고칩니다. 없는 도구 이름을 부른 까닭은 도구 정의에 있으니, 정의를 고치고 strict를 켜서 정해진 이름만 부르게 합니다. 이 한 곳으로 23건 가운데 9건을 줄일 수 있습니다.",
+   "takeaway": "가장 높은 막대와 고칠 곳의 첫 줄을 이어서 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "도구 정의"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber"
+        }
+       ]
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "고칠 곳",
+      "icon": "wrench",
+      "tabTone": "paper",
+      "w": 176,
+      "rows": [
+       "1 이름: 정의, strict",
+       "2 ?",
+       "3 ?",
+       "4 ?",
+       "5 ?"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "reference": true
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "carry": {
+       "value": "9건의 까닭",
+       "tone": "red"
+      },
+      "phase": 0,
+      "via": [
+       [
+        15.2,
+        -14.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "기록에서 고칠 곳 종이로 선이 가고 첫 줄에 이름: 정의, strict가 붉게 적힌다. 나머지 네 줄은 물음표다. 막대 화면의 도구 이름 9도 붉다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고칠 곳 적기",
+   "role": "사례",
+   "title": "갈래마다 고칠 곳이 다릅니다",
+   "body": "나머지 갈래의 까닭도 찾아 적습니다. 인자는 설명과 고를 값으로, 되풀이는 종료 조건으로, 다른 일은 계획 점검으로 고칩니다. 다 됐다는 거짓 답은 프로그램이 결과를 직접 확인해서 막습니다.",
+   "takeaway": "고칠 곳 다섯 줄 가운데 같은 것이 있는지 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "도구 정의"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber"
+        }
+       ]
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "고칠 곳",
+      "icon": "wrench",
+      "tabTone": "paper",
+      "w": 176,
+      "rows": [
+       "1 이름: 정의, strict",
+       "2 인자: 설명과 값",
+       "3 되풀이: 종료 조건",
+       "4 다른 일: 계획 점검",
+       "5 다 됐다: 프로그램 확인"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "reference": true
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "carry": {
+       "value": "나머지 까닭",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        15.2,
+        -14.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "기록에서 고칠 곳 종이로 선이 가고 물음표였던 네 줄이 채워진다. 인자는 설명과 값, 되풀이는 종료 조건, 다른 일은 계획 점검, 다 됐다는 프로그램 확인이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "심각도 보기",
+   "role": "사례",
+   "title": "한 건이어도 심각하면 앞당깁니다",
+   "body": "많은 것만 보면 놓치는 것이 있습니다. 다 됐다는 거짓 답은 1건뿐이지만, 손님은 돈을 돌려받은 줄로 압니다. 그래서 건수와 함께 심각도를 적고, 심각한 갈래는 앞당겨 고칩니다.",
+   "takeaway": "가장 낮은 막대의 갈래에 어떤 꼬리표가 붙었는지 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "도구 정의"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber"
+        }
+       ]
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "고칠 곳",
+      "icon": "wrench",
+      "tabTone": "paper",
+      "w": 176,
+      "rows": [
+       "1 이름: 정의, strict",
+       "2 인자: 설명과 값",
+       "3 되풀이: 종료 조건",
+       "4 다른 일: 계획 점검",
+       "5 다 됐다: 프로그램 확인"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "lineTag": {
+       "row": 4,
+       "text": "심각",
+       "tone": "red",
+       "gap": 9
+      }
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "reference": true
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "reference": true,
+      "via": [
+       [
+        15.2,
+        -14.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "고칠 곳의 다섯째 줄 다 됐다: 프로그램 확인에 심각이라는 빨간 꼬리표가 붙는다. 막대 화면에서 다 됐다는 1건으로 가장 낮다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "오류 전달 보기",
+   "role": "사례",
+   "title": "도구의 오류가 모델에 갔는지도 봅니다",
+   "body": "그 1건의 기록 r-44를 다시 읽습니다. 도구는 시간 초과로 실패했는데, 모델에게 돌려준 결과는 빈칸이었습니다. 오류를 결과로 돌려주지 않아 모델이 실패를 몰랐으니, 이것도 고칠 곳입니다.",
+   "takeaway": "기록의 1번 줄과 2번 줄이 서로 맞는지 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "도구 정의"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 r-44",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "1 도구: 시간 초과",
+       "2 결과: 빈칸",
+       "3 출력: 다 됐습니다",
+       "",
+       ""
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber"
+        }
+       ]
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "고칠 곳",
+      "icon": "wrench",
+      "tabTone": "paper",
+      "w": 176,
+      "rows": [
+       "1 이름: 정의, strict",
+       "2 인자: 설명과 값",
+       "3 되풀이: 종료 조건",
+       "4 다른 일: 계획 점검",
+       "5 다 됐다: 프로그램 확인"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "lineTag": {
+       "row": 4,
+       "text": "오류 전달",
+       "tone": "red",
+       "gap": 9
+      }
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "reference": true
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "carry": {
+       "value": "빠진 오류",
+       "tone": "red"
+      },
+      "phase": 0,
+      "via": [
+       [
+        15.2,
+        -14.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "기록 r-44에 도구: 시간 초과와 결과: 빈칸이 붉게, 출력: 다 됐습니다가 그 아래 적혀 있다. 거기서 고칠 곳으로 선이 가고 다섯째 줄에 오류 전달 꼬리표가 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 세기",
+   "role": "사례",
+   "title": "고친 뒤에는 다시 셉니다",
+   "body": "도구 정의를 고치고 같은 일 100건을 다시 돌렸습니다. 없는 도구 이름이 0건이 되어 실패가 23건에서 14건으로 줄었습니다. 이제 가장 많은 갈래는 인자 6건이니, 다음에는 그것을 고칩니다.",
+   "takeaway": "붉은 막대와 고칠 곳의 붉은 줄이 어디로 옮겨 갔는지 보세요.",
+   "chips": [
+    [
+     "실패",
+     "14건"
+    ],
+    [
+     "가장 많은 갈래",
+     "인자 6"
+    ],
+    [
+     "먼저 고칠 곳",
+     "인자 설명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 14건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-26 잘못 넣은 인자",
+       "r-40 다른 일",
+       "… 모두 14건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 고친 뒤",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ]
+         ],
+         "label": true,
+         "tone": "red",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "고칠 곳",
+      "icon": "wrench",
+      "tabTone": "paper",
+      "w": 176,
+      "rows": [
+       "1 이름: 고침 ✓",
+       "2 인자: 설명과 값",
+       "3 되풀이: 종료 조건",
+       "4 다른 일: 계획 점검",
+       "5 다 됐다: 프로그램 확인"
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      },
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "carry": {
+       "value": "14건",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "carry": {
+       "value": "6건의 까닭",
+       "tone": "red"
+      },
+      "phase": 0,
+      "via": [
+       [
+        15.2,
+        -14.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "기록 14건에서 막대 화면으로 14건이 간다. 도구 이름은 0이고 이제 인자 6이 가장 높아 붉다. 고칠 곳의 첫 줄은 초록 고침, 둘째 줄 인자: 설명과 값이 붉다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "세고, 많은 것부터, 까닭이 있는 곳을 고칩니다",
+   "body": "무엇부터 고칠지는 실패를 갈래별로 세어 정합니다. 가장 많은 갈래부터 고치되 심각한 것은 앞당깁니다. 고칠 곳은 갈래마다 다르니, 기록에서 까닭을 찾아 그 자리를 고칩니다.",
+   "takeaway": "기록에서 갈라진 두 선이 저마다 무엇을 알려 주는지 보세요.",
+   "chips": [
+    [
+     "실패",
+     "23건"
+    ],
+    [
+     "가장 많은 갈래",
+     "도구 이름 9"
+    ],
+    [
+     "먼저 고칠 곳",
+     "도구 정의"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "l": {
+      "type": "sheet",
+      "tab": "기록 23건",
+      "icon": "scroll-text",
+      "tabTone": "paper",
+      "w": 164,
+      "rows": [
+       "r-07 없는 도구 이름",
+       "r-12 잘못 넣은 인자",
+       "r-19 같은 호출 또",
+       "r-31 없는 도구 이름",
+       "… 모두 23건"
+      ],
+      "rowTone": {
+       "4": "gray"
+      }
+     },
+     "m": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "막대 화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 168,
+      "plot": {
+       "title": "오류 분석: 갈래별 실패 수",
+       "x": {
+        "name": "",
+        "min": -0.5,
+        "max": 4.5,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "0": "도구 이름",
+         "1": "인자",
+         "2": "되풀이",
+         "3": "다른 일",
+         "4": "다 됐다"
+        },
+        "zero": false,
+        "slots": true
+       },
+       "y": {
+        "name": "건",
+        "min": 0,
+        "max": 11,
+        "ticks": [
+         0,
+         5,
+         10
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           9
+          ]
+         ],
+         "label": true,
+         "tone": "red",
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           1
+          ]
+         ],
+         "label": true,
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "f": {
+      "type": "sheet",
+      "tab": "고칠 곳",
+      "icon": "wrench",
+      "tabTone": "paper",
+      "w": 176,
+      "rows": [
+       "1 이름: 정의, strict",
+       "2 인자: 설명과 값",
+       "3 되풀이: 종료 조건",
+       "4 다른 일: 계획 점검",
+       "5 다 됐다: 프로그램 확인"
+      ],
+      "rowTone": {
+       "0": "red"
+      }
+     }
+    },
+    "links": {
+     "lm": {
+      "from": "l",
+      "to": "m",
+      "carry": {
+       "value": "23건",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "lf": {
+      "from": "l",
+      "to": "f",
+      "carry": {
+       "value": "까닭",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        15.2,
+        -14.8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "기록 23건에서 한 선은 오류 분석 막대 화면으로 가 도구 이름 9가 가장 높고, 다른 선은 고칠 곳으로 가 첫 줄이 이름: 정의, strict다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"l": [-2.2, -14.8], "m": [-2.2, 13.8], "f": [15.2, 2.9]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
