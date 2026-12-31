@@ -8509,14 +8509,18 @@ const courseCatalog = {
             },
             {
               "id": "31",
-              "ref": "deep-learning/stable-softmax-logits"
+              "ref": "deep-learning/defer-to-human"
             },
             {
               "id": "32",
-              "ref": "deep-learning/number-formats"
+              "ref": "deep-learning/stable-softmax-logits"
             },
             {
               "id": "33",
+              "ref": "deep-learning/number-formats"
+            },
+            {
+              "id": "34",
               "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
@@ -8529,35 +8533,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8570,23 +8574,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "deep-learning/sequence-models"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "deep-learning/rnn-hidden-state"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "deep-learning/bptt-long-term"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "deep-learning/lstm-gru"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "deep-learning/encoder-decoder"
             }
           ]
@@ -8599,23 +8603,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -31752,6 +31756,25 @@ const courseCatalog = {
           "page": "deep-learning/debugging-training.html"
         },
         {
+          "id": "defer-to-human",
+          "title": "답 보류",
+          "titleEn": "Reject option",
+          "question": "우편번호 숫자 신경망이 시험 세트 송장 1,000장 가운데 30장을 틀려 8.1 의 목표(오류 2% 아래)에 못 미친다면, 확신이 낮은 송장은 답하지 않고 사람에게 넘기게 해서 목표를 지킬 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/what-to-fix-first",
+            "deep-learning/debugging-training",
+            "deep-learning/output-layer",
+            "machine-learning/multiclass-softmax",
+            "machine-learning/threshold-precision-recall",
+            "machine-learning/accuracy-precision-recall",
+            "machine-learning/holdout-test",
+            "machine-learning/future-leakage",
+            "ai-intro/human-oversight"
+          ],
+          "page": "deep-learning/defer-to-human.html"
+        },
+        {
           "id": "encoder-decoder",
           "title": "다섯 낱말을 일곱 낱말로",
           "titleEn": "Five words into seven",
@@ -36451,6 +36474,7 @@ const courseCatalog = {
     "deep-learning/deep-generalization": "deep-learning",
     "deep-learning/what-to-fix-first": "deep-learning",
     "deep-learning/debugging-training": "deep-learning",
+    "deep-learning/defer-to-human": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/number-formats": "deep-learning",
     "deep-learning/training-checkpoint-rng": "deep-learning",
