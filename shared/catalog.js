@@ -9793,6 +9793,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "reinforcement-learning/behavior-cloning-demonstrations"
+            },
+            {
+              "id": "59",
+              "ref": "reinforcement-learning/compounding-errors-dagger"
             }
           ]
         },
@@ -9804,15 +9808,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -10145,6 +10149,10 @@ const courseCatalog = {
             {
               "id": "1",
               "ref": "llm-agents/what-llm-apps-do"
+            },
+            {
+              "id": "2",
+              "ref": "llm-agents/is-llm-the-right-tool"
             }
           ]
         },
@@ -10156,23 +10164,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "2",
+              "id": "3",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "3",
+              "id": "4",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "4",
+              "id": "5",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/hybrid-rrf"
             }
           ]
@@ -35899,6 +35907,22 @@ const courseCatalog = {
             "programming/simulation"
           ],
           "page": "reinforcement-learning/safe-exploration.html"
+        },
+        {
+          "id": "compounding-errors-dagger",
+          "title": "쌓이는 잘못과 다시 배우기",
+          "titleEn": "Mistakes that pile up",
+          "question": "한 걸음마다 1% 확률로만 시연과 다르게 움직이는 행동 복제 정책이 100걸음을 달리면 처음 보는 장면에 들어설 확률은 얼마이고, 그 뒤에는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "machine-learning/demand-distribution-shift",
+            "math/independence",
+            "machine-learning/examples-features-labels",
+            "ai-intro/learning-kinds",
+            "ai-intro/human-oversight"
+          ],
+          "page": "reinforcement-learning/compounding-errors-dagger.html"
         }
       ]
     },
@@ -36818,6 +36842,22 @@ const courseCatalog = {
             "deep-learning/contrastive-hard-negatives"
           ],
           "page": "llm-agents/dense-retrieval.html"
+        },
+        {
+          "id": "is-llm-the-right-tool",
+          "title": "이 일에 언어 모델이 맞을까",
+          "titleEn": "Is a language model the right tool",
+          "question": "동네 빵집 사장님이 '리뷰에 답글 달기', '하루 매출 합계 내기', '케이크 알레르기 성분 안내하기'를 언어 모델에게 맡기려 한다면, 셋 가운데 무엇을 맡기고 무엇을 다른 방법으로 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/what-llm-apps-do",
+            "computing-basics/programs",
+            "nlp-language-models/temperature-distribution",
+            "machine-learning/when-to-use-ml",
+            "ai-intro/method-fit",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/is-llm-the-right-tool.html"
         },
         {
           "id": "exact-approx-neighbors",
@@ -39585,6 +39625,7 @@ const courseCatalog = {
     "reinforcement-learning/safe-exploration": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/behavior-cloning-demonstrations": "reinforcement-learning",
+    "reinforcement-learning/compounding-errors-dagger": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
@@ -39647,6 +39688,7 @@ const courseCatalog = {
     "robotics/reactive-subsumption": "robotics",
     "robotics/robot-software-ros": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
+    "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",

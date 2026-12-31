@@ -1,0 +1,2094 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="한 걸음마다 1% 확률로만 시연과 다르게 움직이는 행동 복제 정책이 100걸음을 달리면 처음 보는 장면에 들어설 확률은 얼마이고, 그 뒤에는 어떻게 될까요?">
+<title>쌓이는 잘못과 다시 배우기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=561b1a51a202a672"></script>
+<script defer blocking="render" src="./compounding-errors-dagger.en.js?v=7ac888006de4c654"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 시연과 쌓인 기록으로 배우기</p>
+    <h1>쌓이는 잘못과 다시 배우기</h1>
+    <p>한 걸음마다 1% 확률로만 시연과 다르게 움직이는 행동 복제 정책이 100걸음을 달리면 처음 보는 장면에 들어설 확률은 얼마이고, 그 뒤에는 어떻게 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">1%가 쌓이면</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">1%가 쌓이면</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/compounding-errors-dagger.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 벗어난 거리와 되풀이한 횟수는 이야기 속 값이다. 한 번 벗어나면 늘 처음 보는 장면이라고 보고 셈했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "한 걸음마다 1% 확률로만 시연과 다르게 움직이는 행동 복제 정책이 100걸음을 달리면 처음 보는 장면에 들어설 확률은 얼마이고, 그 뒤에는 어떻게 될까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1% 어긋남",
+   "role": "문제",
+   "title": "1%쯤 틀리는 정책이면 괜찮을까요?",
+   "body": "사람의 시연을 행동 복제로 배운 모델이 있습니다. 한 걸음마다 99%는 시연처럼 움직이고, 1%만 다르게 움직입니다. 이 모델이 100걸음을 달리면 처음 보는 장면에 들어설 확률은 얼마일까요?",
+   "takeaway": "화면에서 확률이 적힌 점은 몇 걸음째인가요?",
+   "chips": [
+    [
+     "벗어날 확률",
+     "한 걸음 1%"
+    ],
+    [
+     "달린 모델",
+     "처음 모델"
+    ],
+    [
+     "벗어난 뒤",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "한 걸음 1% 다름",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "걸음마다의 셈",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "title": "벗어난 적이 있을 확률",
+       "x": {
+        "name": "걸음",
+        "min": -14,
+        "max": 235,
+        "ticks": [
+         0,
+         100,
+         200
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -9,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "labels": {
+         "0": "0%",
+         "50": "50%",
+         "100": "100%"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           1,
+           1.0
+          ]
+         ],
+         "tag": "1%"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "relation": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사람의 시연 기록에서 모델이 배우고, 모델이 달린 첫 걸음의 벗어날 확률 1%만 화면에 찍혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "열 걸음 달리기",
+   "role": "해 보기",
+   "title": "열 걸음이면 9.6%입니다",
+   "body": "한 번도 안 벗어나려면 걸음마다 99%가 이어져야 하니 0.99를 걸음 수만큼 곱합니다. 열 걸음이면 0.99를 열 번 곱해 0.904입니다. 그래서 한 번이라도 벗어날 확률은 1 − 0.904 = 9.6%입니다.",
+   "takeaway": "점이 1%에서 얼마나 올라갔는지 보세요.",
+   "chips": [
+    [
+     "벗어날 확률",
+     "10걸음 9.6%"
+    ],
+    [
+     "달린 모델",
+     "처음 모델"
+    ],
+    [
+     "벗어난 뒤",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "한 걸음 1% 다름",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "걸음마다의 셈",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "title": "벗어난 적이 있을 확률",
+       "x": {
+        "name": "걸음",
+        "min": -14,
+        "max": 235,
+        "ticks": [
+         0,
+         100,
+         200
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -9,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "labels": {
+         "0": "0%",
+         "50": "50%",
+         "100": "100%"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           0.0
+          ],
+          [
+           2,
+           2.0
+          ],
+          [
+           4,
+           3.9
+          ],
+          [
+           6,
+           5.9
+          ],
+          [
+           8,
+           7.7
+          ],
+          [
+           10,
+           9.6
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "amber",
+         "mark": "round",
+         "points": [
+          [
+           10,
+           9.6
+          ]
+         ],
+         "tag": "9.6%",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "reference": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "reference": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "10걸음",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "열 걸음",
+     "lines": [
+      "0.99를 10번 곱하면 0.904",
+      "1 − 0.904 = 9.6%"
+     ]
+    }
+   },
+   "description": "모델이 열 걸음을 달리자 화면의 점이 9.6%까지 올라간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "백 걸음 달리기",
+   "role": "해 보기",
+   "title": "백 걸음이면 절반이 넘습니다",
+   "body": "같은 셈을 이어 가면 0.99를 100번 곱해 0.37이니, 1 − 0.37 = 0.63, 곧 63%입니다. 200걸음이면 87%입니다. 한 걸음의 1%는 작아 보여도, 길게 달리면 한 번은 벗어날 때가 더 많습니다.",
+   "takeaway": "곡선이 50%를 넘는 곳은 100걸음보다 앞인가요, 뒤인가요?",
+   "chips": [
+    [
+     "벗어날 확률",
+     "100걸음 63%"
+    ],
+    [
+     "달린 모델",
+     "처음 모델"
+    ],
+    [
+     "벗어난 뒤",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "한 걸음 1% 다름",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "걸음마다의 셈",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "title": "벗어난 적이 있을 확률",
+       "x": {
+        "name": "걸음",
+        "min": -14,
+        "max": 235,
+        "ticks": [
+         0,
+         100,
+         200
+        ],
+        "zero": false
+       },
+       "y": {
+        "min": -9,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ],
+        "labels": {
+         "0": "0%",
+         "50": "50%",
+         "100": "100%"
+        },
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "smooth",
+         "tone": "amber",
+         "points": [
+          [
+           0,
+           0.0
+          ],
+          [
+           10,
+           9.6
+          ],
+          [
+           20,
+           18.2
+          ],
+          [
+           30,
+           26.0
+          ],
+          [
+           40,
+           33.1
+          ],
+          [
+           50,
+           39.5
+          ],
+          [
+           60,
+           45.3
+          ],
+          [
+           70,
+           50.5
+          ],
+          [
+           80,
+           55.2
+          ],
+          [
+           90,
+           59.5
+          ],
+          [
+           100,
+           63.4
+          ],
+          [
+           110,
+           66.9
+          ],
+          [
+           120,
+           70.1
+          ],
+          [
+           130,
+           72.9
+          ],
+          [
+           140,
+           75.5
+          ],
+          [
+           150,
+           77.9
+          ],
+          [
+           160,
+           80.0
+          ],
+          [
+           170,
+           81.9
+          ],
+          [
+           180,
+           83.6
+          ],
+          [
+           190,
+           85.2
+          ],
+          [
+           200,
+           86.6
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "red",
+         "mark": "round",
+         "points": [
+          [
+           100,
+           63.4
+          ]
+         ],
+         "tag": "63%",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "tone": "red",
+         "mark": "round",
+         "points": [
+          [
+           200,
+           86.6
+          ]
+         ],
+         "tag": "87%",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "reference": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "reference": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "200걸음",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "백 걸음",
+     "lines": [
+      "0.99를 100번 곱하면 0.37",
+      "1 − 0.37 = 63%"
+     ]
+    }
+   },
+   "description": "벗어날 확률 곡선이 100걸음에서 63%, 200걸음에서 87%까지 올라간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벗어난 뒤 보기",
+   "role": "해 보기",
+   "title": "벗어나면 점점 더 멀어집니다",
+   "body": "이제 한 번 달려 본 길을 봅니다. 40걸음째에 차선에서 0.3 m 어긋났습니다. 시연은 모두 차선 안이라 이 자리에서 돌아오는 법을 배운 적이 없습니다. 그래서 또 잘못하고, 100걸음에는 1.8 m까지 멀어집니다.",
+   "takeaway": "빨간 선이 40걸음 뒤에 어떻게 휘는지 보세요.",
+   "chips": [
+    [
+     "벗어날 확률",
+     "100걸음 63%"
+    ],
+    [
+     "달린 모델",
+     "처음 모델"
+    ],
+    [
+     "벗어난 뒤",
+     "1.8 m"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "한 걸음 1% 다름",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "어긋난 뒤의 길",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 104,
+        "ticks": [
+         0,
+         40,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "벗어난 거리 (m)",
+        "min": -0.25,
+        "max": 2.1,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "처음",
+         "tone": "red",
+         "dash": null,
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           39,
+           0
+          ],
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.328
+          ],
+          [
+           46,
+           0.358
+          ],
+          [
+           49,
+           0.391
+          ],
+          [
+           52,
+           0.428
+          ],
+          [
+           55,
+           0.467
+          ],
+          [
+           58,
+           0.511
+          ],
+          [
+           61,
+           0.558
+          ],
+          [
+           64,
+           0.61
+          ],
+          [
+           67,
+           0.666
+          ],
+          [
+           70,
+           0.728
+          ],
+          [
+           73,
+           0.796
+          ],
+          [
+           76,
+           0.869
+          ],
+          [
+           79,
+           0.95
+          ],
+          [
+           82,
+           1.038
+          ],
+          [
+           85,
+           1.134
+          ],
+          [
+           88,
+           1.24
+          ],
+          [
+           91,
+           1.355
+          ],
+          [
+           94,
+           1.48
+          ],
+          [
+           97,
+           1.617
+          ],
+          [
+           100,
+           1.767
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "reference": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "reference": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "100걸음",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "화면의 빨간 선이 40걸음까지 0이다가 그 뒤 점점 가파르게 올라 100걸음에 1.8 m가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따로인지 보기",
+   "role": "답",
+   "title": "잘못 하나가 다음 장면을 바꿉니다",
+   "body": "지도 학습은 예시가 서로 독립이라고 보니, 그렇다면 잘못은 흰 점선처럼 한 번으로 끝납니다. 하지만 달릴 때는 이번 행동이 다음 장면을 정합니다. 100걸음이면 63%로 한 번은 벗어나고, 그 뒤에는 배운 장면과 만나는 장면이 달라지는 분포 변화가 생겨 잘못이 쌓입니다.",
+   "takeaway": "40걸음 뒤 흰 점선과 빨간 선이 어디에서 갈라지나요?",
+   "chips": [
+    [
+     "벗어날 확률",
+     "100걸음 63%"
+    ],
+    [
+     "달린 모델",
+     "처음 모델"
+    ],
+    [
+     "벗어난 뒤",
+     "잘못이 쌓임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "한 걸음 1% 다름",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "어긋난 뒤의 길",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 104,
+        "ticks": [
+         0,
+         40,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "벗어난 거리 (m)",
+        "min": -0.25,
+        "max": 2.1,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "처음",
+         "tone": "red",
+         "dash": null,
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           39,
+           0
+          ],
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.328
+          ],
+          [
+           46,
+           0.358
+          ],
+          [
+           49,
+           0.391
+          ],
+          [
+           52,
+           0.428
+          ],
+          [
+           55,
+           0.467
+          ],
+          [
+           58,
+           0.511
+          ],
+          [
+           61,
+           0.558
+          ],
+          [
+           64,
+           0.61
+          ],
+          [
+           67,
+           0.666
+          ],
+          [
+           70,
+           0.728
+          ],
+          [
+           73,
+           0.796
+          ],
+          [
+           76,
+           0.869
+          ],
+          [
+           79,
+           0.95
+          ],
+          [
+           82,
+           1.038
+          ],
+          [
+           85,
+           1.134
+          ],
+          [
+           88,
+           1.24
+          ],
+          [
+           91,
+           1.355
+          ],
+          [
+           94,
+           1.48
+          ],
+          [
+           97,
+           1.617
+          ],
+          [
+           100,
+           1.767
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "따로라면",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0
+          ],
+          [
+           100,
+           0
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "reference": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "reference": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "한 걸음 잘못",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "분포 변화",
+     "lines": [
+      "배운 장면: 차선 안",
+      "만난 장면: 차선 밖"
+     ]
+    }
+   },
+   "description": "예시가 따로라면 흰 점선처럼 잘못이 한 번으로 끝나지만, 달릴 때는 빨간 선처럼 잘못이 다음 장면을 바꾸어 쌓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답 붙이기",
+   "role": "사례",
+   "title": "들른 장면에 사람이 정답을 붙입니다",
+   "body": "그렇다면 벗어난 장면도 가르치면 됩니다. 배운 모델로 직접 달려 보고, 들른 장면마다 사람이 할 행동을 정답으로 붙입니다. 이것을 기록에 더해 다시 배우기를 되풀이하는 방법이 DAgger입니다.",
+   "takeaway": "모델에서 나간 장면이 어디를 거쳐 다시 모델로 돌아오나요?",
+   "chips": [
+    [
+     "벗어날 확률",
+     "100걸음 63%"
+    ],
+    [
+     "달린 모델",
+     "DAgger 1번"
+    ],
+    [
+     "벗어난 뒤",
+     "정답 더함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안",
+       "+ 벗어난 장면과 정답"
+      ],
+      "rowTone": {
+       "2": "green"
+      },
+      "reveal": [
+       2
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "DAgger 1번",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "어긋난 뒤의 길",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 104,
+        "ticks": [
+         0,
+         40,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "벗어난 거리 (m)",
+        "min": -0.25,
+        "max": 2.1,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "처음",
+         "tone": "red",
+         "dash": null,
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           39,
+           0
+          ],
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.328
+          ],
+          [
+           46,
+           0.358
+          ],
+          [
+           49,
+           0.391
+          ],
+          [
+           52,
+           0.428
+          ],
+          [
+           55,
+           0.467
+          ],
+          [
+           58,
+           0.511
+          ],
+          [
+           61,
+           0.558
+          ],
+          [
+           64,
+           0.61
+          ],
+          [
+           67,
+           0.666
+          ],
+          [
+           70,
+           0.728
+          ],
+          [
+           73,
+           0.796
+          ],
+          [
+           76,
+           0.869
+          ],
+          [
+           79,
+           0.95
+          ],
+          [
+           82,
+           1.038
+          ],
+          [
+           85,
+           1.134
+          ],
+          [
+           88,
+           1.24
+          ],
+          [
+           91,
+           1.355
+          ],
+          [
+           94,
+           1.48
+          ],
+          [
+           97,
+           1.617
+          ],
+          [
+           100,
+           1.767
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "따로라면",
+         "tone": "gray",
+         "dash": "2 5",
+         "points": [
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0
+          ],
+          [
+           100,
+           0
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "carry": {
+       "value": "정답 행동",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "carry": {
+       "value": "다시 배움",
+       "tone": "green"
+      },
+      "phase": 2,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "reference": true
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "carry": {
+       "value": "들른 장면",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모델이 들른 장면이 사람에게 가고, 사람의 정답이 시연 기록에 더해져, 모델이 다시 배운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되풀이해 보기",
+   "role": "사례",
+   "title": "벗어나도 돌아올 줄 알게 됩니다",
+   "body": "다시 배운 모델로 또 달려 정답을 더합니다. 한 번 뒤에는 100걸음에 0.5 m만 멀어지고, 두 번 뒤에는 어긋나도 차선으로 돌아옵니다. 정책이 스스로 가게 되는 장면들에서 잘하는 정책을 찾은 것입니다.",
+   "takeaway": "세 선 가운데 어긋난 뒤 0으로 돌아오는 것은 무엇인가요?",
+   "chips": [
+    [
+     "벗어날 확률",
+     "100걸음 63%"
+    ],
+    [
+     "달린 모델",
+     "DAgger 2번"
+    ],
+    [
+     "벗어난 뒤",
+     "돌아옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안",
+       "+ 벗어난 장면과 정답"
+      ],
+      "rowTone": {
+       "2": "green"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "DAgger 2번",
+      "tagTone": "green",
+      "done": true
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "어긋난 뒤의 길",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 104,
+        "ticks": [
+         0,
+         40,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "벗어난 거리 (m)",
+        "min": -0.25,
+        "max": 2.1,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "처음",
+         "tone": "red",
+         "dash": null,
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           39,
+           0
+          ],
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.328
+          ],
+          [
+           46,
+           0.358
+          ],
+          [
+           49,
+           0.391
+          ],
+          [
+           52,
+           0.428
+          ],
+          [
+           55,
+           0.467
+          ],
+          [
+           58,
+           0.511
+          ],
+          [
+           61,
+           0.558
+          ],
+          [
+           64,
+           0.61
+          ],
+          [
+           67,
+           0.666
+          ],
+          [
+           70,
+           0.728
+          ],
+          [
+           73,
+           0.796
+          ],
+          [
+           76,
+           0.869
+          ],
+          [
+           79,
+           0.95
+          ],
+          [
+           82,
+           1.038
+          ],
+          [
+           85,
+           1.134
+          ],
+          [
+           88,
+           1.24
+          ],
+          [
+           91,
+           1.355
+          ],
+          [
+           94,
+           1.48
+          ],
+          [
+           97,
+           1.617
+          ],
+          [
+           100,
+           1.767
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "1번 뒤",
+         "tone": "amber",
+         "dash": "7 4",
+         "points": [
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.309
+          ],
+          [
+           46,
+           0.318
+          ],
+          [
+           49,
+           0.328
+          ],
+          [
+           52,
+           0.338
+          ],
+          [
+           55,
+           0.348
+          ],
+          [
+           58,
+           0.359
+          ],
+          [
+           61,
+           0.37
+          ],
+          [
+           64,
+           0.381
+          ],
+          [
+           67,
+           0.392
+          ],
+          [
+           70,
+           0.404
+          ],
+          [
+           73,
+           0.417
+          ],
+          [
+           76,
+           0.429
+          ],
+          [
+           79,
+           0.442
+          ],
+          [
+           82,
+           0.456
+          ],
+          [
+           85,
+           0.469
+          ],
+          [
+           88,
+           0.484
+          ],
+          [
+           91,
+           0.498
+          ],
+          [
+           94,
+           0.513
+          ],
+          [
+           97,
+           0.529
+          ],
+          [
+           100,
+           0.545
+          ]
+         ],
+         "reveal": true
+        },
+        {
+         "kind": "line",
+         "name": "2번 뒤",
+         "tone": "green",
+         "dash": null,
+         "points": [
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.219
+          ],
+          [
+           46,
+           0.159
+          ],
+          [
+           49,
+           0.116
+          ],
+          [
+           52,
+           0.085
+          ],
+          [
+           55,
+           0.062
+          ],
+          [
+           58,
+           0.045
+          ],
+          [
+           61,
+           0.033
+          ],
+          [
+           64,
+           0.024
+          ],
+          [
+           67,
+           0.017
+          ],
+          [
+           70,
+           0.013
+          ],
+          [
+           73,
+           0.009
+          ],
+          [
+           76,
+           0.007
+          ],
+          [
+           79,
+           0.005
+          ],
+          [
+           82,
+           0.004
+          ],
+          [
+           85,
+           0.003
+          ],
+          [
+           88,
+           0.002
+          ],
+          [
+           91,
+           0.001
+          ],
+          [
+           94,
+           0.001
+          ],
+          [
+           97,
+           0.001
+          ],
+          [
+           100,
+           0.001
+          ]
+         ],
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "relation": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "다시 달림",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "처음 정책은 1.8 m, 한 번 뒤에는 0.5 m까지 멀어지고, 두 번 뒤의 초록 선은 어긋난 뒤 0으로 돌아온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "정책이 가는 곳에서 배워야 합니다",
+   "body": "한 걸음의 1%도 100걸음이면 63%가 되고, 한 번 벗어나면 배운 적 없는 장면이라 잘못이 쌓입니다. DAgger는 정책이 직접 들른 장면에 사람의 정답을 더해 이것을 줄입니다. 다만 사람이 계속 정답을 붙여 줘야 합니다.",
+   "takeaway": "빨간 선과 초록 선의 차이를 만든 것을 기록에서 찾아보세요.",
+   "chips": [
+    [
+     "벗어날 확률",
+     "100걸음 63%"
+    ],
+    [
+     "달린 모델",
+     "DAgger 2번"
+    ],
+    [
+     "벗어난 뒤",
+     "돌아옴"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "person",
+      "name": "사람"
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "시연 기록",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 158,
+      "rows": [
+       "1만 장면",
+       "모두 차선 안",
+       "+ 벗어난 장면과 정답"
+      ],
+      "rowTone": {
+       "2": "green"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "tag": "DAgger 2번",
+      "tagTone": "green",
+      "done": true
+     },
+     "s": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "어긋난 뒤의 길",
+      "nameSide": "right",
+      "w": 300,
+      "h": 200,
+      "plot": {
+       "legend": "near",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 104,
+        "ticks": [
+         0,
+         40,
+         100
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "벗어난 거리 (m)",
+        "min": -0.25,
+        "max": 2.1,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "line",
+         "name": "처음",
+         "tone": "red",
+         "dash": null,
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           39,
+           0
+          ],
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.328
+          ],
+          [
+           46,
+           0.358
+          ],
+          [
+           49,
+           0.391
+          ],
+          [
+           52,
+           0.428
+          ],
+          [
+           55,
+           0.467
+          ],
+          [
+           58,
+           0.511
+          ],
+          [
+           61,
+           0.558
+          ],
+          [
+           64,
+           0.61
+          ],
+          [
+           67,
+           0.666
+          ],
+          [
+           70,
+           0.728
+          ],
+          [
+           73,
+           0.796
+          ],
+          [
+           76,
+           0.869
+          ],
+          [
+           79,
+           0.95
+          ],
+          [
+           82,
+           1.038
+          ],
+          [
+           85,
+           1.134
+          ],
+          [
+           88,
+           1.24
+          ],
+          [
+           91,
+           1.355
+          ],
+          [
+           94,
+           1.48
+          ],
+          [
+           97,
+           1.617
+          ],
+          [
+           100,
+           1.767
+          ]
+         ]
+        },
+        {
+         "kind": "line",
+         "name": "2번 뒤",
+         "tone": "green",
+         "dash": null,
+         "points": [
+          [
+           40,
+           0.3
+          ],
+          [
+           43,
+           0.219
+          ],
+          [
+           46,
+           0.159
+          ],
+          [
+           49,
+           0.116
+          ],
+          [
+           52,
+           0.085
+          ],
+          [
+           55,
+           0.062
+          ],
+          [
+           58,
+           0.045
+          ],
+          [
+           61,
+           0.033
+          ],
+          [
+           64,
+           0.024
+          ],
+          [
+           67,
+           0.017
+          ],
+          [
+           70,
+           0.013
+          ],
+          [
+           73,
+           0.009
+          ],
+          [
+           76,
+           0.007
+          ],
+          [
+           79,
+           0.005
+          ],
+          [
+           82,
+           0.004
+          ],
+          [
+           85,
+           0.003
+          ],
+          [
+           88,
+           0.002
+          ],
+          [
+           91,
+           0.001
+          ],
+          [
+           94,
+           0.001
+          ],
+          [
+           97,
+           0.001
+          ],
+          [
+           100,
+           0.001
+          ]
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "pr": {
+      "from": "p",
+      "to": "r",
+      "relation": true
+     },
+     "rm": {
+      "from": "r",
+      "to": "m",
+      "relation": true,
+      "via": [
+       [
+        -12,
+        0
+       ]
+      ]
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "relation": true
+     },
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "relation": true
+     }
+    },
+    "memo": "정책이 들른 장면에 정답을 더함"
+   },
+   "description": "모델이 들른 장면이 사람과 시연 기록을 거쳐 모델로 돌아오는 고리가 있고, 화면에서 처음 정책은 멀어지고 두 번 뒤의 정책은 돌아온다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "person", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const PERSON_COLOR = Stage.objects.randomPersonColor();
+const CFG = {"p": [0, -10.5], "r": [-12, -10.5], "m": [0, 0], "s": [0, 14]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), ...(e.type === 'person' ? {color: PERSON_COLOR} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.9});
+</script>
+</body>
+</html>
