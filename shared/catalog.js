@@ -8501,14 +8501,18 @@ const courseCatalog = {
             },
             {
               "id": "29",
-              "ref": "deep-learning/stable-softmax-logits"
+              "ref": "deep-learning/debugging-training"
             },
             {
               "id": "30",
-              "ref": "deep-learning/number-formats"
+              "ref": "deep-learning/stable-softmax-logits"
             },
             {
               "id": "31",
+              "ref": "deep-learning/number-formats"
+            },
+            {
+              "id": "32",
               "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
@@ -8521,35 +8525,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8562,19 +8566,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "deep-learning/sequence-models"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "deep-learning/rnn-hidden-state"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "deep-learning/bptt-long-term"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "deep-learning/lstm-gru"
             }
           ]
@@ -8587,23 +8591,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -9743,6 +9747,10 @@ const courseCatalog = {
             {
               "id": "13",
               "ref": "ai-systems/flop-count"
+            },
+            {
+              "id": "14",
+              "ref": "ai-systems/gpu-for-ai"
             }
           ]
         },
@@ -9754,7 +9762,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9767,27 +9775,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9800,7 +9808,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -31695,6 +31703,22 @@ const courseCatalog = {
             "machine-learning/seeds-repeated-runs"
           ],
           "page": "deep-learning/weight-init.html"
+        },
+        {
+          "id": "debugging-training",
+          "title": "학습 디버깅",
+          "titleEn": "Debugging training",
+          "question": "10갈래 손글씨 신경망을 처음 돌렸더니 첫 손실이 2.30 이고 1,000걸음이 지나도 그대로라면, 무엇부터 의심해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/gradient-check-autodiff",
+            "deep-learning/training-step",
+            "deep-learning/cross-entropy",
+            "deep-learning/vanishing-exploding",
+            "machine-learning/learning-rate",
+            "programming/debugging"
+          ],
+          "page": "deep-learning/debugging-training.html"
         }
       ]
     },
@@ -34710,6 +34734,22 @@ const courseCatalog = {
             "nlp-language-models/language-model"
           ],
           "page": "ai-systems/flop-count.html"
+        },
+        {
+          "id": "gpu-for-ai",
+          "title": "AI용 GPU",
+          "titleEn": "GPUs for AI",
+          "question": "컴퓨터 구조 주제에서 그래픽 처리 장치는 '단순한 코어가 아주 많다'였는데, AI 계산에 쓰는 A100 안에는 무엇이 어떻게 들어 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-architecture/gpu",
+            "computer-architecture/hierarchy",
+            "computer-architecture/domain-specific",
+            "computer-architecture/memory",
+            "ai-systems/flop-count",
+            "math/matrices"
+          ],
+          "page": "ai-systems/gpu-for-ai.html"
         }
       ]
     },
@@ -36330,6 +36370,7 @@ const courseCatalog = {
     "deep-learning/adversarial-examples": "deep-learning",
     "deep-learning/deep-generalization": "deep-learning",
     "deep-learning/what-to-fix-first": "deep-learning",
+    "deep-learning/debugging-training": "deep-learning",
     "deep-learning/stable-softmax-logits": "deep-learning",
     "deep-learning/number-formats": "deep-learning",
     "deep-learning/training-checkpoint-rng": "deep-learning",
@@ -36543,6 +36584,7 @@ const courseCatalog = {
     "ai-systems/training-pipeline": "ai-systems",
     "ai-systems/ml-system-tests": "ai-systems",
     "ai-systems/flop-count": "ai-systems",
+    "ai-systems/gpu-for-ai": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",

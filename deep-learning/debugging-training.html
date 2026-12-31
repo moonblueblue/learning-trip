@@ -1,0 +1,1619 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="10갈래 손글씨 신경망을 처음 돌렸더니 첫 손실이 2.30 이고 1,000걸음이 지나도 그대로라면, 무엇부터 의심해야 할까요?">
+<title>학습 디버깅</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e18ebc266a704acb"></script>
+<script defer blocking="render" src="./debugging-training.en.js?v=81a6965e73d3c742"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 학습이 잘 안 될 때: 실전 방법론과 수치 계산</p>
+    <h1>학습 디버깅</h1>
+    <p>10갈래 손글씨 신경망을 처음 돌렸더니 첫 손실이 2.30 이고 1,000걸음이 지나도 그대로라면, 무엇부터 의심해야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">점검표로 잘못 좁히기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">점검표로 잘못 좁히기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/debugging-training.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 곡선은 작은 신경망을 흉내 낸 예시로 실제로 돌려 얻은 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "10갈래 손글씨 신경망을 처음 돌렸더니 첫 손실이 2.30 이고 1,000걸음이 지나도 그대로라면, 무엇부터 의심해야 할까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그대로인 손실",
+   "role": "문제",
+   "title": "손실이 1,000걸음 동안 그대로입니다",
+   "body": "손글씨 숫자를 0부터 9까지 열 갈래로 가르는 신경망을 처음 돌렸습니다. 첫 손실은 2.30이었고 1,000걸음이 지나도 2.30입니다. 디버깅에서처럼 잘못이 있을 곳을 좁혀야 합니다. 무엇부터 의심할까요?",
+   "takeaway": "손실 곡선이 어디에서든 내려가는지 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "손실 곡선"
+    ],
+    [
+     "손실",
+     "2.30"
+    ],
+    [
+     "판정",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "첫 손실: 2.30",
+       "1,000걸음 뒤: 2.30",
+       "의심할 곳 ?"
+      ],
+      "w": 184,
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "처음 돌린 신경망",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 1040,
+        "ticks": [
+         0,
+         500,
+         1000
+        ],
+        "zero": false,
+        "labels": {
+         "0": "0",
+         "500": "500",
+         "1000": "1,000"
+        }
+       },
+       "y": {
+        "name": "손실",
+        "min": 0,
+        "max": 2.8,
+        "ticks": [
+         0,
+         1,
+         2.3
+        ],
+        "zero": false,
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2.3": "2.30"
+        }
+       },
+       "series": [
+        {
+         "name": "이 신경망",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           1000,
+           2.3
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "돌리기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2.30",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "점검표에 첫 손실 2.30과 1,000걸음 뒤 2.30이 적히고 화면의 손실 곡선은 평평하다. 의심할 곳은 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "첫 손실 셈하기",
+   "role": "해 보기",
+   "title": "첫 손실 2.30은 잘못이 아닙니다",
+   "body": "갓 초기화한 신경망은 아는 것이 없어 열 갈래에 고르게 10%씩 줍니다. 정답 갈래의 확률도 1/10이니 교차 엔트로피는 log 10, 약 2.303입니다. 첫 손실은 맞습니다. 첫 손실이 이보다 훨씬 컸다면 초기화부터 봤을 것입니다.",
+   "takeaway": "열 막대의 높이가 서로 같은지 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "첫 손실"
+    ],
+    [
+     "손실",
+     "2.30"
+    ],
+    [
+     "판정",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "✓ 첫 손실: 맞음",
+       "사진 10장: ?",
+       "기울기: ?"
+      ],
+      "w": 184,
+      "reveal": [
+       0
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "첫 걸음의 확률",
+       "x": {
+        "min": 1,
+        "max": 10,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "labels": {
+         "1": "0",
+         "2": "1",
+         "3": "2",
+         "4": "3",
+         "5": "4",
+         "6": "5",
+         "7": "6",
+         "8": "7",
+         "9": "8",
+         "10": "9"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "확률 (%)",
+        "min": 0,
+        "max": 16,
+        "ticks": [
+         0,
+         10
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           10
+          ],
+          [
+           2,
+           10
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           10
+          ],
+          [
+           5,
+           10
+          ],
+          [
+           6,
+           10
+          ],
+          [
+           7,
+           10
+          ],
+          [
+           8,
+           10
+          ],
+          [
+           9,
+           10
+          ],
+          [
+           10,
+           10
+          ]
+         ],
+         "tone": "sky",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "셈하기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "10%",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "첫 손실의 셈",
+     "lines": [
+      "−log(1/10) = log 10",
+      "= 2.303"
+     ]
+    }
+   },
+   "description": "화면의 열 갈래 막대가 모두 10%이고, 점검표의 첫 줄에 맞음이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "10장만 학습",
+   "role": "해 보기",
+   "title": "사진 10장도 못 외우면 코드가 잘못입니다",
+   "body": "사진 10장만 되풀이해 학습합니다. 제대로 된 신경망은 10장쯤은 외워서 손실이 0 가까이 내려갑니다. 이 신경망은 그대로이니 데이터가 모자란 탓이 아닙니다. 정답이 사진과 어긋났거나, 기울기를 지우지 않았거나, 학습률이 틀렸을 것입니다.",
+   "takeaway": "두 선이 걸음 400에서 얼마나 벌어졌는지 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "사진 10장"
+    ],
+    [
+     "손실",
+     "2.30"
+    ],
+    [
+     "판정",
+     "코드 잘못"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "✓ 첫 손실: 맞음",
+       "✕ 사진 10장: 그대로",
+       "의심: 정답 어긋남",
+       "의심: 기울기 안 지움",
+       "의심: 학습률"
+      ],
+      "w": 184,
+      "reveal": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "사진 10장의 손실",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 416.0,
+        "ticks": [
+         0,
+         200,
+         400
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "손실",
+        "min": 0,
+        "max": 2.8,
+        "ticks": [
+         0,
+         1,
+         2.3
+        ],
+        "zero": false,
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2.3": "2.30"
+        }
+       },
+       "series": [
+        {
+         "name": "이 신경망",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           400,
+           2.3
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "name": "제대로 된 예",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           25,
+           2.07
+          ],
+          [
+           50,
+           1.45
+          ],
+          [
+           75,
+           0.83
+          ],
+          [
+           100,
+           0.38
+          ],
+          [
+           125,
+           0.17
+          ],
+          [
+           150,
+           0.09
+          ],
+          [
+           200,
+           0.04
+          ],
+          [
+           250,
+           0.03
+          ],
+          [
+           300,
+           0.02
+          ],
+          [
+           400,
+           0.01
+          ]
+         ],
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "10장만",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "2.30",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "제대로 된 신경망의 손실은 0 가까이 내려가는데 이 신경망은 2.30에 머문다. 점검표에 의심 셋이 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답 맞춰 보기",
+   "role": "해 보기",
+   "title": "정답은 사진과 맞습니다",
+   "body": "첫 의심인 정답부터 봅니다. 사진 10장을 적힌 정답과 함께 띄워 눈으로 견줍니다. 0의 사진에는 0, 9의 사진에는 9가 적혀 열 점이 모두 같음 선 위에 있습니다. 정답이 어긋났다면 선을 벗어난 점이 있었을 것입니다.",
+   "takeaway": "열 점 가운데 같음 선을 벗어난 점이 있는지 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "정답"
+    ],
+    [
+     "손실",
+     "2.30"
+    ],
+    [
+     "판정",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "✓ 첫 손실: 맞음",
+       "✕ 사진 10장: 그대로",
+       "✓ 정답: 맞음",
+       "의심: 기울기 안 지움",
+       "의심: 학습률"
+      ],
+      "w": 184,
+      "reveal": [
+       2
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "사진 10장의 정답",
+       "x": {
+        "name": "사진 속 숫자",
+        "min": -0.7,
+        "max": 9.8,
+        "ticks": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "적힌 정답",
+        "min": -1.6,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6,
+         9
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "사진 한 장",
+         "kind": "scatter",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           4
+          ],
+          [
+           5,
+           5
+          ],
+          [
+           6,
+           6
+          ],
+          [
+           7,
+           7
+          ],
+          [
+           8,
+           8
+          ],
+          [
+           9,
+           9
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "name": "같음",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           9,
+           9
+          ]
+         ],
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "견주기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0~9",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "가로는 사진 속 숫자, 세로는 적힌 정답이고 열 점이 모두 같음 선 위에 있다. 점검표에서 정답에 맞음이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기울기 견주기",
+   "role": "해 보기",
+   "title": "기울기는 수치 미분과 같습니다",
+   "body": "역전파 코드도 확인합니다. 가중치 몇 개를 골라 역전파의 기울기를 수치 미분과 견줍니다. 두 값이 같으니 기울기 셈은 맞습니다. 의심은 안 지움과 학습률, 둘 남았습니다.",
+   "takeaway": "가중치마다 나란한 두 막대의 수를 견주어 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "기울기"
+    ],
+    [
+     "손실",
+     "2.30"
+    ],
+    [
+     "판정",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "✓ 첫 손실: 맞음",
+       "✕ 사진 10장: 그대로",
+       "✓ 정답: 맞음",
+       "✓ 기울기 셈: 맞음",
+       "의심: 안 지움, 학습률"
+      ],
+      "w": 184,
+      "reveal": [
+       3,
+       4
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "역전파와 수치 미분",
+       "x": {
+        "min": 1,
+        "max": 4,
+        "ticks": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "labels": {
+         "1": "1 역전파",
+         "2": "1 수치 미분",
+         "3": "2 역전파",
+         "4": "2 수치 미분"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가중치 1, 2의 기울기 (천분의 1)",
+        "min": 0,
+        "max": 17,
+        "ticks": [
+         0,
+         10
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6.3
+          ],
+          [
+           3,
+           12.3
+          ]
+         ],
+         "tone": "sky",
+         "label": true,
+         "reveal": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           2,
+           6.3
+          ],
+          [
+           4,
+           12.3
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "견주기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "6.3, 12.3",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "가중치 1의 두 막대는 6.3으로, 가중치 2의 두 막대는 12.3으로 같다. 점검표에서 기울기 셈에 맞음이 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "길이 그려 보기",
+   "role": "해 보기",
+   "title": "기울기는 살아 있고 쌓이지 않습니다",
+   "body": "걸음마다 기울기 벡터의 길이를 그립니다. TensorBoard는 이런 값과 손실 곡선을 학습 중에 그려 주는 도구입니다. 길이가 0.22로 일정합니다. 0이 아니니 신호는 오고, 커지지 않으니 지우기도 됩니다. 남은 의심은 학습률 하나입니다.",
+   "takeaway": "길이가 0인지, 걸음마다 커지는지 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "기울기 길이"
+    ],
+    [
+     "손실",
+     "2.30"
+    ],
+    [
+     "판정",
+     "맞음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "✓ 첫 손실: 맞음",
+       "✕ 사진 10장: 그대로",
+       "✓ 정답, 기울기 셈",
+       "✓ 지우기: 안 쌓임",
+       "의심: 학습률만"
+      ],
+      "w": 184,
+      "reveal": [
+       3,
+       4
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "green"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "기울기 벡터의 길이",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 416.0,
+        "ticks": [
+         0,
+         200,
+         400
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "길이",
+        "min": 0,
+        "max": 0.5,
+        "ticks": [
+         0,
+         0.22
+        ],
+        "zero": false,
+        "labels": {
+         "0": "0",
+         "0.22": "0.22"
+        }
+       },
+       "series": [
+        {
+         "name": "이 신경망",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0.22
+          ],
+          [
+           400,
+           0.22
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "그리기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0.22",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "기울기 벡터의 길이가 0.22로 평평하고 0보다 위에 있다. 점검표에는 의심으로 학습률만 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "학습률 고치기",
+   "role": "답",
+   "title": "학습률이 너무 작아 제자리였습니다",
+   "body": "코드를 보니 학습률이 0.000001입니다. 한 걸음에 가중치가 거의 움직이지 않아 손실도 그대로였습니다. 0.1로 고치니 사진 10장의 손실이 400걸음에 0.01로 내려갑니다. 의심을 하나씩 지워 잘못 하나를 찾았습니다.",
+   "takeaway": "고치기 전과 뒤의 선이 어디에서 갈라지는지 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "학습률"
+    ],
+    [
+     "손실",
+     "2.30 → 0.01"
+    ],
+    [
+     "판정",
+     "찾음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "✓ 첫 손실: 맞음",
+       "✓ 정답, 기울기 셈",
+       "✓ 지우기: 안 쌓임",
+       "✕ 학습률 0.000001",
+       "→ 0.1: 10장 0.01"
+      ],
+      "w": 184,
+      "reveal": [
+       3,
+       4
+      ],
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "red",
+       "4": "amber"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "사진 10장의 손실",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 416.0,
+        "ticks": [
+         0,
+         200,
+         400
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "손실",
+        "min": 0,
+        "max": 2.8,
+        "ticks": [
+         0,
+         1,
+         2.3
+        ],
+        "zero": false,
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2.3": "2.30"
+        }
+       },
+       "series": [
+        {
+         "name": "학습률 0.000001",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           400,
+           2.3
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "name": "학습률 0.1",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           25,
+           2.07
+          ],
+          [
+           50,
+           1.45
+          ],
+          [
+           75,
+           0.83
+          ],
+          [
+           100,
+           0.38
+          ],
+          [
+           125,
+           0.17
+          ],
+          [
+           150,
+           0.09
+          ],
+          [
+           200,
+           0.04
+          ],
+          [
+           250,
+           0.03
+          ],
+          [
+           300,
+           0.02
+          ],
+          [
+           400,
+           0.01
+          ]
+         ],
+         "tone": "green",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "고치기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0.01",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "학습률 0.000001의 손실은 2.30에 머물고 0.1로 고친 손실은 0.01로 내려간다. 점검표에서 학습률이 고칠 곳으로 드러난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쌓이는 길이",
+   "role": "사례",
+   "title": "길이가 쌓이면 지우기를 빼먹은 것입니다",
+   "body": "다른 신경망을 같은 점검표로 봅니다. 이번에는 기울기 벡터의 길이가 걸음마다 쌓여 12걸음 만에 0.22에서 4.1이 됩니다. 손실은 내려가는 듯해도 지난 기울기를 지우는 줄이 빠졌습니다. 몇 걸음 만에 몇 배씩 치솟으면 기울기 폭주도 의심합니다.",
+   "takeaway": "지운 쪽과 안 지운 쪽의 길이를 걸음 12에서 견주어 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "기울기 길이"
+    ],
+    [
+     "손실",
+     "1.54"
+    ],
+    [
+     "판정",
+     "안 지움"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "다른 신경망",
+       "✓ 첫 손실: 맞음",
+       "✕ 길이: 쌓임",
+       "→ 기울기 안 지움"
+      ],
+      "w": 184,
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "red",
+       "3": "amber"
+      }
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "기울기 벡터의 길이",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 12.5,
+        "ticks": [
+         0,
+         6,
+         12
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "길이",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         2,
+         4
+        ],
+        "zero": false
+       },
+       "series": [
+        {
+         "name": "안 지움",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0.22
+          ],
+          [
+           2,
+           0.66
+          ],
+          [
+           4,
+           1.13
+          ],
+          [
+           6,
+           1.67
+          ],
+          [
+           8,
+           2.4
+          ],
+          [
+           10,
+           3.28
+          ],
+          [
+           12,
+           4.08
+          ]
+         ],
+         "tone": "amber",
+         "reveal": true
+        },
+        {
+         "name": "지움",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0.22
+          ],
+          [
+           4,
+           0.23
+          ],
+          [
+           8,
+           0.25
+          ],
+          [
+           12,
+           0.28
+          ]
+         ],
+         "tone": "teal"
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "재기",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "4.1",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "지우는 신경망의 길이는 낮게 머물고, 안 지운 신경망의 길이는 12걸음 만에 4.1로 커진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점검표 정리",
+   "role": "정리",
+   "title": "싼 시험부터 차례로 좁혀 갑니다",
+   "body": "처음 질문의 답입니다. 첫 손실이 log 10인지 셈하고, 사진 10장으로 손실이 0 가까이 가는지 봅니다. 안 가면 정답, 기울기, 지우기, 학습률을 차례로 봅니다. 하나를 고칠 때마다 사진 10장으로 다시 시험하고, 되면 전체 사진으로 학습합니다.",
+   "takeaway": "점검표의 차례대로 짚으며 손실 곡선이 내려간 까닭을 말해 보세요.",
+   "chips": [
+    [
+     "살핀 것",
+     "다섯 시험"
+    ],
+    [
+     "손실",
+     "2.30 → 0.03"
+    ],
+    [
+     "판정",
+     "고침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "점검표",
+      "tabTone": "paper",
+      "icon": "clipboard-list",
+      "rows": [
+       "1. 첫 손실 = log 10 ?",
+       "2. 10장에서 0 가까이 ?",
+       "3. 정답이 맞나 ?",
+       "4. 기울기, 길이 ?",
+       "5. 학습률 ?"
+      ],
+      "w": 184,
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "b": {
+      "type": "screen",
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "w": 400,
+      "h": 210,
+      "plot": {
+       "legend": "near",
+       "title": "전체 사진의 손실",
+       "x": {
+        "name": "걸음",
+        "min": 0,
+        "max": 416.0,
+        "ticks": [
+         0,
+         200,
+         400
+        ],
+        "zero": false
+       },
+       "y": {
+        "name": "손실",
+        "min": 0,
+        "max": 2.8,
+        "ticks": [
+         0,
+         1,
+         2.3
+        ],
+        "zero": false,
+        "labels": {
+         "0": "0",
+         "1": "1",
+         "2.3": "2.30"
+        }
+       },
+       "series": [
+        {
+         "name": "고치기 전",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           400,
+           2.3
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "name": "고친 뒤",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2.3
+          ],
+          [
+           25,
+           2.15
+          ],
+          [
+           50,
+           1.71
+          ],
+          [
+           75,
+           1.23
+          ],
+          [
+           100,
+           0.76
+          ],
+          [
+           125,
+           0.45
+          ],
+          [
+           150,
+           0.3
+          ],
+          [
+           200,
+           0.13
+          ],
+          [
+           300,
+           0.05
+          ],
+          [
+           400,
+           0.03
+          ]
+         ],
+         "tone": "green",
+         "reveal": true
+        }
+       ]
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "사람",
+      "color": "indigo"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "차례로",
+       "tone": "violet"
+      },
+      "phase": 0
+     },
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "0.03",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": "셈하기 → 10장 → 좁히기 → 고치기"
+   },
+   "description": "점검표에 다섯 시험이 차례로 적히고, 고친 신경망의 손실은 전체 사진에서도 2.30에서 0 가까이 내려간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const PERSON_COLOR = Stage.objects.randomPersonColor();
+const CFG = {"a": [0, 0], "b": [0, 24.5], "p": [12, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), ...(e.type === 'person' ? {color: PERSON_COLOR} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
