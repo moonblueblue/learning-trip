@@ -10084,6 +10084,14 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "robotics/plans-vs-policies"
+            },
+            {
+              "id": "51",
+              "ref": "robotics/information-gathering"
+            },
+            {
+              "id": "52",
+              "ref": "robotics/frontier-exploration"
             }
           ]
         },
@@ -10095,27 +10103,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "53",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "52",
+              "id": "54",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "53",
+              "id": "55",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "54",
+              "id": "56",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "55",
+              "id": "57",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "56",
+              "id": "58",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -36713,6 +36721,37 @@ const courseCatalog = {
             "computer-vision/point-clouds-voxels"
           ],
           "page": "robotics/pose-graph.html"
+        },
+        {
+          "id": "frontier-exploration",
+          "title": "미지 경계 탐사",
+          "titleEn": "Exploration",
+          "question": "처음 들어간 집의 지도를 만드는 청소기는 다음에 어디로 가야 집 전체를 가장 빨리 알게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/occupancy-grid-mapping",
+            "robotics/slam-loop-closure",
+            "reinforcement-learning/explore-exploit",
+            "ai-search-reasoning/frontier",
+            "reinforcement-learning/pomdp-belief"
+          ],
+          "page": "robotics/frontier-exploration.html"
+        },
+        {
+          "id": "information-gathering",
+          "title": "정보 수집 행동",
+          "titleEn": "Info gathering",
+          "question": "넓은 홀 한가운데를 곧장 가로지르는 길과 벽을 따라 도는 길 가운데, 자기 자리를 잃기 쉬운 로봇은 어느 쪽을 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/plans-vs-policies",
+            "robotics/robot-bayes-filter",
+            "robotics/localization-problems",
+            "robotics/range-sensors",
+            "reinforcement-learning/pomdp-belief",
+            "math/variance"
+          ],
+          "page": "robotics/information-gathering.html"
         }
       ]
     },
@@ -39599,6 +39638,8 @@ const courseCatalog = {
     "robotics/slam-loop-closure": "robotics",
     "robotics/pose-graph": "robotics",
     "robotics/plans-vs-policies": "robotics",
+    "robotics/information-gathering": "robotics",
+    "robotics/frontier-exploration": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
     "robotics/friction-cone-grip": "robotics",
