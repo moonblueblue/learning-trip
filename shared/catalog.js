@@ -10133,6 +10133,10 @@ const courseCatalog = {
             {
               "id": "58",
               "ref": "robotics/robot-software-ros"
+            },
+            {
+              "id": "59",
+              "ref": "robotics/rl-on-real-robots"
             }
           ]
         }
@@ -36825,6 +36829,23 @@ const courseCatalog = {
             "math/variance"
           ],
           "page": "robotics/information-gathering.html"
+        },
+        {
+          "id": "rl-on-real-robots",
+          "title": "실물 강화 학습",
+          "titleEn": "Real-robot RL",
+          "question": "시뮬레이션에서 100만 걸음 만에 배운 걷기를 실물 로봇이 처음부터 직접 배우게 하면 무엇이 문제일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/overestimation-sample-efficiency",
+            "reinforcement-learning/model-based-model-free",
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "reinforcement-learning/safe-exploration",
+            "reinforcement-learning/sparse-reward-shaping",
+            "reinforcement-learning/where-rl-fits",
+            "programming/simulation"
+          ],
+          "page": "robotics/rl-on-real-robots.html"
         }
       ]
     },
@@ -39816,6 +39837,7 @@ const courseCatalog = {
     "robotics/form-force-closure": "robotics",
     "robotics/reactive-subsumption": "robotics",
     "robotics/robot-software-ros": "robotics",
+    "robotics/rl-on-real-robots": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
