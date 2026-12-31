@@ -9408,6 +9408,10 @@ const courseCatalog = {
             {
               "id": "57",
               "ref": "nlp-language-models/dependency-parsing"
+            },
+            {
+              "id": "58",
+              "ref": "nlp-language-models/named-entities"
             }
           ]
         },
@@ -9419,27 +9423,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34250,6 +34254,21 @@ const courseCatalog = {
           "page": "nlp-language-models/dependency-parsing.html"
         },
         {
+          "id": "named-entities",
+          "title": "개체명 인식",
+          "titleEn": "Named entity recognition",
+          "question": "'홍길동 씨는 3월 5일 서울시청 앞에서 한빛제과 대표를 만났다'에서 사람·날짜·장소·회사 이름을 뽑아 일정표에 넣으려면, 낱말마다 무엇을 붙여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/masked-language-model",
+            "nlp-language-models/pos-tagging",
+            "nlp-language-models/rnn-text-classification",
+            "machine-learning/accuracy-precision-recall",
+            "deep-learning/pretrained-vision-transfer"
+          ],
+          "page": "nlp-language-models/named-entities.html"
+        },
+        {
           "id": "translation-metrics",
           "title": "BLEU와 chrF",
           "titleEn": "BLEU and chrF",
@@ -39036,6 +39055,7 @@ const courseCatalog = {
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/dependency-parsing": "nlp-language-models",
+    "nlp-language-models/named-entities": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "nlp-language-models/text-to-speech": "nlp-language-models",
