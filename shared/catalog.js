@@ -8464,22 +8464,26 @@ const courseCatalog = {
             },
             {
               "id": "22",
-              "ref": "deep-learning/weight-decay"
+              "ref": "deep-learning/weight-init"
             },
             {
               "id": "23",
-              "ref": "deep-learning/dropout"
+              "ref": "deep-learning/weight-decay"
             },
             {
               "id": "24",
-              "ref": "deep-learning/data-augmentation"
+              "ref": "deep-learning/dropout"
             },
             {
               "id": "25",
-              "ref": "deep-learning/adversarial-examples"
+              "ref": "deep-learning/data-augmentation"
             },
             {
               "id": "26",
+              "ref": "deep-learning/adversarial-examples"
+            },
+            {
+              "id": "27",
               "ref": "deep-learning/deep-generalization"
             }
           ]
@@ -8492,19 +8496,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "deep-learning/what-to-fix-first"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/stable-softmax-logits"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/number-formats"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
@@ -8517,35 +8521,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8558,12 +8562,20 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "deep-learning/sequence-models"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "deep-learning/rnn-hidden-state"
+            },
+            {
+              "id": "42",
+              "ref": "deep-learning/bptt-long-term"
+            },
+            {
+              "id": "43",
+              "ref": "deep-learning/lstm-gru"
             }
           ]
         },
@@ -8575,23 +8587,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "44",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "42",
+              "id": "45",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "43",
+              "id": "46",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "44",
+              "id": "47",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "45",
+              "id": "48",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8933,6 +8945,10 @@ const courseCatalog = {
             {
               "id": "4",
               "ref": "nlp-language-models/language-model"
+            },
+            {
+              "id": "5",
+              "ref": "nlp-language-models/rules-to-learning"
             }
           ]
         },
@@ -8944,39 +8960,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "5",
+              "id": "6",
               "ref": "nlp-language-models/corpus-vocabulary"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "nlp-language-models/text-normalization"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "nlp-language-models/morphemes"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "nlp-language-models/bpe-train-decode"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "nlp-language-models/utf8-byte-fallback"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/ngram-counting"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/ngram-smoothing"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/perplexity"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/ngram-sampling"
             }
           ]
@@ -8989,43 +9005,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "nlp-language-models/ppmi-cosine"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "nlp-language-models/skip-gram"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/analogy-bias"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "nlp-language-models/word-senses"
             }
           ]
@@ -9038,7 +9054,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "nlp-language-models/fixed-window-lm"
             }
           ]
@@ -9051,11 +9067,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9068,11 +9084,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -9085,7 +9101,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "nlp-language-models/samples-to-spectrogram"
             }
           ]
@@ -9118,26 +9134,30 @@ const courseCatalog = {
             },
             {
               "id": "4",
-              "ref": "reinforcement-learning/bandit-sample-average"
+              "ref": "reinforcement-learning/where-rl-fits"
             },
             {
               "id": "5",
-              "ref": "reinforcement-learning/explore-exploit"
+              "ref": "reinforcement-learning/bandit-sample-average"
             },
             {
               "id": "6",
-              "ref": "reinforcement-learning/epsilon-greedy-exploration"
+              "ref": "reinforcement-learning/explore-exploit"
             },
             {
               "id": "7",
-              "ref": "reinforcement-learning/incremental-update"
+              "ref": "reinforcement-learning/epsilon-greedy-exploration"
             },
             {
               "id": "8",
-              "ref": "reinforcement-learning/optimism-ucb"
+              "ref": "reinforcement-learning/incremental-update"
             },
             {
               "id": "9",
+              "ref": "reinforcement-learning/optimism-ucb"
+            },
+            {
+              "id": "10",
               "ref": "reinforcement-learning/contextual-bandit"
             }
           ]
@@ -9150,39 +9170,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "reinforcement-learning/mdp-dynamics"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "reinforcement-learning/episodes-returns"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "reinforcement-learning/reward-discount-return"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "reinforcement-learning/termination-time-limit"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "reinforcement-learning/policy-trajectory"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "reinforcement-learning/state-value"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "reinforcement-learning/state-action-value"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "reinforcement-learning/bellman-expectation"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "reinforcement-learning/optimal-policy-value"
             }
           ]
@@ -9195,35 +9215,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "19",
+              "id": "20",
               "ref": "reinforcement-learning/iterative-policy-evaluation"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "reinforcement-learning/policy-evaluation-improvement"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "reinforcement-learning/grid-value-iteration"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "reinforcement-learning/generalized-policy-iteration"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "reinforcement-learning/monte-carlo-episode-return"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "reinforcement-learning/mc-control-exploration"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "reinforcement-learning/off-policy-behavior-target"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/importance-sampling"
             }
           ]
@@ -9236,31 +9256,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "reinforcement-learning/temporal-difference-bootstrap"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "reinforcement-learning/td-mc-dp-compare"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "reinforcement-learning/sarsa-q-learning"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "reinforcement-learning/maximization-bias-double"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "reinforcement-learning/n-step-td"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/lambda-return"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/eligibility-traces"
             }
           ]
@@ -9273,15 +9293,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/model-based-model-free"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/dyna-planning"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/wrong-model"
             }
           ]
@@ -9294,19 +9314,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/why-function-approximation"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/semi-gradient-features"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/mountain-car-control"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/deadly-triad"
             }
           ]
@@ -9319,7 +9339,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9332,15 +9352,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -9714,6 +9734,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "03",
+          "title": "하드웨어와 메모리",
+          "titleEn": "Hardware",
+          "color": "#2b80bf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "13",
+              "ref": "ai-systems/flop-count"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "모델 배포",
           "titleEn": "Deployment",
@@ -9721,7 +9754,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9734,27 +9767,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9767,7 +9800,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -31621,6 +31654,47 @@ const courseCatalog = {
             "computing-basics/intellectual-property"
           ],
           "page": "deep-learning/foundation-models.html"
+        },
+        {
+          "id": "bptt-long-term",
+          "title": "50차례를 거슬러 가는 신호",
+          "titleEn": "A signal going back 50 steps",
+          "question": "문장 첫 낱말이 50번째 낱말의 답을 정하는데, 학습 신호가 50차례를 거슬러 가야 한다면 무슨 일이 생길까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/rnn-hidden-state",
+            "deep-learning/chain-rule-backprop",
+            "deep-learning/vanishing-exploding"
+          ],
+          "page": "deep-learning/bptt-long-term.html"
+        },
+        {
+          "id": "lstm-gru",
+          "title": "50차례를 버티는 기억",
+          "titleEn": "A memory that lasts 50 steps",
+          "question": "은닉 상태를 차례마다 새로 덮어쓰지 않고, 남길 몫과 더할 몫을 학습한 문으로 정하게 하면 50차례 앞의 정보가 살아남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/bptt-long-term",
+            "deep-learning/rnn-hidden-state",
+            "machine-learning/logistic-regression"
+          ],
+          "page": "deep-learning/lstm-gru.html"
+        },
+        {
+          "id": "weight-init",
+          "title": "가중치 초기화",
+          "titleEn": "Weight initialization",
+          "question": "가중치를 모두 0 으로 두고 학습을 시작하면, 그리고 표준편차 1 로 크게 뽑아 시작하면 신경망은 각각 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/vanishing-exploding",
+            "deep-learning/activation-neuron",
+            "math/variance",
+            "math/continuous-normal",
+            "machine-learning/seeds-repeated-runs"
+          ],
+          "page": "deep-learning/weight-init.html"
         }
       ]
     },
@@ -32850,6 +32924,23 @@ const courseCatalog = {
             "machine-learning/curse-of-dimensionality"
           ],
           "page": "nlp-language-models/word-senses.html"
+        },
+        {
+          "id": "rules-to-learning",
+          "title": "규칙에서 학습으로",
+          "titleEn": "Rules to data",
+          "question": "1966년의 대화 프로그램 ELIZA 와 오늘의 대화형 AI 에게 '요즘 너무 피곤해'라고 쓰면, 두 프로그램은 각각 어떻게 답을 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/language-model",
+            "algorithms/regular-languages",
+            "ai-intro/turing-test",
+            "ai-intro/expert-systems",
+            "ai-search-reasoning/hmm-viterbi",
+            "deep-learning/embedding-layer",
+            "ai-intro/explainability"
+          ],
+          "page": "nlp-language-models/rules-to-learning.html"
         }
       ]
     },
@@ -33534,6 +33625,23 @@ const courseCatalog = {
             "reinforcement-learning/monte-carlo-episode-return"
           ],
           "page": "reinforcement-learning/deadly-triad.html"
+        },
+        {
+          "id": "where-rl-fits",
+          "title": "어디에 쓰나",
+          "titleEn": "Where it fits",
+          "question": "바둑 프로그램, 화면만 보고 게임하는 프로그램, 시뮬레이션 속에서 걷는 로봇, 사람이 고른 답으로 다듬은 챗봇은 모두 보상으로 배웠는데, 반대로 이 방식을 쓰기 어려운 일은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/what-rl-does",
+            "reinforcement-learning/policy-value-model",
+            "programming/simulation",
+            "ai-intro/learning-kinds",
+            "ai-intro/method-fit",
+            "computing-basics/media",
+            "machine-learning/examples-features-labels"
+          ],
+          "page": "reinforcement-learning/where-rl-fits.html"
         }
       ]
     },
@@ -34586,6 +34694,22 @@ const courseCatalog = {
             "machine-learning/holdout-test"
           ],
           "page": "ai-systems/user-feedback.html"
+        },
+        {
+          "id": "flop-count",
+          "title": "연산 횟수 셈",
+          "titleEn": "FLOP count",
+          "question": "가중치 80억 개인 상담 도우미 언어 모델이 답의 조각 하나를 만들 때 곱셈과 덧셈을 몇 번 하고, 그 수를 무엇으로 어림할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "math/matrices",
+            "computer-architecture/float",
+            "machine-learning/linear-regression",
+            "deep-learning/computation-graph",
+            "deep-learning/chain-rule-backprop",
+            "nlp-language-models/language-model"
+          ],
+          "page": "ai-systems/flop-count.html"
         }
       ]
     },
@@ -36199,6 +36323,7 @@ const courseCatalog = {
     "deep-learning/lr-schedule": "deep-learning",
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/vanishing-exploding": "deep-learning",
+    "deep-learning/weight-init": "deep-learning",
     "deep-learning/weight-decay": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
@@ -36218,6 +36343,8 @@ const courseCatalog = {
     "deep-learning/learned-filters": "deep-learning",
     "deep-learning/sequence-models": "deep-learning",
     "deep-learning/rnn-hidden-state": "deep-learning",
+    "deep-learning/bptt-long-term": "deep-learning",
+    "deep-learning/lstm-gru": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
@@ -36282,6 +36409,7 @@ const courseCatalog = {
     "nlp-language-models/task-shapes": "nlp-language-models",
     "nlp-language-models/ambiguity": "nlp-language-models",
     "nlp-language-models/language-model": "nlp-language-models",
+    "nlp-language-models/rules-to-learning": "nlp-language-models",
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
@@ -36310,6 +36438,7 @@ const courseCatalog = {
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
+    "reinforcement-learning/where-rl-fits": "reinforcement-learning",
     "reinforcement-learning/bandit-sample-average": "reinforcement-learning",
     "reinforcement-learning/explore-exploit": "reinforcement-learning",
     "reinforcement-learning/epsilon-greedy-exploration": "reinforcement-learning",
@@ -36413,6 +36542,7 @@ const courseCatalog = {
     "ai-systems/model-registry": "ai-systems",
     "ai-systems/training-pipeline": "ai-systems",
     "ai-systems/ml-system-tests": "ai-systems",
+    "ai-systems/flop-count": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
