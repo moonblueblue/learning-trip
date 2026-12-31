@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'맛은 좋고 서비스는 별로'와 '서비스는 좋고 맛은 별로'가 낱말 주머니로는 같은 벡터였는데, 순환 신경망에 낱말을 차례로 넣어 마지막 은닉 상태로 가르면 두 리뷰를 다르게 볼 수 있을까요?">
+<title>순환 신경망 글 분류</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=f8f6726316bf5761"></script>
+<script defer blocking="render" src="./rnn-text-classification.en.js?v=f57ba2e5334e6c8b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 앞말 전체를 들고 가기: 신경망 언어 모델</p>
+    <h1>순환 신경망 글 분류</h1>
+    <p>'맛은 좋고 서비스는 별로'와 '서비스는 좋고 맛은 별로'가 낱말 주머니로는 같은 벡터였는데, 순환 신경망에 낱말을 차례로 넣어 마지막 은닉 상태로 가르면 두 리뷰를 다르게 볼 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">차례를 읽고 가르기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">차례를 읽고 가르기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/rnn-text-classification.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 은닉 상태의 수와 품사, 이름 종류는 지어낸 예다. 로짓과 확률, 평균은 데이터 파일에서 셈했다. 영어 판은 한국어 문장의 낱말을 차례대로 옮기고 품사는 영어에 맞췄다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "'맛은 좋고 서비스는 별로'와 '서비스는 좋고 맛은 별로'가 낱말 주머니로는 같은 벡터였는데, 순환 신경망에 낱말을 차례로 넣어 마지막 은닉 상태로 가르면 두 리뷰를 다르게 볼 수 있을까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 벡터",
+   "role": "문제",
+   "title": "낱말 주머니는 두 리뷰를 못 가립니다",
+   "body": "'맛은 좋고 서비스는 별로'와 '서비스는 좋고 맛은 별로'는 뜻이 다릅니다. 그런데 낱말 주머니는 낱말이 몇 번 나왔는지만 셉니다. 네 낱말이 한 번씩이라 두 리뷰가 같은 벡터가 됩니다. 차례로 읽으면 다르게 볼 수 있을까요?",
+   "takeaway": "두 리뷰에서 온 선이 어디에서 만나는지 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "두 리뷰"
+    ],
+    [
+     "방법",
+     "횟수만 셈"
+    ],
+    [
+     "결과",
+     "같은 벡터"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "리뷰 2",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "서비스는",
+       "좋고",
+       "맛은",
+       "별로"
+      ]
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "낱말 주머니",
+      "icon": "table",
+      "w": 112,
+      "rows": [
+       "맛은 1번",
+       "좋고 1번",
+       "서비스는 1번",
+       "별로 1번"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bw": {
+      "from": "b",
+      "to": "w",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "두 리뷰의 네 낱말이 한 번씩이라 낱말 주머니가 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례로 넣기",
+   "role": "해 보기",
+   "title": "낱말을 차례로 넣고 마지막 요약을 봅니다",
+   "body": "순환 신경망에 리뷰 1의 낱말을 하나씩 넣습니다. 낱말마다 은닉 상태가 새로 바뀌고, '별로'까지 읽은 마지막 은닉 상태가 리뷰 전체의 요약입니다. 실제로는 수가 수백 개지만 여기서는 0.6과 −0.2 둘로 줄였습니다.",
+   "takeaway": "네 낱말을 읽은 뒤 어떤 수 두 개가 남는지 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "리뷰 1"
+    ],
+    [
+     "방법",
+     "차례로 읽음"
+    ],
+    [
+     "결과",
+     "(0.6, −0.2)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ]
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "낱말을 차례로 넣음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 1의 요약",
+      "cells": [
+       [
+        {
+         "value": "0.6"
+        },
+        {
+         "value": "−0.2"
+        }
+       ]
+      ],
+      "reveal": true
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rh": {
+      "from": "r",
+      "to": "h",
+      "carry": {
+       "value": "은닉 상태",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "리뷰 1을 차례로 읽은 마지막 은닉 상태는 (0.6, −0.2)다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈래로",
+   "role": "해 보기",
+   "title": "요약을 칭찬과 불만의 확률로 바꿉니다",
+   "body": "마지막 은닉 상태를 완전 연결층에 넣으면 칭찬과 불만의 로짓이 하나씩 나옵니다. 소프트맥스 함수가 이 둘을 더해서 1인 확률로 바꿉니다. 리뷰 1은 칭찬 0.7, 불만 0.3입니다. 리뷰 전체에 갈래 하나를 붙인 것입니다.",
+   "takeaway": "수 두 개가 어디를 지나 확률이 되는지 따라가 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "리뷰 1"
+    ],
+    [
+     "방법",
+     "소프트맥스 함수"
+    ],
+    [
+     "결과",
+     "칭찬 0.7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ]
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "낱말을 차례로 넣음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 1의 요약",
+      "cells": [
+       [
+        {
+         "value": "0.6"
+        },
+        {
+         "value": "−0.2"
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "f": {
+      "type": "node",
+      "name": "완전 연결층",
+      "sub": "로짓 0.42 · −0.42",
+      "icon": "layers",
+      "nameSide": "below",
+      "nameGap": 26,
+      "state": "marked",
+      "reveal": true,
+      "nameShift": 51
+     },
+     "p": {
+      "type": "node",
+      "name": "소프트맥스 확률",
+      "sub": "칭찬 0.7 · 불만 0.3",
+      "icon": "percent",
+      "nameSide": "below",
+      "nameGap": 26,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     },
+     "rh": {
+      "from": "r",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "carry": {
+       "value": "0.6, −0.2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "로짓",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "(0.6, −0.2)가 완전 연결층과 소프트맥스 함수를 지나 칭찬 확률 0.7이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례 바꾸기",
+   "role": "해 보기",
+   "title": "같은 낱말도 차례가 바뀌면 달라집니다",
+   "body": "같은 신경망에 리뷰 2를 넣어 봅니다. 낱말은 똑같이 넷이지만 '별로'가 이번에는 '맛은' 바로 뒤에 옵니다. 지나온 은닉 상태가 다르니 마지막 은닉 상태도 (−0.3, 0.5)로 다르고, 칭찬 확률은 0.3입니다.",
+   "takeaway": "별로 바로 앞의 낱말과 마지막 수 두 개가 어떻게 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "리뷰 2"
+    ],
+    [
+     "방법",
+     "소프트맥스 함수"
+    ],
+    [
+     "결과",
+     "칭찬 0.3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 2",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "서비스는",
+       "좋고",
+       "맛은",
+       "별로"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "amber"
+      }
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "낱말을 차례로 넣음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 2의 요약",
+      "cells": [
+       [
+        {
+         "value": "−0.3"
+        },
+        {
+         "value": "0.5"
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "f": {
+      "type": "node",
+      "name": "완전 연결층",
+      "sub": "로짓 −0.42 · 0.42",
+      "icon": "layers",
+      "nameSide": "below",
+      "nameGap": 26,
+      "state": "marked",
+      "reveal": true,
+      "nameShift": 51
+     },
+     "p": {
+      "type": "node",
+      "name": "소프트맥스 확률",
+      "sub": "칭찬 0.3 · 불만 0.7",
+      "icon": "percent",
+      "nameSide": "below",
+      "nameGap": 26,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rh": {
+      "from": "r",
+      "to": "h",
+      "carry": {
+       "value": "은닉 상태",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "carry": {
+       "value": "−0.3, 0.5",
+       "tone": "amber"
+      },
+      "phase": 2
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "로짓",
+       "tone": "green"
+      },
+      "phase": 3
+     }
+    },
+    "memo": null
+   },
+   "description": "차례만 바꾼 리뷰 2는 (−0.3, 0.5)가 되어 칭찬 확률이 0.3이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다르게 봄",
+   "role": "답",
+   "title": "차례를 읽으니 두 리뷰가 갈라집니다",
+   "body": "낱말 주머니에서는 같던 두 리뷰가 순환 신경망에서는 다른 벡터가 됩니다. '별로'가 '서비스는' 뒤에 붙었는지 '맛은' 뒤에 붙었는지가 은닉 상태에 남기 때문입니다. 그래서 칭찬 확률도 0.7과 0.3으로 갈립니다.",
+   "takeaway": "같은 신경망을 지나 나온 두 벡터의 수를 견주어 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "두 리뷰"
+    ],
+    [
+     "방법",
+     "차례로 읽음"
+    ],
+    [
+     "결과",
+     "다른 벡터"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 2",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "서비스는",
+       "좋고",
+       "맛은",
+       "별로"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "amber"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "amber"
+      }
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "낱말을 차례로 넣음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "가중치도 같음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 2의 요약",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "−0.3"
+        },
+        {
+         "value": "0.5"
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "k": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 1의 요약",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0.6"
+        },
+        {
+         "value": "−0.2"
+        }
+       ]
+      ],
+      "reveal": true
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "리뷰 2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rh": {
+      "from": "r",
+      "to": "h",
+      "carry": {
+       "value": "−0.3, 0.5",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "carry": {
+       "value": "리뷰 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tk": {
+      "from": "t",
+      "to": "k",
+      "carry": {
+       "value": "0.6, −0.2",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "다르게 볼 수 있다. 별로가 어느 낱말 뒤에 붙었는지에 따라 마지막 은닉 상태가 달라져 칭찬 확률이 0.7과 0.3으로 갈린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "평균 내기",
+   "role": "사례",
+   "title": "모든 차례의 평균을 써도 됩니다",
+   "body": "마지막 은닉 상태만 쓰면 앞쪽 낱말의 흔적이 옅어질 수 있습니다. 그래서 낱말마다 나온 은닉 상태 넷을 모두 평균하기도 합니다. 첫 수의 평균은 0.5, 둘째 수의 평균은 −0.3이고, 이 벡터를 완전 연결층에 넣어도 칭찬 확률은 0.7입니다.",
+   "takeaway": "네 낱말 줄의 첫 수를 모아 평균해 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "리뷰 1"
+    ],
+    [
+     "방법",
+     "네 차례 평균"
+    ],
+    [
+     "결과",
+     "칭찬 0.7"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ]
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "낱말을 차례로 넣음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "차례마다 은닉 상태",
+      "icon": "list",
+      "w": 148,
+      "rows": [
+       "맛은: 0.3, 0",
+       "좋고: 0.6, −0.6",
+       "서비스는: 0.5, −0.4",
+       "별로: 0.6, −0.2",
+       "평균: 0.5, −0.3"
+      ],
+      "rowMarked": [
+       4
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "f": {
+      "type": "node",
+      "name": "완전 연결층",
+      "sub": "로짓 0.42 · −0.42",
+      "icon": "layers",
+      "nameSide": "below",
+      "nameGap": 26,
+      "state": "marked",
+      "reveal": true,
+      "nameShift": 51
+     },
+     "p": {
+      "type": "node",
+      "name": "소프트맥스 확률",
+      "sub": "칭찬 0.7 · 불만 0.3",
+      "icon": "percent",
+      "nameSide": "below",
+      "nameGap": 26,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "relation": true
+     },
+     "rg": {
+      "from": "r",
+      "to": "g",
+      "carry": {
+       "value": "은닉 상태",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gf": {
+      "from": "g",
+      "to": "f",
+      "carry": {
+       "value": "0.5, −0.3",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "fp": {
+      "from": "f",
+      "to": "p",
+      "carry": {
+       "value": "로짓",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "네 차례의 은닉 상태를 평균한 (0.5, −0.3)으로도 칭찬 확률 0.7이 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낱말마다",
+   "role": "사례",
+   "title": "차례마다 답을 내면 낱말에 이름표가 붙습니다",
+   "body": "이번에는 마지막까지 기다리지 않고 차례마다 갈래를 하나씩 내게 합니다. 그러면 낱말마다 명사, 형용사 같은 품사가 붙습니다. 신경망은 그대로이고, 답을 언제 내는지만 달라졌습니다.",
+   "takeaway": "리뷰의 줄 수와 답의 줄 수를 견주어 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "리뷰 1"
+    ],
+    [
+     "방법",
+     "차례마다 답"
+    ],
+    [
+     "결과",
+     "품사 넷"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ]
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "차례마다 갈래 하나",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "낱말마다 품사",
+      "icon": "list",
+      "w": 150,
+      "rows": [
+       "맛은: 명사",
+       "좋고: 형용사",
+       "서비스는: 명사",
+       "별로: 부사"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "낱말 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ro": {
+      "from": "r",
+      "to": "o",
+      "carry": {
+       "value": "품사",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "차례마다 갈래를 하나씩 내면 네 낱말에 품사가 하나씩 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "뒤 낱말도",
+   "role": "사례",
+   "title": "양방향이면 뒤 낱말도 단서가 됩니다",
+   "body": "'서울 식당에 갔다'의 '서울'은 땅 이름일까요, 가게 이름일까요? 왼쪽부터 읽으면 뒤의 '식당에'를 아직 못 봅니다. 양방향 순환 신경망은 오른쪽부터 읽은 요약도 함께 씁니다. 그래서 '식당에'를 단서로 '서울'에 가게 이름을 붙입니다.",
+   "takeaway": "식당에라는 단서가 어느 쪽 신경망에서 오는지 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "서울"
+    ],
+    [
+     "방법",
+     "양쪽에서 읽음"
+    ],
+    [
+     "결과",
+     "가게 이름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s": {
+      "type": "sheet",
+      "tab": "문장",
+      "icon": "file-text",
+      "w": 112,
+      "rows": [
+       "서울",
+       "식당에",
+       "갔다"
+      ],
+      "rowTone": {
+       "1": "amber"
+      }
+     },
+     "l": {
+      "type": "node",
+      "name": "왼쪽부터 읽기",
+      "sub": "서울까지 읽음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "q": {
+      "type": "node",
+      "name": "오른쪽부터 읽기",
+      "sub": "갔다, 식당에를 읽음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": -62
+     },
+     "j": {
+      "type": "node",
+      "name": "양방향 순환 신경망",
+      "sub": "두 요약을 이음",
+      "icon": "network",
+      "nameSide": "below",
+      "nameGap": 26,
+      "nameShift": 62
+     },
+     "e": {
+      "type": "node",
+      "name": "서울의 이름 종류",
+      "sub": "가게 이름",
+      "icon": "tag",
+      "nameSide": "below",
+      "nameGap": -62,
+      "state": "marked",
+      "reveal": true
+     }
+    },
+    "links": {
+     "sl": {
+      "from": "s",
+      "to": "l",
+      "carry": {
+       "value": "서울",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sq": {
+      "from": "s",
+      "to": "q",
+      "carry": {
+       "value": "식당에",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "lj": {
+      "from": "l",
+      "to": "j",
+      "carry": {
+       "value": "앞의 요약",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "qj": {
+      "from": "q",
+      "to": "j",
+      "carry": {
+       "value": "뒤의 요약",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "je": {
+      "from": "j",
+      "to": "e",
+      "carry": {
+       "value": "가게 이름",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "오른쪽부터 읽은 신경망이 식당에를 단서로 주어 서울이 가게 이름이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "차례를 읽은 요약으로 글을 가릅니다",
+   "body": "순환 신경망은 낱말을 차례로 읽어 마지막 은닉 상태나 평균으로 글 전체를 가릅니다. 낱말이 같아도 차례가 다르면 벡터가 다릅니다. 차례마다 답을 내면 낱말에 이름표를 붙이는 일이 됩니다. 다음에는 한 언어의 문장을 다른 언어로 옮겨 봅니다.",
+   "takeaway": "두 줄에서 같은 것과 다른 것을 하나씩 짚어 보세요.",
+   "chips": [
+    [
+     "보는 것",
+     "두 리뷰"
+    ],
+    [
+     "방법",
+     "차례로 읽음"
+    ],
+    [
+     "결과",
+     "다른 벡터"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "리뷰 2",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "서비스는",
+       "좋고",
+       "맛은",
+       "별로"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "amber"
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "리뷰 1",
+      "icon": "message-square",
+      "w": 104,
+      "rowGap": -1.5,
+      "rows": [
+       "맛은",
+       "좋고",
+       "서비스는",
+       "별로"
+      ],
+      "rowTone": {
+       "2": "amber",
+       "3": "amber"
+      }
+     },
+     "r": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "낱말을 차례로 넣음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "t": {
+      "type": "node",
+      "name": "순환 신경망",
+      "sub": "가중치도 같음",
+      "icon": "repeat",
+      "nameSide": "below",
+      "nameGap": 26
+     },
+     "h": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 2의 요약",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "−0.3"
+        },
+        {
+         "value": "0.5"
+        }
+       ]
+      ],
+      "reveal": true
+     },
+     "k": {
+      "type": "slots-grid",
+      "name": "마지막 은닉 상태",
+      "sub": "리뷰 1의 요약",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "0.6"
+        },
+        {
+         "value": "−0.2"
+        }
+       ]
+      ],
+      "reveal": true
+     }
+    },
+    "links": {
+     "ar": {
+      "from": "a",
+      "to": "r",
+      "carry": {
+       "value": "리뷰 2",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "rh": {
+      "from": "r",
+      "to": "h",
+      "carry": {
+       "value": "−0.3, 0.5",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "bt": {
+      "from": "b",
+      "to": "t",
+      "carry": {
+       "value": "리뷰 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "tk": {
+      "from": "t",
+      "to": "k",
+      "carry": {
+       "value": "0.6, −0.2",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "두 쓰임",
+     "lines": [
+      "글 전체에 하나 · 낱말마다 하나"
+     ]
+    }
+   },
+   "description": "한 신경망이 차례가 다른 두 리뷰를 다른 벡터로 만든다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "sheet", "slots-grid"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 14], "b": [14.1, -0.1], "w": [14.1, 14], "r": [13.5, 14], "t": [27.6, -0.1], "h": [13.5, 27], "k": [27.6, 12.9], "f": [25.3, 27], "p": [25.3, 14], "g": [13.5, 27], "o": [13.5, 28], "s": [0, 0], "l": [14, 0], "q": [0, 14], "j": [14, 14], "e": [14, 28]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -9125,6 +9125,10 @@ const courseCatalog = {
             },
             {
               "id": "27",
+              "ref": "nlp-language-models/rnn-text-classification"
+            },
+            {
+              "id": "28",
               "ref": "nlp-language-models/translation-divergence"
             }
           ]
@@ -9137,11 +9141,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9154,11 +9158,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -9171,11 +9175,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -9414,6 +9418,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "reinforcement-learning/dqn-pixels-to-actions"
+            },
+            {
+              "id": "45",
+              "ref": "reinforcement-learning/experience-replay-target-network"
             }
           ]
         },
@@ -9425,7 +9433,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9438,15 +9446,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -9693,6 +9701,10 @@ const courseCatalog = {
             },
             {
               "id": "44",
+              "ref": "robotics/sensor-fusion-timing"
+            },
+            {
+              "id": "45",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9705,27 +9717,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -33272,6 +33284,22 @@ const courseCatalog = {
           "page": "nlp-language-models/rnn-language-model.html"
         },
         {
+          "id": "rnn-text-classification",
+          "title": "순환 신경망 글 분류",
+          "titleEn": "Text classification with an RNN",
+          "question": "'맛은 좋고 서비스는 별로'와 '서비스는 좋고 맛은 별로'가 낱말 주머니로는 같은 벡터였는데, 순환 신경망에 낱말을 차례로 넣어 마지막 은닉 상태로 가르면 두 리뷰를 다르게 볼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/bag-of-words",
+            "nlp-language-models/rnn-language-model",
+            "deep-learning/rnn-hidden-state",
+            "deep-learning/bidirectional-rnn",
+            "machine-learning/multiclass-softmax",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "nlp-language-models/rnn-text-classification.html"
+        },
+        {
           "id": "translation-divergence",
           "title": "기계 번역",
           "titleEn": "Machine translation",
@@ -34042,6 +34070,23 @@ const courseCatalog = {
             "computing-basics/media"
           ],
           "page": "reinforcement-learning/dqn-pixels-to-actions.html"
+        },
+        {
+          "id": "experience-replay-target-network",
+          "title": "섞어 뽑고 목표를 붙잡기",
+          "titleEn": "Shuffling and holding still",
+          "question": "게임 화면이 들어오는 차례대로 바로 학습하면 비슷한 장면만 몰려 신경망이 흔들린다면, 지난 경험을 어떻게 다시 써야 하고, 고칠 때 쫓아가는 값은 왜 따로 붙잡아 두어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/dqn-pixels-to-actions",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/deadly-triad",
+            "machine-learning/minibatch-epoch",
+            "deep-learning/vanishing-exploding",
+            "programming/random"
+          ],
+          "page": "reinforcement-learning/experience-replay-target-network.html"
         }
       ]
     },
@@ -34770,6 +34815,22 @@ const courseCatalog = {
             "reinforcement-learning/pomdp-belief"
           ],
           "page": "robotics/extended-kalman-filter.html"
+        },
+        {
+          "id": "sensor-fusion-timing",
+          "title": "센서 융합",
+          "titleEn": "Sensor fusion",
+          "question": "바퀴의 고유 수용 센서(1초에 50번), 관성 센서(200번), GPS(1번)가 서로 다른 때에 잰 값을 하나의 믿음 상태로 합치려면 무엇을 맞춰야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/robot-bayes-filter",
+            "robotics/body-sensors",
+            "robotics/frame-chain",
+            "robotics/control-period-latency",
+            "ai-intro/peas",
+            "reinforcement-learning/pomdp-belief"
+          ],
+          "page": "robotics/sensor-fusion-timing.html"
         }
       ]
     },
@@ -36922,6 +36983,7 @@ const courseCatalog = {
     "nlp-language-models/word-senses": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
     "nlp-language-models/rnn-language-model": "nlp-language-models",
+    "nlp-language-models/rnn-text-classification": "nlp-language-models",
     "nlp-language-models/translation-divergence": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
@@ -36973,6 +37035,7 @@ const courseCatalog = {
     "reinforcement-learning/mountain-car-control": "reinforcement-learning",
     "reinforcement-learning/deadly-triad": "reinforcement-learning",
     "reinforcement-learning/dqn-pixels-to-actions": "reinforcement-learning",
+    "reinforcement-learning/experience-replay-target-network": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
@@ -37020,6 +37083,7 @@ const courseCatalog = {
     "robotics/dead-reckoning": "robotics",
     "robotics/robot-bayes-filter": "robotics",
     "robotics/extended-kalman-filter": "robotics",
+    "robotics/sensor-fusion-timing": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
