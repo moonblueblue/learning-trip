@@ -9771,6 +9771,10 @@ const courseCatalog = {
             {
               "id": "14",
               "ref": "ai-systems/gpu-for-ai"
+            },
+            {
+              "id": "15",
+              "ref": "ai-systems/gpu-kernel-transfer"
             }
           ]
         },
@@ -9782,7 +9786,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9795,27 +9799,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9828,7 +9832,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -34852,6 +34856,22 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "ai-systems/gpu-for-ai.html"
+        },
+        {
+          "id": "gpu-kernel-transfer",
+          "title": "GPU 커널",
+          "titleEn": "GPU kernel",
+          "question": "파이썬에서 행렬 곱셈 한 줄을 실행하면, 가중치는 언제 그래픽 처리 장치로 옮겨지고 계산은 스트리밍 다중 프로세서 여럿에 어떻게 나뉘어 들어갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/gpu-for-ai",
+            "os/threads",
+            "programming/functions",
+            "computing-basics/cpu-io",
+            "math/matrices",
+            "computer-architecture/gpu"
+          ],
+          "page": "ai-systems/gpu-kernel-transfer.html"
         }
       ]
     },
@@ -36692,6 +36712,7 @@ const courseCatalog = {
     "ai-systems/ml-system-tests": "ai-systems",
     "ai-systems/flop-count": "ai-systems",
     "ai-systems/gpu-for-ai": "ai-systems",
+    "ai-systems/gpu-kernel-transfer": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
