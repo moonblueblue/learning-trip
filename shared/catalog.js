@@ -9046,6 +9046,10 @@ const courseCatalog = {
             },
             {
               "id": "62",
+              "ref": "computer-vision/inpainting"
+            },
+            {
+              "id": "63",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9058,27 +9062,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -33428,6 +33432,20 @@ const courseCatalog = {
           "page": "computer-vision/transposed-convolution.html"
         },
         {
+          "id": "inpainting",
+          "title": "인페인팅",
+          "titleEn": "Inpainting",
+          "question": "풍경 사진을 가로지르는 전깃줄과 지나가던 사람을 지우고 그 자리를 채우려면, 둘레 칸을 안쪽으로 번지게 하는 방법과 확산 모델로 메우는 방법은 각각 어떤 결과를 낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/smoothing-filters",
+            "deep-learning/diffusion",
+            "deep-learning/conditional-generation",
+            "ai-intro/deepfakes"
+          ],
+          "page": "computer-vision/inpainting.html"
+        },
+        {
           "id": "image-text-shared-space",
           "title": "제로샷 분류",
           "titleEn": "Zero-shot classification",
@@ -38111,6 +38129,7 @@ const courseCatalog = {
     "computer-vision/structure-from-motion": "computer-vision",
     "computer-vision/monocular-depth": "computer-vision",
     "computer-vision/point-clouds-voxels": "computer-vision",
+    "computer-vision/inpainting": "computer-vision",
     "computer-vision/neural-style-transfer": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "computer-vision/lighting-pair-first-failure": "computer-vision",
