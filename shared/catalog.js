@@ -10190,6 +10190,10 @@ const courseCatalog = {
             {
               "id": "61",
               "ref": "robotics/physics-engine-timestep"
+            },
+            {
+              "id": "62",
+              "ref": "robotics/reality-gap"
             }
           ]
         }
@@ -37244,6 +37248,22 @@ const courseCatalog = {
             "reinforcement-learning/continuous-control-offpolicy"
           ],
           "page": "robotics/physics-engine-timestep.html"
+        },
+        {
+          "id": "reality-gap",
+          "title": "현실 격차",
+          "titleEn": "Reality gap",
+          "question": "시뮬레이션에서 100번 가운데 95번 컵을 집던 정책이 실물 팔에서는 40번만 집었다면, 무엇이 달랐을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/physics-engine-timestep",
+            "robotics/friction",
+            "robotics/control-period-latency",
+            "robotics/range-sensors",
+            "machine-learning/demand-distribution-shift",
+            "reinforcement-learning/safe-exploration"
+          ],
+          "page": "robotics/reality-gap.html"
         }
       ]
     },
@@ -40564,6 +40584,7 @@ const courseCatalog = {
     "robotics/rl-on-real-robots": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
+    "robotics/reality-gap": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
