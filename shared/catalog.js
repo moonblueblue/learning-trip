@@ -10381,14 +10381,18 @@ const courseCatalog = {
             },
             {
               "id": "30",
-              "ref": "llm-agents/augmented-llm-chaining"
+              "ref": "llm-agents/tool-protocol-mcp"
             },
             {
               "id": "31",
-              "ref": "llm-agents/input-routing"
+              "ref": "llm-agents/augmented-llm-chaining"
             },
             {
               "id": "32",
+              "ref": "llm-agents/input-routing"
+            },
+            {
+              "id": "33",
               "ref": "llm-agents/evaluator-optimizer"
             }
           ]
@@ -10401,15 +10405,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "llm-agents/agent-loop"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "llm-agents/stopping-conditions"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "llm-agents/compounding-errors"
             }
           ]
@@ -10422,7 +10426,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -10435,7 +10439,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "llm-agents/misinformation-automation-bias"
             }
           ]
@@ -37951,6 +37955,24 @@ const courseCatalog = {
           "page": "llm-agents/input-routing.html"
         },
         {
+          "id": "tool-protocol-mcp",
+          "title": "도구 연결 규약",
+          "titleEn": "Connecting tools with MCP",
+          "question": "사내 도구 10개를 채팅 앱, 코드 편집기, 사내 메신저 봇 세 곳의 AI 에 모두 붙이려면, 앱마다 도구마다 잇는 코드를 따로 짜야 할까요? 도구를 붙인 뒤, 앱은 그 서버가 무엇을 내놓는지 어떻게 알까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/tool-definition-call",
+            "llm-agents/prompt-template",
+            "computing-basics/protocols",
+            "computing-basics/client-server",
+            "parallel-distributed/rpc",
+            "software-engineering/contracts",
+            "programming/specification",
+            "programming/dev-tools"
+          ],
+          "page": "llm-agents/tool-protocol-mcp.html"
+        },
+        {
           "id": "misinformation-automation-bias",
           "title": "자동화 편향",
           "titleEn": "Automation bias",
@@ -41020,6 +41042,7 @@ const courseCatalog = {
     "llm-agents/tool-results-loop": "llm-agents",
     "llm-agents/parallel-tool-calls": "llm-agents",
     "llm-agents/tool-design-aci": "llm-agents",
+    "llm-agents/tool-protocol-mcp": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
     "llm-agents/evaluator-optimizer": "llm-agents",
