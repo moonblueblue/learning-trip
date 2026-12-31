@@ -10349,6 +10349,10 @@ const courseCatalog = {
             },
             {
               "id": "24",
+              "ref": "llm-agents/tool-results-loop"
+            },
+            {
+              "id": "25",
               "ref": "llm-agents/augmented-llm-chaining"
             }
           ]
@@ -10361,7 +10365,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37671,6 +37675,20 @@ const courseCatalog = {
           "page": "llm-agents/rag-basics.html"
         },
         {
+          "id": "tool-results-loop",
+          "title": "실행한 결과를 돌려주기",
+          "titleEn": "Giving back what ran",
+          "question": "모델이 낸 날씨 도구 호출을 받은 응용은 무엇을 하고, 그 결과가 모델에게 어떻게 돌아가야 '내일 부산은 맑고 12도예요'라는 답이 나올까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/tool-definition-call",
+            "computing-basics/client-server",
+            "network/ack-retransmit",
+            "programming/exceptions"
+          ],
+          "page": "llm-agents/tool-results-loop.html"
+        },
+        {
           "id": "citation-source-ids",
           "title": "출처 번호 달기",
           "titleEn": "Citations",
@@ -40694,6 +40712,7 @@ const courseCatalog = {
     "llm-agents/parse-and-chunk": "llm-agents",
     "llm-agents/citation-source-ids": "llm-agents",
     "llm-agents/tool-definition-call": "llm-agents",
+    "llm-agents/tool-results-loop": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
