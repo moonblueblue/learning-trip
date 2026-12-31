@@ -10203,6 +10203,10 @@ const courseCatalog = {
             {
               "id": "9",
               "ref": "llm-agents/hybrid-rrf"
+            },
+            {
+              "id": "10",
+              "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
         }
@@ -36961,6 +36965,21 @@ const courseCatalog = {
             "programming/api"
           ],
           "page": "llm-agents/context-window-budget.html"
+        },
+        {
+          "id": "cross-encoder-reranking",
+          "title": "상위 후보의 순서를 다시 매기기",
+          "titleEn": "Ordering the top candidates again",
+          "question": "혼합 검색이 올린 상위 50개 가운데 정답 문서가 7위에 있다면, 50개만 놓고 더 정확하지만 느린 모델로 순서를 다시 매길 만할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/hybrid-rrf",
+            "llm-agents/dense-retrieval",
+            "deep-learning/cross-attention",
+            "deep-learning/transformer-block",
+            "computing-basics/search"
+          ],
+          "page": "llm-agents/cross-encoder-reranking.html"
         }
       ]
     },
@@ -39806,6 +39825,7 @@ const courseCatalog = {
     "llm-agents/dense-retrieval": "llm-agents",
     "llm-agents/exact-approx-neighbors": "llm-agents",
     "llm-agents/hybrid-rrf": "llm-agents",
+    "llm-agents/cross-encoder-reranking": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
