@@ -10162,6 +10162,10 @@ const courseCatalog = {
             {
               "id": "24",
               "ref": "ai-systems/kv-cache-size"
+            },
+            {
+              "id": "25",
+              "ref": "ai-systems/ttft-tpot"
             }
           ]
         },
@@ -10173,7 +10177,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10186,7 +10190,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10199,27 +10203,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10232,11 +10236,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36612,6 +36616,21 @@ const courseCatalog = {
           "page": "ai-systems/prefill-decode.html"
         },
         {
+          "id": "ttft-tpot",
+          "title": "첫 조각 시간",
+          "titleEn": "Time to first token",
+          "question": "상담 도우미가 답을 끝까지 내는 데 '평균 4초'라고만 보고했다면, 사용자가 겪는 느림을 제대로 말한 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/first-and-last",
+            "ai-systems/prefill-decode",
+            "parallel-distributed/tail-latency",
+            "computer-architecture/latency-numbers",
+            "computer-architecture/benchmarks"
+          ],
+          "page": "ai-systems/ttft-tpot.html"
+        },
+        {
           "id": "kv-cache",
           "title": "키·값 캐시",
           "titleEn": "KV cache",
@@ -38563,6 +38582,7 @@ const courseCatalog = {
     "ai-systems/prefill-decode": "ai-systems",
     "ai-systems/kv-cache": "ai-systems",
     "ai-systems/kv-cache-size": "ai-systems",
+    "ai-systems/ttft-tpot": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
