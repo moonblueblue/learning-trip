@@ -9118,6 +9118,10 @@ const courseCatalog = {
             {
               "id": "26",
               "ref": "nlp-language-models/rnn-language-model"
+            },
+            {
+              "id": "27",
+              "ref": "nlp-language-models/translation-divergence"
             }
           ]
         },
@@ -9129,11 +9133,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "27",
+              "id": "28",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9146,11 +9150,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "nlp-language-models/constituency-cky"
             }
           ]
@@ -9163,11 +9167,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33247,6 +33251,20 @@ const courseCatalog = {
             "deep-learning/embedding-layer"
           ],
           "page": "nlp-language-models/rnn-language-model.html"
+        },
+        {
+          "id": "translation-divergence",
+          "title": "기계 번역",
+          "titleEn": "Machine translation",
+          "question": "'나는 어제 친구와 김치찌개를 먹었다'를 영어로 옮길 때 낱말을 앞에서부터 하나씩 바꿔 적으면 왜 'I yesterday friend with kimchi stew ate'가 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/ambiguity",
+            "nlp-language-models/corpus-vocabulary",
+            "machine-learning/examples-features-labels",
+            "deep-learning/encoder-decoder"
+          ],
+          "page": "nlp-language-models/translation-divergence.html"
         }
       ]
     },
@@ -36884,6 +36902,7 @@ const courseCatalog = {
     "nlp-language-models/word-senses": "nlp-language-models",
     "nlp-language-models/fixed-window-lm": "nlp-language-models",
     "nlp-language-models/rnn-language-model": "nlp-language-models",
+    "nlp-language-models/translation-divergence": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
