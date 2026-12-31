@@ -9719,6 +9719,10 @@ const courseCatalog = {
             },
             {
               "id": "53",
+              "ref": "reinforcement-learning/sparse-reward-shaping"
+            },
+            {
+              "id": "54",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9731,15 +9735,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -10253,6 +10257,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "ai-systems/request-batching"
+            },
+            {
+              "id": "32",
+              "ref": "ai-systems/dynamic-batching"
             }
           ]
         },
@@ -10264,7 +10272,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10277,31 +10285,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10314,19 +10322,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -35466,6 +35474,22 @@ const courseCatalog = {
           "page": "reinforcement-learning/algorithm-taxonomy.html"
         },
         {
+          "id": "sparse-reward-shaping",
+          "title": "보상 다듬기",
+          "titleEn": "Shaping",
+          "question": "미로 끝에 닿을 때만 +1 을 주었더니 로봇이 수천 에피소드 동안 한 번도 끝에 닿지 못해 아무것도 배우지 못한다면, 중간 지점마다 보상을 더 주는 것은 안전할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "reinforcement-learning/optimism-ucb",
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/episodes-returns",
+            "ai-search-reasoning/local-optima",
+            "ai-search-reasoning/think-before-moving"
+          ],
+          "page": "reinforcement-learning/sparse-reward-shaping.html"
+        },
+        {
           "id": "ppo-clip",
           "title": "PPO",
           "titleEn": "PPO",
@@ -37011,6 +37035,20 @@ const courseCatalog = {
             "ai-systems/gpu-for-ai"
           ],
           "page": "ai-systems/request-batching.html"
+        },
+        {
+          "id": "dynamic-batching",
+          "title": "동적 배칭",
+          "titleEn": "Dynamic batching",
+          "question": "요청이 0.1초에 하나꼴로 드문드문 오는데 묶음을 8개 채울 때까지 기다렸다 돌리면, 첫 요청은 얼마나 기다릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/request-batching",
+            "ai-systems/ttft-tpot",
+            "ai-systems/throughput-cost",
+            "computer-architecture/pipelining"
+          ],
+          "page": "ai-systems/dynamic-batching.html"
         },
         {
           "id": "sharded-training-state",
@@ -38871,6 +38909,7 @@ const courseCatalog = {
     "reinforcement-learning/algorithm-taxonomy": "reinforcement-learning",
     "reinforcement-learning/ppo-clip": "reinforcement-learning",
     "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
+    "reinforcement-learning/sparse-reward-shaping": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
@@ -38964,6 +39003,7 @@ const courseCatalog = {
     "ai-systems/int8-scale": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/request-batching": "ai-systems",
+    "ai-systems/dynamic-batching": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
