@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="문맥 창보다 긴 일을 하는 에이전트가 문서 전체를 미리 넣는 대신, 경로명만 들고 있다가 필요할 때 읽고 진행 메모를 파일에 적어 두게 하면 무엇이 달라질까요?">
+<title>골라 넣는 문맥 창</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=b42b20844558b48e"></script>
+<script defer blocking="render" src="./context-engineering.en.js?v=e31e199ae0eeb78c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 기억과 문맥</p>
+    <h1>골라 넣는 문맥 창</h1>
+    <p>문맥 창보다 긴 일을 하는 에이전트가 문서 전체를 미리 넣는 대신, 경로명만 들고 있다가 필요할 때 읽고 진행 메모를 파일에 적어 두게 하면 무엇이 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">다 넣지 않고 골라 넣기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">다 넣지 않고 골라 넣기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/context-engineering.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 문서 수와 조각 수는 이야기 속 값이다. 필요한 때 가져오기, 구조화된 메모, /memories는 Anthropic의 글과 문서를 따랐다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "문맥 창보다 긴 일을 하는 에이전트가 문서 전체를 미리 넣는 대신, 경로명만 들고 있다가 필요할 때 읽고 진행 메모를 파일에 적어 두게 하면 무엇이 달라질까요?",
+ "terms": [
+  {
+   "term": "문맥 엔지니어링",
+   "meaning": "모델을 부를 때마다 문맥 창에 넣을 가장 작고 알찬 조각 묶음을 고르는 일",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 넣어 보기",
+   "role": "문제",
+   "title": "문서가 문맥 창에 다 안 들어갑니다",
+   "body": "에이전트가 규정 문서 100개를 보고 상담 안내서 열 장을 씁니다. 문서 하나가 8,000조각이라 모두 넣으면 800,000조각인데, 문맥 창은 200,000조각입니다. 경로명만 들고 필요할 때 읽고, 진행 메모를 파일에 적으면 무엇이 달라질까요?",
+   "takeaway": "넣으려는 문서와 문맥 창의 남은 자리를 견줘 보세요.",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "문서 모두"
+    ],
+    [
+     "조각 수",
+     "800,000"
+    ],
+    [
+     "일",
+     "못 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "문서 800,000 ✕",
+       "남음 200,000"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "문서 모두",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "문서 모두",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "규정 문서 800,000조각이 에이전트를 거쳐 문맥 창으로 가지만, 창의 남은 자리는 200,000조각이라 들어가지 못한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "경로명만 넣기",
+   "role": "해 보기",
+   "title": "경로명만 넣으면 2,000조각입니다",
+   "body": "이번에는 문서 대신 경로명 목록만 넣습니다. 경로명 하나가 20조각이라 100개면 2,000조각입니다. 에이전트는 어떤 문서가 어디 있는지 알고 일을 시작할 수 있습니다.",
+   "takeaway": "첫 줄에 무엇이 얼마나 들어갔나요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "경로명"
+    ],
+    [
+     "조각 수",
+     "2,000"
+    ],
+    [
+     "일",
+     "시작함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "남음 198,000"
+      ],
+      "rowTone": {
+       "0": "amber"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "경로명",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "경로명",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "규정 문서에서 경로명만 에이전트를 거쳐 문맥 창에 2,000조각으로 들어가고, 198,000조각이 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "골라 읽기",
+   "role": "해 보기",
+   "title": "필요한 문서만 그때 읽습니다",
+   "body": "환불 장을 쓸 차례가 되자 에이전트가 읽기 도구에 경로명을 주고 환불 문서 하나만 가져옵니다. 창에는 8,000조각만 더해지고, 나머지 99개는 쓸 때까지 폴더에 둡니다. Anthropic은 이것을 필요한 때 가져오기라고 부릅니다.",
+   "takeaway": "앞 단계에 없던 줄은 무엇인가요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "경로명 · 파일"
+    ],
+    [
+     "조각 수",
+     "10,000"
+    ],
+    [
+     "일",
+     "한 장 씀"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "파일 8,000",
+       "남음 190,000"
+      ],
+      "rowTone": {
+       "1": "amber"
+      },
+      "reveal": [
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "환불 문서",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "읽기 도구"
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "환불 문서",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "읽기 도구로 환불 문서 하나가 에이전트를 거쳐 문맥 창에 파일 8,000조각으로 들어가고, 190,000조각이 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "메모 적기",
+   "role": "해 보기",
+   "title": "진행 상황을 파일에 적어 둡니다",
+   "body": "환불 장을 끝낸 에이전트가 할 일, 끝낸 일, 알아낸 것을 메모 파일에 적습니다. 이 파일은 문맥 창 밖에 남습니다. /memories는 Anthropic의 메모리 도구가 이런 파일을 두는 폴더 이름입니다.",
+   "takeaway": "메모 파일의 세 줄에 무엇이 적혔나요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "경로명 · 파일"
+    ],
+    [
+     "조각 수",
+     "10,000"
+    ],
+    [
+     "일",
+     "적어 둠"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "파일 8,000",
+       "남음 190,000"
+      ],
+      "rowTone": {}
+     },
+     "m": {
+      "type": "sheet",
+      "name": "/memories 메모",
+      "nameSide": "below",
+      "w": 166,
+      "rows": [
+       "할 일: 배송 장",
+       "끝낸 일: 환불 장",
+       "알아낸 것: 7일 안 환불"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "relation": true
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "진행 상황",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "에이전트가 할 일, 끝낸 일, 알아낸 것 석 줄을 문맥 창 밖의 메모 파일에 적는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 창에서 잇기",
+   "role": "해 보기",
+   "title": "새 문맥 창도 이어서 일합니다",
+   "body": "여러 문서를 읽어 창이 차면 문맥 압축으로 요약만 남기고 새 문맥 창을 엽니다. 이때 에이전트가 메모 파일을 읽으면 다음이 배송 장임을 압니다. 지난 일을 다시 하지 않고 이어 갈 수 있습니다.",
+   "takeaway": "새 문맥 창의 메모는 어디서 왔나요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "압축 · 메모"
+    ],
+    [
+     "조각 수",
+     "6,000"
+    ],
+    [
+     "일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8,
+      "tag": "다음: 배송 장",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "새 문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "문맥 압축 3,000",
+       "메모 1,000",
+       "남음 194,000"
+      ],
+      "rowTone": {
+       "1": "amber",
+       "2": "amber"
+      },
+      "reveal": [
+       1,
+       2,
+       3
+      ]
+     },
+     "m": {
+      "type": "sheet",
+      "name": "/memories 메모",
+      "nameSide": "below",
+      "w": 166,
+      "rows": [
+       "할 일: 배송 장",
+       "끝낸 일: 환불 장",
+       "알아낸 것: 7일 안 환불"
+      ]
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "am": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "메모",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "메모 파일이 에이전트를 거쳐 새 문맥 창에 메모 1,000조각으로 들어가고, 문맥 압축으로 남긴 요약 3,000조각과 함께 일을 이어 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고른 것 모으기",
+   "role": "답",
+   "title": "작고 알찬 묶음만 고릅니다",
+   "body": "문맥 압축, 하위 에이전트의 요약, 필요한 때 가져온 파일, 메모를 함께 쓰면 창에는 16,000조각만 듭니다. 이렇게 모델을 부를 때마다 넣을 가장 작고 알찬 조각 묶음을 고르는 일을 문맥 엔지니어링이라고 합니다. 문맥 창보다 긴 일도 끝까지 할 수 있습니다.",
+   "takeaway": "다섯 줄이 들어간 뒤 창에 얼마가 남나요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "고른 것만"
+    ],
+    [
+     "조각 수",
+     "16,000"
+    ],
+    [
+     "일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "문맥 압축 3,000",
+       "메모 1,000",
+       "파일 8,000",
+       "하위 에이전트 2,000",
+       "남음 184,000"
+      ],
+      "rowTone": {
+       "3": "amber",
+       "4": "amber"
+      },
+      "reveal": [
+       3,
+       4,
+       5
+      ]
+     },
+     "m": {
+      "type": "sheet",
+      "name": "/memories 메모",
+      "nameSide": "below",
+      "w": 166,
+      "rows": [
+       "할 일: 배송 장",
+       "끝낸 일: 환불 장",
+       "알아낸 것: 7일 안 환불"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "w",
+       "s"
+      ],
+      "name": "문맥 엔지니어링",
+      "clear": "all",
+      "room": 8.2
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "하위 에이전트",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "배송 문서",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "carry": {
+       "value": "요약",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "am": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "고른 것",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "문맥 엔지니어링 구역에서 하위 에이전트가 요약을 보내고, 에이전트가 경로명, 문맥 압축의 요약, 메모, 파일, 하위 에이전트의 요약 16,000조각만 골라 문맥 창에 넣고 184,000조각을 남긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "커밋 기록 읽기",
+   "role": "사례",
+   "title": "커밋 기록도 메모 구실을 합니다",
+   "body": "이번에는 에이전트가 장 하나를 쓸 때마다 안내서를 커밋했습니다. 새 문맥 창에서 커밋 기록을 읽으면 배송 장을 절반 썼음을 알고 이어서 씁니다. 코드를 며칠에 걸쳐 고치는 에이전트도 이렇게 이어서 일합니다.",
+   "takeaway": "메모 파일 자리에 무엇이 있나요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "커밋 기록"
+    ],
+    [
+     "조각 수",
+     "3,000"
+    ],
+    [
+     "일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "새 문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "커밋 기록 1,000",
+       "남음 197,000"
+      ],
+      "rowTone": {
+       "1": "amber"
+      },
+      "reveal": [
+       1,
+       2
+      ]
+     },
+     "m": {
+      "type": "sheet",
+      "name": "커밋 기록",
+      "nameSide": "below",
+      "w": 150,
+      "rows": [
+       "환불 장 씀 ✓",
+       "배송 장 절반 씀"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "w",
+       "s"
+      ],
+      "name": "문맥 엔지니어링",
+      "clear": "all",
+      "room": 8.2
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "하위 에이전트",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "am": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "carry": {
+       "value": "기록",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "커밋 기록이 에이전트를 거쳐 새 문맥 창에 1,000조각으로 들어가, 에이전트가 배송 장을 절반 쓴 것을 알고 이어 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "걸음마다 고르기",
+   "role": "사례",
+   "title": "프롬프트는 한 번, 고르기는 걸음마다입니다",
+   "body": "프롬프트 엔지니어링은 지시문을 한 번 잘 써 두는 일입니다. 문맥 엔지니어링은 에이전트가 한 걸음 나아갈 때마다 무엇을 넣고 뺄지 다시 고릅니다. 걸음이 많은 일일수록 이 차이가 커집니다.",
+   "takeaway": "걸음마다 고른 것이 같은가요?",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "걸음마다 다름"
+    ],
+    [
+     "조각 수",
+     "16,000 안"
+    ],
+    [
+     "일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "name": "프롬프트 엔지니어링",
+      "nameSide": "below",
+      "w": 140,
+      "rows": [
+       "안내서를 써 줘",
+       "처음 한 번만 씀"
+      ]
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "걸음마다 고른 것",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "1걸음: 경로명",
+       "2걸음: 환불",
+       "3걸음: 메모, 배송"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "g",
+       "s"
+      ],
+      "name": "문맥 엔지니어링",
+      "clear": "all",
+      "room": 8.2
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "하위 에이전트",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "carry": {
+       "value": "처음 한 번",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "carry": {
+       "value": "걸음마다",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "프롬프트는 처음 한 번 에이전트에게 가고, 문맥 엔지니어링 구역에서는 에이전트가 1걸음에 경로명, 2걸음에 환불 문서, 3걸음에 메모와 배송 문서로 걸음마다 다시 고른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "다 넣지 않고 골라 넣습니다",
+   "body": "큰 자료는 밖에 두고 경로명으로 필요할 때 읽습니다. 진행 상황은 메모 파일에 남겨 새 문맥 창에서도 이어 갑니다. 부를 때마다 작고 알찬 묶음을 고르는 것이 문맥 엔지니어링입니다.",
+   "takeaway": "창 밖에 있는 것과 창 안에 있는 것을 견줘 보세요.",
+   "chips": [
+    [
+     "창에 넣은 것",
+     "고른 것만"
+    ],
+    [
+     "조각 수",
+     "16,000"
+    ],
+    [
+     "일",
+     "이어 감"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "folder",
+      "w": 96,
+      "h": 64,
+      "name": "규정 문서 100개",
+      "nameSide": "below"
+     },
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "문맥 창",
+      "tabTone": "paper",
+      "w": 149,
+      "rows": [
+       "경로명 2,000",
+       "문맥 압축 3,000",
+       "메모 1,000",
+       "파일 8,000",
+       "하위 에이전트 2,000",
+       "남음 184,000"
+      ],
+      "rowTone": {}
+     },
+     "m": {
+      "type": "sheet",
+      "name": "/memories 메모",
+      "nameSide": "below",
+      "w": 166,
+      "rows": [
+       "할 일: 배송 장",
+       "끝낸 일: 환불 장",
+       "알아낸 것: 7일 안 환불"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "w",
+       "s"
+      ],
+      "name": "문맥 엔지니어링",
+      "clear": "all",
+      "room": 8.2
+     },
+     "s": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "name": "하위 에이전트",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "pa": {
+      "from": "p",
+      "to": "a",
+      "relation": true
+     },
+     "am": {
+      "from": "m",
+      "to": "a",
+      "relation": true
+     },
+     "aw": {
+      "from": "a",
+      "to": "w",
+      "relation": true
+     },
+     "sa": {
+      "from": "s",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "규정 문서와 메모 파일은 문맥 창 밖에 있고, 에이전트가 고른 16,000조각만 창 안에 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "folder", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -17], "a": [0, 0], "w": [0, 13], "g": [0, 13], "m": [17, 0], "s": [-11, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.675});
+</script>
+</body>
+</html>

@@ -10509,6 +10509,10 @@ const courseCatalog = {
             {
               "id": "47",
               "ref": "llm-agents/memory-retrieval-writing"
+            },
+            {
+              "id": "48",
+              "ref": "llm-agents/context-engineering"
             }
           ]
         },
@@ -10520,7 +10524,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "llm-agents/criteria-and-test-cases"
             }
           ]
@@ -10533,35 +10537,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/sensitive-info-leak"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38499,6 +38503,24 @@ const courseCatalog = {
           "page": "llm-agents/improper-output-handling.html"
         },
         {
+          "id": "context-engineering",
+          "title": "골라 넣는 문맥 창",
+          "titleEn": "A window of picks",
+          "question": "문맥 창보다 긴 일을 하는 에이전트가 문서 전체를 미리 넣는 대신, 경로명만 들고 있다가 필요할 때 읽고 진행 메모를 파일에 적어 두게 하면 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/context-compaction",
+            "llm-agents/subagents",
+            "llm-agents/stateless-long-term-memory",
+            "llm-agents/clear-instructions-examples",
+            "llm-agents/tool-definition-call",
+            "computing-basics/files-folders",
+            "software-engineering/version-control",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/context-engineering.html"
+        },
+        {
           "id": "excessive-agency",
           "title": "과도한 행위 권한",
           "titleEn": "Excessive agency",
@@ -41716,6 +41738,7 @@ const courseCatalog = {
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/memory-retrieval-writing": "llm-agents",
+    "llm-agents/context-engineering": "llm-agents",
     "llm-agents/criteria-and-test-cases": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
