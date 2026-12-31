@@ -10247,6 +10247,10 @@ const courseCatalog = {
             },
             {
               "id": "30",
+              "ref": "ai-systems/activation-quantization"
+            },
+            {
+              "id": "31",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10259,11 +10263,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/request-batching"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/dynamic-batching"
             }
           ]
@@ -10276,7 +10280,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10289,31 +10293,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10326,19 +10330,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37059,18 +37063,20 @@ const courseCatalog = {
           "page": "ai-systems/request-batching.html"
         },
         {
-          "id": "dynamic-batching",
-          "title": "동적 배칭",
-          "titleEn": "Dynamic batching",
-          "question": "요청이 0.1초에 하나꼴로 드문드문 오는데 묶음을 8개 채울 때까지 기다렸다 돌리면, 첫 요청은 얼마나 기다릴까요?",
+          "id": "activation-quantization",
+          "title": "활성값 양자화",
+          "titleEn": "Activation quantization",
+          "question": "가중치만 8비트로 담고 셈은 16비트로 하는 것과, 층에 들어오는 활성값까지 8비트로 바꿔 정수끼리 곱하는 것은 무엇이 다를까요?",
           "format": "단계 그림",
           "requires": [
-            "ai-systems/request-batching",
-            "ai-systems/ttft-tpot",
-            "ai-systems/throughput-cost",
-            "computer-architecture/pipelining"
+            "ai-systems/weight-quantization",
+            "ai-systems/int8-scale",
+            "deep-learning/chain-rule-backprop",
+            "ai-systems/gpu-for-ai",
+            "ai-systems/prefill-decode",
+            "nlp-language-models/language-model"
           ],
-          "page": "ai-systems/dynamic-batching.html"
+          "page": "ai-systems/activation-quantization.html"
         },
         {
           "id": "sharded-training-state",
@@ -37086,6 +37092,20 @@ const courseCatalog = {
             "deep-learning/training-step"
           ],
           "page": "ai-systems/sharded-training-state.html"
+        },
+        {
+          "id": "dynamic-batching",
+          "title": "동적 배칭",
+          "titleEn": "Dynamic batching",
+          "question": "요청이 0.1초에 하나꼴로 드문드문 오는데 묶음을 8개 채울 때까지 기다렸다 돌리면, 첫 요청은 얼마나 기다릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/request-batching",
+            "ai-systems/ttft-tpot",
+            "ai-systems/throughput-cost",
+            "computer-architecture/pipelining"
+          ],
+          "page": "ai-systems/dynamic-batching.html"
         }
       ]
     },
@@ -39024,6 +39044,7 @@ const courseCatalog = {
     "ai-systems/benchmark-workload": "ai-systems",
     "ai-systems/weight-quantization": "ai-systems",
     "ai-systems/int8-scale": "ai-systems",
+    "ai-systems/activation-quantization": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/request-batching": "ai-systems",
     "ai-systems/dynamic-batching": "ai-systems",
