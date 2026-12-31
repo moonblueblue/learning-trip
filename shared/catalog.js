@@ -8591,7 +8591,24 @@ const courseCatalog = {
             },
             {
               "id": "47",
+              "ref": "deep-learning/bidirectional-rnn"
+            },
+            {
+              "id": "48",
               "ref": "deep-learning/encoder-decoder"
+            }
+          ]
+        },
+        {
+          "id": "08",
+          "title": "어텐션과 트랜스포머",
+          "titleEn": "Transformers",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "49",
+              "ref": "deep-learning/attention"
             }
           ]
         },
@@ -8603,23 +8620,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "50",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "49",
+              "id": "51",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "50",
+              "id": "52",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "51",
+              "id": "53",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "52",
+              "id": "54",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8632,7 +8649,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "55",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -9336,6 +9353,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "reinforcement-learning/wrong-model"
+            },
+            {
+              "id": "39",
+              "ref": "reinforcement-learning/decision-time-planning"
             }
           ]
         },
@@ -9347,19 +9368,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/why-function-approximation"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/semi-gradient-features"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/mountain-car-control"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "reinforcement-learning/deadly-triad"
             }
           ]
@@ -9372,7 +9393,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9385,15 +9406,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -9636,6 +9657,10 @@ const courseCatalog = {
             },
             {
               "id": "43",
+              "ref": "robotics/extended-kalman-filter"
+            },
+            {
+              "id": "44",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9648,27 +9673,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -9788,6 +9813,10 @@ const courseCatalog = {
             {
               "id": "15",
               "ref": "ai-systems/gpu-kernel-transfer"
+            },
+            {
+              "id": "16",
+              "ref": "ai-systems/memory-or-compute-bound"
             }
           ]
         },
@@ -9799,7 +9828,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -9812,27 +9841,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -9845,7 +9874,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -31773,6 +31802,19 @@ const courseCatalog = {
           "page": "deep-learning/debugging-training.html"
         },
         {
+          "id": "attention",
+          "title": "어텐션",
+          "titleEn": "Attention",
+          "question": "디코더 신경망이 영어 낱말 하나를 낼 때마다 한국어 문장의 다섯 은닉 상태를 모두 다시 보되, 지금 옮기는 낱말과 관계가 큰 자리에 더 무게를 주려면 어떻게 해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/rnn-hidden-state",
+            "machine-learning/multiclass-softmax",
+            "programming/dictionaries"
+          ],
+          "page": "deep-learning/attention.html"
+        },
+        {
           "id": "defer-to-human",
           "title": "답 보류",
           "titleEn": "Reject option",
@@ -31804,6 +31846,19 @@ const courseCatalog = {
             "ai-search-reasoning/weighted-beam"
           ],
           "page": "deep-learning/encoder-decoder.html"
+        },
+        {
+          "id": "bidirectional-rnn",
+          "title": "앞뒤로 읽는 신경망",
+          "titleEn": "Reading from both ends",
+          "question": "'나는 ___ 을 먹었다, 그것은 빨갛고 달았다'의 빈칸처럼 뒤를 봐야 알 수 있는 자리를, 왼쪽부터 읽는 순환 신경망으로 맞힐 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/lstm-gru",
+            "deep-learning/rnn-hidden-state",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "deep-learning/bidirectional-rnn.html"
         },
         {
           "id": "capstone-design",
@@ -33796,6 +33851,23 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "reinforcement-learning/pomdp-belief.html"
+        },
+        {
+          "id": "decision-time-planning",
+          "title": "지금 한 수를 위한 계획",
+          "titleEn": "Planning for one move",
+          "question": "바둑에서 지금 둘 한 수만을 위해 배운 정책으로 수천 번을 끝까지 시뮬레이션해 보고 가장 잘된 수를 고르면, 배운 정책을 그대로 따를 때보다 나을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-search-reasoning/monte-carlo-tree-iteration",
+            "reinforcement-learning/model-based-model-free",
+            "reinforcement-learning/dyna-planning",
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/where-rl-fits",
+            "programming/simulation",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "reinforcement-learning/decision-time-planning.html"
         }
       ]
     },
@@ -34507,6 +34579,23 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "robotics/robot-bayes-filter.html"
+        },
+        {
+          "id": "extended-kalman-filter",
+          "title": "확장 칼만 필터",
+          "titleEn": "Extended Kalman filter",
+          "question": "표식 (4, 3)까지 거리가 5 m 인 로봇이 x 쪽으로 0.1 m 움직일 때와 3 m 움직일 때, 거리는 움직인 만큼 똑같은 비율로 줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/robot-bayes-filter",
+            "robotics/jacobian",
+            "ai-search-reasoning/kalman-filter",
+            "ai-search-reasoning/particle-filter",
+            "math/partial-gradient",
+            "math/tangent-slope",
+            "reinforcement-learning/pomdp-belief"
+          ],
+          "page": "robotics/extended-kalman-filter.html"
         }
       ]
     },
@@ -34913,6 +35002,20 @@ const courseCatalog = {
             "computer-architecture/gpu"
           ],
           "page": "ai-systems/gpu-kernel-transfer.html"
+        },
+        {
+          "id": "memory-or-compute-bound",
+          "title": "메모리냐 계산이냐",
+          "titleEn": "Memory or compute",
+          "question": "A100 에서 80억 가중치 모델이 조각 하나를 만들 때 셈은 0.05 ms 면 되는데 실제로는 8 ms 가까이 걸린다면, 나머지 시간은 어디에 쓰였을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/flop-count",
+            "ai-systems/gpu-for-ai",
+            "parallel-distributed/bottlenecks",
+            "computer-architecture/profiling"
+          ],
+          "page": "ai-systems/memory-or-compute-bound.html"
         }
       ]
     },
@@ -36551,7 +36654,9 @@ const courseCatalog = {
     "deep-learning/rnn-hidden-state": "deep-learning",
     "deep-learning/bptt-long-term": "deep-learning",
     "deep-learning/lstm-gru": "deep-learning",
+    "deep-learning/bidirectional-rnn": "deep-learning",
     "deep-learning/encoder-decoder": "deep-learning",
+    "deep-learning/attention": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
@@ -36681,6 +36786,7 @@ const courseCatalog = {
     "reinforcement-learning/model-based-model-free": "reinforcement-learning",
     "reinforcement-learning/dyna-planning": "reinforcement-learning",
     "reinforcement-learning/wrong-model": "reinforcement-learning",
+    "reinforcement-learning/decision-time-planning": "reinforcement-learning",
     "reinforcement-learning/why-function-approximation": "reinforcement-learning",
     "reinforcement-learning/semi-gradient-features": "reinforcement-learning",
     "reinforcement-learning/mountain-car-control": "reinforcement-learning",
@@ -36731,6 +36837,7 @@ const courseCatalog = {
     "robotics/control-period-latency": "robotics",
     "robotics/dead-reckoning": "robotics",
     "robotics/robot-bayes-filter": "robotics",
+    "robotics/extended-kalman-filter": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
@@ -36755,6 +36862,7 @@ const courseCatalog = {
     "ai-systems/flop-count": "ai-systems",
     "ai-systems/gpu-for-ai": "ai-systems",
     "ai-systems/gpu-kernel-transfer": "ai-systems",
+    "ai-systems/memory-or-compute-bound": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
