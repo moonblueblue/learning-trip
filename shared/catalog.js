@@ -10206,10 +10206,14 @@ const courseCatalog = {
             },
             {
               "id": "6",
-              "ref": "llm-agents/context-window-budget"
+              "ref": "llm-agents/prompt-template"
             },
             {
               "id": "7",
+              "ref": "llm-agents/context-window-budget"
+            },
+            {
+              "id": "8",
               "ref": "llm-agents/context-compaction"
             }
           ]
@@ -10222,27 +10226,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -10255,7 +10259,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "14",
+              "id": "15",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37136,6 +37140,21 @@ const courseCatalog = {
           "page": "llm-agents/cross-encoder-reranking.html"
         },
         {
+          "id": "prompt-template",
+          "title": "프롬프트 템플릿",
+          "titleEn": "Prompt template",
+          "question": "리뷰 1,000개를 같은 지시로 하나씩 요약하려면, 지시를 1,000번 새로 쓸까요, 한 번 써 둔 글의 빈칸에 리뷰만 바꿔 끼울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/clear-instructions-examples",
+            "llm-agents/system-user-prompts",
+            "database/prepared-statements",
+            "database/declarative-query",
+            "programming/values-types"
+          ],
+          "page": "llm-agents/prompt-template.html"
+        },
+        {
           "id": "stateless-long-term-memory",
           "title": "대화가 끝나도 남기는 기억",
           "titleEn": "Memory that outlasts a chat",
@@ -40027,6 +40046,7 @@ const courseCatalog = {
     "llm-agents/workflow-vs-agent": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/clear-instructions-examples": "llm-agents",
+    "llm-agents/prompt-template": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
     "llm-agents/context-compaction": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
