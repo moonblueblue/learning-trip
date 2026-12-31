@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RAG 상담 에이전트가 질문 200개 가운데 40개를 틀렸다면, 검색이 정답 청크를 못 찾아서인지 찾고도 답을 잘못 써서인지를 어떻게 가를까요?">
+<title>검색과 답 쓰기 따로 재기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e42f32e067069cc6"></script>
+<script defer blocking="render" src="./gold-context-diagnosis.en.js?v=2565386aead1252b"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 잘하는지 재기: 시험과 채점</p>
+    <h1>검색과 답 쓰기 따로 재기</h1>
+    <p>RAG 상담 에이전트가 질문 200개 가운데 40개를 틀렸다면, 검색이 정답 청크를 못 찾아서인지 찾고도 답을 잘못 써서인지를 어떻게 가를까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">틀린 답 40개의 탓</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">틀린 답 40개의 탓</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/gold-context-diagnosis.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 질문 수와 맞고 틀린 수는 지어낸 것이다. precision@k는 질문마다 정답 청크가 하나일 때의 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "RAG 상담 에이전트가 질문 200개 가운데 40개를 틀렸다면, 검색이 정답 청크를 못 찾아서인지 찾고도 답을 잘못 써서인지를 어떻게 가를까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "틀린 40개",
+   "role": "문제",
+   "title": "어디서 틀렸는지 답만 봐서는 모릅니다",
+   "body": "규정을 찾아 답하는 상담 에이전트에게 200개를 물었더니 40개를 틀렸습니다. 검색이 정답 청크를 못 찾았을 수도 있고, 찾아 주었는데 모델이 답을 잘못 썼을 수도 있습니다.",
+   "takeaway": "틀린 40개가 나오기까지 어떤 두 곳을 지났나요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "?"
+    ],
+    [
+     "검색 탓",
+     "?"
+    ],
+    [
+     "답 쓰기 탓",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "탓 ?",
+      "tagTone": "gray"
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "tag": "탓 ?",
+      "tagTone": "gray"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "40개",
+      "caption": "200개 중 틀림",
+      "w": 108,
+      "reveal": true
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "질문 200개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "찾은 청크 5개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "답 200개",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "질문 200개가 검색과 언어 모델을 차례로 지나 40개가 틀렸고 어느 쪽 탓인지 모른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답 적기",
+   "role": "해 보기",
+   "title": "질문마다 정답 청크를 적어 둡니다",
+   "body": "답이 적힌 청크를 사람이 미리 찾아 질문마다 하나씩 적어 둡니다. 이것이 정답 청크입니다. 이제 답이 맞는지와 따로, 찾아야 할 것을 찾았는지도 물을 수 있습니다.",
+   "takeaway": "시험 질문에서 새로 나온 것은 무엇인가요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "?"
+    ],
+    [
+     "검색 탓",
+     "?"
+    ],
+    [
+     "답 쓰기 탓",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "탓 ?",
+      "tagTone": "gray"
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "tag": "탓 ?",
+      "tagTone": "gray"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "40개",
+      "caption": "200개 중 틀림",
+      "w": 108
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "carry": {
+       "value": "질문마다 하나",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "시험 질문마다 답이 적힌 정답 청크가 하나씩 붙는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검색만 재기",
+   "role": "해 보기",
+   "title": "200개 가운데 170개에서 정답을 찾았습니다",
+   "body": "모델은 쉬게 하고 벡터 인덱스를 뒤지는 검색만 잽니다. 찾은 상위 5개 안에 정답 청크가 든 질문이 170개입니다. 재현율을 검색에 쓴 이 몫을 recall@5라고 적고, 170 ÷ 200 = 0.85입니다.",
+   "takeaway": "못 찾은 질문은 몇 개인가요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "170개"
+    ],
+    [
+     "검색 탓",
+     "?"
+    ],
+    [
+     "답 쓰기 탓",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "정답 찾음 170개",
+      "tagTone": "green",
+      "reveal": [
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "tag": "탓 ?",
+      "tagTone": "gray"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "40개",
+      "caption": "200개 중 틀림",
+      "w": 108
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "질문 200개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "waiting": true
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "waiting": true
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "waiting": true
+     }
+    },
+    "memo": {
+     "title": "recall@5",
+     "lines": [
+      "상위 5개 안에 정답 청크",
+      "170 ÷ 200 = 0.85"
+     ]
+    }
+   },
+   "description": "상위 5개 안에 정답 청크가 든 질문이 200개 가운데 170개라 recall@5는 0.85이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답 넣기",
+   "role": "해 보기",
+   "title": "정답 청크를 주면 26개가 맞습니다",
+   "body": "이번에는 검색을 건너뜁니다. 틀린 40개에 정답 청크를 직접 넣어 다시 묻습니다. 26개는 이제 맞고, 14개는 정답 청크를 받고도 또 틀립니다.",
+   "takeaway": "정답 청크를 받고도 틀린 것은 몇 개인가요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "170개"
+    ],
+    [
+     "검색 탓",
+     "?"
+    ],
+    [
+     "답 쓰기 탓",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "정답 찾음 170개",
+      "tagTone": "green"
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "tag": "탓 ?",
+      "tagTone": "gray"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "26 : 14",
+      "caption": "맞음 : 틀림",
+      "w": 108,
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "waiting": true
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "waiting": true
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "다시 쓴 답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "carry": {
+       "value": "40개에 정답 청크",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "틀린 40개를 다시",
+     "lines": [
+      "정답 청크 받고 맞음 26",
+      "받고도 틀림 14"
+     ]
+    }
+   },
+   "description": "틀린 40개에 정답 청크를 직접 넣으면 26개는 맞고 14개는 또 틀린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "탓 가르기",
+   "role": "답",
+   "title": "26개는 검색, 14개는 답 쓰기를 고칩니다",
+   "body": "정답 청크를 주자 맞은 26개는 검색이 못 찾아 틀린 것입니다. 받고도 틀린 14개는 답 쓰기에서 틀린 것입니다. 오류 분석처럼 갈라 세니 고칠 곳이 두 군데로 나뉩니다.",
+   "takeaway": "26개와 14개가 각각 어디로 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "정답 찾음",
+     "170개"
+    ],
+    [
+     "검색 탓",
+     "26개"
+    ],
+    [
+     "답 쓰기 탓",
+     "14개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "검색 탓 26개",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "답 쓰기 탓 14개",
+      "tagTone": "red",
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "26 : 14",
+      "caption": "맞음 : 틀림",
+      "w": 108
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "맞게 된 26개",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "ma": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "또 틀린 14개",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "40개의 탓",
+     "lines": [
+      "주자 맞음 26 → 검색 탓",
+      "주어도 틀림 14 → 답 쓰기 탓"
+     ]
+    }
+   },
+   "description": "정답을 주자 맞은 26개는 검색 탓, 받고도 틀린 14개는 언어 모델의 답 쓰기 탓이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "못 찾고 맞음",
+   "role": "사례",
+   "title": "못 찾아도 4개는 맞았습니다",
+   "body": "못 찾은 질문은 30개인데 검색 탓은 26개뿐입니다. 나머지 4개는 정답 청크 없이도 모델이 이미 알던 것이라 맞혔습니다. 찾은 170개 가운데 틀린 것은 앞의 14개입니다.",
+   "takeaway": "두 식의 네 수를 더하면 200이 되나요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "170개"
+    ],
+    [
+     "검색 탓",
+     "26개"
+    ],
+    [
+     "답 쓰기 탓",
+     "14개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "검색 탓 26개",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "답 쓰기 탓 14개",
+      "tagTone": "red"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "4개",
+      "caption": "못 찾고 맞음",
+      "w": 108,
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "못 찾은 30개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "답 30개",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "200개를 넷으로",
+     "lines": [
+      "맞음 4: 모델이 이미 앎",
+      "못 찾음 30 = 틀림 26 + 맞음 4",
+      "찾음 170 = 틀림 14 + 맞음 156"
+     ]
+    }
+   },
+   "description": "못 찾은 30개는 틀림 26개와 맞음 4개, 찾은 170개는 틀림 14개와 맞음 156개로 나뉜다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "검색 고치기",
+   "role": "사례",
+   "title": "더 많이 가져오면 재현율이 오릅니다",
+   "body": "5개 대신 10개를 가져오자 정답 청크를 찾은 질문이 184개로 늘고 검색 탓은 12개로 줄었습니다. 대신 가져온 것 가운데 정답 청크의 몫인 precision@k는 0.17에서 0.09로 떨어집니다. 답 쓰기 탓 14개는 그대로입니다.",
+   "takeaway": "줄어든 탓과 그대로인 탓은 무엇인가요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "184개"
+    ],
+    [
+     "검색 탓",
+     "12개"
+    ],
+    [
+     "답 쓰기 탓",
+     "14개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "검색 탓 12개",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "harmed": true,
+      "tag": "답 쓰기 탓 14개",
+      "tagTone": "red"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "26개",
+      "caption": "200개 중 틀림",
+      "w": 108,
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "carry": {
+       "value": "질문 200개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "찾은 청크 10개",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "답 200개",
+       "tone": "green"
+      },
+      "phase": 2
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "10개로 늘리면",
+     "lines": [
+      "recall@10 = 184 ÷ 200 = 0.92",
+      "precision@5 = 170 ÷ 1,000 = 0.17",
+      "precision@10 = 184 ÷ 2,000 = 0.09"
+     ]
+    }
+   },
+   "description": "10개를 가져오면 recall@10은 0.92로 오르고 precision은 0.09로 내리며, 검색 탓만 12개로 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 쓰기 고치기",
+   "role": "사례",
+   "title": "시스템 프롬프트를 고치니 14개가 5개로 줍니다",
+   "body": "찾아 준 청크에 적힌 것만 쓰라고 시스템 프롬프트를 고칩니다. 같은 청크를 받고도 틀린 것이 14개에서 5개로 줄었습니다. 검색은 건드리지 않아 검색 탓 12개는 그대로입니다. 고친 곳의 탓만 줄었습니다.",
+   "takeaway": "이번에는 어느 쪽 탓이 줄었나요?",
+   "chips": [
+    [
+     "정답 찾음",
+     "184개"
+    ],
+    [
+     "검색 탓",
+     "12개"
+    ],
+    [
+     "답 쓰기 탓",
+     "5개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "검색 탓 12개",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "done": true,
+      "tag": "시스템 프롬프트 고침",
+      "tagTone": "green",
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "17개",
+      "caption": "200개 중 틀림",
+      "w": 108,
+      "reveal": true
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "carry": {
+       "value": "찾은 청크 10개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "carry": {
+       "value": "다시 쓴 답",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "남은 탓",
+     "lines": [
+      "검색 탓 12개 그대로",
+      "답 쓰기 탓 14 → 5개"
+     ]
+    }
+   },
+   "description": "시스템 프롬프트를 고친 언어 모델이 같은 청크로 다시 답해 답 쓰기 탓이 14개에서 5개로 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "따로 재기",
+   "role": "정리",
+   "title": "두 곳을 따로 재면 고칠 곳이 보입니다",
+   "body": "정답 청크를 적어 두면 검색만 따로 재고, 정답 청크를 넣어 답 쓰기만 따로 잴 수 있습니다. 못 찾아 틀렸으면 검색을, 찾고도 틀렸으면 시스템 프롬프트를 고칩니다.",
+   "takeaway": "검색만 재는 길과 답 쓰기만 재는 길을 짚어 보세요.",
+   "chips": [
+    [
+     "정답 찾음",
+     "184개"
+    ],
+    [
+     "검색 탓",
+     "12개"
+    ],
+    [
+     "답 쓰기 탓",
+     "5개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "q": {
+      "type": "card",
+      "tab": "시험 질문",
+      "icon": "list-checks",
+      "value": "200개",
+      "caption": "연차? 택시비?",
+      "w": 108
+     },
+     "d": {
+      "type": "store",
+      "icon": "database",
+      "name": "벡터 인덱스",
+      "nameSide": "left"
+     },
+     "s": {
+      "type": "device",
+      "icon": "search",
+      "name": "검색",
+      "nameSide": "below",
+      "tag": "검색 탓 12개",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "m": {
+      "type": "device",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "done": true,
+      "tag": "시스템 프롬프트 고침",
+      "tagTone": "green"
+     },
+     "a": {
+      "type": "card",
+      "tab": "답 성적",
+      "icon": "message-square",
+      "value": "17개",
+      "caption": "200개 중 틀림",
+      "w": 108
+     },
+     "c": {
+      "type": "card",
+      "tab": "정답 청크",
+      "icon": "scissors",
+      "value": "규정 3조",
+      "caption": "질문마다 하나",
+      "w": 108
+     }
+    },
+    "links": {
+     "qs": {
+      "from": "q",
+      "to": "s",
+      "reference": true
+     },
+     "ds": {
+      "from": "d",
+      "to": "s",
+      "reference": true
+     },
+     "sm": {
+      "from": "s",
+      "to": "m",
+      "reference": true
+     },
+     "ma": {
+      "from": "m",
+      "to": "a",
+      "reference": true
+     },
+     "qc": {
+      "from": "q",
+      "to": "c",
+      "reference": true
+     },
+     "cm": {
+      "from": "c",
+      "to": "m",
+      "reference": true
+     }
+    },
+    "memo": "못 찾음 → 검색, 찾고 틀림 → 시스템 프롬프트"
+   },
+   "description": "시험 질문에서 한 길은 검색으로, 다른 길은 정답 청크를 거쳐 언어 모델로 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "device", "store"].map(name => [name, Stage.objects[name]]));
+const CFG = {"q": [-6.7, -15.5], "c": [6.8, -15.5], "s": [-6.7, 0], "d": [-19.3, 0], "m": [6.8, 0], "a": [6.8, 15.5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

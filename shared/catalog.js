@@ -10538,6 +10538,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "llm-agents/grading-methods"
+            },
+            {
+              "id": "51",
+              "ref": "llm-agents/gold-context-diagnosis"
             }
           ]
         },
@@ -10549,35 +10553,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "llm-agents/sensitive-info-leak"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38700,6 +38704,22 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "llm-agents/sensitive-info-leak.html"
+        },
+        {
+          "id": "gold-context-diagnosis",
+          "title": "검색과 답 쓰기 따로 재기",
+          "titleEn": "Measuring search and writing apart",
+          "question": "RAG 상담 에이전트가 질문 200개 가운데 40개를 틀렸다면, 검색이 정답 청크를 못 찾아서인지 찾고도 답을 잘못 써서인지를 어떻게 가를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/criteria-and-test-cases",
+            "llm-agents/rag-basics",
+            "llm-agents/parse-and-chunk",
+            "llm-agents/system-user-prompts",
+            "llm-agents/agent-error-analysis",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "llm-agents/gold-context-diagnosis.html"
         }
       ]
     },
@@ -41823,6 +41843,7 @@ const courseCatalog = {
     "llm-agents/context-engineering": "llm-agents",
     "llm-agents/criteria-and-test-cases": "llm-agents",
     "llm-agents/grading-methods": "llm-agents",
+    "llm-agents/gold-context-diagnosis": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
