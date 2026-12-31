@@ -9231,6 +9231,10 @@ const courseCatalog = {
             },
             {
               "id": "34",
+              "ref": "nlp-language-models/training-token-compute-budget"
+            },
+            {
+              "id": "35",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9243,15 +9247,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9264,11 +9268,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33786,6 +33790,19 @@ const courseCatalog = {
             "ai-intro/big-data-deep-learning"
           ],
           "page": "nlp-language-models/scaling-laws.html"
+        },
+        {
+          "id": "training-token-compute-budget",
+          "title": "학습 연산 예산",
+          "titleEn": "Training compute budget",
+          "question": "연산 예산 10²¹ FLOP 으로 언어 모델을 하나 학습한다면, 규모 법칙이 권하는 크기로 만들까요, 그보다 작은 모델을 더 많은 조각으로 학습할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/scaling-laws",
+            "ai-intro/future-and-safety",
+            "algorithms/complexity"
+          ],
+          "page": "nlp-language-models/training-token-compute-budget.html"
         }
       ]
     },
@@ -37670,6 +37687,7 @@ const courseCatalog = {
     "nlp-language-models/context-window": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/scaling-laws": "nlp-language-models",
+    "nlp-language-models/training-token-compute-budget": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
