@@ -9699,6 +9699,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "reinforcement-learning/algorithm-taxonomy"
+            },
+            {
+              "id": "51",
+              "ref": "reinforcement-learning/ppo-clip"
             }
           ]
         },
@@ -9710,11 +9714,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "reinforcement-learning/high-reward-failed-trajectory"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9727,15 +9731,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -10319,6 +10323,10 @@ const courseCatalog = {
             },
             {
               "id": "42",
+              "ref": "ai-systems/sharded-training-state"
+            },
+            {
+              "id": "43",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -35455,6 +35463,23 @@ const courseCatalog = {
             "reinforcement-learning/policy-gradient-actor-critic"
           ],
           "page": "reinforcement-learning/algorithm-taxonomy.html"
+        },
+        {
+          "id": "ppo-clip",
+          "title": "PPO",
+          "titleEn": "PPO",
+          "question": "지금 모은 경험으로 정책을 한 번에 크게 고쳤더니 성적이 무너졌다면, 새 정책이 옛 정책에서 얼마나 멀어지는 것까지만 허락해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/reward-to-go-advantage",
+            "reinforcement-learning/reinforce",
+            "reinforcement-learning/importance-sampling",
+            "machine-learning/clipping",
+            "deep-learning/cross-entropy",
+            "ai-search-reasoning/hill-climbing",
+            "ai-search-reasoning/csp"
+          ],
+          "page": "reinforcement-learning/ppo-clip.html"
         }
       ]
     },
@@ -36985,6 +37010,21 @@ const courseCatalog = {
             "ai-systems/gpu-for-ai"
           ],
           "page": "ai-systems/request-batching.html"
+        },
+        {
+          "id": "sharded-training-state",
+          "title": "학습 상태 분할",
+          "titleEn": "Sharding",
+          "question": "장치 8장이 저마다 5.2 의 128 GB 장부를 똑같이 들고 있다면, 그 가운데 얼마가 같은 값을 겹쳐 든 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/training-memory-ledger",
+            "ai-systems/activation-recompute",
+            "ai-systems/data-parallel",
+            "deep-learning/adam",
+            "deep-learning/training-step"
+          ],
+          "page": "ai-systems/sharded-training-state.html"
         }
       ]
     },
@@ -38828,6 +38868,7 @@ const courseCatalog = {
     "reinforcement-learning/reward-to-go-advantage": "reinforcement-learning",
     "reinforcement-learning/policy-gradient-actor-critic": "reinforcement-learning",
     "reinforcement-learning/algorithm-taxonomy": "reinforcement-learning",
+    "reinforcement-learning/ppo-clip": "reinforcement-learning",
     "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
@@ -38932,6 +38973,7 @@ const courseCatalog = {
     "ai-systems/retrain-strategy": "ai-systems",
     "ai-systems/data-parallel": "ai-systems",
     "ai-systems/tensor-parallel": "ai-systems",
+    "ai-systems/sharded-training-state": "ai-systems",
     "ai-systems/user-feedback": "ai-systems"
   }
 };
