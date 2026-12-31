@@ -8949,6 +8949,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "computer-vision/semantic-instance-panoptic"
+            },
+            {
+              "id": "45",
+              "ref": "computer-vision/segmentation-boundary-errors"
             }
           ]
         },
@@ -8960,23 +8964,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8989,27 +8993,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9022,27 +9026,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -33197,6 +33201,21 @@ const courseCatalog = {
             "machine-learning/accuracy-precision-recall"
           ],
           "page": "computer-vision/capstone-design.html"
+        },
+        {
+          "id": "segmentation-boundary-errors",
+          "title": "테두리 오류",
+          "titleEn": "Boundaries",
+          "question": "도로 사진을 의미 분할하는 신경망이 칸 정확도 95% 를 냈는데 정작 보행자 칸은 거의 못 맞힌다면, 무엇으로 쟀어야 했을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/semantic-instance-panoptic",
+            "computer-vision/intersection-over-union",
+            "computer-vision/two-boxes",
+            "machine-learning/imbalanced-data",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "computer-vision/segmentation-boundary-errors.html"
         }
       ]
     },
@@ -37637,6 +37656,7 @@ const courseCatalog = {
     "computer-vision/two-stage-one-stage": "computer-vision",
     "computer-vision/feature-pyramid": "computer-vision",
     "computer-vision/semantic-instance-panoptic": "computer-vision",
+    "computer-vision/segmentation-boundary-errors": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
