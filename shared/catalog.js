@@ -10480,6 +10480,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "llm-agents/agent-error-analysis"
+            },
+            {
+              "id": "44",
+              "ref": "llm-agents/retries-idempotency"
             }
           ]
         },
@@ -10491,15 +10495,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/memory-kinds"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/memory-retrieval-writing"
             }
           ]
@@ -10512,31 +10516,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38454,6 +38458,45 @@ const courseCatalog = {
           "page": "llm-agents/improper-output-handling.html"
         },
         {
+          "id": "excessive-agency",
+          "title": "과도한 행위 권한",
+          "titleEn": "Excessive agency",
+          "question": "12.2 의 메일 비서에게 '메일 읽기'만 필요했는데 '보내기·지우기'까지 되는 도구 묶음과 메일함 전체 권한을 주었다면, 공격이 통했을 때 피해를 무엇으로 줄일 수 있었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/indirect-prompt-injection",
+            "llm-agents/tool-definition-call",
+            "llm-agents/permission-aware-retrieval",
+            "llm-agents/run-records",
+            "os/least-privilege",
+            "security/privilege-separation",
+            "security/auth",
+            "security/oauth",
+            "parallel-distributed/ratelimit",
+            "ai-intro/autonomy-adaptivity"
+          ],
+          "page": "llm-agents/excessive-agency.html"
+        },
+        {
+          "id": "retries-idempotency",
+          "title": "재시도와 멱등성",
+          "titleEn": "Retries",
+          "question": "결제 도구가 시간 초과로 답이 없자 에이전트가 같은 결제를 다시 불렀는데, 사실 첫 결제는 이미 끝나 있었다면 무엇을 막아 두었어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/tool-results-loop",
+            "llm-agents/tool-definition-call",
+            "llm-agents/stopping-conditions",
+            "llm-agents/run-records",
+            "parallel-distributed/retry-backoff",
+            "parallel-distributed/idempotency-key",
+            "network/safe-idempotent",
+            "network/ack-retransmit",
+            "parallel-distributed/saga"
+          ],
+          "page": "llm-agents/retries-idempotency.html"
+        },
+        {
           "id": "poisoning-supply-chain",
           "title": "데이터 오염과 공급망",
           "titleEn": "Data poisoning and supply chains",
@@ -38494,25 +38537,6 @@ const courseCatalog = {
             "programming/loop-termination"
           ],
           "page": "llm-agents/agent-error-analysis.html"
-        },
-        {
-          "id": "excessive-agency",
-          "title": "과도한 행위 권한",
-          "titleEn": "Excessive agency",
-          "question": "12.2 의 메일 비서에게 '메일 읽기'만 필요했는데 '보내기·지우기'까지 되는 도구 묶음과 메일함 전체 권한을 주었다면, 공격이 통했을 때 피해를 무엇으로 줄일 수 있었을까요?",
-          "format": "단계 그림",
-          "requires": [
-            "llm-agents/indirect-prompt-injection",
-            "llm-agents/tool-definition-call",
-            "llm-agents/permission-aware-retrieval",
-            "os/least-privilege",
-            "security/privilege-separation",
-            "security/auth",
-            "security/oauth",
-            "parallel-distributed/ratelimit",
-            "ai-intro/autonomy-adaptivity"
-          ],
-          "page": "llm-agents/excessive-agency.html"
         }
       ]
     },
@@ -41597,6 +41621,7 @@ const courseCatalog = {
     "llm-agents/subagents": "llm-agents",
     "llm-agents/run-records": "llm-agents",
     "llm-agents/agent-error-analysis": "llm-agents",
+    "llm-agents/retries-idempotency": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/memory-retrieval-writing": "llm-agents",
