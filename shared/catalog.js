@@ -10415,6 +10415,10 @@ const courseCatalog = {
             {
               "id": "36",
               "ref": "llm-agents/compounding-errors"
+            },
+            {
+              "id": "37",
+              "ref": "llm-agents/when-to-use-agents"
             }
           ]
         },
@@ -10426,7 +10430,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -10439,15 +10443,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38063,6 +38067,22 @@ const courseCatalog = {
             "os/sandbox"
           ],
           "page": "llm-agents/compounding-errors.html"
+        },
+        {
+          "id": "when-to-use-agents",
+          "title": "에이전트는 언제 쓰나",
+          "titleEn": "When agents fit",
+          "question": "'월말 보고서 서식 맞추기', '고객 환불 처리', '버그 고치기', '매일 아침 뉴스 다섯 줄 요약'을 자동으로 하려면, 넷 가운데 무엇을 LLM 에이전트로 만들고 무엇을 워크플로로 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/workflow-vs-agent",
+            "llm-agents/start-simple",
+            "llm-agents/compounding-errors",
+            "ai-intro/decision-owner",
+            "computing-basics/intellectual-property",
+            "software-engineering/version-control"
+          ],
+          "page": "llm-agents/when-to-use-agents.html"
         }
       ]
     },
@@ -41113,6 +41133,7 @@ const courseCatalog = {
     "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stopping-conditions": "llm-agents",
     "llm-agents/compounding-errors": "llm-agents",
+    "llm-agents/when-to-use-agents": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
