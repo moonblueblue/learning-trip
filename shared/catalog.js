@@ -8956,6 +8956,10 @@ const courseCatalog = {
             },
             {
               "id": "46",
+              "ref": "computer-vision/fully-convolutional-network"
+            },
+            {
+              "id": "47",
               "ref": "computer-vision/segmentation-boundary-errors"
             }
           ]
@@ -8968,23 +8972,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8997,27 +9001,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9030,27 +9034,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -33207,6 +33211,26 @@ const courseCatalog = {
           "page": "computer-vision/capstone-design.html"
         },
         {
+          "id": "fully-convolutional-network",
+          "title": "완전 합성곱 신경망",
+          "titleEn": "Fully convolutional network",
+          "question": "사진을 갈래 하나로 분류하는 합성곱 신경망의 끝에 있는 완전 연결층을 떼어 내고 무엇을 붙이면, 사진과 같은 크기로 칸마다 갈래를 내는 신경망이 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/semantic-instance-panoptic",
+            "computer-vision/resize-padding-coordinates",
+            "computer-vision/cnn-architectures",
+            "deep-learning/resnet",
+            "deep-learning/layer-matrix",
+            "deep-learning/cross-entropy",
+            "machine-learning/multiclass-softmax",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/convolution",
+            "deep-learning/pooling-receptive-field"
+          ],
+          "page": "computer-vision/fully-convolutional-network.html"
+        },
+        {
           "id": "segmentation-boundary-errors",
           "title": "테두리 오류",
           "titleEn": "Boundaries",
@@ -37682,6 +37706,7 @@ const courseCatalog = {
     "computer-vision/two-stage-one-stage": "computer-vision",
     "computer-vision/feature-pyramid": "computer-vision",
     "computer-vision/semantic-instance-panoptic": "computer-vision",
+    "computer-vision/fully-convolutional-network": "computer-vision",
     "computer-vision/segmentation-boundary-errors": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",

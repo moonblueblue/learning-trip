@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사진을 갈래 하나로 분류하는 합성곱 신경망의 끝에 있는 완전 연결층을 떼어 내고 무엇을 붙이면, 사진과 같은 크기로 칸마다 갈래를 내는 신경망이 될까요?">
+<title>완전 합성곱 신경망</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6ab917e59154ca21"></script>
+<script defer blocking="render" src="./fully-convolutional-network.en.js?v=d04ee69ad3c06171"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 칸마다 갈래 붙이기: 학습하는 영상 분할</p>
+    <h1>완전 합성곱 신경망</h1>
+    <p>사진을 갈래 하나로 분류하는 합성곱 신경망의 끝에 있는 완전 연결층을 떼어 내고 무엇을 붙이면, 사진과 같은 크기로 칸마다 갈래를 내는 신경망이 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">바퀴살과 도로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">바퀴살과 도로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/computer-vision/fully-convolutional-network.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 점수 판의 크기와 장수를 구분하세요.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "사진을 갈래 하나로 분류하는 합성곱 신경망의 끝에 있는 완전 연결층을 떼어 내고 무엇을 붙이면, 사진과 같은 크기로 칸마다 갈래를 내는 신경망이 될까요?",
+ "terms": [
+  {
+   "term": "완전 합성곱 신경망",
+   "meaning": "완전 연결층 없이 합성곱으로 위치마다 답을 내는 신경망",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사진 한 장",
+   "role": "문제",
+   "title": "자전거는 어디에 있을까요?",
+   "body": "사진에 자전거가 있다는 답 하나로는 바퀴가 어디에 있는지 알 수 없습니다. 세로 320칸, 가로 480칸인 사진에서 바퀴와 도로를 나누려면 칸마다 답이 필요합니다. 사진 하나에 갈래 하나를 내던 신경망을 어디부터 고칠까요?",
+   "takeaway": "주황 원이 내는 답과 회색 원의 목표를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "사진 분류"
+    ],
+    [
+     "크기",
+     "320 × 480"
+    ],
+    [
+     "결과",
+     "갈래 하나"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "완전 연결층",
+      "sub": "사진에 갈래 하나",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "orange"
+     },
+     "d": {
+      "type": "node",
+      "name": "의미 분할 목표",
+      "sub": "칸마다 갈래 하나?",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "gray",
+      "nameShift": 82
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "label": "목표"
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 한 장의 갈래만 알아서는 칸마다 갈래를 정할 수 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝 층",
+   "role": "해 보기",
+   "title": "무엇을 남길까요?",
+   "body": "미리 학습한 잔차 신경망은 윤곽이나 무늬를 이미 구별합니다. 그 특징을 뽑는 합성곱 층은 남깁니다. 사진 전체에 대한 답으로 모으는 완전 연결층은 떼어 냅니다. 남긴 층에서 세로와 가로를 32로 나누면 10 × 15 특징 맵 512장이 남습니다.",
+   "takeaway": "점선으로 바뀐 원의 이름을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "완전 연결층"
+    ],
+    [
+     "크기",
+     "320 × 480"
+    ],
+    [
+     "결과",
+     "각 변 ÷ 32"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "완전 연결층",
+      "sub": "떼어 냄",
+      "state": "dropped",
+      "nameSide": "below",
+      "nameGap": 24
+     },
+     "d": {
+      "type": "node",
+      "name": "의미 분할 목표",
+      "sub": "칸마다 갈래 하나?",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "gray",
+      "nameShift": 82
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "label": "목표"
+     }
+    },
+    "memo": null
+   },
+   "description": "사진 분류기의 합성곱 층을 다시 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "갈래 점수",
+   "role": "해 보기",
+   "title": "한 자리의 수를 섞습니다",
+   "body": "1 × 1 합성곱은 한 자리의 수 512개를 섞어 갈래 점수를 냅니다. 사진 모음 Pascal VOC2012에는 배경까지 21갈래가 있습니다. 갈래마다 다른 가중치로 점수를 하나씩 내니 가로세로는 그대로이고 장수만 21장으로 바뀝니다.",
+   "takeaway": "가운데 두 원에서 같은 수와 바뀐 수를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "Pascal VOC2012"
+    ],
+    [
+     "크기",
+     "10 × 15"
+    ],
+    [
+     "결과",
+     "배경 포함 21갈래"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "의미 분할 목표",
+      "sub": "칸마다 갈래 하나?",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "gray",
+      "nameShift": 82
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "label": "목표"
+     }
+    },
+    "memo": null
+   },
+   "description": "1 × 1 합성곱은 각 자리에서 512개 값을 점수 21개로 바꾼다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "원래 크기",
+   "role": "해 보기",
+   "title": "작은 점수 판을 키웁니다",
+   "body": "점수 한 장은 아직 150칸입니다. 가중치를 배우는 키우기 층으로 세로와 가로를 각각 32배 키웁니다. 세로 10칸은 320칸, 가로 15칸은 480칸이 됩니다. 원래 사진 한 칸마다 점수 21개가 놓입니다.",
+   "takeaway": "오른쪽과 맨 왼쪽의 크기를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "각 변 × 32"
+    ],
+    [
+     "크기",
+     "320 × 480"
+    ],
+    [
+     "결과",
+     "점수 21개씩"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "가중치를 배우는 키우기 층",
+      "sub": "32배 → 320 × 480",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "green",
+      "nameShift": 82
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학습한 가중치로 점수 판을 사진 크기로 키운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "칸마다",
+   "role": "답",
+   "title": "바퀴와 도로의 답이 갈립니다",
+   "body": "한 칸의 점수 21개에 소프트맥스 함수를 적용하면 합이 1인 확률이 됩니다. 가장 큰 확률의 갈래를 고릅니다. 옆 칸도 따로 고릅니다. 이렇게 완전 연결층 없이 위치를 남겨 칸마다 답하는 짜임을 완전 합성곱 신경망이라고 합니다. 줄여서 FCN이라고 씁니다.",
+   "takeaway": "확률을 구할 때 한꺼번에 견주는 것은 어느 점수들인가요?",
+   "chips": [
+    [
+     "대상",
+     "FCN"
+    ],
+    [
+     "크기",
+     "320 × 480"
+    ],
+    [
+     "결과",
+     "칸마다 한 갈래"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "32배 키우기 · 칸마다",
+      "sub": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": 82
+     },
+     "z": {
+      "type": "zone",
+      "name": "완전 합성곱 신경망",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "완전 합성곱 신경망은 칸마다 확률을 구한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답",
+   "role": "답",
+   "title": "한 칸을 틀리면 무엇이 커질까요?",
+   "body": "바퀴 칸의 정답이 자전거인데 도로에 높은 확률을 주면 그 칸의 교차 엔트로피가 커집니다. 320 × 480 = 153,600칸의 교차 엔트로피를 더합니다. 이 합을 줄이도록 새 층을 학습하고 앞의 합성곱 층도 미세 조정할 수 있습니다.",
+   "takeaway": "손실을 몇 번 더해 모으나요?",
+   "chips": [
+    [
+     "대상",
+     "학습"
+    ],
+    [
+     "크기",
+     "320 × 480"
+    ],
+    [
+     "결과",
+     "153,600항"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "칸마다 교차 엔트로피",
+      "sub": "153,600칸 합으로 학습",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "orange",
+      "nameShift": 82
+     },
+     "z": {
+      "type": "zone",
+      "name": "완전 합성곱 신경망",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학습에는 칸마다 구한 교차 엔트로피의 합을 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "테두리",
+   "role": "사례",
+   "title": "크기가 같으면 모양도 같을까요?",
+   "body": "얇은 바퀴살은 작은 특징 맵에서 도로와 섞일 수 있습니다. 가로세로를 다시 32배 키워도 사라진 자리 정보까지 돌아오지는 않습니다. 예를 들어 경계를 사이에 둔 두 칸의 자전거 확률이 0.4와 0.6이면 구별이 흐릿합니다.",
+   "takeaway": "작은 지도와 빨간 원을 함께 보세요.",
+   "chips": [
+    [
+     "대상",
+     "자전거 확률"
+    ],
+    [
+     "크기",
+     "10 × 15"
+    ],
+    [
+     "결과",
+     "테두리 흐림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "32배 줄이고 키운 결과",
+      "sub": "경계 0.4 → 0.6",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "red",
+      "nameShift": 82
+     },
+     "z": {
+      "type": "zone",
+      "name": "완전 합성곱 신경망",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "크기를 되돌려도 테두리는 뭉개질 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 크기",
+   "role": "사례",
+   "title": "두 길은 어디서 만날까요?",
+   "body": "U-Net은 줄이는 길의 앞쪽 특징 맵을 남깁니다. 키우는 길이 160 × 240에 이르면 줄이는 길에서 남긴 같은 크기의 특징 맵을 이어 붙입니다. 한 자리에서 두 길의 값을 함께 쓰니 바퀴살의 위치와 자전거라는 단서를 함께 살릴 수 있습니다. 예를 들어 두 칸의 자전거 확률이 0.1과 0.9로 벌어지면 경계가 더 선명합니다.",
+   "takeaway": "위쪽과 오른쪽에 같은 크기가 보이나요?",
+   "chips": [
+    [
+     "대상",
+     "U-Net"
+    ],
+    [
+     "크기",
+     "160 × 240"
+    ],
+    [
+     "결과",
+     "경계 선명"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "앞쪽 160 × 240",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "키운 뒤 이어 붙임",
+      "sub": "160 × 240 · 0.1 → 0.9",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "green",
+      "nameShift": 82
+     },
+     "u": {
+      "type": "node",
+      "name": "U-Net · 줄일 때 보관",
+      "sub": "160 × 240",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "green"
+     },
+     "z": {
+      "type": "zone",
+      "name": "완전 합성곱 신경망",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "u"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true,
+      "label": "÷16"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "label": "×16"
+     },
+     "bu": {
+      "from": "b",
+      "to": "u",
+      "relation": true
+     },
+     "ud": {
+      "from": "u",
+      "to": "d",
+      "relation": true,
+      "label": "결합"
+     }
+    },
+    "memo": null
+   },
+   "description": "U-Net은 같은 크기의 두 특징 맵을 이어 붙여 테두리를 살린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "사진 한 장에서 칸마다 답을 얻습니다",
+   "body": "완전 연결층 대신 1 × 1 합성곱으로 갈래 점수를 냅니다. 학습한 키우기 층으로 사진 크기를 되찾고 칸마다 소프트맥스 함수를 적용합니다. 테두리를 더 살리고 싶다면 어느 길의 특징을 가져올까요?",
+   "takeaway": "장수와 가로세로가 바뀌는 곳을 따로 찾아보세요.",
+   "chips": [
+    [
+     "대상",
+     "FCN"
+    ],
+    [
+     "크기",
+     "320 × 480"
+    ],
+    [
+     "결과",
+     "칸마다 한 갈래"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "name": "사진",
+      "sub": "320 × 480",
+      "nameSide": "below",
+      "nameGap": -68,
+      "colour": "sky"
+     },
+     "b": {
+      "type": "node",
+      "name": "미리 학습한 잔차 신경망",
+      "sub": "합성곱 10 × 15 · 512장",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": -93
+     },
+     "c": {
+      "type": "node",
+      "name": "1 × 1 합성곱",
+      "sub": "10 × 15 점수 21장",
+      "nameSide": "below",
+      "nameGap": 24,
+      "colour": "green"
+     },
+     "d": {
+      "type": "node",
+      "name": "학습한 32배 키우기",
+      "sub": "칸마다 소프트맥스 함수",
+      "nameSide": "below",
+      "nameGap": 25,
+      "colour": "sky",
+      "nameShift": 82
+     },
+     "z": {
+      "type": "zone",
+      "name": "완전 합성곱 신경망",
+      "around": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 9,
+      "tone": "teal",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "bc": {
+      "from": "b",
+      "to": "c",
+      "relation": true
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1 × 1 합성곱과 학습한 키우기 층을 붙이고 칸마다 소프트맥스 함수를 쓴다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [-13, 0], "b": [0, 0], "c": [12, 0], "d": [12, 12], "u": [0, 12]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.85});
+</script>
+</body>
+</html>
