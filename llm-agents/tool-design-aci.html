@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="사내 도구 60개를 모두 붙였더니 에이전트가 '고객 찾기'와 '회원 찾기'를 헷갈리고 폴더 경로를 잘못 넣는다면, 도구를 어떻게 고쳐야 할까요?">
+<title>도구 설계</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=6d4ef0740fe638ae"></script>
+<script defer blocking="render" src="./tool-design-aci.en.js?v=0da371a5aa2d97fc"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 바깥과 일하기: 도구 사용</p>
+    <h1>도구 설계</h1>
+    <p>사내 도구 60개를 모두 붙였더니 에이전트가 '고객 찾기'와 '회원 찾기'를 헷갈리고 폴더 경로를 잘못 넣는다면, 도구를 어떻게 고쳐야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">도구의 글 고치기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">도구의 글 고치기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/tool-design-aci.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 회사와 도구, 과제의 수는 지어낸 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "사내 도구 60개를 모두 붙였더니 에이전트가 '고객 찾기'와 '회원 찾기'를 헷갈리고 폴더 경로를 잘못 넣는다면, 도구를 어떻게 고쳐야 할까요?",
+ "terms": [
+  {
+   "term": "에이전트-컴퓨터 인터페이스",
+   "meaning": "사람이 쓰는 화면처럼, LLM 에이전트가 쓰는 도구의 정의·설명·결과의 꼴",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "헷갈리는 도구",
+   "role": "문제",
+   "title": "도구 60개를 붙이자 에이전트가 헷갈립니다",
+   "body": "사내 도구 60개를 LLM 에이전트에 모두 붙였습니다. 그러자 ‘고객 찾기’와 ‘회원 찾기’ 가운데 무엇을 부를지 헷갈리고, 파일을 열 때 폴더 경로도 잘못 넣습니다. 도구를 어떻게 고쳐야 할까요?",
+   "takeaway": "이름이 비슷한 두 도구를 찾아보세요.",
+   "chips": [
+    [
+     "고친 것",
+     "없음"
+    ],
+    [
+     "도구 수",
+     "60개"
+    ],
+    [
+     "결과",
+     "헷갈림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "고객 찾기",
+       "회원 찾기",
+       "파일 열기",
+       "… 모두 60개"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "고객? 회원?",
+       "../a.pdf ×"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "도구 정의 60개를 받은 LLM 에이전트가 고객 찾기와 회원 찾기를 헷갈리고 파일 경로를 틀린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "자리 셈하기",
+   "role": "해 보기",
+   "title": "정의도 모델이 읽는 글입니다",
+   "body": "도구 정의는 모델이 부를 때마다 읽는 글입니다. 하나에 400조각이면 60개는 24,000조각이라 20만 조각 문맥 창의 12%를 차지합니다. OpenAI는 한 번에 20개 아래를 권하며, 그러면 8,000조각이 안 됩니다.",
+   "takeaway": "도구 정의가 문맥 창에서 얼마를 차지하나요?",
+   "chips": [
+    [
+     "고친 것",
+     "없음"
+    ],
+    [
+     "도구 수",
+     "60개"
+    ],
+    [
+     "결과",
+     "24,000조각"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "고객 찾기",
+       "회원 찾기",
+       "파일 열기",
+       "… 모두 60개"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "문맥 창 20만 조각",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 172,
+      "rows": [
+       "도구 정의 24,000",
+       "남는 자리 176,000"
+      ],
+      "rowTone": {
+       "0": "red"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "24,000조각",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "부를 때마다",
+     "lines": [
+      "60개 × 400 = 24,000",
+      "20개 아래(OpenAI): 8,000 아래"
+     ]
+    }
+   },
+   "description": "도구 정의 60개가 부를 때마다 문맥 창 20만 조각 가운데 24,000조각을 차지한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "합치고 이름",
+   "role": "해 보기",
+   "title": "겹치는 도구를 합치고 영역을 붙입니다",
+   "body": "고객 찾기와 회원 찾기는 하는 일이 겹쳐 하나로 합칩니다. 이름 앞에는 고객 관리를 뜻하는 crm처럼 어느 영역의 도구인지 붙입니다. 60개가 18개로 줄고, 에이전트가 맞는 도구를 고릅니다.",
+   "takeaway": "도구 이름의 앞부분은 무엇을 알려 주나요?",
+   "chips": [
+    [
+     "고친 것",
+     "이름"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "맞게 고름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "crm_find_customer",
+       "files_open_report",
+       "… 모두 18개"
+      ],
+      "rowMarked": [
+       0
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "crm_find_customer ✓"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "영역 붙이기(Anthropic)",
+     "lines": [
+      "고객 + 회원 찾기 → 하나",
+      "60개 → 18개: 7,200조각"
+     ]
+    }
+   },
+   "description": "겹친 두 도구가 crm_find_customer 하나로 합쳐지고 도구가 18개로 줄어, 에이전트가 그 도구를 바르게 부른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설명 쓰기",
+   "role": "해 보기",
+   "title": "처음 보는 사람도 쓸 수 있게 적습니다",
+   "body": "‘고객 찾기’라는 설명만으로는 무엇을 넣을지, 없으면 어떻게 되는지 모릅니다. 그래서 넣을 값과 못 찾았을 때와 예를 적습니다. OpenAI는 이 글만 받은 인턴이 도구를 바르게 쓸 수 있는지 물어보라고 권합니다.",
+   "takeaway": "설명에 새로 적힌 세 가지는 무엇인가요?",
+   "chips": [
+    [
+     "고친 것",
+     "설명"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "맞게 부름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "crm_find_customer",
+       "이름이나 전화를 넣음",
+       "없으면 빈 목록",
+       "예: 김하나"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "crm_find_customer",
+       "김하나 ✓"
+      ],
+      "rowTone": {
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "인턴 시험(OpenAI)",
+     "lines": [
+      "이 글만 받은 인턴이",
+      "바르게 쓸 수 있나"
+     ]
+    }
+   },
+   "description": "설명에 넣을 값, 없을 때, 예가 적히자 에이전트가 이름 김하나를 넣어 바르게 부른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "인자 바꾸기",
+   "role": "해 보기",
+   "title": "잘못 넣기 어렵게 인자를 바꿉니다",
+   "body": "../a.pdf는 지금 있는 폴더에 따라 다른 파일을 가리켜, 폴더를 옮기면 틀립니다. 그래서 맨 위 폴더부터 적은 경로명만 받습니다. 파일 종류도 아무 글이나 받지 않고 pdf와 docx 가운데 고르게 합니다.",
+   "takeaway": "고치기 전과 뒤의 경로는 어디서 시작하나요?",
+   "chips": [
+    [
+     "고친 것",
+     "인자"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "맞게 엶"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "files_open_report",
+       "경로: 맨 위 폴더부터",
+       "종류: pdf, docx만"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "전: ../a.pdf ×",
+       "뒤: /영업/a.pdf ✓"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "잘못 넣기 어렵게(Anthropic)",
+     "lines": [
+      "지금 폴더 기준 → 맨 위부터",
+      "아무 글 → 고를 값만"
+     ]
+    }
+   },
+   "description": "경로를 맨 위 폴더부터 받고 종류를 고르게 하자, 틀리던 ../a.pdf 대신 /영업/a.pdf로 바르게 부른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 줄이기",
+   "role": "해 보기",
+   "title": "결과도 필요한 만큼만 돌려줍니다",
+   "body": "도구 결과도 문맥 창에 들어갑니다. 고객의 모든 칸을 돌려주면 40,000조각이지만 이름과 전화만 돌려주면 200조각입니다. Anthropic의 Claude Code는 도구 결과를 기본 25,000조각까지로 막습니다.",
+   "takeaway": "어느 쪽이 25,000조각을 넘나요?",
+   "chips": [
+    [
+     "고친 것",
+     "결과"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "200조각"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "crm_find_customer",
+       "결과: 이름, 전화만",
+       "길면 나눠 돌려줌"
+      ],
+      "rowTone": {
+       "1": "green",
+       "2": "green"
+      }
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5,
+      "tag": "200조각만 받음",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "tag",
+       "done"
+      ]
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "도구 결과",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "전: 40,000조각",
+       "뒤: 200조각"
+      ],
+      "rowTone": {
+       "0": "red",
+       "1": "green"
+      }
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "r",
+      "to": "m",
+      "carry": {
+       "value": "도구 결과",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": {
+     "title": "결과 하나의 한도",
+     "lines": [
+      "Claude Code(Anthropic)",
+      "25,000조각까지"
+     ]
+    }
+   },
+   "description": "모든 칸 대신 이름과 전화만 돌려주게 하자 도구 결과가 40,000조각에서 200조각으로 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "에이전트가 보는 화면은 도구의 글입니다",
+   "body": "사람은 화면의 단추를 보고 컴퓨터를 쓰고, 에이전트는 도구의 정의와 설명과 결과를 읽고 씁니다. 이 글의 꼴을 에이전트-컴퓨터 인터페이스, 영어 머리글자로 ACI라고 합니다. 네 가지를 고치면 헷갈림과 틀린 값이 줍니다.",
+   "takeaway": "구역 안의 네 줄은 앞에서 고친 무엇인가요?",
+   "chips": [
+    [
+     "고친 것",
+     "네 가지"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "덜 헷갈림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "이름: 영역을 붙임",
+       "설명: 인턴도 이해",
+       "인자: 틀리기 어렵게",
+       "결과: 필요한 만큼"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "무엇을 보고 쓰나",
+      "tabTone": "paper",
+      "icon": "eye",
+      "w": 172,
+      "rows": [
+       "사람: 화면의 단추",
+       "에이전트: 도구의 글"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "에이전트-컴퓨터 인터페이스",
+      "around": [
+       "d"
+      ],
+      "clear": "all",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "carry": {
+       "value": "읽음",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "이름, 설명, 인자, 결과의 꼴을 묶은 구역이 에이전트-컴퓨터 인터페이스이고, 사람에게 화면이 하는 일을 에이전트에게 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 재기",
+   "role": "사례",
+   "title": "같은 과제로 다시 재 봅니다",
+   "body": "고쳤다고 꼭 나아지는 것은 아닙니다. 그래서 고치기 전에 풀던 과제 50개를 그대로 다시 시킵니다. 맞게 끝낸 것이 31개에서 46개로 늘었으니 고친 것이 도움이 됐습니다.",
+   "takeaway": "두 줄에서 과제의 수는 같은가요?",
+   "chips": [
+    [
+     "고친 것",
+     "네 가지"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "46 / 50"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "이름: 영역을 붙임",
+       "설명: 인턴도 이해",
+       "인자: 틀리기 어렵게",
+       "결과: 필요한 만큼"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "같은 50개 중 맞힘",
+      "tabTone": "paper",
+      "icon": "table",
+      "w": 172,
+      "rows": [
+       "전: 31개",
+       "뒤: 46개"
+      ],
+      "rowMarked": [
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "에이전트-컴퓨터 인터페이스",
+      "around": [
+       "d"
+      ],
+      "clear": "all",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 과제 50개에서 맞게 끝낸 것이 고치기 전 31개에서 고친 뒤 46개로 늘었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "도구의 글을 고치고 다시 잽니다",
+   "body": "에이전트가 도구를 헷갈리면 모델만 탓하지 말고 도구의 글을 봅니다. 겹치는 도구를 합치고 이름, 설명, 인자, 결과를 고칩니다. 그런 다음 같은 과제로 다시 재고, 틀린 곳을 또 고칩니다.",
+   "takeaway": "고친 다음에 하는 일은 무엇인가요?",
+   "chips": [
+    [
+     "고친 것",
+     "네 가지"
+    ],
+    [
+     "도구 수",
+     "18개"
+    ],
+    [
+     "결과",
+     "다시 잼"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "paper",
+      "icon": "wrench",
+      "w": 172,
+      "rows": [
+       "이름: 영역을 붙임",
+       "설명: 인턴도 이해",
+       "인자: 틀리기 어렵게",
+       "결과: 필요한 만큼"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "LLM 에이전트",
+      "nameSide": "below",
+      "nameDrop": 5
+     },
+     "r": {
+      "type": "sheet",
+      "tab": "고치는 차례",
+      "tabTone": "paper",
+      "icon": "list",
+      "w": 172,
+      "rows": [
+       "1. 네 줄을 고침",
+       "2. 같은 과제로 잼",
+       "3. 틀린 곳을 또 고침"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "에이전트-컴퓨터 인터페이스",
+      "around": [
+       "d"
+      ],
+      "clear": "all",
+      "room": 8,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "mr": {
+      "from": "m",
+      "to": "r",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "에이전트-컴퓨터 인터페이스를 고치고, 같은 과제로 다시 재고, 틀린 곳을 또 고친다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"d": [0, -20.9], "m": [0, 0], "r": [0, 13]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.8});
+</script>
+</body>
+</html>

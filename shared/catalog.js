@@ -10377,14 +10377,18 @@ const courseCatalog = {
             },
             {
               "id": "29",
-              "ref": "llm-agents/augmented-llm-chaining"
+              "ref": "llm-agents/tool-design-aci"
             },
             {
               "id": "30",
-              "ref": "llm-agents/input-routing"
+              "ref": "llm-agents/augmented-llm-chaining"
             },
             {
               "id": "31",
+              "ref": "llm-agents/input-routing"
+            },
+            {
+              "id": "32",
               "ref": "llm-agents/evaluator-optimizer"
             }
           ]
@@ -10397,11 +10401,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "llm-agents/agent-loop"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "llm-agents/stopping-conditions"
             }
           ]
@@ -10414,7 +10418,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37883,6 +37887,22 @@ const courseCatalog = {
           "page": "llm-agents/tables-images-retrieval.html"
         },
         {
+          "id": "tool-design-aci",
+          "title": "도구 설계",
+          "titleEn": "Tool design",
+          "question": "사내 도구 60개를 모두 붙였더니 에이전트가 '고객 찾기'와 '회원 찾기'를 헷갈리고 폴더 경로를 잘못 넣는다면, 도구를 어떻게 고쳐야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/tool-definition-call",
+            "llm-agents/tool-results-loop",
+            "llm-agents/context-window-budget",
+            "software-engineering/modules",
+            "computing-basics/files-folders",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/tool-design-aci.html"
+        },
+        {
           "id": "parallel-tool-calls",
           "title": "한 번에 여럿 부르기",
           "titleEn": "Calling several at once",
@@ -40951,6 +40971,7 @@ const courseCatalog = {
     "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/tool-results-loop": "llm-agents",
     "llm-agents/parallel-tool-calls": "llm-agents",
+    "llm-agents/tool-design-aci": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
     "llm-agents/evaluator-optimizer": "llm-agents",
