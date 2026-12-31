@@ -9503,6 +9503,10 @@ const courseCatalog = {
             {
               "id": "48",
               "ref": "reinforcement-learning/reward-to-go-advantage"
+            },
+            {
+              "id": "49",
+              "ref": "reinforcement-learning/policy-gradient-actor-critic"
             }
           ]
         },
@@ -9514,7 +9518,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9527,15 +9531,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -34480,6 +34484,21 @@ const courseCatalog = {
             "math/expectation"
           ],
           "page": "reinforcement-learning/reward-to-go-advantage.html"
+        },
+        {
+          "id": "policy-gradient-actor-critic",
+          "title": "액터-크리틱",
+          "titleEn": "Actor–critic",
+          "question": "에피소드가 끝날 때까지 기다리지 않고 한 걸음마다 정책을 고치려면, 무엇이 그 걸음이 기대보다 나았는지를 알려 줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/reward-to-go-advantage",
+            "reinforcement-learning/reinforce",
+            "reinforcement-learning/temporal-difference-bootstrap",
+            "reinforcement-learning/lambda-return",
+            "reinforcement-learning/state-value"
+          ],
+          "page": "reinforcement-learning/policy-gradient-actor-critic.html"
         }
       ]
     },
@@ -37557,6 +37576,7 @@ const courseCatalog = {
     "reinforcement-learning/overestimation-sample-efficiency": "reinforcement-learning",
     "reinforcement-learning/reinforce": "reinforcement-learning",
     "reinforcement-learning/reward-to-go-advantage": "reinforcement-learning",
+    "reinforcement-learning/policy-gradient-actor-critic": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
