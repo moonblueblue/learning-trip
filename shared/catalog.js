@@ -9279,18 +9279,22 @@ const courseCatalog = {
             },
             {
               "id": "34",
-              "ref": "nlp-language-models/pretraining-data-filtering"
+              "ref": "nlp-language-models/masked-language-model"
             },
             {
               "id": "35",
-              "ref": "nlp-language-models/scaling-laws"
+              "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
               "id": "36",
-              "ref": "nlp-language-models/training-token-compute-budget"
+              "ref": "nlp-language-models/scaling-laws"
             },
             {
               "id": "37",
+              "ref": "nlp-language-models/training-token-compute-budget"
+            },
+            {
+              "id": "38",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9303,11 +9307,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/autoregressive-decoding-eos"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/temperature-distribution"
             }
           ]
@@ -9320,27 +9324,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/reward-model-score-limits"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/in-context-learning"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/lora-low-rank-update"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9353,15 +9357,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9374,15 +9378,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9395,23 +9399,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34423,6 +34427,27 @@ const courseCatalog = {
           "page": "nlp-language-models/model-judges.html"
         },
         {
+          "id": "masked-language-model",
+          "title": "가린 조각 맞히기",
+          "titleEn": "Filling in masked pieces",
+          "question": "문장 '점심이 정말 [ ] 맛있었다'의 빈칸을 맞히게 하면서 앞뒤 낱말을 모두 보여 주면, 인과 언어 모델과 무엇이 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/causal-language-model",
+            "nlp-language-models/sentiment-lexicon-logistic",
+            "deep-learning/transformer-block",
+            "deep-learning/output-layer",
+            "deep-learning/encoder-decoder",
+            "deep-learning/transformer-families",
+            "deep-learning/bidirectional-rnn",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/obtaining-embeddings",
+            "deep-learning/contrastive-hard-negatives",
+            "computer-vision/masked-image-modeling"
+          ],
+          "page": "nlp-language-models/masked-language-model.html"
+        },
+        {
           "id": "in-context-learning",
           "title": "문맥 내 학습",
           "titleEn": "In-context learning",
@@ -38577,6 +38602,7 @@ const courseCatalog = {
     "nlp-language-models/translation-metrics": "nlp-language-models",
     "nlp-language-models/causal-language-model": "nlp-language-models",
     "nlp-language-models/context-window": "nlp-language-models",
+    "nlp-language-models/masked-language-model": "nlp-language-models",
     "nlp-language-models/pretraining-data-filtering": "nlp-language-models",
     "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/training-token-compute-budget": "nlp-language-models",
