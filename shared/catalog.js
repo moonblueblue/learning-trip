@@ -10497,6 +10497,10 @@ const courseCatalog = {
             },
             {
               "id": "41",
+              "ref": "ai-systems/one-change-at-a-time"
+            },
+            {
+              "id": "42",
               "ref": "ai-systems/overload-cancel"
             }
           ]
@@ -10509,19 +10513,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/batch-vs-online"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/cloud-vs-device"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/model-compilers"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/scale-out-serving"
             }
           ]
@@ -10534,31 +10538,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10571,27 +10575,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -38184,6 +38188,25 @@ const courseCatalog = {
             "security/side-channels"
           ],
           "page": "ai-systems/prefix-caching.html"
+        },
+        {
+          "id": "one-change-at-a-time",
+          "title": "하나씩 바꾸기",
+          "titleEn": "One change at a time",
+          "question": "8비트 가중치 양자화, 커널 융합, 연속 배칭으로 함께 돌리는 요청 수 늘리기를 한꺼번에 켰더니 2.1배 빨라지고 맞는 답 비율이 2%p 떨어졌다면, 어느 것이 떨어뜨렸을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/benchmark-workload",
+            "ai-systems/weight-quantization",
+            "ai-systems/kernel-fusion",
+            "ai-systems/continuous-batching",
+            "ai-systems/prefix-caching",
+            "ai-systems/speculative-decoding",
+            "software-engineering/testing",
+            "machine-learning/seeds-repeated-runs",
+            "computer-architecture/benchmarks"
+          ],
+          "page": "ai-systems/one-change-at-a-time.html"
         }
       ]
     },
@@ -40171,6 +40194,7 @@ const courseCatalog = {
     "ai-systems/paged-kv-cache": "ai-systems",
     "ai-systems/prefix-caching": "ai-systems",
     "ai-systems/speculative-decoding": "ai-systems",
+    "ai-systems/one-change-at-a-time": "ai-systems",
     "ai-systems/overload-cancel": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/cloud-vs-device": "ai-systems",
