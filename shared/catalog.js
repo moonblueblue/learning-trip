@@ -10525,10 +10525,14 @@ const courseCatalog = {
             },
             {
               "id": "51",
-              "ref": "llm-agents/misinformation-automation-bias"
+              "ref": "llm-agents/poisoning-supply-chain"
             },
             {
               "id": "52",
+              "ref": "llm-agents/misinformation-automation-bias"
+            },
+            {
+              "id": "53",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38431,6 +38435,27 @@ const courseCatalog = {
           "page": "llm-agents/improper-output-handling.html"
         },
         {
+          "id": "poisoning-supply-chain",
+          "title": "데이터 오염과 공급망",
+          "titleEn": "Data poisoning and supply chains",
+          "question": "규정 상담 에이전트가 쓰는 것 가운데 남이 손댈 수 있는 것 — 누구나 글을 올리는 사내 위키, 모델 공유 사이트에서 받은 미세 조정 모델, 붙여 쓰는 남의 MCP 서버 — 에 누군가 거짓 내용이나 숨은 동작을 심어 두었다면, 무엇을 점검해야 막을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/rag-basics",
+            "llm-agents/memory-retrieval-writing",
+            "llm-agents/tool-protocol-mcp",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/obtaining-embeddings",
+            "nlp-language-models/benchmark-contamination",
+            "security/supply-chain",
+            "database/audit-lineage",
+            "programming/libraries",
+            "security/attack-surface",
+            "security/risk"
+          ],
+          "page": "llm-agents/poisoning-supply-chain.html"
+        },
+        {
           "id": "agent-error-analysis",
           "title": "실패를 갈래별로 세어 고치기",
           "titleEn": "Counting failures by kind to fix them",
@@ -41559,6 +41584,7 @@ const courseCatalog = {
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
     "llm-agents/improper-output-handling": "llm-agents",
+    "llm-agents/poisoning-supply-chain": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
