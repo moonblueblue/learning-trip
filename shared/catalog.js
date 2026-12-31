@@ -8617,6 +8617,14 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "deep-learning/attention"
+            },
+            {
+              "id": "52",
+              "ref": "deep-learning/query-key-value"
+            },
+            {
+              "id": "53",
+              "ref": "deep-learning/self-attention"
             }
           ]
         },
@@ -8628,23 +8636,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "54",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "53",
+              "id": "55",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "54",
+              "id": "56",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "55",
+              "id": "57",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "56",
+              "id": "58",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8657,11 +8665,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "59",
               "ref": "deep-learning/autoencoder"
             },
             {
-              "id": "58",
+              "id": "60",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -31973,6 +31981,23 @@ const courseCatalog = {
           "page": "deep-learning/capstone-review.html"
         },
         {
+          "id": "query-key-value",
+          "title": "질의·키·값 벡터",
+          "titleEn": "Q, K, V",
+          "question": "어텐션의 관계 점수를 학습으로 정하려면, 찾는 쪽과 찾아지는 쪽을 각각 어떤 벡터로 나타내고 무엇으로 견주어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/attention",
+            "math/dot-product",
+            "math/matrices",
+            "math/variance",
+            "machine-learning/multiclass-softmax",
+            "programming/dictionaries",
+            "programming/values-types"
+          ],
+          "page": "deep-learning/query-key-value.html"
+        },
+        {
           "id": "resnet",
           "title": "잔차 연결과 잔차 신경망",
           "titleEn": "Residual connections and networks",
@@ -31988,6 +32013,20 @@ const courseCatalog = {
             "machine-learning/fit-diagnosis"
           ],
           "page": "deep-learning/resnet.html"
+        },
+        {
+          "id": "self-attention",
+          "title": "셀프 어텐션",
+          "titleEn": "Self-attention",
+          "question": "'그 강아지는 공을 물고 왔다, 그것은 꼬리를 흔들었다'에서 '그것'의 벡터를 새로 만들 때, 같은 문장의 다른 낱말을 얼마나 섞어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/attention",
+            "deep-learning/embedding-layer",
+            "algorithms/complexity",
+            "algorithms/space-time"
+          ],
+          "page": "deep-learning/self-attention.html"
         }
       ]
     },
@@ -36894,6 +36933,8 @@ const courseCatalog = {
     "deep-learning/bidirectional-rnn": "deep-learning",
     "deep-learning/encoder-decoder": "deep-learning",
     "deep-learning/attention": "deep-learning",
+    "deep-learning/query-key-value": "deep-learning",
+    "deep-learning/self-attention": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
