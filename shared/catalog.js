@@ -10337,6 +10337,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "ai-systems/speculative-decoding"
+            },
+            {
+              "id": "39",
+              "ref": "ai-systems/overload-cancel"
             }
           ]
         },
@@ -10348,7 +10352,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10361,31 +10365,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10398,27 +10402,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37476,6 +37480,26 @@ const courseCatalog = {
           "page": "ai-systems/failures-checkpoints.html"
         },
         {
+          "id": "overload-cancel",
+          "title": "부하 차단과 취소",
+          "titleEn": "Load shedding and cancellation",
+          "question": "상담 도우미에 1초에 감당할 수 있는 요청의 3배가 몰리면, 모델 서버는 어떤 요청을 들이고 어떤 요청을 돌려보내야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/request-lifecycle",
+            "ai-systems/kv-cache",
+            "ai-systems/paged-kv-cache",
+            "parallel-distributed/backpressure",
+            "parallel-distributed/overload",
+            "parallel-distributed/ratelimit",
+            "parallel-distributed/retry-backoff",
+            "network/http",
+            "network/ack-retransmit",
+            "ai-systems/gpu-for-ai"
+          ],
+          "page": "ai-systems/overload-cancel.html"
+        },
+        {
           "id": "speculative-decoding",
           "title": "투기 디코딩",
           "titleEn": "Speculative decoding",
@@ -39447,6 +39471,7 @@ const courseCatalog = {
     "ai-systems/continuous-batching": "ai-systems",
     "ai-systems/paged-kv-cache": "ai-systems",
     "ai-systems/speculative-decoding": "ai-systems",
+    "ai-systems/overload-cancel": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
