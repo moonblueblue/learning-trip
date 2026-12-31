@@ -10635,6 +10635,10 @@ const courseCatalog = {
             },
             {
               "id": "67",
+              "ref": "llm-agents/cost-latency-model-size"
+            },
+            {
+              "id": "68",
               "ref": "llm-agents/capstone-design"
             }
           ]
@@ -10684,6 +10688,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "ai-systems/natural-labels"
+            },
+            {
+              "id": "9",
+              "ref": "ai-systems/capstone-review"
             }
           ]
         },
@@ -10695,19 +10703,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "ai-systems/experiment-tracking"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "ai-systems/model-registry"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "ai-systems/training-pipeline"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "ai-systems/ml-system-tests"
             }
           ]
@@ -10720,35 +10728,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "13",
+              "id": "14",
               "ref": "ai-systems/flop-count"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "ai-systems/gpu-for-ai"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "ai-systems/gpu-kernel-transfer"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "ai-systems/memory-or-compute-bound"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "ai-systems/weight-memory"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "ai-systems/training-memory-ledger"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "ai-systems/activation-recompute"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "ai-systems/finetune-memory"
             }
           ]
@@ -10761,31 +10769,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "21",
+              "id": "22",
               "ref": "ai-systems/request-lifecycle"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/prefill-decode"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/kv-cache"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/kv-cache-size"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/ttft-tpot"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/throughput-cost"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/benchmark-workload"
             }
           ]
@@ -10798,31 +10806,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/weight-quantization"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/int8-scale"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/activation-quantization"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/quantization-calibration"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/distillation"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/pruning-low-rank"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10835,35 +10843,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/request-batching"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/dynamic-batching"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/continuous-batching"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/paged-kv-cache"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/prefix-caching"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/speculative-decoding"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/one-change-at-a-time"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/overload-cancel"
             }
           ]
@@ -10876,23 +10884,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/batch-vs-online"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/cloud-vs-device"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/model-compilers"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/scale-out-serving"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/gpu-sharing"
             }
           ]
@@ -10905,35 +10913,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-systems/retrain-strategy"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-systems/mlops-levels"
             }
           ]
@@ -10946,47 +10954,47 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "ai-systems/app-layers"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "ai-systems/router-gateway"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "ai-systems/semantic-cache"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-systems/production-quality"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-systems/user-feedback"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-systems/model-cards"
             }
           ]
@@ -10999,27 +11007,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-systems/why-local"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "ai-systems/fit-model-to-memory"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "ai-systems/local-model-server"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "ai-systems/local-speed-context"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "ai-systems/model-file-integrity"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "ai-systems/local-agent-compare"
             }
           ]
@@ -38913,6 +38921,21 @@ const courseCatalog = {
           "page": "llm-agents/genai-risk-checklist.html"
         },
         {
+          "id": "cost-latency-model-size",
+          "title": "쉬운 질문만 작은 모델에 보내기",
+          "titleEn": "Sending only the easy questions to the small model",
+          "question": "하루 상담 2만 건에 한 건당 입력 4,000 조각, 출력 500 조각이 든다면, 큰 모델과 작은 모델의 한 달 비용과 답을 받기까지 걸리는 시간은 얼마나 다르고, 둘을 어떻게 섞을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/input-routing",
+            "llm-agents/model-selection",
+            "llm-agents/context-window-budget",
+            "computer-architecture/latency-numbers",
+            "parallel-distributed/tail-latency"
+          ],
+          "page": "llm-agents/cost-latency-model-size.html"
+        },
+        {
           "id": "capstone-design",
           "title": "에이전트 설계 과제",
           "titleEn": "Design it",
@@ -40165,6 +40188,31 @@ const courseCatalog = {
             "software-engineering/testing"
           ],
           "page": "ai-systems/production-quality.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "모델 서빙 점검 과제",
+          "titleEn": "Review it",
+          "question": "그 서비스를 2주 돌린 기록(p95 첫 조각 시간, 메모리 사용, 거절한 요청, 접두사 캐싱의 적중, 그림자 배포 비교, 반응 기록, 로컬 판 시험)을 받았을 때, 점검표 여덟 줄을 모두 통과해 '이대로 운영해도 된다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/ttft-tpot",
+            "ai-systems/overload-cancel",
+            "ai-systems/prefix-caching",
+            "ai-systems/shadow-deployment",
+            "ai-systems/detect-shift",
+            "ai-systems/production-quality",
+            "ai-systems/user-feedback",
+            "ai-systems/model-file-integrity",
+            "ai-systems/kv-cache",
+            "parallel-distributed/overload",
+            "software-engineering/testing",
+            "computer-architecture/cache",
+            "security/crypto-hash",
+            "llm-agents/system-user-prompts",
+            "computing-basics/internet"
+          ],
+          "page": "ai-systems/capstone-review.html"
         },
         {
           "id": "router-gateway",
@@ -42229,6 +42277,7 @@ const courseCatalog = {
     "llm-agents/unbounded-consumption": "llm-agents",
     "llm-agents/genai-risk-checklist": "llm-agents",
     "llm-agents/prompt-rag-finetune": "llm-agents",
+    "llm-agents/cost-latency-model-size": "llm-agents",
     "llm-agents/capstone-design": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
@@ -42238,6 +42287,7 @@ const courseCatalog = {
     "ai-systems/feature-store": "ai-systems",
     "ai-systems/point-in-time-join": "ai-systems",
     "ai-systems/natural-labels": "ai-systems",
+    "ai-systems/capstone-review": "ai-systems",
     "ai-systems/experiment-tracking": "ai-systems",
     "ai-systems/model-registry": "ai-systems",
     "ai-systems/training-pipeline": "ai-systems",
