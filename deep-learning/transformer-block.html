@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="셀프 어텐션 층이 낱말 사이에 정보를 섞기만 한다면, 낱말마다 셈을 더하고 그런 층을 수십 겹 쌓으려면 무엇을 덧붙여야 할까요?">
+<title>트랜스포머 블록</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e00592c0584bd9b6"></script>
+<script defer blocking="render" src="./transformer-block.en.js?v=6079a67bba4bce1f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 어텐션과 트랜스포머</p>
+    <h1>트랜스포머 블록</h1>
+    <p>셀프 어텐션 층이 낱말 사이에 정보를 섞기만 한다면, 낱말마다 셈을 더하고 그런 층을 수십 겹 쌓으려면 무엇을 덧붙여야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">깊이 쌓을 수 있는 한 덩어리</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">깊이 쌓을 수 있는 한 덩어리</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/transformer-block.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 1~3단계의 수는 두 칸 벡터로 줄여 같은 가중치를 되풀이한 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "셀프 어텐션 층이 낱말 사이에 정보를 섞기만 한다면, 낱말마다 셈을 더하고 그런 층을 수십 겹 쌓으려면 무엇을 덧붙여야 할까요?",
+ "terms": [
+  {
+   "term": "트랜스포머 블록",
+   "meaning": "멀티 헤드 어텐션과 낱말마다 따로 거치는 순방향 신경망을 차례로 두고, 둘 다 잔차 연결과 층 정규화로 감싼 한 덩어리",
+   "step": 5
+  },
+  {
+   "term": "트랜스포머",
+   "meaning": "트랜스포머 블록을 여러 겹 쌓아 순서열을 셀프 어텐션으로 다루는 신경망",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "섞기만 여섯 번",
+   "role": "문제",
+   "title": "섞기만 하면 모두 같아집니다",
+   "body": "12.3의 네 낱말 벡터를 같은 가중치로 여섯 번 섞었습니다. 강아지도 공도 모두 4, 2가 되어 누가 누구인지 알 수 없습니다. 층을 깊이 쌓으려면 무엇을 덧붙여야 할까요?",
+   "takeaway": "들어간 네 벡터와 나온 네 벡터를 견줘 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "섞기 6겹"
+    ],
+    [
+     "덧붙임",
+     "없음"
+    ],
+    [
+     "결과",
+     "모두 4, 2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "cells": [
+       "1, 1",
+       "0, 2",
+       "0, 8",
+       "8, 0"
+      ],
+      "name": "낱말 벡터 넷",
+      "nameSide": "below",
+      "sub": "위부터 강아지, 공, 물고, 그것"
+     },
+     "s": {
+      "type": "slots-stack",
+      "cells": [
+       "섞기",
+       "섞기",
+       "섞기",
+       "섞기",
+       "섞기",
+       "섞기"
+      ],
+      "name": "셀프 어텐션",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-stack",
+      "cells": [
+       "4, 2",
+       "4, 2",
+       "4, 2",
+       "4, 2"
+      ],
+      "name": "나온 벡터",
+      "nameSide": "below",
+      "failed": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "벡터 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "4, 2",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "8, 0과 0, 8과 0, 2와 1, 1이 섞기 층 여섯을 지나 모두 4, 2가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "입력 더하기",
+   "role": "해 보기",
+   "title": "입력을 더하면 차이가 남습니다",
+   "body": "이번에는 섞을 때마다 들어온 벡터를 그대로 더합니다. 10.5의 잔차 연결입니다. 똑같이 여섯 겹을 지나도 강아지는 258, 126이고 공은 185, 197이라 저마다 다릅니다. 역전파의 기울기도 더하는 길로 줄지 않고 지나가 층을 깊이 쌓을 수 있습니다.",
+   "takeaway": "1단계와 견줘 나온 벡터 넷이 서로 다른지 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "섞고 더하기 6겹"
+    ],
+    [
+     "덧붙임",
+     "잔차 연결"
+    ],
+    [
+     "결과",
+     "저마다 다름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "cells": [
+       "1, 1",
+       "0, 2",
+       "0, 8",
+       "8, 0"
+      ],
+      "name": "낱말 벡터 넷",
+      "nameSide": "below",
+      "sub": "위부터 강아지, 공, 물고, 그것"
+     },
+     "s": {
+      "type": "slots-stack",
+      "cells": [
+       "섞고 더하기",
+       "섞고 더하기",
+       "섞고 더하기",
+       "섞고 더하기",
+       "섞고 더하기",
+       "섞고 더하기"
+      ],
+      "name": "잔차 연결까지",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-stack",
+      "cells": [
+       "270, 112",
+       "217, 162",
+       "185, 197",
+       "258, 126"
+      ],
+      "name": "나온 벡터",
+      "nameSide": "below",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "벡터 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "258, 126",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "네 벡터가 섞고 더하기 층 여섯을 지나 258, 126과 185, 197과 217, 162와 270, 112가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "층 정규화",
+   "role": "해 보기",
+   "title": "층 정규화가 수의 크기를 붙잡습니다",
+   "body": "더하기만 되풀이하면 가장 큰 수가 여섯 겹 만에 270이 됩니다. 그래서 더한 다음 6.3의 층 정규화로 벡터마다 평균을 0, 표준편차를 1로 맞춥니다. 겹을 쌓아도 수의 크기가 그대로여서 학습이 안정됩니다.",
+   "takeaway": "두 더미의 맨 위 수를 견줘 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "섞고 더하기 6겹"
+    ],
+    [
+     "덧붙임",
+     "층 정규화"
+    ],
+    [
+     "결과",
+     "270 → 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "cells": [
+       "13",
+       "21",
+       "37",
+       "72",
+       "140",
+       "270"
+      ],
+      "name": "더하기만",
+      "nameSide": "below",
+      "sub": "가장 큰 수",
+      "failed": [
+       5
+      ]
+     },
+     "q": {
+      "type": "slots-stack",
+      "cells": [
+       "1",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1"
+      ],
+      "name": "층 정규화까지",
+      "nameSide": "below",
+      "sub": "가장 큰 수",
+      "marked": [
+       5
+      ]
+     },
+     "z0": {
+      "type": "zone",
+      "name": "같은 벡터로 어텐션 여섯 겹",
+      "around": [
+       "p",
+       "q"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "더하기만 한 더미는 아래부터 13, 21, 37, 72, 140, 270으로 커지고, 층 정규화까지 한 더미는 여섯 칸이 모두 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낱말마다 셈",
+   "role": "해 보기",
+   "title": "낱말마다 따로 신경망을 거칩니다",
+   "body": "어텐션은 낱말끼리 섞기만 하니, 낱말 하나하나를 새로 셈하는 순방향 신경망을 덧붙입니다. 실제 모델처럼 512칸 벡터라면 2,048칸 은닉층으로 넓혔다가 다시 512칸으로 줄입니다. 네 낱말은 서로 섞이지 않고 같은 가중치를 따로 거칩니다.",
+   "takeaway": "낱말마다 더미가 따로 있는지 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "낱말마다 하나"
+    ],
+    [
+     "덧붙임",
+     "순방향 신경망"
+    ],
+    [
+     "결과",
+     "512 → 512"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-stack",
+      "cells": [
+       "512",
+       "2,048",
+       "512"
+      ],
+      "name": "강아지",
+      "nameSide": "below",
+      "marked": [
+       1
+      ]
+     },
+     "d": {
+      "type": "slots-stack",
+      "cells": [
+       "512",
+       "2,048",
+       "512"
+      ],
+      "name": "공",
+      "nameSide": "below",
+      "marked": [
+       1
+      ]
+     },
+     "e": {
+      "type": "slots-stack",
+      "cells": [
+       "512",
+       "2,048",
+       "512"
+      ],
+      "name": "물고",
+      "nameSide": "below",
+      "marked": [
+       1
+      ]
+     },
+     "f": {
+      "type": "slots-stack",
+      "cells": [
+       "512",
+       "2,048",
+       "512"
+      ],
+      "name": "그것",
+      "nameSide": "below",
+      "marked": [
+       1
+      ]
+     },
+     "z1": {
+      "type": "zone",
+      "name": "순방향 신경망, 가중치는 하나",
+      "around": [
+       "c",
+       "d",
+       "e",
+       "f"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "강아지, 공, 물고, 그것마다 512, 2,048, 512를 쌓은 더미가 하나씩 있고, 네 더미를 순방향 신경망 구역이 묶는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 덩어리",
+   "role": "답",
+   "title": "이 덩어리가 트랜스포머 블록입니다",
+   "body": "순방향 신경망에도 입력을 더하고 층 정규화를 붙입니다. 어텐션, 더하고 층 정규화, 순방향 신경망, 더하고 층 정규화로 이어지는 이 한 덩어리가 트랜스포머 블록입니다.",
+   "takeaway": "구역 안의 칸을 아래에서 위로, 앞에서 뒤로 짚어 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "한 덩어리"
+    ],
+    [
+     "덧붙임",
+     "더하기 둘"
+    ],
+    [
+     "결과",
+     "512 → 512"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "cells": [
+       "1, 1",
+       "0, 2",
+       "0, 8",
+       "8, 0"
+      ],
+      "name": "낱말 벡터 넷",
+      "nameSide": "below",
+      "sub": "위부터 강아지, 공, 물고, 그것"
+     },
+     "s": {
+      "type": "slots-stack",
+      "cells": [
+       "어텐션",
+       "더해 정규화"
+      ],
+      "name": "멀티 헤드",
+      "nameSide": "below"
+     },
+     "t": {
+      "type": "slots-stack",
+      "cells": [
+       "신경망",
+       "더해 정규화"
+      ],
+      "name": "순방향 신경망 층",
+      "nameSide": "below"
+     },
+     "z": {
+      "type": "zone",
+      "name": "트랜스포머 블록",
+      "tone": "teal",
+      "around": [
+       "s",
+       "t"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "벡터 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sk": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "그대로",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "잔차 연결",
+      "via": [
+       [
+        -2.5,
+        0,
+        188
+       ],
+       [
+        -2.5,
+        0,
+        235
+       ],
+       [
+        -2.5,
+        15.5,
+        235
+       ],
+       [
+        -2.5,
+        15.5,
+        98
+       ]
+      ]
+     },
+     "st": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "벡터 넷",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "bend": "x"
+     },
+     "tk": {
+      "from": "s",
+      "to": "t",
+      "carry": {
+       "value": "그대로",
+       "tone": "amber"
+      },
+      "phase": 1,
+      "label": "잔차 연결",
+      "via": [
+       [
+        0.4,
+        15.5,
+        98
+       ],
+       [
+        0.4,
+        15.5,
+        145
+       ],
+       [
+        0.4,
+        25,
+        145
+       ],
+       [
+        7.5,
+        25,
+        145
+       ],
+       [
+        7.5,
+        25,
+        98
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "트랜스포머 블록 구역에 어텐션 층과 순방향 신경망 층이 있고, 두 층 모두 입력이 돌아와 더하고 층 정규화로 들어간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가중치 세기",
+   "role": "사례",
+   "title": "순방향 신경망의 가중치가 두 배입니다",
+   "body": "어텐션에는 질의, 키, 값을 만드는 행렬 셋과 여덟 묶음의 결과를 섞는 행렬 하나가 있습니다. 모두 512 × 512입니다. 순방향 신경망은 512 × 2,048 행렬이 둘이라 같은 크기로 여덟 칸입니다. 절편은 뺐습니다.",
+   "takeaway": "파란 칸과 초록 칸을 세어 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "한 덩어리"
+    ],
+    [
+     "덧붙임",
+     "4칸 · 8칸"
+    ],
+    [
+     "결과",
+     "3,145,728개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "slots-stack",
+      "cells": [
+       "512 × 512",
+       "512 × 512",
+       "512 × 512",
+       "512 × 512"
+      ],
+      "name": "어텐션: 행렬 넷",
+      "nameSide": "below",
+      "sub": "512 × 512씩 1,048,576"
+     },
+     "h": {
+      "type": "slots-stack",
+      "cells": [
+       "512 × 512",
+       "512 × 512",
+       "512 × 512",
+       "512 × 512"
+      ],
+      "name": "순방향: 첫 행렬",
+      "nameSide": "below",
+      "sub": "512 × 2,048 = 1,048,576",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "i": {
+      "type": "slots-stack",
+      "cells": [
+       "512 × 512",
+       "512 × 512",
+       "512 × 512",
+       "512 × 512"
+      ],
+      "name": "순방향: 둘째 행렬",
+      "nameSide": "below",
+      "sub": "512 × 2,048 = 1,048,576",
+      "marked": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "z2": {
+      "type": "zone",
+      "name": "트랜스포머 블록",
+      "tone": "teal",
+      "around": [
+       "g",
+       "h",
+       "i"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "어텐션은 파란 칸 4개로 1,048,576개, 순방향 신경망은 행렬마다 초록 칸 4개씩 8칸으로 2,097,152개다. 한 칸은 512 × 512개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "블록 쌓기",
+   "role": "정리",
+   "title": "블록을 여섯 겹 쌓으면 트랜스포머입니다",
+   "body": "나온 벡터가 들어간 벡터와 같은 512칸이라 블록 위에 블록을 그대로 쌓을 수 있습니다. 트랜스포머 블록을 여러 겹 쌓아 순서열을 셀프 어텐션으로 다루는 신경망이 트랜스포머입니다. 12.4의 위치 인코딩은 첫 블록에 넣기 전에 더합니다.",
+   "takeaway": "1단계의 섞기 여섯 겹과 무엇이 달라졌는지 견줘 보세요.",
+   "chips": [
+    [
+     "쌓은 것",
+     "블록 6겹"
+    ],
+    [
+     "덧붙임",
+     "더하기 · 정규화"
+    ],
+    [
+     "결과",
+     "약 1,900만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-stack",
+      "cells": [
+       "1, 1",
+       "0, 2",
+       "0, 8",
+       "8, 0"
+      ],
+      "name": "낱말 벡터 넷",
+      "nameSide": "below",
+      "sub": "위부터 강아지, 공, 물고, 그것"
+     },
+     "s": {
+      "type": "slots-stack",
+      "cells": [
+       "블록",
+       "블록",
+       "블록",
+       "블록",
+       "블록",
+       "블록"
+      ],
+      "name": "트랜스포머",
+      "nameSide": "below",
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "sa": {
+      "from": "a",
+      "to": "s",
+      "carry": {
+       "value": "벡터 넷",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "3,145,728 × 6겹 = 약 1,900만 개"
+   },
+   "description": "네 낱말 벡터가 블록 여섯을 쌓은 트랜스포머로 들어간다. 카드에 3,145,728 × 6 = 약 1,900만이라고 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-stack", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "s": [0, 15.5], "b": [0, 31], "p": [0, 0], "q": [14.6, 0], "c": [0, 0], "d": [11.8, 0], "e": [23.6, 0], "f": [35.4, 0], "t": [10, 25], "g": [0, 0], "h": [9, 9], "i": [18, 18]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

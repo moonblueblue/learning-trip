@@ -9462,6 +9462,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "reinforcement-learning/experience-replay-target-network"
+            },
+            {
+              "id": "46",
+              "ref": "reinforcement-learning/overestimation-sample-efficiency"
             }
           ]
         },
@@ -9473,7 +9477,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9486,15 +9490,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -32116,6 +32120,7 @@ const courseCatalog = {
           "format": "단계 그림",
           "requires": [
             "deep-learning/self-attention",
+            "deep-learning/positional-encoding",
             "deep-learning/resnet",
             "deep-learning/normalization-layers",
             "deep-learning/rnn-hidden-state"
@@ -34299,6 +34304,24 @@ const courseCatalog = {
             "programming/random"
           ],
           "page": "reinforcement-learning/experience-replay-target-network.html"
+        },
+        {
+          "id": "overestimation-sample-efficiency",
+          "title": "값 부풀림과 표본 효율",
+          "titleEn": "Overestimation and sample efficiency",
+          "question": "심층 신경망으로 행동 가치를 배운 DQN 이 몇몇 아타리 게임에서 그 값을 실제로 받은 수익보다 크게 셈했다면, 무엇이 그렇게 만들었고, 지난 경험을 다시 쓰는 이 방법은 무엇을 얻고 무엇을 내주었을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/maximization-bias-double",
+            "reinforcement-learning/experience-replay-target-network",
+            "reinforcement-learning/dqn-pixels-to-actions",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/bellman-expectation",
+            "reinforcement-learning/optimal-policy-value",
+            "reinforcement-learning/episodes-returns",
+            "deep-learning/depth-advantage"
+          ],
+          "page": "reinforcement-learning/overestimation-sample-efficiency.html"
         }
       ]
     },
@@ -37323,6 +37346,7 @@ const courseCatalog = {
     "reinforcement-learning/deadly-triad": "reinforcement-learning",
     "reinforcement-learning/dqn-pixels-to-actions": "reinforcement-learning",
     "reinforcement-learning/experience-replay-target-network": "reinforcement-learning",
+    "reinforcement-learning/overestimation-sample-efficiency": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
