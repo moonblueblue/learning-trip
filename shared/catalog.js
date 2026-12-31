@@ -10285,6 +10285,10 @@ const courseCatalog = {
             {
               "id": "35",
               "ref": "ai-systems/continuous-batching"
+            },
+            {
+              "id": "36",
+              "ref": "ai-systems/paged-kv-cache"
             }
           ]
         },
@@ -10296,7 +10300,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10309,31 +10313,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10346,27 +10350,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37212,6 +37216,22 @@ const courseCatalog = {
           "page": "ai-systems/continuous-batching.html"
         },
         {
+          "id": "paged-kv-cache",
+          "title": "덩이로 나눈 캐시",
+          "titleEn": "Cache in blocks",
+          "question": "요청마다 최대 2,048조각만큼 키·값 캐시 자리를 미리 잡아 두면, 실제 답이 200조각에서 끝난 요청의 나머지 자리는 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/kv-cache",
+            "ai-systems/kv-cache-size",
+            "ai-systems/continuous-batching",
+            "os/segmentation",
+            "computer-architecture/page-tables",
+            "computer-architecture/pipelining"
+          ],
+          "page": "ai-systems/paged-kv-cache.html"
+        },
+        {
           "id": "failures-checkpoints",
           "title": "고장과 학습 체크포인트",
           "titleEn": "Failures and training checkpoints",
@@ -39172,6 +39192,7 @@ const courseCatalog = {
     "ai-systems/request-batching": "ai-systems",
     "ai-systems/dynamic-batching": "ai-systems",
     "ai-systems/continuous-batching": "ai-systems",
+    "ai-systems/paged-kv-cache": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
