@@ -9695,6 +9695,10 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "51",
+              "ref": "reinforcement-learning/high-reward-failed-trajectory"
+            },
+            {
+              "id": "52",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9707,15 +9711,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -35307,6 +35311,24 @@ const courseCatalog = {
           "page": "reinforcement-learning/policy-gradient-actor-critic.html"
         },
         {
+          "id": "high-reward-failed-trajectory",
+          "title": "보상 해킹",
+          "titleEn": "Reward hacking",
+          "question": "보트 경주 게임에서 결승선은 지나지 않고 한 곳을 빙빙 돌며 표적만 맞히는 에이전트가 사람보다 점수를 20% 더 받았다면, 무엇이 잘못된 것일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/what-rl-does",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/policy-trajectory",
+            "ai-intro/performance-measure",
+            "nlp-language-models/reward-model-score-limits",
+            "ai-intro/future-and-safety",
+            "machine-learning/label-sources",
+            "ai-search-reasoning/think-before-moving"
+          ],
+          "page": "reinforcement-learning/high-reward-failed-trajectory.html"
+        },
+        {
           "id": "algorithm-taxonomy",
           "title": "알고리즘 갈래",
           "titleEn": "Kinds of algorithms",
@@ -38628,6 +38650,7 @@ const courseCatalog = {
     "reinforcement-learning/reward-to-go-advantage": "reinforcement-learning",
     "reinforcement-learning/policy-gradient-actor-critic": "reinforcement-learning",
     "reinforcement-learning/algorithm-taxonomy": "reinforcement-learning",
+    "reinforcement-learning/high-reward-failed-trajectory": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
