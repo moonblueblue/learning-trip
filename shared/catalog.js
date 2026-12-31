@@ -10588,6 +10588,10 @@ const courseCatalog = {
             {
               "id": "54",
               "ref": "ai-systems/retrain-strategy"
+            },
+            {
+              "id": "55",
+              "ref": "ai-systems/mlops-levels"
             }
           ]
         },
@@ -10599,27 +10603,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -38309,6 +38313,26 @@ const courseCatalog = {
           "page": "ai-systems/prefix-caching.html"
         },
         {
+          "id": "mlops-levels",
+          "title": "손으로 하던 일을 잇기",
+          "titleEn": "Linking what was done by hand",
+          "question": "판매 모델을 다시 학습할 때마다 데이터 과학자가 노트북에서 돌린 파일을 엔지니어에게 메일로 보내 손으로 올린다면, 무엇을 바꿔야 매일 밤 탈 없이 바꿀 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/experiment-tracking",
+            "ai-systems/model-registry",
+            "ai-systems/training-pipeline",
+            "ai-systems/shadow-deployment",
+            "ai-systems/retrain-strategy",
+            "software-engineering/continuous-integration",
+            "machine-learning/data-validation",
+            "machine-learning/holdout-test",
+            "llm-agents/system-user-prompts",
+            "machine-learning/demand-distribution-shift"
+          ],
+          "page": "ai-systems/mlops-levels.html"
+        },
+        {
           "id": "one-change-at-a-time",
           "title": "하나씩 바꾸기",
           "titleEn": "One change at a time",
@@ -40332,6 +40356,7 @@ const courseCatalog = {
     "ai-systems/shadow-deployment": "ai-systems",
     "ai-systems/canary-ab-bandit": "ai-systems",
     "ai-systems/retrain-strategy": "ai-systems",
+    "ai-systems/mlops-levels": "ai-systems",
     "ai-systems/data-parallel": "ai-systems",
     "ai-systems/tensor-parallel": "ai-systems",
     "ai-systems/pipeline-parallel": "ai-systems",
