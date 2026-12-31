@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="에피소드가 끝날 때까지 기다리지 않고 한 걸음마다 정책을 고치려면, 무엇이 그 걸음이 기대보다 나았는지를 알려 줘야 할까요?">
+<title>액터-크리틱</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d5a45a9a21430575"></script>
+<script defer blocking="render" src="./policy-gradient-actor-critic.en.js?v=de1c7ddfdc90fad9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 정책을 직접 고치기</p>
+    <h1>액터-크리틱</h1>
+    <p>에피소드가 끝날 때까지 기다리지 않고 한 걸음마다 정책을 고치려면, 무엇이 그 걸음이 기대보다 나았는지를 알려 줘야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">고르는 쪽과 재는 쪽</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">고르는 쪽과 재는 쪽</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/policy-gradient-actor-critic.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 뒤 걸음의 δ 0.20과 −0.20은 이 레슨이 지은 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "에피소드가 끝날 때까지 기다리지 않고 한 걸음마다 정책을 고치려면, 무엇이 그 걸음이 기대보다 나았는지를 알려 줘야 할까요?",
+ "terms": [
+  {
+   "term": "액터-크리틱",
+   "meaning": "행동을 고르는 정책과 그 행동을 재는 가치 함수를 함께 배우며, 잰 값으로 정책을 고치는 짜임",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 걸음 뒤",
+   "role": "문제",
+   "title": "한 걸음 만에 잘했는지 알 수 있을까요?",
+   "body": "정책 경사는 에피소드를 끝내고 받은 수익으로 정책을 고치니, 긴 게임이면 오래 기다려야 합니다. 한 걸음마다 고치려면 방금 고른 행동이 기대보다 나았는지를 누가 곧바로 알려 줘야 합니다. 무엇이 그 일을 할 수 있을까요?",
+   "takeaway": "점선으로 남은 두 길이 어디를 지나는지 보세요.",
+   "chips": [
+    [
+     "기다림",
+     "판 끝까지 ?"
+    ],
+    [
+     "잰 값",
+     "?"
+    ],
+    [
+     "고친 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "잘 골랐나 ?",
+      "nameSide": "below",
+      "nameGap": -66
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "?",
+      "nameSide": "below",
+      "nameShift": 56
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "carry": {
+       "value": "행동",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "waiting": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "시간차 오차 δ",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "행동을 고르는 액터가 게임에 행동을 보냈지만, 그 행동이 나았는지 알려 줄 길은 아직 점선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 재기",
+   "role": "해 보기",
+   "title": "재는 쪽이 한 걸음의 결과를 받습니다",
+   "body": "재는 쪽은 앞으로 받을 수익의 기댓값을 상태마다 어림하는 상태 가치 함수를 배웁니다. 한 걸음 뒤 보상 1과 다음 상태 S′가 오면, 지금 상태의 가치를 2.0, 다음 상태의 가치를 1.5로 봅니다. 행동을 고르는 쪽을 액터, 재는 쪽을 크리틱이라고 부릅니다.",
+   "takeaway": "크리틱에 어떤 두 값이 생겼나요?",
+   "chips": [
+    [
+     "기다림",
+     "한 걸음"
+    ],
+    [
+     "잰 값",
+     "V 2.0, 1.5"
+    ],
+    [
+     "고친 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "잘 골랐나 ?",
+      "nameSide": "below",
+      "nameGap": -66
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "V(S) 2.0, V(S′) 1.5",
+      "nameSide": "below",
+      "nameShift": 56,
+      "reveal": true
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "carry": {
+       "value": "한 걸음의 결과",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "시간차 오차 δ",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "게임이 보상 1과 다음 상태를 크리틱에 보내고, 크리틱은 V(S) 2.0과 V(S′) 1.5를 안다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차이 알리기",
+   "role": "해 보기",
+   "title": "기대보다 0.35 나았다고 알립니다",
+   "body": "크리틱이 셈한 시간차 오차는 δ = R + γV(S′) − V(S) = 1 + 0.9 × 1.5 − 2.0 = 0.35이고, 0보다 크니 그 행동은 기대보다 나았습니다. 이 값을 이점의 추정값으로 액터에 넘기면 액터는 그 행동의 확률을 올립니다. 0보다 작았다면 내립니다.",
+   "takeaway": "크리틱에서 액터로 간 값의 부호를 보세요.",
+   "chips": [
+    [
+     "기다림",
+     "한 걸음"
+    ],
+    [
+     "잰 값",
+     "δ = +0.35"
+    ],
+    [
+     "고친 것",
+     "확률 올림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "고른 행동의 확률 올림",
+      "nameSide": "below",
+      "nameGap": -66,
+      "state": "marked",
+      "reveal": true
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "1 + 0.9 × 1.5 − 2.0",
+      "nameSide": "below",
+      "nameShift": 56
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "relation": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "이점 추정: 시간차 오차 δ",
+      "carry": {
+       "value": "+0.35",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "크리틱이 셈한 시간차 오차 +0.35가 액터로 가고 액터는 고른 행동의 확률을 올린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크리틱 고치기",
+   "role": "해 보기",
+   "title": "재는 쪽도 같은 오차로 배웁니다",
+   "body": "크리틱의 어림도 틀릴 수 있어서 같은 δ로 자기 값도 고칩니다. 학습률 0.1이면 2.0 + 0.1 × 0.35 = 2.035입니다. 한 걸음의 결과로 액터와 크리틱이 함께 나아집니다.",
+   "takeaway": "크리틱의 2.0에 무엇이 더해졌나요?",
+   "chips": [
+    [
+     "기다림",
+     "한 걸음"
+    ],
+    [
+     "잰 값",
+     "δ = +0.35"
+    ],
+    [
+     "고친 것",
+     "둘 다 고침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "고른 행동의 확률 올림",
+      "nameSide": "below",
+      "nameGap": -66,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "2.0 + 0.1δ = 2.035",
+      "nameSide": "below",
+      "nameShift": 56,
+      "state": "marked"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "relation": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "이점 추정: 시간차 오차 δ",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "크리틱의 V(S)도 2.0에서 2.035로 고쳐져 초록이 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "고르는 쪽과 재는 쪽을 함께 배웁니다",
+   "body": "정책과 상태 가치 함수를 함께 배우며, 크리틱이 셈한 시간차 오차로 액터를 고치는 이 짜임을 액터-크리틱이라고 합니다. 에피소드가 끝나기를 기다리지 않고 한 걸음마다 정책을 고칩니다. 그 걸음이 나았는지 알려 주는 것은 크리틱입니다.",
+   "takeaway": "구역이 어느 둘을 묶었는지 보세요.",
+   "chips": [
+    [
+     "기다림",
+     "한 걸음"
+    ],
+    [
+     "잰 값",
+     "δ = +0.35"
+    ],
+    [
+     "고친 것",
+     "액터-크리틱"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "고른 행동의 확률 올림",
+      "nameSide": "below",
+      "nameGap": -66,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "2.0 + 0.1δ = 2.035",
+      "nameSide": "below",
+      "nameShift": 56,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "액터-크리틱",
+      "around": [
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "relation": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "이점 추정: 시간차 오차 δ",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "액터와 크리틱을 액터-크리틱 구역이 묶고, 시간차 오차 δ가 크리틱에서 액터로 간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여러 걸음 섞기",
+   "role": "사례",
+   "title": "여러 걸음의 오차를 섞어 잽니다",
+   "body": "한 걸음의 δ는 크리틱의 어림에 많이 기대므로, λ-수익처럼 뒤 걸음의 δ를 점점 작은 몫으로 더하는 방법이 GAE입니다. γ 0.9에 Spinning Up의 기본값인 λ 0.97이면 몫이 걸음마다 0.873배입니다. 뒤의 δ가 0.20과 −0.20이면 0.35 + 0.17 − 0.15 = 0.37입니다.",
+   "takeaway": "크리틱의 δ 셋이 액터에서 어떤 수가 되었나요?",
+   "chips": [
+    [
+     "기다림",
+     "세 걸음"
+    ],
+    [
+     "잰 값",
+     "0.37"
+    ],
+    [
+     "고친 것",
+     "GAE"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "0.35 + 0.17 − 0.15",
+      "nameSide": "below",
+      "nameGap": -66,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "δ 0.35, 0.20, −0.20",
+      "nameSide": "below",
+      "nameShift": 56,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "액터-크리틱: GAE, λ 0.97",
+      "around": [
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "세 걸음의 보상과 상태",
+      "relation": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "걸음마다 × 0.9 × λ",
+      "carry": {
+       "value": "+0.37",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "크리틱의 δ 0.35, 0.20, −0.20이 걸음마다 0.9 × 0.97로 줄어 0.35 + 0.17 − 0.15로 액터에 닿는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 뼈대",
+   "role": "사례",
+   "title": "이름은 달라도 뼈대가 같습니다",
+   "body": "A2C, PPO, SAC는 요즘 널리 쓰는 알고리즘의 이름입니다. 고치는 셈은 저마다 다르지만 모두 고르는 쪽과 재는 쪽을 함께 둡니다. 그래서 이 그림을 알면 셋의 짜임을 한눈에 알아볼 수 있습니다.",
+   "takeaway": "구역 이름에 적힌 세 이름을 읽어 보세요.",
+   "chips": [
+    [
+     "기다림",
+     "한 걸음"
+    ],
+    [
+     "잰 값",
+     "δ = +0.35"
+    ],
+    [
+     "고친 것",
+     "세 알고리즘"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "고른 행동의 확률 올림",
+      "nameSide": "below",
+      "nameGap": -66,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "2.0 + 0.1δ = 2.035",
+      "nameSide": "below",
+      "nameShift": 56,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "액터-크리틱: A2C, PPO, SAC",
+      "around": [
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "relation": true
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "relation": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "이점 추정: 시간차 오차 δ",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "액터-크리틱 구역에 이 뼈대를 쓰는 A2C, PPO, SAC가 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 바퀴 돌기",
+   "role": "정리",
+   "title": "고르고, 재고, 고치기를 되풀이합니다",
+   "body": "액터가 행동을 고르고, 게임이 한 걸음의 결과를 내고, 크리틱이 기대보다 얼마나 나았는지를 액터에 돌려줍니다. 이 한 바퀴가 걸음마다 돌아 정책이 판이 끝나기 전에도 나아집니다.",
+   "takeaway": "세 값이 도는 길을 액터에서부터 따라가세요.",
+   "chips": [
+    [
+     "기다림",
+     "한 걸음"
+    ],
+    [
+     "잰 값",
+     "δ = +0.35"
+    ],
+    [
+     "고친 것",
+     "액터-크리틱"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "g": {
+      "type": "node",
+      "icon": "app-window",
+      "name": "게임",
+      "sub": "한 걸음씩 진행",
+      "nameSide": "below",
+      "nameShift": -51
+     },
+     "a": {
+      "type": "node",
+      "icon": "user-round",
+      "name": "액터: 행동을 고름",
+      "sub": "고른 행동의 확률 올림",
+      "nameSide": "below",
+      "nameGap": -66,
+      "state": "marked"
+     },
+     "c": {
+      "type": "node",
+      "icon": "database",
+      "name": "크리틱: 행동을 잼",
+      "sub": "2.0 + 0.1δ = 2.035",
+      "nameSide": "below",
+      "nameShift": 56,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "name": "액터-크리틱",
+      "around": [
+       "a",
+       "c"
+      ],
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "ag": {
+      "from": "a",
+      "to": "g",
+      "label": "행동 A",
+      "carry": {
+       "value": "행동",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "gc": {
+      "from": "g",
+      "to": "c",
+      "via": [
+       [
+        19.3,
+        0
+       ]
+      ],
+      "label": "보상 R = 1, 다음 상태 S′",
+      "carry": {
+       "value": "한 걸음의 결과",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "label": "시간차 오차 δ",
+      "carry": {
+       "value": "+0.35",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": "고르는 쪽 + 재는 쪽, 한 걸음마다"
+   },
+   "description": "액터의 행동이 게임으로, 한 걸음의 결과가 크리틱으로, 크리틱의 시간차 오차 +0.35가 다시 액터로 돌아와 한 걸음마다 정책을 고친다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"g": [0, 0], "a": [0, 19.3], "c": [19.3, 19.3]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

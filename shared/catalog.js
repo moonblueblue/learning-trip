@@ -10170,6 +10170,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "llm-agents/system-user-prompts"
+            },
+            {
+              "id": "4",
+              "ref": "llm-agents/context-window-budget"
             }
           ]
         },
@@ -10181,23 +10185,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/hybrid-rrf"
             }
           ]
@@ -36942,6 +36946,21 @@ const courseCatalog = {
             "machine-learning/ensembles"
           ],
           "page": "llm-agents/hybrid-rrf.html"
+        },
+        {
+          "id": "context-window-budget",
+          "title": "문맥 창 예산",
+          "titleEn": "Token budget",
+          "question": "문맥 창이 20만 조각인 모델로 상담 에이전트를 만들 때, 시스템 프롬프트, 바깥 프로그램 설명 30개, 지난 대화 40번, 찾아온 문서 80쪽, 답을 쓸 자리를 다 넣으면 남는 자리가 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/system-user-prompts",
+            "nlp-language-models/context-window",
+            "nlp-language-models/corpus-vocabulary",
+            "network/cookies",
+            "programming/api"
+          ],
+          "page": "llm-agents/context-window-budget.html"
         }
       ]
     },
@@ -39781,6 +39800,7 @@ const courseCatalog = {
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
+    "llm-agents/context-window-budget": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
