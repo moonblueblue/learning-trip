@@ -9252,6 +9252,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "08",
+          "title": "언어 모델 평가",
+          "titleEn": "Evaluation",
+          "color": "#5d6b7a",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "36",
+              "ref": "nlp-language-models/bits-per-byte"
+            }
+          ]
+        },
+        {
           "id": "09",
           "title": "문장 짜임과 정보 추출",
           "titleEn": "Syntax & extraction",
@@ -9259,15 +9272,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9280,11 +9293,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
@@ -33871,6 +33884,23 @@ const courseCatalog = {
             "algorithms/complexity"
           ],
           "page": "nlp-language-models/training-token-compute-budget.html"
+        },
+        {
+          "id": "bits-per-byte",
+          "title": "바이트당 비트",
+          "titleEn": "Bits per byte",
+          "question": "두 언어 모델 가운데 어느 쪽이 나은지 같은 1,000바이트 시험 글로 재려는데, 한 모델은 그 글을 250 조각으로, 다른 모델은 400 조각으로 끊는다면 무엇으로 견줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/perplexity",
+            "nlp-language-models/utf8-byte-fallback",
+            "nlp-language-models/bpe-train-decode",
+            "nlp-language-models/context-window",
+            "deep-learning/cross-entropy",
+            "computing-basics/bits",
+            "machine-learning/holdout-test"
+          ],
+          "page": "nlp-language-models/bits-per-byte.html"
         }
       ]
     },
@@ -37760,6 +37790,7 @@ const courseCatalog = {
     "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/training-token-compute-budget": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
+    "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/dependency-parsing": "nlp-language-models",
