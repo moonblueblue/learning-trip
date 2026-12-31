@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="수학 문제를 풀게 할 때, 답만 바로 쓰게 하는 것보다 답 앞에 풀이를 단계별로 쓰게 하면 왜 더 잘 맞힐까요?">
+<title>생각의 사슬</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c9af5eee6a81fc8d"></script>
+<script defer blocking="render" src="./chain-of-thought.en.js?v=7a3ac0c126c413a2"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 적응과 추론 모델</p>
+    <h1>생각의 사슬</h1>
+    <p>수학 문제를 풀게 할 때, 답만 바로 쓰게 하는 것보다 답 앞에 풀이를 단계별로 쓰게 하면 왜 더 잘 맞힐까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">사과 문제의 두 답</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">사과 문제의 두 답</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/chain-of-thought.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 모델 오른쪽의 두 표를 견줍니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "수학 문제를 풀게 할 때, 답만 바로 쓰게 하는 것보다 답 앞에 풀이를 단계별로 쓰게 하면 왜 더 잘 맞힐까요?",
+ "terms": [
+  {
+   "term": "생각의 사슬",
+   "meaning": "답 앞에 적는 중간 풀이",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "사과 문제",
+   "role": "문제",
+   "title": "사과가 몇 개 남았을까요?",
+   "body": "식당에 사과가 23개 있었습니다. 점심에 20개를 쓰고 6개를 더 샀습니다. 언어 모델이 답만 쓸 때와 풀이부터 쓸 때를 견줘 봅시다.",
+   "takeaway": "두 표에서 같은 세 수를 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "사과 23개"
+    ],
+    [
+     "관찰",
+     "20개 사용"
+    ],
+    [
+     "결과",
+     "6개 구매"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "답만 쓰기",
+      "rows": [
+       "23 − 20 + 6",
+       "답 ?"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": []
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "풀어 쓰기",
+      "rows": [
+       "처음 23개",
+       "20개 사용",
+       "6개 더 구매"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 방법에 같은 문제를 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바로 쓴 답",
+   "role": "해 보기",
+   "title": "모델은 27개라고 답했습니다",
+   "body": "답만 쓰게 한 실험에서 모델은 27이라고 썼습니다. 처음보다 14개가 줄어야 하는데 오히려 늘었습니다. 답만 보면 어느 셈에서 틀렸는지 알기 어렵습니다.",
+   "takeaway": "처음 23개와 답 27개를 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "답만 쓰기"
+    ],
+    [
+     "관찰",
+     "27개"
+    ],
+    [
+     "결과",
+     "오답"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "답만 쓰기",
+      "rows": [
+       "23 − 20 + 6",
+       "답 27 · 오답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       1
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "풀어 쓰기",
+      "rows": [
+       "처음 23개",
+       "20개 사용",
+       "6개 더 구매"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": []
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "27은 처음보다 커서 틀렸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 번의 셈",
+   "role": "해 보기",
+   "title": "먼저 남은 3개를 적습니다",
+   "body": "먼저 23에서 20을 빼면 3입니다. 모델이 3을 글로 쓰면 다음 조각을 지을 때 그 수를 볼 수 있습니다. 이제 3에 6을 더하면 9입니다.",
+   "takeaway": "첫 줄 끝의 3을 둘째 줄 앞에서 찾으세요.",
+   "chips": [
+    [
+     "조건",
+     "23 − 20"
+    ],
+    [
+     "관찰",
+     "3 + 6"
+    ],
+    [
+     "결과",
+     "9개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "답만 쓰기",
+      "rows": [
+       "23 − 20 + 6",
+       "답 27 · 오답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       1
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "풀어 쓰기",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "첫 셈의 3이 다음 셈에 쓰인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "중간 풀이",
+   "role": "답",
+   "title": "답 앞의 풀이가 다음 셈을 돕습니다",
+   "body": "최종 답 앞에 적는 중간 풀이를 생각의 사슬이라고 합니다. 셈이 여러 조각에 나뉘고 앞에서 쓴 결과를 다음에 쓸 수 있어 더 잘 맞힐 때가 있습니다. 매번 맞는다는 보장은 없습니다.",
+   "takeaway": "아래 표의 이름과 두 식 사이의 3을 짚으세요.",
+   "chips": [
+    [
+     "조건",
+     "여러 조각"
+    ],
+    [
+     "관찰",
+     "3을 다시 씀"
+    ],
+    [
+     "결과",
+     "정답 9"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "답만 쓰기",
+      "rows": [
+       "23 − 20 + 6",
+       "답 27 · 오답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       1
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "생각의 사슬",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "중간 결과를 다음 셈에 쓴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다섯 답",
+   "role": "사례",
+   "title": "답을 다섯 번 뽑아 봅니다",
+   "body": "가장 높은 확률의 조각만 고르면 같은 풀이를 되풀이할 수 있습니다. 온도를 두고 매번 새로 뽑아 봅시다. 답이 9와 27뿐이라면 다섯 번 중 세 번 이상 나온 답이 이깁니다.",
+   "takeaway": "9와 27이 각각 몇 번 나왔는지 세세요.",
+   "chips": [
+    [
+     "조건",
+     "온도로 뽑기"
+    ],
+    [
+     "관찰",
+     "다섯 번"
+    ],
+    [
+     "결과",
+     "다수결"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "다섯 답",
+      "rows": [
+       "9 · 27 · 9 · 9 · 27",
+       "9는 3표 · 27은 2표",
+       "선택 9"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       2
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "생각의 사슬",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "9가 세 표를 받아 이긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정답률",
+   "role": "사례",
+   "title": "다섯 번과 아홉 번을 견줍니다",
+   "body": "매번 독립적으로 뽑고 한 번의 정답 확률이 0.6이라고 합시다. 이항 분포에서 다섯 번 중 세 번 이상 맞힐 확률을 더하면 약 0.683입니다. 아홉 번 중 다섯 번 이상은 약 0.733입니다.",
+   "takeaway": "몇 표부터 이기는지와 확률을 짝지으세요.",
+   "chips": [
+    [
+     "조건",
+     "독립 추출"
+    ],
+    [
+     "관찰",
+     "이항 분포"
+    ],
+    [
+     "결과",
+     "다수결 정답률"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "정답에 필요한 표",
+      "rows": [
+       "1회 1표 · 0.600",
+       "5회 3표 이상 · 0.683",
+       "9회 5표 이상 · 0.733"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "생각의 사슬",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "독립인 두 답의 예에서 다수결로 정답률이 오른다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비용",
+   "role": "사례",
+   "title": "풀이도 한 조각씩 지어야 합니다",
+   "body": "답 9만 쓰는 경우와 두 식까지 쓰는 경우를 견주세요. 풀이가 길수록 모델이 새로 지어야 할 조각이 늘어납니다. 같은 모델로 여러 번 풀면 그만큼 셈을 반복하고 비용도 늘어납니다.",
+   "takeaway": "풀이 길이부터 비용까지 따라가세요.",
+   "chips": [
+    [
+     "조건",
+     "긴 풀이"
+    ],
+    [
+     "관찰",
+     "여러 번 생성"
+    ],
+    [
+     "결과",
+     "비용 증가"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "풀이가 길어지면",
+      "rows": [
+       "생성 조각 증가",
+       "셈 증가",
+       "비용 증가"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       1
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "생각의 사슬",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "긴 풀이는 조각과 비용을 늘린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "근거 확인",
+   "role": "사례",
+   "title": "답이 맞으면 풀이도 믿을 수 있을까요?",
+   "body": "모델이 23에서 20을 빼면 4라고 적고도 마지막에 9라고 쓸 수 있습니다. 답은 맞지만 첫 식은 틀렸습니다. 적어 둔 풀이가 모델이 실제로 그 답을 낸 이유와 다를 수 있습니다.",
+   "takeaway": "두 표의 답과 첫 식을 각각 견주세요.",
+   "chips": [
+    [
+     "조건",
+     "답 9"
+    ],
+    [
+     "관찰",
+     "첫 식 오류"
+    ],
+    [
+     "결과",
+     "풀이 검산"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "틀린 풀이 예",
+      "rows": [
+       "23 − 20 = 4 ✕",
+       "답 9 · 정답",
+       "실제 이유와 차이 가능"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "생각의 사슬",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "맞는 답에도 틀린 풀이가 붙을 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "중간 결과를 쓰고 다시 확인합니다",
+   "body": "답 앞에 3을 쓰면 다음 셈에서 다시 쓸 수 있습니다. 독립적으로 여러 답을 뽑아 다수결로 고르면 이 예에서는 더 잘 맞힙니다. 다만 비용이 늘고 적힌 식은 따로 확인해야 합니다.",
+   "takeaway": "아래 표의 3과 위 표의 검산을 연결하세요.",
+   "chips": [
+    [
+     "조건",
+     "중간 결과"
+    ],
+    [
+     "관찰",
+     "다수결"
+    ],
+    [
+     "결과",
+     "검산"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameSide": "below",
+      "nameShift": -68,
+      "nameDrop": 3
+     },
+     "x": {
+      "type": "sheet",
+      "tab": "확인할 것",
+      "rows": [
+       "3을 다시 씀",
+       "다수결과 비용",
+       "각 식 검산"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       2
+      ]
+     },
+     "y": {
+      "type": "sheet",
+      "tab": "생각의 사슬",
+      "rows": [
+       "23 − 20 = 3",
+       "3 + 6 = 9",
+       "답 9 · 정답"
+      ],
+      "w": 161,
+      "rowGap": 0,
+      "icon": "list",
+      "rowMarked": [
+       0
+      ]
+     }
+    },
+    "links": {
+     "x": {
+      "from": "m",
+      "to": "x",
+      "relation": true
+     },
+     "y": {
+      "from": "m",
+      "to": "y",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "중간 풀이가 셈을 돕지만 검산이 필요하다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [-9.8, -9.8], "x": [-9.8, 9.8], "y": [9.8, -9.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.88});
+</script>
+</body>
+</html>

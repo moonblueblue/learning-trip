@@ -9362,6 +9362,10 @@ const courseCatalog = {
             {
               "id": "50",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
+            },
+            {
+              "id": "51",
+              "ref": "nlp-language-models/chain-of-thought"
             }
           ]
         },
@@ -9373,15 +9377,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9394,15 +9398,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9415,27 +9419,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34652,6 +34656,20 @@ const courseCatalog = {
             "algorithms/differential-privacy"
           ],
           "page": "nlp-language-models/memorization-privacy.html"
+        },
+        {
+          "id": "chain-of-thought",
+          "title": "생각의 사슬",
+          "titleEn": "Chain of thought",
+          "question": "수학 문제를 풀게 할 때, 답만 바로 쓰게 하는 것보다 답 앞에 풀이를 단계별로 쓰게 하면 왜 더 잘 맞힐까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/temperature-distribution",
+            "nlp-language-models/autoregressive-decoding-eos",
+            "math/uniform-binomial",
+            "ai-intro/explainability"
+          ],
+          "page": "nlp-language-models/chain-of-thought.html"
         }
       ]
     },
@@ -38952,6 +38970,7 @@ const courseCatalog = {
     "nlp-language-models/in-context-learning": "nlp-language-models",
     "nlp-language-models/lora-low-rank-update": "nlp-language-models",
     "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
+    "nlp-language-models/chain-of-thought": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/benchmark-contamination": "nlp-language-models",
     "nlp-language-models/model-judges": "nlp-language-models",
