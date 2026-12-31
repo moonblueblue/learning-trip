@@ -8977,6 +8977,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "computer-vision/visual-patch-tokens"
+            },
+            {
+              "id": "50",
+              "ref": "computer-vision/image-text-shared-space"
             }
           ]
         },
@@ -8988,23 +8992,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -9017,27 +9021,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9050,27 +9054,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -9285,6 +9289,10 @@ const courseCatalog = {
             {
               "id": "38",
               "ref": "nlp-language-models/preference-pair-disagreement"
+            },
+            {
+              "id": "39",
+              "ref": "nlp-language-models/lora-low-rank-update"
             }
           ]
         },
@@ -9296,11 +9304,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/benchmark-contamination"
             }
           ]
@@ -9313,15 +9321,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9334,19 +9342,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -33398,6 +33406,24 @@ const courseCatalog = {
             "deep-learning/pooling-receptive-field"
           ],
           "page": "computer-vision/transposed-convolution.html"
+        },
+        {
+          "id": "image-text-shared-space",
+          "title": "제로샷 분류",
+          "titleEn": "Zero-shot classification",
+          "question": "사진과 그 사진을 설명한 글 수억 쌍으로 사진 쪽 신경망과 글 쪽 신경망을 함께 학습하면, 정답으로 배운 적 없는 '고장 난 우산' 사진도 가를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/visual-patch-tokens",
+            "deep-learning/contrastive-hard-negatives",
+            "deep-learning/embedding-space",
+            "deep-learning/embedding-layer",
+            "machine-learning/curse-of-dimensionality",
+            "deep-learning/cross-entropy",
+            "machine-learning/minibatch-epoch",
+            "computing-basics/data-bias"
+          ],
+          "page": "computer-vision/image-text-shared-space.html"
         }
       ]
     },
@@ -34087,6 +34113,22 @@ const courseCatalog = {
             "ai-intro/evaluation-bias"
           ],
           "page": "nlp-language-models/multilingual-gaps.html"
+        },
+        {
+          "id": "lora-low-rank-update",
+          "title": "저랭크 적응",
+          "titleEn": "Low-rank adaptation",
+          "question": "가중치 행렬 하나가 4,096 × 4,096 인 모델을 우리 회사 상담 기록으로 미세 조정할 때, 그 행렬 1,677만 칸을 모두 고치지 않고 작은 두 행렬만 배워도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/supervised-chat-target-mask",
+            "nlp-language-models/rules-to-learning",
+            "deep-learning/pretrained-vision-transfer",
+            "math/matrices",
+            "math/svd",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "nlp-language-models/lora-low-rank-update.html"
         },
         {
           "id": "text-to-speech",
@@ -37960,6 +38002,7 @@ const courseCatalog = {
     "computer-vision/transposed-convolution": "computer-vision",
     "computer-vision/segmentation-boundary-errors": "computer-vision",
     "computer-vision/visual-patch-tokens": "computer-vision",
+    "computer-vision/image-text-shared-space": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
     "computer-vision/video-compression": "computer-vision",
@@ -38015,6 +38058,7 @@ const courseCatalog = {
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
+    "nlp-language-models/lora-low-rank-update": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/benchmark-contamination": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",

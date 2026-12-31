@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가중치 행렬 하나가 4,096 × 4,096 인 모델을 우리 회사 상담 기록으로 미세 조정할 때, 그 행렬 1,677만 칸을 모두 고치지 않고 작은 두 행렬만 배워도 될까요?">
+<title>저랭크 적응</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=e63c0f116104b6d4"></script>
+<script defer blocking="render" src="./lora-low-rank-update.en.js?v=f9741e74b0f0aaac"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 적응과 추론 모델</p>
+    <h1>저랭크 적응</h1>
+    <p>가중치 행렬 하나가 4,096 × 4,096 인 모델을 우리 회사 상담 기록으로 미세 조정할 때, 그 행렬 1,677만 칸을 모두 고치지 않고 작은 두 행렬만 배워도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가중치의 바꿀 몫</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가중치의 바꿀 몫</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/lora-low-rank-update.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 격자는 모양만 줄여 그렸다. 실제 크기는 이름표에 있다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "가중치 행렬 하나가 4,096 × 4,096 인 모델을 우리 회사 상담 기록으로 미세 조정할 때, 그 행렬 1,677만 칸을 모두 고치지 않고 작은 두 행렬만 배워도 될까요?",
+ "terms": [
+  {
+   "term": "저랭크 적응",
+   "meaning": "원래 가중치를 고정하고 두 작은 행렬의 곱으로 바꿀 몫을 배우는 방법",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상담 기록",
+   "role": "문제",
+   "title": "행렬 하나에 몇 칸이 있을까요?",
+   "body": "회사 상담 기록으로 대규모 언어 모델을 미세 조정하려고 합니다. 한 층의 가중치 행렬 W는 가로세로가 각각 4,096칸입니다. 모두 곱하면 16,777,216개입니다. 말투를 바꾸려면 이 많은 수를 다 고쳐야 할까요?",
+   "takeaway": "W의 크기를 보고 칸 수를 셈해 보세요.",
+   "chips": [
+    [
+     "입력",
+     "상담 기록"
+    ],
+    [
+     "비교",
+     "4,096 × 4,096"
+    ],
+    [
+     "결과",
+     "16,777,216"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "가중치 행렬 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "상담 기록"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 행렬의 가중치가 16,777,216개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고정",
+   "role": "해 보기",
+   "title": "처음 가중치를 그대로 둡니다",
+   "body": "회색으로 바뀐 W를 얼립니다. 학습 도중 그 안의 값을 고치지 않는다는 뜻입니다. W가 이미 배운 내용을 쓰면서 상담에 필요한 변화만 따로 배우려고 합니다. 어떤 크기의 판이 필요할까요?",
+   "takeaway": "다음 학습에서도 같은 값을 유지할 판은 어디인가요?",
+   "chips": [
+    [
+     "입력",
+     "처음 W"
+    ],
+    [
+     "비교",
+     "고정"
+    ],
+    [
+     "결과",
+     "W 변경 0개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "상담 기록"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "회색 W는 계산에 쓰되 학습으로 고치지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 행렬",
+   "role": "해 보기",
+   "title": "폭이 8인 두 행렬만 배웁니다",
+   "body": "행렬 B는 4,096행 8열이고 A는 8행 4,096열입니다. 두 행렬이 맞닿는 폭을 r로 씁니다. 여기서는 r이 8입니다. 초록색 한 판마다 배울 수가 4,096 × 8 = 32,768개입니다.",
+   "takeaway": "B의 열 수와 A의 행 수가 어디에서 같나요?",
+   "chips": [
+    [
+     "입력",
+     "r = 8"
+    ],
+    [
+     "비교",
+     "B 32,768"
+    ],
+    [
+     "결과",
+     "A 32,768"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "학습 B",
+      "sub": "4,096 × 8",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "학습 A",
+      "sub": "8 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "BA 자리",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        },
+        {
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "상담 기록"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "relation": true
+     },
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B와 A의 안쪽 폭 r은 8이고 각각 32,768개를 배운다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "곱과 합",
+   "role": "해 보기",
+   "title": "두 판을 곱하면 W와 크기가 같습니다",
+   "body": "B의 한 행과 A의 한 열에서 여덟 쌍을 곱해 더하면 BA의 한 칸이 됩니다. BA의 크기는 W와 같지만 따로 배울 칸은 없습니다. B와 A의 칸 수를 더한 65,536개만 배웁니다. 처음 16,777,216개의 약 0.39%입니다.",
+   "takeaway": "배울 수는 두 판의 칸 수를 곱할까요, 더할까요?",
+   "chips": [
+    [
+     "입력",
+     "B × A = BA"
+    ],
+    [
+     "비교",
+     "32,768 × 2"
+    ],
+    [
+     "결과",
+     "65,536 · 0.39%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "학습 B",
+      "sub": "4,096 × 8",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "학습 A",
+      "sub": "8 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "바꿀 몫 BA",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "상담 기록"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "relation": true
+     },
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "B와 A를 곱해 BA를 만들고 배울 칸은 더해 65,536개다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름",
+   "role": "답",
+   "title": "작은 두 행렬로 큰 변화를 표현합니다",
+   "body": "W는 고정하고 두 작은 행렬의 곱 BA를 더하도록 배우는 방법이 저랭크 적응입니다. 영어 머리글자로 LoRA라고 씁니다. BA는 가운데 폭이 8이라 독립인 방향이 많아야 8개입니다. 임의의 큰 변화까지 다 담을 수 있는 것은 아닙니다.",
+   "takeaway": "점선 안에서 새로 배우는 판 두 개를 짚어 보세요.",
+   "chips": [
+    [
+     "입력",
+     "LoRA"
+    ],
+    [
+     "비교",
+     "고정 W"
+    ],
+    [
+     "결과",
+     "W + BA"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "학습 B",
+      "sub": "4,096 × 8",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "학습 A",
+      "sub": "8 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "바꿀 몫 BA",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "상담 기록"
+     },
+     "z": {
+      "type": "zone",
+      "name": "저랭크 적응",
+      "around": [
+       "w",
+       "b",
+       "a",
+       "p",
+       "m"
+      ],
+      "room": 9,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "relation": true
+     },
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "저랭크 적응은 고정한 W에 작은 두 행렬의 곱을 더한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "같은 출력",
+   "role": "사례",
+   "title": "두 경로를 한 번에 계산할 수 있습니다",
+   "body": "입력 한 줄 x에 대해 원래 경로의 xW와 바꿀 몫 xBA를 더합니다. 행렬 곱셈을 분배하면 x(W + BA) = xW + xBA입니다. 학습을 마친 뒤 W에 BA를 미리 더해 두면 한 번 곱해도 수학적으로 같은 출력입니다.",
+   "takeaway": "어느 쪽이 입력을 받기 전에 덧셈을 끝내나요?",
+   "chips": [
+    [
+     "입력",
+     "입력 x"
+    ],
+    [
+     "비교",
+     "xW + xBA"
+    ],
+    [
+     "결과",
+     "= x(W + BA)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "학습 B",
+      "sub": "4,096 × 8",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "학습 A",
+      "sub": "8 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "바꿀 몫 BA",
+      "sub": "xBA",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "xW + xBA",
+      "tag": "두 경로",
+      "tagTone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "name": "저랭크 적응",
+      "around": [
+       "w",
+       "b",
+       "a",
+       "p",
+       "m"
+      ],
+      "room": 9,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "relation": true
+     },
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "학습 뒤 합쳐도 x(W + BA)와 xW + xBA의 출력이 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "실험",
+   "role": "사례",
+   "title": "전체 모델에서는 얼마나 줄었을까요?",
+   "body": "저랭크 적응 논문은 가중치가 1,750억 개인 GPT-3에서 전체 미세 조정과 견줬습니다. 배울 가중치 수는 1만 분의 1, 학습에 필요한 그래픽 처리 장치 메모리는 3분의 1 수준이었습니다. 앞의 0.39%는 행렬 하나를 계산한 다른 예입니다.",
+   "takeaway": "1만 분의 1과 3분의 1은 각각 무엇의 비율인가요?",
+   "chips": [
+    [
+     "입력",
+     "GPT-3"
+    ],
+    [
+     "비교",
+     "배울 가중치 수 1/10⁴"
+    ],
+    [
+     "결과",
+     "메모리 ⅓"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "학습 B",
+      "sub": "4,096 × 8",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "학습 A",
+      "sub": "8 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "바꿀 몫 BA",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        },
+        {
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "GPT-3 · 1750억",
+      "tag": "메모리 ⅓",
+      "tagTone": "amber"
+     },
+     "z": {
+      "type": "zone",
+      "name": "저랭크 적응",
+      "around": [
+       "w",
+       "b",
+       "a",
+       "p",
+       "m"
+      ],
+      "room": 9,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "relation": true
+     },
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "GPT-3 실험에서 배울 수와 메모리는 서로 다른 비율로 줄었다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "업무별 저장",
+   "role": "사례",
+   "title": "일마다 두 행렬을 따로 보관합니다",
+   "body": "반품 상담과 배송 상담에 맞춰 각각 B와 A를 배웠다고 합시다. 같은 W를 보관하고 배송 질문에는 파란색 배송용 두 판을 끼웁니다. 이때 BA도 다시 계산합니다. 이미 반품용 BA를 합쳤다면 먼저 원래 W로 돌아갑니다.",
+   "takeaway": "배송용으로 바꿔도 회색인 판은 어디인가요?",
+   "chips": [
+    [
+     "입력",
+     "반품 B·A 저장"
+    ],
+    [
+     "비교",
+     "배송 B·A 교체"
+    ],
+    [
+     "결과",
+     "W 유지"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "고정 W",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        },
+        {
+         "colour": "gray"
+        }
+       ]
+      ]
+     },
+     "b": {
+      "type": "slots-grid",
+      "name": "배송 B",
+      "sub": "4,096 × 8",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        }
+       ]
+      ]
+     },
+     "a": {
+      "type": "slots-grid",
+      "name": "배송 A",
+      "sub": "8 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "배송 BA",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "배송 상담",
+      "tag": "업무별 저장",
+      "tagTone": "teal"
+     },
+     "z": {
+      "type": "zone",
+      "name": "저랭크 적응",
+      "around": [
+       "w",
+       "b",
+       "a",
+       "p",
+       "m"
+      ],
+      "room": 9,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     },
+     "bp": {
+      "from": "b",
+      "to": "p",
+      "relation": true
+     },
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "일마다 W를 복사하는 대신 그 일의 B와 A만 따로 저장한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "배울 때와 쓸 때를 구별합니다",
+   "body": "저랭크 적응에서는 회색 W를 고정하고 B와 A의 65,536개만 배웁니다. 한 업무에 계속 쓴다면 W에 BA를 합칩니다. 업무가 자주 바뀐다면 원래 W를 두고 작은 두 행렬을 바꿔 끼울 수 있습니다.",
+   "takeaway": "다른 업무로 돌아가려면 무엇을 남겨야 하나요?",
+   "chips": [
+    [
+     "입력",
+     "65,536"
+    ],
+    [
+     "비교",
+     "0.39%"
+    ],
+    [
+     "결과",
+     "x(W + BA)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "합친 W + BA",
+      "sub": "4,096 × 4,096",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        },
+        {
+         "colour": "sky"
+        }
+       ]
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "part",
+      "icon": "brain",
+      "name": "대규모 언어 모델",
+      "nameShift": -27,
+      "nameDrop": 4,
+      "nameSide": "below",
+      "sub": "x(W + BA)",
+      "tag": "합치기",
+      "tagTone": "amber"
+     },
+     "z9": {
+      "type": "zone",
+      "name": "저랭크 적응",
+      "around": [
+       "w",
+       "m"
+      ],
+      "room": 10,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "wm": {
+      "from": "w",
+      "to": "m",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "저랭크 적응은 작은 두 행렬만 배우고 합치거나 일마다 바꿔 쓴다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "p": [15, 0], "w": [0, 16], "a": [15, 16], "b": [29, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
