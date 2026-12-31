@@ -37572,6 +37572,7 @@ const courseCatalog = {
           "question": "40쪽짜리 규정 PDF 를 통째로 벡터 하나로 바꾸면 '연차' 질문에 이 문서는 찾히지만 정작 답이 든 줄은 어디 있는지 모른다면, 문서를 어떤 크기로 어디서 잘라야 할까요?",
           "format": "단계 그림",
           "requires": [
+            "llm-agents/rag-basics",
             "llm-agents/dense-retrieval",
             "computing-basics/metadata",
             "database/semi-structured",
