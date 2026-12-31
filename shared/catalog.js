@@ -8927,6 +8927,10 @@ const courseCatalog = {
             },
             {
               "id": "42",
+              "ref": "computer-vision/two-stage-one-stage"
+            },
+            {
+              "id": "43",
               "ref": "computer-vision/feature-pyramid"
             }
           ]
@@ -8939,23 +8943,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8968,27 +8972,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9001,23 +9005,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/demographic-error-rates"
             }
           ]
@@ -33068,6 +33072,22 @@ const courseCatalog = {
             "machine-learning/squared-error"
           ],
           "page": "computer-vision/neural-style-transfer.html"
+        },
+        {
+          "id": "two-stage-one-stage",
+          "title": "한·두 단계 검출기",
+          "titleEn": "One- and two-stage detectors",
+          "question": "물건이 있을 법한 자리 2,000곳을 먼저 고른 뒤 하나하나 합성곱 신경망에 넣는 검출기와, 사진을 한 번만 넣어 모든 앵커 상자의 답을 한꺼번에 내는 검출기는 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/anchor-boxes",
+            "computer-vision/nonmaximum-suppression",
+            "computer-vision/canny-nms",
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/convolution",
+            "deep-learning/transformer-block"
+          ],
+          "page": "computer-vision/two-stage-one-stage.html"
         }
       ]
     },
@@ -37415,6 +37435,7 @@ const courseCatalog = {
     "computer-vision/threshold-defect-misses": "computer-vision",
     "computer-vision/anchor-boxes": "computer-vision",
     "computer-vision/nonmaximum-suppression": "computer-vision",
+    "computer-vision/two-stage-one-stage": "computer-vision",
     "computer-vision/feature-pyramid": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
     "computer-vision/camera-motion-optical-flow": "computer-vision",
