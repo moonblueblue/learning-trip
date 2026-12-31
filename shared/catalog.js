@@ -9128,6 +9128,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "nlp-language-models/rules-to-learning"
+            },
+            {
+              "id": "6",
+              "ref": "nlp-language-models/capstone-review"
             }
           ]
         },
@@ -9139,39 +9143,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "6",
+              "id": "7",
               "ref": "nlp-language-models/corpus-vocabulary"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "nlp-language-models/text-normalization"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "nlp-language-models/morphemes"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "nlp-language-models/bpe-train-decode"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "nlp-language-models/utf8-byte-fallback"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "nlp-language-models/ngram-counting"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "nlp-language-models/ngram-smoothing"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "nlp-language-models/perplexity"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "nlp-language-models/ngram-sampling"
             }
           ]
@@ -9184,43 +9188,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "15",
+              "id": "16",
               "ref": "nlp-language-models/bag-of-words"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "nlp-language-models/naive-bayes-reviews"
             },
             {
-              "id": "17",
+              "id": "18",
               "ref": "nlp-language-models/tf-idf"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "nlp-language-models/sentiment-lexicon-logistic"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "nlp-language-models/macro-average"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "nlp-language-models/distributional-hypothesis"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "nlp-language-models/ppmi-cosine"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "nlp-language-models/skip-gram"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "nlp-language-models/analogy-bias"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "nlp-language-models/word-senses"
             }
           ]
@@ -9233,31 +9237,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "nlp-language-models/fixed-window-lm"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "nlp-language-models/rnn-language-model"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "nlp-language-models/rnn-text-classification"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "nlp-language-models/translation-divergence"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "nlp-language-models/translation-attention"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "nlp-language-models/beam-length-normalization"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "nlp-language-models/translation-metrics"
             }
           ]
@@ -9270,35 +9274,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "nlp-language-models/causal-language-model"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "nlp-language-models/context-window"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "nlp-language-models/masked-language-model"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "nlp-language-models/contextual-embeddings"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "nlp-language-models/pretraining-data-filtering"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "nlp-language-models/scaling-laws"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/training-token-compute-budget"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/corpus-provenance-deduplication"
             }
           ]
@@ -9311,23 +9315,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/autoregressive-decoding-eos"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/temperature-distribution"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/top-k-nucleus-sampling"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/constrained-decoding"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/hallucination"
             }
           ]
@@ -9340,43 +9344,43 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/reward-model-score-limits"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/dpo-preference-log-ratio"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/value-alignment"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/in-context-learning"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/lora-low-rank-update"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/chain-of-thought"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/reasoning-models"
             }
           ]
@@ -9389,19 +9393,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/model-judges"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/probing-interpretability"
             }
           ]
@@ -9414,31 +9418,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "nlp-language-models/dependency-parsing"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "nlp-language-models/named-entities"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "nlp-language-models/semantic-roles"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "nlp-language-models/relations-events-time"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "nlp-language-models/coreference-entity-linking"
             }
           ]
@@ -9451,39 +9455,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "nlp-language-models/vision-language-models"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "nlp-language-models/harms-bias-safety"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "nlp-language-models/memorization-privacy"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "nlp-language-models/capstone-design"
             }
           ]
@@ -35173,6 +35177,26 @@ const courseCatalog = {
             "ai-intro/future-and-safety"
           ],
           "page": "nlp-language-models/capstone-design.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "언어 모델 점검 과제",
+          "titleEn": "Review it",
+          "question": "그 상담 도우미를 한 달 돌린 기록(틀린 답, 없는 규정을 지어낸 답, 영어로 섞여 나온 답, 개인정보가 보인 답, 새 상품 문서로 다시 미세 조정한 뒤의 시험 점수)을 받았을 때, 점검표 여덟 줄을 모두 통과해 '계속 써도 된다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/capstone-design",
+            "nlp-language-models/hallucination",
+            "nlp-language-models/temperature-distribution",
+            "nlp-language-models/supervised-chat-target-mask",
+            "nlp-language-models/memorization-privacy",
+            "nlp-language-models/model-judges",
+            "nlp-language-models/domain-adaptation-general-regression",
+            "nlp-language-models/benchmark-contamination",
+            "computing-basics/personal-data",
+            "ai-intro/human-oversight"
+          ],
+          "page": "nlp-language-models/capstone-review.html"
         }
       ]
     },
@@ -40288,6 +40312,7 @@ const courseCatalog = {
     "nlp-language-models/ambiguity": "nlp-language-models",
     "nlp-language-models/language-model": "nlp-language-models",
     "nlp-language-models/rules-to-learning": "nlp-language-models",
+    "nlp-language-models/capstone-review": "nlp-language-models",
     "nlp-language-models/corpus-vocabulary": "nlp-language-models",
     "nlp-language-models/text-normalization": "nlp-language-models",
     "nlp-language-models/morphemes": "nlp-language-models",
