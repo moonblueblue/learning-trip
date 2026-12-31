@@ -10546,14 +10546,18 @@ const courseCatalog = {
             },
             {
               "id": "53",
-              "ref": "llm-agents/poisoning-supply-chain"
+              "ref": "llm-agents/sensitive-info-leak"
             },
             {
               "id": "54",
-              "ref": "llm-agents/misinformation-automation-bias"
+              "ref": "llm-agents/poisoning-supply-chain"
             },
             {
               "id": "55",
+              "ref": "llm-agents/misinformation-automation-bias"
+            },
+            {
+              "id": "56",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38574,6 +38578,22 @@ const courseCatalog = {
             "computing-basics/personal-data"
           ],
           "page": "llm-agents/criteria-and-test-cases.html"
+        },
+        {
+          "id": "sensitive-info-leak",
+          "title": "정보 유출",
+          "titleEn": "Information leaks",
+          "question": "상담 챗봇의 시스템 프롬프트에 '관리자 비밀번호는 ○○, 직원 할인 쿠폰 번호는 △△'를 적어 두었다면, 손님이 말만으로 무엇을 빼낼 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/system-user-prompts",
+            "llm-agents/permission-aware-retrieval",
+            "llm-agents/run-records",
+            "security/auth",
+            "nlp-language-models/memorization-privacy",
+            "computing-basics/personal-data"
+          ],
+          "page": "llm-agents/sensitive-info-leak.html"
         }
       ]
     },
@@ -41680,6 +41700,7 @@ const courseCatalog = {
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
     "llm-agents/improper-output-handling": "llm-agents",
+    "llm-agents/sensitive-info-leak": "llm-agents",
     "llm-agents/poisoning-supply-chain": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
