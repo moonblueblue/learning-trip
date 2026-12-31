@@ -10639,6 +10639,10 @@ const courseCatalog = {
             },
             {
               "id": "68",
+              "ref": "llm-agents/training-agents"
+            },
+            {
+              "id": "69",
               "ref": "llm-agents/capstone-design"
             }
           ]
@@ -38921,6 +38925,28 @@ const courseCatalog = {
           "page": "llm-agents/genai-risk-checklist.html"
         },
         {
+          "id": "training-agents",
+          "title": "에이전트를 가르치는 두 방법",
+          "titleEn": "Two ways to train an agent",
+          "question": "사내 도구 호출을 자꾸 틀리는 작은 모델을, 큰 모델이 성공한 도구 사용 궤적 5,000개로 가르치는 것과, 결과를 프로그램으로 확인할 수 있는 과제에서 성공하면 1, 실패하면 0 을 주며 강화 학습시키는 것은 각각 무엇을 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/agent-trajectory-reliability",
+            "llm-agents/compounding-errors",
+            "llm-agents/agent-loop",
+            "llm-agents/tool-results-loop",
+            "llm-agents/tool-definition-call",
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "reinforcement-learning/policy-trajectory",
+            "nlp-language-models/reasoning-models",
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "reinforcement-learning/rlhf-as-rl",
+            "nlp-language-models/dpo-preference-log-ratio",
+            "ai-intro/learning-kinds"
+          ],
+          "page": "llm-agents/training-agents.html"
+        },
+        {
           "id": "cost-latency-model-size",
           "title": "쉬운 질문만 작은 모델에 보내기",
           "titleEn": "Sending only the easy questions to the small model",
@@ -42279,6 +42305,7 @@ const courseCatalog = {
     "llm-agents/genai-risk-checklist": "llm-agents",
     "llm-agents/prompt-rag-finetune": "llm-agents",
     "llm-agents/cost-latency-model-size": "llm-agents",
+    "llm-agents/training-agents": "llm-agents",
     "llm-agents/capstone-design": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
