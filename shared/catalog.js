@@ -10269,6 +10269,10 @@ const courseCatalog = {
             {
               "id": "33",
               "ref": "ai-systems/dynamic-batching"
+            },
+            {
+              "id": "34",
+              "ref": "ai-systems/continuous-batching"
             }
           ]
         },
@@ -10280,7 +10284,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10293,31 +10297,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10330,19 +10334,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37107,6 +37111,22 @@ const courseCatalog = {
             "computer-architecture/pipelining"
           ],
           "page": "ai-systems/dynamic-batching.html"
+        },
+        {
+          "id": "continuous-batching",
+          "title": "연속 배칭",
+          "titleEn": "Continuous batching",
+          "question": "한 묶음 안에서 한 요청은 답이 10조각, 다른 요청은 500조각이라면, 짧은 요청이 끝난 뒤 그 자리는 긴 요청이 끝날 때까지 비어 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/dynamic-batching",
+            "ai-systems/request-batching",
+            "ai-systems/long-first",
+            "ai-systems/prefill-decode",
+            "os/round-robin",
+            "computer-architecture/pipelining"
+          ],
+          "page": "ai-systems/continuous-batching.html"
         }
       ]
     },
@@ -39049,6 +39069,7 @@ const courseCatalog = {
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/request-batching": "ai-systems",
     "ai-systems/dynamic-batching": "ai-systems",
+    "ai-systems/continuous-batching": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
