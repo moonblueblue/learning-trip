@@ -35976,7 +35976,9 @@ const courseCatalog = {
             "machine-learning/linear-regression",
             "deep-learning/computation-graph",
             "deep-learning/chain-rule-backprop",
-            "nlp-language-models/language-model"
+            "nlp-language-models/language-model",
+            "nlp-language-models/training-token-compute-budget",
+            "deep-learning/attention"
           ],
           "page": "ai-systems/flop-count.html"
         },
