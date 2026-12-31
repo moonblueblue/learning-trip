@@ -8623,6 +8623,19 @@ const courseCatalog = {
               "ref": "deep-learning/foundation-models"
             }
           ]
+        },
+        {
+          "id": "10",
+          "title": "생성 모델과 졸업 과제",
+          "titleEn": "Generative",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "53",
+              "ref": "deep-learning/capstone-design"
+            }
+          ]
         }
       ]
     },
@@ -31791,6 +31804,34 @@ const courseCatalog = {
             "ai-search-reasoning/weighted-beam"
           ],
           "page": "deep-learning/encoder-decoder.html"
+        },
+        {
+          "id": "capstone-design",
+          "title": "신경망 설계 과제",
+          "titleEn": "Design it",
+          "question": "택배 송장의 손글씨 우편번호 숫자를 읽는 신경망을 만든다는 설계서 아홉 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/output-layer",
+            "deep-learning/cross-entropy",
+            "deep-learning/training-step",
+            "deep-learning/lr-schedule",
+            "deep-learning/vanishing-exploding",
+            "deep-learning/weight-decay",
+            "deep-learning/dropout",
+            "deep-learning/data-augmentation",
+            "deep-learning/defer-to-human",
+            "deep-learning/stable-softmax-logits",
+            "deep-learning/number-formats",
+            "deep-learning/training-checkpoint-rng",
+            "deep-learning/obtaining-embeddings",
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/pretrained-vision-transfer",
+            "machine-learning/future-leakage",
+            "machine-learning/early-stopping",
+            "machine-learning/seeds-repeated-runs"
+          ],
+          "page": "deep-learning/capstone-design.html"
         }
       ]
     },
@@ -36516,6 +36557,7 @@ const courseCatalog = {
     "deep-learning/multitask-learning": "deep-learning",
     "deep-learning/contrastive-hard-negatives": "deep-learning",
     "deep-learning/foundation-models": "deep-learning",
+    "deep-learning/capstone-design": "deep-learning",
     "computer-vision/what-and-where": "computer-vision",
     "computer-vision/light-change": "computer-vision",
     "computer-vision/vision-tasks": "computer-vision",

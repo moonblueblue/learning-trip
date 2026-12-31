@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="택배 송장의 손글씨 우편번호 숫자를 읽는 신경망을 만든다는 설계서 아홉 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?">
+<title>신경망 설계 과제</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=af1833784bdef96f"></script>
+<script defer blocking="render" src="./capstone-design.en.js?v=ddf32cf78e1512c8"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">15장 졸업 과제</p>
+    <h1>신경망 설계 과제</h1>
+    <p>택배 송장의 손글씨 우편번호 숫자를 읽는 신경망을 만든다는 설계서 아홉 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">설계서 아홉 줄 심사</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">설계서 아홉 줄 심사</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/capstone-design.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 사진과 사람의 수, 짧은 학습의 결과는 지어낸 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "택배 송장의 손글씨 우편번호 숫자를 읽는 신경망을 만든다는 설계서 아홉 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설계서 받기",
+   "role": "문제",
+   "title": "아홉 줄을 모두 통과시켜도 될까요?",
+   "body": "택배 송장의 손글씨 우편번호 숫자를 읽는 신경망을 만들려고 합니다. 학습을 시작하기 전에 설계서 아홉 줄을 받았습니다. 줄마다 그럴듯한 말이 적혀 있습니다. 통과시킬까요, 돌려보낼까요?",
+   "takeaway": "설계서의 아홉 줄 끝에 모두 물음표가 있는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "0줄"
+    ],
+    [
+     "통과",
+     "?"
+    ],
+    [
+     "실패",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "송장의 우편번호 숫자",
+       "목표: 오류 2% 아래",
+       "정답 있는 사진 3,000장",
+       "쓴 사람 1,000명",
+       "줄마다 맞는지 ?"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ?",
+       "2 쓴 사람별로 나눔 ?",
+       "3 픽셀을 0~1로 ?",
+       "4 합성곱, 미세 조정 ?",
+       "5 180°까지 돌리기 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ?",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "waiting": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "우편번호 숫자 신경망의 설계서 아홉 줄이 심사를 기다린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "일과 출력층",
+   "role": "해 보기",
+   "title": "열 숫자에 열 갈래가 맞습니다",
+   "body": "답은 0부터 9까지 열 숫자 가운데 하나입니다. 그러니 출력층은 뉴런 열 개에 소프트맥스 함수를 쓰고, 손실은 교차 엔트로피로 잽니다. 일과 출력층과 손실이 짝이 맞으니 1번은 통과입니다.",
+   "takeaway": "근거의 숫자 개수와 갈래 수가 같은지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "1줄"
+    ],
+    [
+     "통과",
+     "1"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "답은 숫자 0~9",
+       "→ 열 갈래",
+       "출력층: 소프트맥스 함수",
+       "확률 열 개, 합 1",
+       "손실: 교차 엔트로피"
+      ],
+      "w": 172,
+      "rowMarked": [
+       1
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ?",
+       "3 픽셀을 0~1로 ?",
+       "4 합성곱, 미세 조정 ?",
+       "5 180°까지 돌리기 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "1 열 갈래 출력층 ?",
+       "2 쓴 사람별로 나눔 ?",
+       "3 픽셀을 0~1로 ?",
+       "4 합성곱, 미세 조정 ?",
+       "5 180°까지 돌리기 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ?",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "1번 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "숫자 열 개에 열 갈래, 소프트맥스 함수, 교차 엔트로피가 짝이 맞아 1번이 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "나누기와 입력",
+   "role": "해 보기",
+   "title": "쓴 사람이 세 세트에 겹치지 않습니다",
+   "body": "2번은 쓴 사람 1,000명을 학습 800명, 검증 100명, 시험 100명으로 나눴습니다. 두 세트에 걸친 사람이 없으니 시험 점수가 부풀지 않아 통과입니다. 3번은 0~255인 픽셀을 255로 나눠 세 세트 모두 0~1로 맞추니 통과입니다.",
+   "takeaway": "겹친 사람의 수가 0인지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "3줄"
+    ],
+    [
+     "통과",
+     "3"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "2: 학습 세트 800명",
+       "2: 검증 100, 시험 100명",
+       "2: 겹친 사람 0명",
+       "3: 픽셀 0~255 ÷ 255",
+       "3: 세 세트 모두 0~1"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ?",
+       "5 180°까지 돌리기 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       1,
+       2
+      ],
+      "before": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ?",
+       "3 픽셀을 0~1로 ?",
+       "4 합성곱, 미세 조정 ?",
+       "5 180°까지 돌리기 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ?",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "2·3 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "쓴 사람별로 나눈 2번과 픽셀을 0~1로 맞춘 3번이 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짜임과 증강",
+   "role": "해 보기",
+   "title": "180° 돌리면 6이 9가 됩니다",
+   "body": "4번은 합성곱 신경망의 앞쪽 층을 사전 학습한 것으로 가져와 미세 조정합니다. 정답 있는 사진이 3,000장뿐이라 맞는 짜임이니 통과입니다. 5번은 180°까지 돌린 사진을 더합니다. ±10°는 숫자가 그대로지만 180°는 6을 9로 바꿉니다. 정답이 틀린 사진을 만드니 돌려보냅니다.",
+   "takeaway": "돌린 뒤의 숫자가 처음과 달라지는 줄을 찾아보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "5줄"
+    ],
+    [
+     "통과",
+     "4"
+    ],
+    [
+     "실패",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "4: 정답 3,000장뿐",
+       "4: 앞쪽 층은 사전 학습",
+       "4: 이어서 미세 조정",
+       "5: ±10°면 6 → 6",
+       "5: 180°면 6 → 9"
+      ],
+      "w": 172,
+      "rowTone": {
+       "4": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 180°까지 돌리기 ×"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "red"
+      },
+      "reveal": [
+       3,
+       4
+      ],
+      "before": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ?",
+       "5 180°까지 돌리기 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ?",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "4 통과, 5 실패",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "사전 학습한 앞쪽 층을 미세 조정하는 4번은 통과하고, 6과 9를 바꾸는 5번은 실패한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "학습률과 걸음",
+   "role": "해 보기",
+   "title": "걸음이 튀지 않게 짰습니다",
+   "body": "6번은 최적화 알고리즘으로 AdamW를 씁니다. 학습률은 워밍업으로 0에서 0.001까지 올린 뒤 코사인 모양으로 줄입니다. 기울기 벡터의 길이가 1을 넘으면 1로 자릅니다. 짧게 돌려 보니 손실이 튄 적이 없어 통과입니다.",
+   "takeaway": "짧게 돌린 결과에서 손실이 몇 번 튀었는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "6줄"
+    ],
+    [
+     "통과",
+     "5"
+    ],
+    [
+     "실패",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "최적화 알고리즘: AdamW",
+       "워밍업 0 → 0.001",
+       "코사인 0.001 → 0",
+       "클리핑: 길이 8 → 1",
+       "짧은 학습: 튐 0번"
+      ],
+      "w": 172,
+      "rowMarked": [
+       4
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 180°까지 돌리기 ×"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "red"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ✓",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "6 AdamW, 워밍업 ?",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "6번 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "AdamW와 워밍업, 코사인 감소, 기울기 클리핑으로 손실이 튀지 않아 6번이 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "언제 멈추나",
+   "role": "해 보기",
+   "title": "시험 세트를 보고 멈추면 안 됩니다",
+   "body": "7번은 정칙화로 드롭아웃을 쓰고 조기 종료로 멈추는데, 멈출 때를 시험 세트의 손실로 정했습니다. 시험 세트가 고르는 데 쓰였으니 시험 점수가 실제보다 좋게 나옵니다. 조기 종료는 검증 세트로 해야 하므로 돌려보냅니다.",
+   "takeaway": "멈출 때 본 세트가 어느 세트인지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "7줄"
+    ],
+    [
+     "통과",
+     "5"
+    ],
+    [
+     "실패",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "정칙화: 드롭아웃 0.5",
+       "조기 종료로 멈춤",
+       "멈출 때 본 것: 시험 세트",
+       "→ 시험으로 골랐다",
+       "볼 것은 검증 세트"
+      ],
+      "w": 172,
+      "rowTone": {
+       "2": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 180°까지 돌리기 ×"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "red"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ✓",
+       "7 시험 세트로 멈춤 ×",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "gray",
+       "3": "gray"
+      },
+      "reveal": [
+       1
+      ],
+      "before": [
+       "6 AdamW, 워밍업 ✓",
+       "7 시험 세트로 멈춤 ?",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "7번 실패",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "드롭아웃은 맞지만 시험 세트의 손실로 멈춘 7번이 실패한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "수치와 저장",
+   "role": "답",
+   "title": "여섯 줄은 통과, 세 줄은 돌려보냅니다",
+   "body": "8번은 소프트맥스 함수를 거친 확률을, 안에서 소프트맥스 함수를 또 하는 교차 엔트로피에 넣습니다. 두 번 거치면 0.66이던 확률이 0.45로 뭉개지고, 16비트로 학습하는데 넘칠 곳도 살피지 않아 돌려보냅니다. 9번은 체크포인트에 이어 갈 것을 모두 담고 난수 시드 다섯 개로 다시 재니 통과입니다.",
+   "takeaway": "설계서 두 장에서 빨간 ×가 붙은 줄의 번호를 찾아보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "9줄"
+    ],
+    [
+     "통과",
+     "6"
+    ],
+    [
+     "실패",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "8: 소프트맥스 함수 두 번",
+       "8: 확률 0.66 → 0.45",
+       "8: 16비트 넘침 안 살핌",
+       "9: 학습 체크포인트 저장",
+       "9: 난수 시드 5개로 잼"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 180°까지 돌리기 ×"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "red"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ✓",
+       "7 시험 세트로 멈춤 ×",
+       "8 확률을 손실에 ×",
+       "9 저장, 시드 5개 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "red",
+       "3": "green"
+      },
+      "reveal": [
+       2,
+       3
+      ],
+      "before": [
+       "6 AdamW, 워밍업 ✓",
+       "7 시험 세트로 멈춤 ×",
+       "8 확률을 손실에 ?",
+       "9 저장, 시드 5개 ?"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "8 실패, 9 통과",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "1, 2, 3, 4, 6, 9번은 통과하고 5, 7, 8번은 돌려보낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 설계서",
+   "role": "사례",
+   "title": "고친 세 줄을 다시 견줍니다",
+   "body": "설계한 사람이 세 줄을 고쳐 왔습니다. 돌리기는 ±10°만 하고, 조기 종료는 검증 세트로 하고, 로짓을 교차 엔트로피 손실에 바로 넣습니다. 16비트에서 65,504를 넘는 곳이 없는지도 살폈습니다. 세 줄 모두 통과입니다.",
+   "takeaway": "5, 7, 8번의 글이 어떻게 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "9줄"
+    ],
+    [
+     "통과",
+     "9"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "5: ±10°만, 6은 그대로 6",
+       "7: 검증 세트로 멈춤",
+       "7: 시험은 끝에 한 번",
+       "8: 소프트맥스 함수 한 번",
+       "8: 65,504 넘는 곳 없음"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 ±10°만 돌리기 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "reveal": [
+       4
+      ],
+      "before": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 180°까지 돌리기 ×"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ✓",
+       "7 검증 세트로 멈춤 ✓",
+       "8 로짓을 손실에 ✓",
+       "9 저장, 시드 5개 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      },
+      "reveal": [
+       1,
+       2
+      ],
+      "before": [
+       "6 AdamW, 워밍업 ✓",
+       "7 시험 세트로 멈춤 ×",
+       "8 확률을 손실에 ×",
+       "9 저장, 시드 5개 ✓"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "5번 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "7·8 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "고친 5, 7, 8번이 근거와 맞아 아홉 줄이 모두 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물음 모으기",
+   "role": "정리",
+   "title": "그럴듯한 말이 아니라 근거로 통과합니다",
+   "body": "줄마다 물을 것이 다릅니다. 일과 짝이 맞는지, 시험 세트를 아꼈는지, 입력과 걸음이 고른지, 정답이 그대로인지, 셈이 맞고 다시 만들 수 있는지 묻습니다. 아홉 줄이 모두 답할 수 있을 때 학습을 시작합니다.",
+   "takeaway": "근거의 번호를 설계서의 줄 번호와 이어 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "9줄"
+    ],
+    [
+     "통과",
+     "9"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "1·4 일과 짝이 맞나",
+       "2·7 시험 세트를 아꼈나",
+       "3·6 입력·걸음이 고른가",
+       "5 정답이 그대로인가",
+       "8·9 셈이 맞고 또 되나"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": "indigo"
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 열 갈래 출력층 ✓",
+       "2 쓴 사람별로 나눔 ✓",
+       "3 픽셀을 0~1로 ✓",
+       "4 합성곱, 미세 조정 ✓",
+       "5 ±10°만 돌리기 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~9",
+      "icon": "file-text",
+      "rows": [
+       "6 AdamW, 워밍업 ✓",
+       "7 검증 세트로 멈춤 ✓",
+       "8 로짓을 손실에 ✓",
+       "9 저장, 시드 5개 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "줄마다 다른 물음에 근거로 답할 수 있을 때 설계서가 통과한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "sheet"].map(name => [name, Stage.objects[name]]));
+const PERSON_COLOR = Stage.objects.randomPersonColor();
+const CFG = {"a": [0, -17], "p": [0, 0], "b": [0, 16], "c": [17.5, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), ...(e.type === 'person' ? {color: PERSON_COLOR} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
