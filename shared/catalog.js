@@ -32025,6 +32025,7 @@ const courseCatalog = {
           "question": "'그 강아지는 공을 물고 왔다, 그것은 꼬리를 흔들었다'에서 '그것'의 벡터를 새로 만들 때, 같은 문장의 다른 낱말을 얼마나 섞어야 할까요?",
           "format": "단계 그림",
           "requires": [
+            "deep-learning/query-key-value",
             "deep-learning/attention",
             "deep-learning/embedding-layer",
             "algorithms/complexity",

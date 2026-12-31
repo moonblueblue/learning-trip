@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'그 강아지는 공을 물고 왔다, 그것은 꼬리를 흔들었다'에서 '그것'의 벡터를 새로 만들 때, 같은 문장의 다른 낱말을 얼마나 섞어야 할까요?">
+<title>셀프 어텐션</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=56231cc8665f83b3"></script>
+<script defer blocking="render" src="./self-attention.en.js?v=26aa4aba25a77634"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 어텐션과 트랜스포머</p>
+    <h1>셀프 어텐션</h1>
+    <p>'그 강아지는 공을 물고 왔다, 그것은 꼬리를 흔들었다'에서 '그것'의 벡터를 새로 만들 때, 같은 문장의 다른 낱말을 얼마나 섞어야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">같은 문장의 낱말끼리 보기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">같은 문장의 낱말끼리 보기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/deep-learning/self-attention.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 벡터는 수 둘로 줄인 예이고, 가중치는 그 벡터에서 셈한 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "'그 강아지는 공을 물고 왔다, 그것은 꼬리를 흔들었다'에서 '그것'의 벡터를 새로 만들 때, 같은 문장의 다른 낱말을 얼마나 섞어야 할까요?",
+ "terms": [
+  {
+   "term": "셀프 어텐션",
+   "meaning": "한 문장의 낱말마다 질의, 키, 값 벡터를 만들어 같은 문장의 모든 낱말을 서로 보게 하는 어텐션",
+   "step": 4
+  },
+  {
+   "term": "멀티 헤드 어텐션",
+   "meaning": "벡터를 여러 묶음으로 나눠 묶음마다 따로 어텐션을 하고 결과를 이어 붙이는 방법",
+   "step": 7
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "혼자인 벡터",
+   "role": "문제",
+   "title": "‘그것’만 봐서는 누구인지 모릅니다",
+   "body": "‘그 강아지는 공을 물고 왔다, 그것은 꼬리를 흔들었다’에서 네 낱말만 뽑아 임베딩을 늘어놓았습니다. ‘그것’의 1, 1은 어느 문장에서나 같습니다. 여기서는 강아지를 가리킨다는 뜻을 담으려면 다른 낱말을 얼마나 섞어야 할까요?",
+   "takeaway": "왼쪽 ‘그것’의 벡터가 강아지와 얼마나 다른지 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "없음"
+    ],
+    [
+     "가중치",
+     "없음"
+    ],
+    [
+     "결과",
+     "1, 1 → ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "1, 1",
+       "0, 2",
+       "0, 8",
+       "8, 0"
+      ],
+      "labels": [
+       "그것",
+       "물고",
+       "공",
+       "강아지"
+      ],
+      "labelW": 4.2,
+      "name": "임베딩",
+      "wide": 1,
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "?",
+       "",
+       "",
+       ""
+      ],
+      "labels": [
+       "그것",
+       "물고",
+       "공",
+       "강아지"
+      ],
+      "labelW": 4.2,
+      "name": "새 벡터",
+      "wide": 1,
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "bend": "x",
+      "carry": {
+       "value": "1, 1",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "fromPart": "cell-0"
+     }
+    },
+    "memo": {
+     "title": "한 문장",
+     "lines": [
+      "그 강아지는 공을 물고 왔다,",
+      "그것은 꼬리를 흔들었다"
+     ]
+    }
+   },
+   "description": "네 낱말의 벡터 가운데 그것은 1, 1이고 강아지는 8, 0이다. 그것의 새 벡터 자리는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "세 벡터 만들기",
+   "role": "해 보기",
+   "title": "낱말마다 질의, 키, 값을 만듭니다",
+   "body": "낱말마다 임베딩에 가중치 행렬 셋을 곱해 질의 벡터, 키 벡터, 값 벡터를 만듭니다. 번역 때는 영어 쪽이 묻고 한국어 쪽이 답했습니다. 이번에는 같은 문장의 네 낱말이 모두 묻기도 하고 답하기도 합니다.",
+   "takeaway": "‘그것’의 질의와 ‘강아지’의 키를 견줘 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "세 벡터씩"
+    ],
+    [
+     "가중치",
+     "없음"
+    ],
+    [
+     "결과",
+     "1, 1 → ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-row",
+      "cells": [
+       "1, 1",
+       "0, 2",
+       "0, 8",
+       "8, 0"
+      ],
+      "labels": [
+       "그것",
+       "물고",
+       "공",
+       "강아지"
+      ],
+      "labelW": 4.2,
+      "name": "임베딩",
+      "wide": 1,
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "1, 0"
+        },
+        {
+         "value": "2, 0"
+        },
+        {
+         "value": "8, 0"
+        }
+       ],
+       [
+        {
+         "value": "0, 1"
+        },
+        {
+         "value": "0, 2"
+        },
+        {
+         "value": "0, 8"
+        }
+       ],
+       [
+        {
+         "value": "1, 1"
+        },
+        {
+         "value": "0, 1"
+        },
+        {
+         "value": "0, 2"
+        }
+       ],
+       [
+        {
+         "value": "2, 0"
+        },
+        {
+         "value": "1, 0"
+        },
+        {
+         "value": "1, 1"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "질의",
+       "키",
+       "값"
+      ],
+      "name": "낱말마다 세 벡터",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "bend": "x",
+      "carry": {
+       "value": "× 행렬 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "네 낱말마다 질의, 키, 값 벡터가 한 줄씩 있다. 그것의 질의 2, 0은 강아지의 키 2, 0과 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "그것이 보기",
+   "role": "해 보기",
+   "title": "‘그것’은 강아지를 73% 봅니다",
+   "body": "‘그것’의 질의를 네 낱말의 키와 견줘 어텐션 가중치를 셈합니다. 강아지가 73%로 가장 크고 공과 물고는 4%씩입니다. 자기 자신도 18%만큼 봅니다.",
+   "takeaway": "‘그것’ 줄에서 가장 큰 칸이 어느 낱말 밑에 있는지 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "그것 하나"
+    ],
+    [
+     "가중치",
+     "강아지 73%"
+    ],
+    [
+     "결과",
+     "1, 1 → ?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "1, 0"
+        },
+        {
+         "value": "2, 0"
+        },
+        {
+         "value": "8, 0"
+        }
+       ],
+       [
+        {
+         "value": "0, 1"
+        },
+        {
+         "value": "0, 2"
+        },
+        {
+         "value": "0, 8"
+        }
+       ],
+       [
+        {
+         "value": "1, 1"
+        },
+        {
+         "value": "0, 1"
+        },
+        {
+         "value": "0, 2"
+        }
+       ],
+       [
+        {
+         "value": "2, 0"
+        },
+        {
+         "value": "1, 0"
+        },
+        {
+         "value": "1, 1"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "질의",
+       "키",
+       "값"
+      ],
+      "name": "낱말마다 세 벡터",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        {
+         "value": "73",
+         "colour": "green"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "18"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "name": "어텐션 가중치 (%)",
+      "nameSide": "below",
+      "reveal": [
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        3
+       ]
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "bend": "x",
+      "carry": {
+       "value": "2, 0",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "그것 → 강아지",
+     "lines": [
+      "(2×2 + 0×0) ÷ √2 = 2.83",
+      "소프트맥스 함수: 0.73 = 73%"
+     ]
+    }
+   },
+   "description": "가중치 격자의 그것 줄만 채워져 73, 4, 4, 18이고, 강아지 칸 73이 새싹색이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 서로 보기",
+   "role": "답",
+   "title": "모든 낱말이 서로를 보고 새 벡터를 얻습니다",
+   "body": "나머지 세 낱말도 같은 일을 합니다. 가중치만큼 값 벡터를 섞으면 ‘그것’은 1, 1에서 6, 1쯤이 되어 강아지의 8, 0에 가까워집니다. 한 문장의 낱말들이 서로를 보는 이 어텐션이 셀프 어텐션입니다.",
+   "takeaway": "‘그것’의 새 벡터가 강아지의 값 8, 0에 얼마나 가까운지 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "넷이 서로"
+    ],
+    [
+     "가중치",
+     "강아지 73%"
+    ],
+    [
+     "결과",
+     "1, 1 → 6, 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "51"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "25"
+        }
+       ],
+       [
+        {
+         "value": "12"
+        },
+        {
+         "value": "51"
+        },
+        {
+         "value": "25"
+        },
+        {
+         "value": "12"
+        }
+       ],
+       [
+        {
+         "value": "33"
+        },
+        {
+         "value": "33"
+        },
+        {
+         "value": "17"
+        },
+        {
+         "value": "17"
+        }
+       ],
+       [
+        {
+         "value": "73",
+         "colour": "green"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "18"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "name": "어텐션 가중치 (%)",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-row",
+      "cells": [
+       "6, 1",
+       "3, 3",
+       "1, 5",
+       "4, 1"
+      ],
+      "labels": [
+       "그것",
+       "물고",
+       "공",
+       "강아지"
+      ],
+      "labelW": 4.2,
+      "name": "새 벡터",
+      "wide": 1,
+      "nameSide": "below",
+      "marked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "셀프 어텐션",
+      "tone": "teal",
+      "around": [
+       "a"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 8
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "bend": "x",
+      "carry": {
+       "value": "6, 1",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "그것의 새 벡터, 첫 수",
+     "lines": [
+      "73%×8 + 4%×0 + 4%×0 + 18%×1",
+      "= 약 6"
+     ]
+    }
+   },
+   "description": "네 줄이 모두 찬 가중치 격자가 셀프 어텐션 구역에 있고, 새 벡터 칸에서 그것은 6, 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "낱말이 늘면",
+   "role": "사례",
+   "title": "낱말이 2배면 점수는 4배입니다",
+   "body": "낱말 n개가 저마다 n개를 보니 점수는 n × n개입니다. 낱말이 2개에서 4개로 늘면 점수는 4개에서 16개가 됩니다. 점수마다 한 번 셈하고 한 자리에 저장하니 셀프 어텐션의 시간 복잡도와 공간 복잡도는 모두 O(n²)입니다.",
+   "takeaway": "격자의 한 변과 칸 수가 각각 몇 배가 됐는지 세어 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "2개 → 4개"
+    ],
+    [
+     "가중치",
+     "4칸 → 16칸"
+    ],
+    [
+     "결과",
+     "시간·공간 O(n²)"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "67"
+        },
+        {
+         "value": "33"
+        }
+       ],
+       [
+        {
+         "value": "80",
+         "colour": "green"
+        },
+        {
+         "value": "20"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "그것"
+      ],
+      "name": "셀프 어텐션: 낱말 2개",
+      "nameSide": "below"
+     },
+     "b": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "51"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "25"
+        }
+       ],
+       [
+        {
+         "value": "12"
+        },
+        {
+         "value": "51"
+        },
+        {
+         "value": "25"
+        },
+        {
+         "value": "12"
+        }
+       ],
+       [
+        {
+         "value": "33"
+        },
+        {
+         "value": "33"
+        },
+        {
+         "value": "17"
+        },
+        {
+         "value": "17"
+        }
+       ],
+       [
+        {
+         "value": "73",
+         "colour": "green"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "18"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "name": "셀프 어텐션: 낱말 4개",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "bend": "x",
+      "carry": {
+       "value": "낱말 2배",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "칸마다 셈 한 번, 저장 한 자리",
+     "lines": [
+      "낱말 n개: n × n칸",
+      "10개: 100 · 1,000개: 100만",
+      "8,192개: 약 6,700만"
+     ]
+    }
+   },
+   "description": "강아지와 그것 둘뿐인 격자는 4칸, 낱말 4개의 격자는 16칸이다. 카드에 칸마다 셈 한 번과 저장 한 자리가 들고 10개는 100, 1,000개는 100만, 8,192개는 약 6,700만이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여덟로 나누기",
+   "role": "사례",
+   "title": "벡터를 여덟 묶음으로 나눕니다",
+   "body": "한 번만 보면 낱말마다 가중치도 한 벌뿐입니다. ‘물고’는 강아지와 공을 33%씩 똑같이 봤습니다. 누가 물었는지와 무엇을 물었는지를 따로 보려고, 512칸 벡터를 64칸씩 여덟 묶음으로 나눠 묶음마다 셀프 어텐션을 합니다.",
+   "takeaway": "한 칸이던 512가 몇 칸으로 나뉘었는지 세어 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "512 = 64 × 8"
+    ],
+    [
+     "가중치",
+     "묶음마다"
+    ],
+    [
+     "결과",
+     "여덟 벌"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "cells": [
+       "512"
+      ],
+      "name": "낱말 벡터 하나",
+      "nameSide": "below"
+     },
+     "e": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "64"
+        },
+        {
+         "value": "64"
+        },
+        {
+         "value": "64"
+        },
+        {
+         "value": "64"
+        }
+       ],
+       [
+        {
+         "value": "64"
+        },
+        {
+         "value": "64"
+        },
+        {
+         "value": "64"
+        },
+        {
+         "value": "64"
+        }
+       ]
+      ],
+      "name": "묶음 여덟",
+      "nameSide": "below",
+      "reveal": true
+     },
+     "d": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "51"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "25"
+        }
+       ],
+       [
+        {
+         "value": "12"
+        },
+        {
+         "value": "51"
+        },
+        {
+         "value": "25"
+        },
+        {
+         "value": "12"
+        }
+       ],
+       [
+        {
+         "value": "33"
+        },
+        {
+         "value": "33"
+        },
+        {
+         "value": "17"
+        },
+        {
+         "value": "17"
+        }
+       ],
+       [
+        {
+         "value": "73",
+         "colour": "green"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "18"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "name": "묶음마다 셀프 어텐션",
+      "nameSide": "below",
+      "reveal": true
+     }
+    },
+    "links": {
+     "ce": {
+      "from": "c",
+      "to": "e",
+      "bend": "x",
+      "carry": {
+       "value": "512",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ed": {
+      "from": "e",
+      "to": "d",
+      "bend": "x",
+      "carry": {
+       "value": "64",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "512칸 벡터 하나가 64칸 묶음 여덟으로 나뉘고, 묶음마다 16칸 격자의 셀프 어텐션을 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 묶음 견주기",
+   "role": "정리",
+   "title": "묶음마다 다른 관계를 봅니다",
+   "body": "첫 묶음에서는 ‘그것’이 강아지를 73% 보고, 둘째 묶음에서는 ‘물고’가 공을 73% 봅니다. 이렇게 여러 묶음으로 나눠 따로 보고 결과를 이어 붙이는 방법이 멀티 헤드 어텐션입니다.",
+   "takeaway": "두 격자에서 새싹색 칸이 어느 줄, 어느 낱말 밑인지 짝지어 보세요.",
+   "chips": [
+    [
+     "보는 낱말",
+     "묶음마다"
+    ],
+    [
+     "가중치",
+     "73%, 다른 칸"
+    ],
+    [
+     "결과",
+     "두 관계"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "51"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "25"
+        }
+       ],
+       [
+        {
+         "value": "12"
+        },
+        {
+         "value": "51"
+        },
+        {
+         "value": "25"
+        },
+        {
+         "value": "12"
+        }
+       ],
+       [
+        {
+         "value": "33"
+        },
+        {
+         "value": "33"
+        },
+        {
+         "value": "17"
+        },
+        {
+         "value": "17"
+        }
+       ],
+       [
+        {
+         "value": "73",
+         "colour": "green"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "4"
+        },
+        {
+         "value": "18"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "name": "셀프 어텐션: 묶음 1",
+      "nameSide": "below"
+     },
+     "q": {
+      "type": "slots-grid",
+      "cells": [
+       [
+        {
+         "value": "51"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "12"
+        },
+        {
+         "value": "25"
+        }
+       ],
+       [
+        {
+         "value": "12"
+        },
+        {
+         "value": "51"
+        },
+        {
+         "value": "25"
+        },
+        {
+         "value": "12"
+        }
+       ],
+       [
+        {
+         "value": "4"
+        },
+        {
+         "value": "73",
+         "colour": "green"
+        },
+        {
+         "value": "18"
+        },
+        {
+         "value": "4"
+        }
+       ],
+       [
+        {
+         "value": "33"
+        },
+        {
+         "value": "33"
+        },
+        {
+         "value": "17"
+        },
+        {
+         "value": "17"
+        }
+       ]
+      ],
+      "rowLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "colLabels": [
+       "강아지",
+       "공",
+       "물고",
+       "그것"
+      ],
+      "name": "셀프 어텐션: 묶음 2",
+      "nameSide": "below"
+     },
+     "z2": {
+      "type": "zone",
+      "name": "멀티 헤드 어텐션",
+      "tone": "teal",
+      "around": [
+       "p",
+       "q"
+      ],
+      "clear": "all",
+      "cut": true,
+      "room": 6
+     }
+    },
+    "links": {},
+    "memo": "그것 → 강아지, 물고 → 공"
+   },
+   "description": "묶음 1의 격자에서는 그것 줄의 강아지 칸이, 묶음 2의 격자에서는 물고 줄의 공 칸이 73으로 새싹색이다. 두 격자를 멀티 헤드 어텐션 구역이 묶는다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [13.4, 13.4], "c": [0, 0], "e": [0, 12], "d": [0, 30.8], "p": [0, 0], "q": [21, 2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
