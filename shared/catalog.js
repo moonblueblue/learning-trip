@@ -10258,6 +10258,10 @@ const courseCatalog = {
             },
             {
               "id": "75",
+              "ref": "robotics/evaluating-robot-policies"
+            },
+            {
+              "id": "76",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37784,6 +37788,22 @@ const courseCatalog = {
             "deep-learning/pretrained-vision-transfer"
           ],
           "page": "robotics/vision-language-action.html"
+        },
+        {
+          "id": "evaluating-robot-policies",
+          "title": "시험 결과 읽기",
+          "titleEn": "Reading test results",
+          "question": "새 정책이 실물 시험 20번 가운데 18번 성공했다면 '성공률 90%'라고 보고해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/reality-gap",
+            "robotics/vision-language-action",
+            "math/confidence-intervals",
+            "reinforcement-learning/paired-navigation-policy-tests",
+            "machine-learning/holdout-test",
+            "machine-learning/seeds-repeated-runs"
+          ],
+          "page": "robotics/evaluating-robot-policies.html"
         }
       ]
     },
@@ -41880,6 +41900,7 @@ const courseCatalog = {
     "robotics/diffusion-policy-chunks": "robotics",
     "robotics/cross-embodiment-data": "robotics",
     "robotics/vision-language-action": "robotics",
+    "robotics/evaluating-robot-policies": "robotics",
     "robotics/capstone-design": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
