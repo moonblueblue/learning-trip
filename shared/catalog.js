@@ -10526,6 +10526,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "llm-agents/criteria-and-test-cases"
+            },
+            {
+              "id": "50",
+              "ref": "llm-agents/grading-methods"
             }
           ]
         },
@@ -10537,35 +10541,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/sensitive-info-leak"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38602,6 +38606,22 @@ const courseCatalog = {
           "page": "llm-agents/agent-error-analysis.html"
         },
         {
+          "id": "grading-methods",
+          "title": "채점 방식",
+          "titleEn": "Grading",
+          "question": "시험 문항 500개의 답을 채점할 때, 프로그램이 기대 결과와 글자를 견주는 것, 사람이 읽는 것, 다른 언어 모델에게 채점을 맡기는 것 가운데 무엇을 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/criteria-and-test-cases",
+            "llm-agents/citation-source-ids",
+            "llm-agents/structured-output",
+            "nlp-language-models/model-judges",
+            "machine-learning/label-sources",
+            "programming/testing"
+          ],
+          "page": "llm-agents/grading-methods.html"
+        },
+        {
           "id": "criteria-and-test-cases",
           "title": "기준과 시험 문항",
           "titleEn": "Criteria and test items",
@@ -41740,6 +41760,7 @@ const courseCatalog = {
     "llm-agents/memory-retrieval-writing": "llm-agents",
     "llm-agents/context-engineering": "llm-agents",
     "llm-agents/criteria-and-test-cases": "llm-agents",
+    "llm-agents/grading-methods": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
