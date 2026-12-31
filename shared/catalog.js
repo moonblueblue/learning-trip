@@ -8566,6 +8566,10 @@ const courseCatalog = {
             },
             {
               "id": "43",
+              "ref": "deep-learning/resnet"
+            },
+            {
+              "id": "44",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8578,27 +8582,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "deep-learning/sequence-models"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "deep-learning/rnn-hidden-state"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "deep-learning/bptt-long-term"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "deep-learning/lstm-gru"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "deep-learning/bidirectional-rnn"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "deep-learning/encoder-decoder"
             }
           ]
@@ -8611,7 +8615,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "deep-learning/attention"
             }
           ]
@@ -8624,23 +8628,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -8653,7 +8657,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "56",
+              "id": "57",
               "ref": "deep-learning/capstone-design"
             }
           ]
@@ -31915,6 +31919,23 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "deep-learning/capstone-review.html"
+        },
+        {
+          "id": "resnet",
+          "title": "잔차 연결과 잔차 신경망",
+          "titleEn": "Residual connections and networks",
+          "question": "합성곱 층을 20개에서 56개로 늘렸더니 시험 세트는커녕 학습 세트의 오류까지 커졌다면, 몇 층의 출력에 그 층들의 입력을 그대로 더해 주면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/depth-advantage",
+            "deep-learning/vanishing-exploding",
+            "deep-learning/normalization-layers",
+            "deep-learning/chain-rule-backprop",
+            "math/least-squares",
+            "machine-learning/fit-diagnosis"
+          ],
+          "page": "deep-learning/resnet.html"
         }
       ]
     },
@@ -36678,6 +36699,7 @@ const courseCatalog = {
     "deep-learning/convolution": "deep-learning",
     "deep-learning/padding-stride": "deep-learning",
     "deep-learning/pooling-receptive-field": "deep-learning",
+    "deep-learning/resnet": "deep-learning",
     "deep-learning/learned-filters": "deep-learning",
     "deep-learning/sequence-models": "deep-learning",
     "deep-learning/rnn-hidden-state": "deep-learning",
