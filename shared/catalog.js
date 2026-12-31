@@ -34487,6 +34487,7 @@ const courseCatalog = {
           "question": "같은 로짓 (2.0, 1.0, 0.1)에서 확률대로 조각을 뽑는데, 로짓을 0.5, 1, 2 로 나눈 뒤 소프트맥스 함수를 거치면 뽑히는 조각은 어떻게 달라질까요?",
           "format": "단계 그림",
           "requires": [
+            "nlp-language-models/autoregressive-decoding-eos",
             "machine-learning/multiclass-softmax",
             "deep-learning/output-layer",
             "programming/random",

@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 로짓 (2.0, 1.0, 0.1)에서 확률대로 조각을 뽑는데, 로짓을 0.5, 1, 2 로 나눈 뒤 소프트맥스 함수를 거치면 뽑히는 조각은 어떻게 달라질까요?">
+<title>온도</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=d1216d87907e57f6"></script>
+<script defer blocking="render" src="./temperature-distribution.en.js?v=6ea533652aae41c0"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 다음 조각 고르기</p>
+    <h1>온도</h1>
+    <p>같은 로짓 (2.0, 1.0, 0.1)에서 확률대로 조각을 뽑는데, 로짓을 0.5, 1, 2 로 나눈 뒤 소프트맥스 함수를 거치면 뽑히는 조각은 어떻게 달라질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">로짓을 나누는 수</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">로짓을 나누는 수</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/temperature-distribution.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 로짓은 사양의 예이고 조각의 이름은 지어낸 것이다. 뽑기는 파이썬 난수로 실제로 했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "같은 로짓 (2.0, 1.0, 0.1)에서 확률대로 조각을 뽑는데, 로짓을 0.5, 1, 2 로 나눈 뒤 소프트맥스 함수를 거치면 뽑히는 조각은 어떻게 달라질까요?",
+ "terms": [
+  {
+   "term": "온도",
+   "meaning": "다음 조각을 확률대로 뽑을 때 로짓을 나누는 수. 1보다 작으면 1위에 몰리고 클수록 고르게 퍼진다",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "로짓 보기",
+   "role": "문제",
+   "title": "로짓을 나누면 뽑히는 조각이 달라질까요?",
+   "body": "‘김치찌개에 넣을 것은’ 뒤에 올 조각 셋의 로짓이 2.0, 1.0, 0.1입니다. 탐욕 디코딩은 늘 두부를 고르지만, 여기서는 확률대로 뽑습니다. 소프트맥스 함수에 넣기 전에 로짓을 어떤 수로 나누면 확률은 어떻게 달라질까요?",
+   "takeaway": "소프트맥스 함수 위의 ‘나누는 수 ?’를 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "두부 2.0"
+    ],
+    [
+     "나누는 수",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0",
+       "파 1.0",
+       "연필 0.1"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "나누는 수 ?",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "result": "?",
+      "name": "확률"
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두부 2.0, 파 1.0, 연필 0.1이라는 로짓이 소프트맥스 함수로 간다. 위에는 나누는 수 물음표가 있고 확률 화면도 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "1로 나누기",
+   "role": "해 보기",
+   "title": "그대로 두면 두부가 0.659입니다",
+   "body": "1로 나누면 로짓은 그대로입니다. 소프트맥스 함수를 거치면 두부 0.659, 파 0.242, 연필 0.099가 됩니다. 열 번 뽑으면 한 번쯤은 엉뚱한 연필이 나옵니다.",
+   "takeaway": "연필 막대의 높이를 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "두부 2.0"
+    ],
+    [
+     "나누는 수",
+     "÷ 1"
+    ],
+    [
+     "결과",
+     "0.659"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0",
+       "파 1.0",
+       "연필 0.1"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "÷ 1",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "확률",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "연필"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.659
+          ],
+          [
+           1,
+           0.242
+          ],
+          [
+           2,
+           0.099
+          ]
+         ],
+         "label": true,
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "확률",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "로짓을 1로 나눈 값이 소프트맥스 함수를 지나 막대 0.659, 0.242, 0.099가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0.5로 나누기",
+   "role": "해 보기",
+   "title": "0.5로 나누면 1위에 몰립니다",
+   "body": "0.5로 나누면 로짓이 4.0, 2.0, 0.2로 벌어집니다. 차이가 두 배가 되니 두부는 0.864로 오르고 연필은 0.019로 줄어듭니다. 거의 늘 두부가 뽑힙니다.",
+   "takeaway": "2단계와 견줘 어느 막대가 오르고 어느 막대가 내렸는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "두부 4"
+    ],
+    [
+     "나누는 수",
+     "÷ 0.5"
+    ],
+    [
+     "결과",
+     "0.864"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0 ÷ 0.5 = 4",
+       "파 1.0 ÷ 0.5 = 2",
+       "연필 0.1 ÷ 0.5 = 0.2"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "÷ 0.5",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "확률",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "연필"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.864
+          ],
+          [
+           1,
+           0.117
+          ],
+          [
+           2,
+           0.019
+          ]
+         ],
+         "label": true,
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "확률",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "로짓이 4, 2, 0.2로 벌어지고 막대는 0.864, 0.117, 0.019가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "2로 나누기",
+   "role": "해 보기",
+   "title": "2로 나누면 고르게 퍼집니다",
+   "body": "2로 나누면 로짓이 1.0, 0.5, 0.05로 모입니다. 차이가 절반이 되니 두부는 0.502로 내리고 연필은 0.194로 오릅니다. 다섯 번에 한 번꼴로 연필이 나옵니다.",
+   "takeaway": "3단계와 견줘 세 막대의 높이 차이를 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "두부 1"
+    ],
+    [
+     "나누는 수",
+     "÷ 2"
+    ],
+    [
+     "결과",
+     "0.502"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0 ÷ 2 = 1",
+       "파 1.0 ÷ 2 = 0.5",
+       "연필 0.1 ÷ 2 = 0.05"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "÷ 2",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "확률",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "연필"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.502
+          ],
+          [
+           1,
+           0.304
+          ],
+          [
+           2,
+           0.194
+          ]
+         ],
+         "label": true,
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "확률",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "로짓이 1, 0.5, 0.05로 모이고 막대는 0.502, 0.304, 0.194가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "로짓을 나누는 수가 온도입니다",
+   "body": "같은 로짓도 나누는 수에 따라 확률이 달라집니다. 작으면 1위에 몰리고 크면 고르게 퍼집니다. 이 수를 온도라 하고 τ(타우)로 적습니다.",
+   "takeaway": "조각마다 세 막대가 어느 쪽으로 높아지는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "두부 2.0"
+    ],
+    [
+     "나누는 수",
+     "0.5 · 1 · 2"
+    ],
+    [
+     "결과",
+     "몰림·퍼짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0",
+       "파 1.0",
+       "연필 0.1"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "온도 τ",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "온도 τ",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "연필"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "확률",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "0.5",
+         "points": [
+          [
+           0,
+           0.864
+          ],
+          [
+           1,
+           0.117
+          ],
+          [
+           2,
+           0.019
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "name": "1",
+         "points": [
+          [
+           0,
+           0.659
+          ],
+          [
+           1,
+           0.242
+          ],
+          [
+           2,
+           0.099
+          ]
+         ],
+         "tone": "amber"
+        },
+        {
+         "kind": "bar",
+         "name": "2",
+         "points": [
+          [
+           0,
+           0.502
+          ],
+          [
+           1,
+           0.304
+          ],
+          [
+           2,
+           0.194
+          ]
+         ],
+         "tone": "red"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "확률",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 로짓을 온도 0.5, 1, 2로 나눈 막대가 나란히 선다. 두부는 온도가 낮을수록 높고 연필은 온도가 높을수록 높다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름의 유래",
+   "role": "사례",
+   "title": "입자의 온도에서 온 이름입니다",
+   "body": "통계 물리에서 온도는 입자의 에너지가 얼마나 퍼지는지를 정합니다. 차가우면 입자가 낮은 에너지에 몰리고 뜨거우면 높은 에너지까지 퍼집니다. 셈하는 식이 같아 로짓을 나누는 수도 온도라고 부릅니다.",
+   "takeaway": "차가울 때와 뜨거울 때 막대를 5단계와 견줘 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "물리의 입자"
+    ],
+    [
+     "나누는 수",
+     "0.5 · 2"
+    ],
+    [
+     "결과",
+     "몰림·퍼짐"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "통계 물리의 입자 에너지",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "낮음 0",
+       "중간 1.0",
+       "높음 1.9"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "gauge",
+      "name": "온도 조절기",
+      "sub": "물리에서 먼저 쓴 말",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "온도 0.5와 2",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "입자의 온도",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "낮음",
+         "1": "중간",
+         "2": "높음"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "입자의 비율",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "차가움",
+         "points": [
+          [
+           0,
+           0.864
+          ],
+          [
+           1,
+           0.117
+          ],
+          [
+           2,
+           0.019
+          ]
+         ],
+         "tone": "sky"
+        },
+        {
+         "kind": "bar",
+         "name": "뜨거움",
+         "points": [
+          [
+           0,
+           0.502
+          ],
+          [
+           1,
+           0.304
+          ],
+          [
+           2,
+           0.194
+          ]
+         ],
+         "tone": "red"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "에너지",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "비율",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "에너지가 0, 1.0, 1.9인 자리에 입자가 있을 비율이 막대로 선다. 차가우면 낮은 에너지에 0.864가 몰리고 뜨거우면 0.502, 0.304, 0.194로 퍼진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0에 가깝게",
+   "role": "사례",
+   "title": "온도가 0에 가까우면 늘 1위입니다",
+   "body": "온도를 0.1까지 내리면 두부가 1.000이 되어 사실상 늘 두부만 뽑힙니다. 확률이 가장 큰 조각만 고르는 탐욕 디코딩과 같아집니다. Hugging Face에서 확률대로 뽑을지를 정하는 설정의 이름은 do_sample입니다.",
+   "takeaway": "파와 연필의 막대가 남아 있는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "두부 2.0"
+    ],
+    [
+     "나누는 수",
+     "τ = 0.1"
+    ],
+    [
+     "결과",
+     "두부만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0",
+       "파 1.0",
+       "연필 0.1"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "τ = 0.1",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "온도 0.1 = 탐욕 디코딩",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "연필"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           1.0
+          ],
+          [
+           1,
+           0.0
+          ],
+          [
+           2,
+           0.0
+          ]
+         ],
+         "label": true,
+         "tone": "green"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "확률",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "온도 0.1에서 막대는 두부 1, 파 0, 연필 0이다. 화면 이름에 탐욕 디코딩과 같다고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다섯 번 뽑기",
+   "role": "사례",
+   "title": "높으면 다양하지만 엉뚱해집니다",
+   "body": "온도 0.5와 2로 다섯 번씩 뽑았습니다. 0.5에서는 두부만 다섯 번 나왔습니다. 2에서는 두부 두 번, 파 두 번에 연필도 한 번 나왔습니다. 다양해졌지만 찌개에 연필을 넣으라는 엉뚱한 글이 됩니다.",
+   "takeaway": "두 색의 막대에서 연필이 몇 번 나왔는지 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "같은 로짓"
+    ],
+    [
+     "나누는 수",
+     "0.5 · 2"
+    ],
+    [
+     "결과",
+     "연필 0 · 1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0",
+       "파 1.0",
+       "연필 0.1"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "τ = 0.5, 2",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 300,
+      "h": 160,
+      "plot": {
+       "title": "온도와 뽑기",
+       "x": {
+        "name": "",
+        "min": -0.6,
+        "max": 2.6,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "두부",
+         "1": "파",
+         "2": "연필"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "5번 가운데",
+        "min": 0,
+        "max": 5.75,
+        "ticks": [
+         0,
+         5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "0.5",
+         "points": [
+          [
+           0,
+           5
+          ],
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "name": "2",
+         "points": [
+          [
+           0,
+           2
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "red",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "뽑은 조각",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "다섯 번 뽑은 횟수가 막대로 선다. 온도 0.5는 두부 5번, 온도 2는 두부 2번, 파 2번, 연필 1번이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시드 적기",
+   "role": "정리",
+   "title": "시드를 적어야 같은 글이 다시 나옵니다",
+   "body": "같은 로짓과 같은 온도라도 뽑을 때마다 다른 글이 나옵니다. 난수 시드를 7로 정해 두면 두 번 모두 같은 조각이 뽑힙니다. 결과를 다시 만들려면 온도와 시드를 함께 적어 둡니다.",
+   "takeaway": "시드 없는 두 줄과 시드 7의 두 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "넣은 것",
+     "같은 로짓"
+    ],
+    [
+     "나누는 수",
+     "τ = 2"
+    ],
+    [
+     "결과",
+     "시드로 같음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p",
+      "tab": "찌개 재료의 로짓",
+      "tabTone": "paper",
+      "w": 156,
+      "rows": [
+       "두부 2.0",
+       "파 1.0",
+       "연필 0.1"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "percent",
+      "name": "소프트맥스 함수",
+      "nameSide": "below",
+      "nameShift": 36,
+      "tag": "τ = 2",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "sheet",
+      "at": "q",
+      "title": "온도 2로 뽑기",
+      "w": 214,
+      "rows": [
+       "시드 없음: 두부, 두부, 파",
+       "시드 없음: 파, 연필, 두부",
+       "시드 7: 두부, 두부, 파",
+       "시드 7: 두부, 두부, 파"
+      ],
+      "rowTone": {
+       "2": "green",
+       "3": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "로짓",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "뽑은 조각",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "온도 2에서 시드 없이 두 번 뽑으면 한 번은 두부, 두부, 파이고 또 한 번은 파, 연필, 두부로 다르다. 시드 7로 두 번 뽑으면 둘 다 두부, 두부, 파다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -14.4], "m": [0, 0], "s": [0, 13.4], "q": [0, 12.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
