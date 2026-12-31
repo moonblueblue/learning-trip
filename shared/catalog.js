@@ -10176,6 +10176,10 @@ const courseCatalog = {
             },
             {
               "id": "59",
+              "ref": "robotics/sensor-dropout-safe-stop"
+            },
+            {
+              "id": "60",
               "ref": "robotics/rl-on-real-robots"
             }
           ]
@@ -10188,15 +10192,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "robotics/reality-gap"
             }
           ]
@@ -10325,6 +10329,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "llm-agents/parse-and-chunk"
+            },
+            {
+              "id": "22",
+              "ref": "llm-agents/citation-source-ids"
             }
           ]
         },
@@ -10336,7 +10344,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "llm-agents/tool-definition-call"
             }
           ]
@@ -10349,7 +10357,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37278,6 +37286,21 @@ const courseCatalog = {
           "page": "robotics/physics-engine-timestep.html"
         },
         {
+          "id": "sensor-dropout-safe-stop",
+          "title": "안전 정지",
+          "titleEn": "Safe stop",
+          "question": "1 m/s 로 달리던 운반 로봇의 라이다 선이 빠져 거리 값이 끊기면, 로봇은 마지막으로 받은 '앞이 비었음'을 믿고 계속 달려야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/sensor-fusion-timing",
+            "robotics/control-period-latency",
+            "robotics/trapezoidal-profile",
+            "robotics/range-sensors",
+            "os/os-fault-tolerance"
+          ],
+          "page": "robotics/sensor-dropout-safe-stop.html"
+        },
+        {
           "id": "reality-gap",
           "title": "현실 격차",
           "titleEn": "Reality gap",
@@ -37642,6 +37665,21 @@ const courseCatalog = {
             "nlp-language-models/hallucination"
           ],
           "page": "llm-agents/rag-basics.html"
+        },
+        {
+          "id": "citation-source-ids",
+          "title": "출처 번호 달기",
+          "titleEn": "Citations",
+          "question": "RAG 로 받은 답 '첫해 연차는 15일입니다'가 맞는지 사용자가 확인하려면, 답에 무엇이 함께 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/parse-and-chunk",
+            "llm-agents/rag-basics",
+            "programming/code-reuse-ethics",
+            "nlp-language-models/hallucination",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/citation-source-ids.html"
         }
       ]
     },
@@ -40610,6 +40648,7 @@ const courseCatalog = {
     "robotics/form-force-closure": "robotics",
     "robotics/reactive-subsumption": "robotics",
     "robotics/robot-software-ros": "robotics",
+    "robotics/sensor-dropout-safe-stop": "robotics",
     "robotics/rl-on-real-robots": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
@@ -40635,6 +40674,7 @@ const courseCatalog = {
     "llm-agents/hybrid-rrf": "llm-agents",
     "llm-agents/cross-encoder-reranking": "llm-agents",
     "llm-agents/parse-and-chunk": "llm-agents",
+    "llm-agents/citation-source-ids": "llm-agents",
     "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
