@@ -8468,22 +8468,26 @@ const courseCatalog = {
             },
             {
               "id": "23",
-              "ref": "deep-learning/weight-decay"
+              "ref": "deep-learning/normalization-layers"
             },
             {
               "id": "24",
-              "ref": "deep-learning/dropout"
+              "ref": "deep-learning/weight-decay"
             },
             {
               "id": "25",
-              "ref": "deep-learning/data-augmentation"
+              "ref": "deep-learning/dropout"
             },
             {
               "id": "26",
-              "ref": "deep-learning/adversarial-examples"
+              "ref": "deep-learning/data-augmentation"
             },
             {
               "id": "27",
+              "ref": "deep-learning/adversarial-examples"
+            },
+            {
+              "id": "28",
               "ref": "deep-learning/deep-generalization"
             }
           ]
@@ -8496,23 +8500,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "deep-learning/what-to-fix-first"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "deep-learning/debugging-training"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "deep-learning/stable-softmax-logits"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "deep-learning/number-formats"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "deep-learning/training-checkpoint-rng"
             }
           ]
@@ -8525,35 +8529,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "33",
+              "id": "34",
               "ref": "deep-learning/embedding-layer"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "deep-learning/embedding-space"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "deep-learning/obtaining-embeddings"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "deep-learning/why-convolution"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "deep-learning/convolution"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "deep-learning/padding-stride"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "deep-learning/pooling-receptive-field"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "deep-learning/learned-filters"
             }
           ]
@@ -8566,19 +8570,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "deep-learning/sequence-models"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "deep-learning/rnn-hidden-state"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "deep-learning/bptt-long-term"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "deep-learning/lstm-gru"
             }
           ]
@@ -8591,23 +8595,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -9208,6 +9212,10 @@ const courseCatalog = {
             {
               "id": "19",
               "ref": "reinforcement-learning/optimal-policy-value"
+            },
+            {
+              "id": "20",
+              "ref": "reinforcement-learning/pomdp-belief"
             }
           ]
         },
@@ -9219,35 +9227,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "20",
+              "id": "21",
               "ref": "reinforcement-learning/iterative-policy-evaluation"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "reinforcement-learning/policy-evaluation-improvement"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "reinforcement-learning/grid-value-iteration"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "reinforcement-learning/generalized-policy-iteration"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "reinforcement-learning/monte-carlo-episode-return"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "reinforcement-learning/mc-control-exploration"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "reinforcement-learning/off-policy-behavior-target"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "reinforcement-learning/importance-sampling"
             }
           ]
@@ -9260,31 +9268,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "reinforcement-learning/temporal-difference-bootstrap"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "reinforcement-learning/td-mc-dp-compare"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "reinforcement-learning/sarsa-q-learning"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "reinforcement-learning/maximization-bias-double"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "reinforcement-learning/n-step-td"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "reinforcement-learning/lambda-return"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "reinforcement-learning/eligibility-traces"
             }
           ]
@@ -9297,15 +9305,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "reinforcement-learning/model-based-model-free"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "reinforcement-learning/dyna-planning"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "reinforcement-learning/wrong-model"
             }
           ]
@@ -9318,19 +9326,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "reinforcement-learning/why-function-approximation"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "reinforcement-learning/semi-gradient-features"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "reinforcement-learning/mountain-car-control"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "reinforcement-learning/deadly-triad"
             }
           ]
@@ -9343,7 +9351,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9356,15 +9364,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -9603,6 +9611,10 @@ const courseCatalog = {
             },
             {
               "id": "42",
+              "ref": "robotics/robot-bayes-filter"
+            },
+            {
+              "id": "43",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9615,27 +9627,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -31705,6 +31717,21 @@ const courseCatalog = {
           "page": "deep-learning/weight-init.html"
         },
         {
+          "id": "normalization-layers",
+          "title": "배치 정규화와 층 정규화",
+          "titleEn": "Batch and layer normalization",
+          "question": "층마다 뉴런 값을 미니배치 안에서 표준화해 주면, 같은 신경망을 더 큰 학습률로 학습해도 손실이 튀지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/weight-init",
+            "deep-learning/layer-matrix",
+            "machine-learning/feature-scaling",
+            "machine-learning/minibatch-epoch",
+            "math/variance"
+          ],
+          "page": "deep-learning/normalization-layers.html"
+        },
+        {
           "id": "debugging-training",
           "title": "학습 디버깅",
           "titleEn": "Debugging training",
@@ -33666,6 +33693,23 @@ const courseCatalog = {
             "machine-learning/examples-features-labels"
           ],
           "page": "reinforcement-learning/where-rl-fits.html"
+        },
+        {
+          "id": "pomdp-belief",
+          "title": "믿음 상태",
+          "titleEn": "Belief state",
+          "question": "옆 칸이 보이지 않는 청소기가 '벽에 닿음'이라는 같은 지각을 받아도 어느 칸에 있느냐에 따라 할 일이 다르다면, 무엇을 지금 상태로 삼아 행동을 골라야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/where-rl-fits",
+            "ai-intro/observability",
+            "ai-intro/agents",
+            "ai-search-reasoning/state-estimation",
+            "math/bayes",
+            "math/random-variables"
+          ],
+          "page": "reinforcement-learning/pomdp-belief.html"
         }
       ]
     },
@@ -34360,6 +34404,23 @@ const courseCatalog = {
             "robotics/configuration-dof"
           ],
           "page": "robotics/form-force-closure.html"
+        },
+        {
+          "id": "robot-bayes-filter",
+          "title": "운동 모델",
+          "titleEn": "Motion model",
+          "question": "복도의 로봇이 '1 m 앞으로'를 할 때마다 실제로 간 거리가 0.1 m 쯤씩 흔들린다면, 그 뒤 문을 보았을 때 바퀴로 셈한 자리와 문으로 잰 자리를 각각 얼마씩 믿어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/dead-reckoning",
+            "robotics/range-sensors",
+            "ai-search-reasoning/state-estimation",
+            "ai-search-reasoning/kalman-filter",
+            "math/continuous-normal",
+            "math/variance",
+            "math/bayes"
+          ],
+          "page": "robotics/robot-bayes-filter.html"
         }
       ]
     },
@@ -36364,6 +36425,7 @@ const courseCatalog = {
     "deep-learning/saddle-points": "deep-learning",
     "deep-learning/vanishing-exploding": "deep-learning",
     "deep-learning/weight-init": "deep-learning",
+    "deep-learning/normalization-layers": "deep-learning",
     "deep-learning/weight-decay": "deep-learning",
     "deep-learning/dropout": "deep-learning",
     "deep-learning/data-augmentation": "deep-learning",
@@ -36495,6 +36557,7 @@ const courseCatalog = {
     "reinforcement-learning/state-action-value": "reinforcement-learning",
     "reinforcement-learning/bellman-expectation": "reinforcement-learning",
     "reinforcement-learning/optimal-policy-value": "reinforcement-learning",
+    "reinforcement-learning/pomdp-belief": "reinforcement-learning",
     "reinforcement-learning/iterative-policy-evaluation": "reinforcement-learning",
     "reinforcement-learning/policy-evaluation-improvement": "reinforcement-learning",
     "reinforcement-learning/grid-value-iteration": "reinforcement-learning",
@@ -36562,6 +36625,7 @@ const courseCatalog = {
     "robotics/force-impedance-control": "robotics",
     "robotics/control-period-latency": "robotics",
     "robotics/dead-reckoning": "robotics",
+    "robotics/robot-bayes-filter": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
