@@ -9436,6 +9436,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "nlp-language-models/relations-events-time"
+            },
+            {
+              "id": "65",
+              "ref": "nlp-language-models/coreference-entity-linking"
             }
           ]
         },
@@ -9447,31 +9451,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "nlp-language-models/vision-language-models"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34425,6 +34429,21 @@ const courseCatalog = {
           "page": "nlp-language-models/relations-events-time.html"
         },
         {
+          "id": "coreference-entity-linking",
+          "title": "상호 참조 해결",
+          "titleEn": "Coreference resolution",
+          "question": "'민수는 지호에게 책을 빌려주었다. 그는 다음 날 그것을 돌려받았다.'에서 '그'와 '그것'이 누구와 무엇인지, 그리고 기사 속 '애플'이 과일인지 회사인지를 컴퓨터는 어떻게 정할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/relations-events-time",
+            "nlp-language-models/named-entities",
+            "nlp-language-models/ambiguity",
+            "ai-search-reasoning/knowledge-base",
+            "computing-basics/data-bias"
+          ],
+          "page": "nlp-language-models/coreference-entity-linking.html"
+        },
+        {
           "id": "translation-metrics",
           "title": "BLEU와 chrF",
           "titleEn": "BLEU and chrF",
@@ -39587,6 +39606,7 @@ const courseCatalog = {
     "nlp-language-models/named-entities": "nlp-language-models",
     "nlp-language-models/semantic-roles": "nlp-language-models",
     "nlp-language-models/relations-events-time": "nlp-language-models",
+    "nlp-language-models/coreference-entity-linking": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "nlp-language-models/text-to-speech": "nlp-language-models",
