@@ -9374,6 +9374,10 @@ const courseCatalog = {
             {
               "id": "53",
               "ref": "nlp-language-models/chain-of-thought"
+            },
+            {
+              "id": "54",
+              "ref": "nlp-language-models/reasoning-models"
             }
           ]
         },
@@ -9385,15 +9389,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9406,20 +9410,24 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/dependency-parsing"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/named-entities"
+            },
+            {
+              "id": "62",
+              "ref": "nlp-language-models/semantic-roles"
             }
           ]
         },
@@ -9431,27 +9439,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "63",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "62",
+              "id": "64",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "63",
+              "id": "65",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "64",
+              "id": "66",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "65",
+              "id": "67",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "66",
+              "id": "68",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34289,6 +34297,19 @@ const courseCatalog = {
           "page": "nlp-language-models/named-entities.html"
         },
         {
+          "id": "semantic-roles",
+          "title": "의미역",
+          "titleEn": "Semantic role",
+          "question": "'고양이가 쥐를 잡았다'와 '쥐가 고양이에게 잡혔다'는 주어가 다른데, '누가 잡고 누가 잡혔나'를 같은 꼴로 적으려면 무엇을 붙여야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/dependency-parsing",
+            "nlp-language-models/named-entities",
+            "machine-learning/multiclass-softmax"
+          ],
+          "page": "nlp-language-models/semantic-roles.html"
+        },
+        {
           "id": "translation-metrics",
           "title": "BLEU와 chrF",
           "titleEn": "BLEU and chrF",
@@ -34753,6 +34774,20 @@ const courseCatalog = {
             "ai-intro/explainability"
           ],
           "page": "nlp-language-models/chain-of-thought.html"
+        },
+        {
+          "id": "reasoning-models",
+          "title": "추론 모델",
+          "titleEn": "Reasoning model",
+          "question": "수학 문제처럼 답이 맞는지를 프로그램으로 확인할 수 있는 일에서, 답 앞에 긴 풀이를 쓰는 버릇은 무엇을 보상으로 학습시킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/chain-of-thought",
+            "nlp-language-models/dpo-preference-log-ratio",
+            "nlp-language-models/reward-model-score-limits",
+            "ai-intro/learning-kinds"
+          ],
+          "page": "nlp-language-models/reasoning-models.html"
         }
       ]
     },
@@ -39154,6 +39189,7 @@ const courseCatalog = {
     "nlp-language-models/lora-low-rank-update": "nlp-language-models",
     "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
     "nlp-language-models/chain-of-thought": "nlp-language-models",
+    "nlp-language-models/reasoning-models": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/benchmark-contamination": "nlp-language-models",
     "nlp-language-models/model-judges": "nlp-language-models",
@@ -39161,6 +39197,7 @@ const courseCatalog = {
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/dependency-parsing": "nlp-language-models",
     "nlp-language-models/named-entities": "nlp-language-models",
+    "nlp-language-models/semantic-roles": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
     "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "nlp-language-models/text-to-speech": "nlp-language-models",
