@@ -10346,6 +10346,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "llm-agents/tool-definition-call"
+            },
+            {
+              "id": "24",
+              "ref": "llm-agents/augmented-llm-chaining"
             }
           ]
         },
@@ -10357,7 +10361,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37680,6 +37684,20 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "llm-agents/citation-source-ids.html"
+        },
+        {
+          "id": "augmented-llm-chaining",
+          "title": "프롬프트 잇기",
+          "titleEn": "Prompt chaining",
+          "question": "광고 문구를 쓰고 영어로 옮기는 일을 모델 한 번에 시키면 가끔 금지어가 섞인 채로 번역까지 끝나 버린다면, 일을 어떻게 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/workflow-vs-agent",
+            "llm-agents/inverted-index",
+            "llm-agents/tool-definition-call",
+            "software-engineering/architecture-styles"
+          ],
+          "page": "llm-agents/augmented-llm-chaining.html"
         }
       ]
     },
@@ -40676,6 +40694,7 @@ const courseCatalog = {
     "llm-agents/parse-and-chunk": "llm-agents",
     "llm-agents/citation-source-ids": "llm-agents",
     "llm-agents/tool-definition-call": "llm-agents",
+    "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",

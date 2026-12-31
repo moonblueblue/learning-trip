@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="광고 문구를 쓰고 영어로 옮기는 일을 모델 한 번에 시키면 가끔 금지어가 섞인 채로 번역까지 끝나 버린다면, 일을 어떻게 나눠야 할까요?">
+<title>프롬프트 잇기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=42593bee47f90ca3"></script>
+<script defer blocking="render" src="./augmented-llm-chaining.en.js?v=957a927771a0b07d"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">7장 모델 호출 엮기: 워크플로의 모양</p>
+    <h1>프롬프트 잇기</h1>
+    <p>광고 문구를 쓰고 영어로 옮기는 일을 모델 한 번에 시키면 가끔 금지어가 섞인 채로 번역까지 끝나 버린다면, 일을 어떻게 나눠야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">프롬프트 잇기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">프롬프트 잇기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/augmented-llm-chaining.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 시간과 요금은 예시입니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "광고 문구를 쓰고 영어로 옮기는 일을 모델 한 번에 시키면 가끔 금지어가 섞인 채로 번역까지 끝나 버린다면, 일을 어떻게 나눠야 할까요?",
+ "terms": [
+  {
+   "term": "증강 LLM",
+   "meaning": "검색과 도구와 기억을 붙인 언어 모델",
+   "step": 2
+  },
+  {
+   "term": "프롬프트 잇기",
+   "meaning": "앞 호출의 출력을 다음 호출의 입력으로 넘기는 구성",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번에",
+   "role": "문제",
+   "title": "번역 뒤에 금지어를 찾으면 늦나요?",
+   "body": "차 광고에서 최고라는 말을 쓰지 않기로 했습니다. 쓰기와 번역을 한꺼번에 부탁했더니 최고급 차가 영어로도 최상급 표현이 되어 나왔습니다. 한국어 원문을 거를 기회가 없었습니다.",
+   "takeaway": "검사가 빠진 곳과 영어에 남은 표현을 찾으세요.",
+   "chips": [
+    [
+     "시작",
+     "한 번 호출"
+    ],
+    [
+     "중간",
+     "최고급 차"
+    ],
+    [
+     "결과",
+     "The best tea"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s1a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "한 번 호출",
+      "sub": "작성과 번역",
+      "nameSide": "left"
+     },
+     "s1b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "최고급 차",
+      "sub": "검사 없음",
+      "nameSide": "below"
+     },
+     "s1c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "The best tea",
+      "sub": "금지어 남음",
+      "nameSide": "right"
+     }
+    },
+    "links": {
+     "s1aTos1b": {
+      "from": "s1a",
+      "to": "s1b",
+      "relation": true
+     },
+     "s1bTos1c": {
+      "from": "s1b",
+      "to": "s1c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번 호출 작성과 번역 → 최고급 차 검사 없음 → The best tea 금지어 남음"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "증강 LLM",
+   "role": "해 보기",
+   "title": "한 번의 호출에 무엇을 붙일 수 있나요?",
+   "body": "제품 정보를 검색하고 금지어 도구를 쓰며 앞서 정한 말투를 기억하게 할 수 있습니다. Anthropic은 이런 기능을 붙인 언어 모델을 증강 LLM이라고 합니다. 이 모델 하나가 워크플로의 기본 단위입니다. 기능을 갖춰도 어떤 순서로 쓸지는 정해야 합니다.",
+   "takeaway": "기존 흐름 위에 생긴 점선 구역에서 세 기능을 찾으세요.",
+   "chips": [
+    [
+     "시작",
+     "언어 모델"
+    ],
+    [
+     "중간",
+     "Anthropic"
+    ],
+    [
+     "결과",
+     "기본 단위"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s1a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "한 번 호출",
+      "sub": "작성과 번역",
+      "nameSide": "left"
+     },
+     "s1b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "최고급 차",
+      "sub": "검사 없음",
+      "nameSide": "below"
+     },
+     "s1c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "The best tea",
+      "sub": "금지어 남음",
+      "nameSide": "right"
+     },
+     "base": {
+      "type": "node",
+      "name": "워크플로 기본 단위",
+      "sub": "검색·도구·기억",
+      "icon": "share-2",
+      "nameSide": "left"
+     },
+     "unit": {
+      "type": "zone",
+      "around": [
+       "base"
+      ],
+      "name": "증강 LLM",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "s1aTos1b": {
+      "from": "s1a",
+      "to": "s1b",
+      "relation": true
+     },
+     "s1bTos1c": {
+      "from": "s1b",
+      "to": "s1c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번 호출한 예 위에 검색과 도구와 기억을 갖춘 기본 단위가 보인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "프롬프트 잇기",
+   "role": "답",
+   "title": "앞에서 쓴 글은 어디로 가나요?",
+   "body": "첫 호출의 출력인 맑은 차를 둘째 호출의 입력으로 넣어 검사합니다. 프로그램이 금지어가 없음을 확인하면 통과한 글만 셋째 호출에 넣어 번역합니다. 이렇게 앞 호출의 출력을 다음 호출의 입력으로 넘기는 구성이 프롬프트 잇기입니다.",
+   "takeaway": "같은 문구가 출력에서 입력으로 이어지는지 보세요.",
+   "chips": [
+    [
+     "시작",
+     "호출1 쓰기"
+    ],
+    [
+     "중간",
+     "호출2 검사"
+    ],
+    [
+     "결과",
+     "호출3 번역"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s3a": {
+      "type": "node",
+      "icon": "check",
+      "name": "호출1 쓰기",
+      "sub": "출력 맑은 차",
+      "nameSide": "left",
+      "state": "marked"
+     },
+     "s3b": {
+      "type": "node",
+      "icon": "check",
+      "name": "호출2 검사",
+      "sub": "입력 맑은 차",
+      "nameSide": "below",
+      "state": "marked"
+     },
+     "s3c": {
+      "type": "node",
+      "icon": "check",
+      "name": "호출3 번역",
+      "sub": "Clear tea",
+      "nameSide": "right",
+      "state": "marked"
+     },
+     "base": {
+      "type": "node",
+      "name": "워크플로 기본 단위",
+      "sub": "검색·도구·기억",
+      "icon": "share-2",
+      "nameSide": "left"
+     },
+     "unit": {
+      "type": "zone",
+      "around": [
+       "base"
+      ],
+      "name": "증강 LLM",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "s3bChain": {
+      "type": "zone",
+      "around": [
+       "s3a",
+       "s3b",
+       "s3c"
+      ],
+      "name": "프롬프트 잇기",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "s3aTos3b": {
+      "from": "s3a",
+      "to": "s3b",
+      "relation": true
+     },
+     "s3bTos3c": {
+      "from": "s3b",
+      "to": "s3c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "호출1 쓰기 출력 맑은 차 → 호출2 검사 입력 맑은 차 → 호출3 번역 Clear tea"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차단",
+   "role": "사례",
+   "title": "검사에서 최고를 찾으면 어떻게 하나요?",
+   "body": "둘째 호출이 괜찮다고 답해도 프로그램은 원문에 금지어가 있는지 직접 확인합니다. 최고급 차에는 최고가 들어 있으므로 번역 호출을 막고 작성 단계로 돌려보냅니다. 검사 프로그램은 모델 호출 횟수에 넣지 않습니다.",
+   "takeaway": "금지어가 검출된 다음 번역이 실행됐는지 확인하세요.",
+   "chips": [
+    [
+     "시작",
+     "1 최고급 차"
+    ],
+    [
+     "중간",
+     "호출2 검사"
+    ],
+    [
+     "결과",
+     "번역 차단"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s4a": {
+      "type": "node",
+      "icon": "x",
+      "name": "1 최고급 차",
+      "sub": "금지어 최고",
+      "nameSide": "left"
+     },
+     "s4b": {
+      "type": "node",
+      "icon": "x",
+      "name": "호출2 검사",
+      "sub": "프로그램 검출",
+      "nameSide": "below"
+     },
+     "s4c": {
+      "type": "node",
+      "icon": "x",
+      "name": "번역 차단",
+      "sub": "다시 쓰기 요청",
+      "nameSide": "right"
+     },
+     "base": {
+      "type": "node",
+      "name": "워크플로 기본 단위",
+      "sub": "검색·도구·기억",
+      "icon": "share-2",
+      "nameSide": "left"
+     },
+     "unit": {
+      "type": "zone",
+      "around": [
+       "base"
+      ],
+      "name": "증강 LLM",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "s4bChain": {
+      "type": "zone",
+      "around": [
+       "s4a",
+       "s4b",
+       "s4c"
+      ],
+      "name": "프롬프트 잇기",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "s4aTos4b": {
+      "from": "s4a",
+      "to": "s4b",
+      "relation": true
+     },
+     "s4bTos4c": {
+      "from": "s4b",
+      "to": "s4c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "1 최고급 차 금지어 최고 → 호출2 검사 프로그램 검출 → 번역 차단 다시 쓰기 요청"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다시 쓰기",
+   "role": "사례",
+   "title": "고친 원문을 바로 번역해도 될까요?",
+   "body": "다시 쓴 맑은 차도 같은 검사를 거칩니다. 프로그램이 통과시킨 원문만 번역의 입력이 됩니다. 다시 쓴 글에 다른 금지어가 들어갈 수도 있어 검사부터 건너뛰면 안 됩니다.",
+   "takeaway": "차단됐던 번역이 어느 조건에서 열리는지 보세요.",
+   "chips": [
+    [
+     "시작",
+     "다시 쓰기"
+    ],
+    [
+     "중간",
+     "재검사"
+    ],
+    [
+     "결과",
+     "번역 실행"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s5a": {
+      "type": "node",
+      "icon": "check",
+      "name": "다시 쓰기",
+      "sub": "맑은 차",
+      "nameSide": "left",
+      "state": "marked"
+     },
+     "s5b": {
+      "type": "node",
+      "icon": "check",
+      "name": "재검사",
+      "sub": "프로그램 통과",
+      "nameSide": "below",
+      "state": "marked"
+     },
+     "s5c": {
+      "type": "node",
+      "icon": "check",
+      "name": "번역 실행",
+      "sub": "Clear tea",
+      "nameSide": "right",
+      "state": "marked"
+     },
+     "base": {
+      "type": "node",
+      "name": "워크플로 기본 단위",
+      "sub": "검색·도구·기억",
+      "icon": "share-2",
+      "nameSide": "left"
+     },
+     "unit": {
+      "type": "zone",
+      "around": [
+       "base"
+      ],
+      "name": "증강 LLM",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "s5bChain": {
+      "type": "zone",
+      "around": [
+       "s5a",
+       "s5b",
+       "s5c"
+      ],
+      "name": "프롬프트 잇기",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "s5aTos5b": {
+      "from": "s5a",
+      "to": "s5b",
+      "relation": true
+     },
+     "s5bTos5c": {
+      "from": "s5b",
+      "to": "s5c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다시 쓰기 맑은 차 → 재검사 프로그램 통과 → 번역 실행 Clear tea"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "비용",
+   "role": "사례",
+   "title": "더 정확하면 항상 나눌까요?",
+   "body": "재시도가 없는 예에서 호출 하나가 1초와 1원이라면 한 번에 끝낼 때는 1초와 1원입니다. 셋을 순서대로 부르면 3초와 3원이 듭니다. 각 호출의 일이 쉬워지고 중간 검사로 정확도를 높일 수 있지만 시간과 비용도 늘어납니다.",
+   "takeaway": "한 번과 세 번의 시간과 비용을 모두 비교하세요.",
+   "chips": [
+    [
+     "시작",
+     "한 번 호출"
+    ],
+    [
+     "중간",
+     "세 번 호출"
+    ],
+    [
+     "결과",
+     "일을 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s6a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "한 번 호출",
+      "sub": "1초 · 1원",
+      "nameSide": "left"
+     },
+     "s6b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "세 번 호출",
+      "sub": "3초 · 3원",
+      "nameSide": "below"
+     },
+     "s6c": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "일을 나눔",
+      "sub": "쉬운 일·정확도 향상",
+      "nameSide": "right"
+     },
+     "base": {
+      "type": "node",
+      "name": "워크플로 기본 단위",
+      "sub": "검색·도구·기억",
+      "icon": "share-2",
+      "nameSide": "left"
+     },
+     "unit": {
+      "type": "zone",
+      "around": [
+       "base"
+      ],
+      "name": "증강 LLM",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "s6bChain": {
+      "type": "zone",
+      "around": [
+       "s6a",
+       "s6b",
+       "s6c"
+      ],
+      "name": "프롬프트 잇기",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "s6aTos6b": {
+      "from": "s6a",
+      "to": "s6b",
+      "relation": true
+     },
+     "s6bTos6c": {
+      "from": "s6b",
+      "to": "s6c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "한 번 호출 1초 · 1원 → 세 번 호출 3초 · 3원 → 일을 나눔 쉬운 일·정확도 향상"
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "연결 구조",
+   "role": "정리",
+   "title": "소프트웨어의 어떤 구조와 닮았나요?",
+   "body": "프롬프트 잇기에서 글을 쓰고 검사하고 번역하는 각 단계는 입력을 처리하는 필터이고 그 사이를 잇는 통로는 파이프입니다. 소프트웨어 공학의 파이프-필터 아키텍처처럼 출력이 다음 입력이 됩니다. 금지어가 있으면 번역 전에 다시 쓰는 것이 핵심입니다.",
+   "takeaway": "단계를 필터에, 연결선을 파이프에 대응하세요.",
+   "chips": [
+    [
+     "시작",
+     "소프트웨어 공학"
+    ],
+    [
+     "중간",
+     "파이프-필터"
+    ],
+    [
+     "결과",
+     "같은 아키텍처"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "s7a": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "작성 필터",
+      "sub": "출력 → 입력",
+      "nameSide": "left"
+     },
+     "s7b": {
+      "type": "node",
+      "icon": "share-2",
+      "name": "검사 필터",
+      "sub": "파이프로 전달",
+      "nameSide": "below"
+     },
+     "s7c": {
+      "type": "node",
+      "icon": "check",
+      "name": "번역 필터",
+      "sub": "통과한 글만",
+      "nameSide": "right",
+      "state": "marked"
+     },
+     "base": {
+      "type": "node",
+      "name": "워크플로 기본 단위",
+      "sub": "검색·도구·기억",
+      "icon": "share-2",
+      "nameSide": "left"
+     },
+     "unit": {
+      "type": "zone",
+      "around": [
+       "base"
+      ],
+      "name": "증강 LLM",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     },
+     "s7bChain": {
+      "type": "zone",
+      "around": [
+       "s7a",
+       "s7b",
+       "s7c"
+      ],
+      "name": "프롬프트 잇기",
+      "clear": "all",
+      "room": 15,
+      "cut": true
+     }
+    },
+    "links": {
+     "s7aTos7b": {
+      "from": "s7a",
+      "to": "s7b",
+      "relation": true
+     },
+     "s7bTos7c": {
+      "from": "s7b",
+      "to": "s7c",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "작성 필터 출력 → 입력 → 검사 필터 파이프로 전달 → 번역 필터 통과한 글만"
+  }
+ ]
+};
+
+const types = Object.fromEntries(["node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"s1a": [-15, 0], "s1b": [0, 0], "s1c": [0, 15], "s2a": [-15, 0], "s2b": [0, 0], "s2c": [0, 15], "base": [-18, 18], "s3a": [-15, 0], "s3b": [0, 0], "s3c": [0, 15], "s4a": [-15, 0], "s4b": [0, 0], "s4c": [0, 15], "s5a": [-15, 0], "s5b": [0, 0], "s5c": [0, 15], "s6a": [-15, 0], "s6b": [0, 0], "s6c": [0, 15], "s7a": [-15, 0], "s7b": [0, 0], "s7c": [0, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.82});
+</script>
+</body>
+</html>
