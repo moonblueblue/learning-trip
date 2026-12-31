@@ -9910,6 +9910,10 @@ const courseCatalog = {
             {
               "id": "8",
               "ref": "robotics/body-sensors"
+            },
+            {
+              "id": "9",
+              "ref": "robotics/capstone-review"
             }
           ]
         },
@@ -9921,35 +9925,35 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "9",
+              "id": "10",
               "ref": "robotics/configuration-dof"
             },
             {
-              "id": "10",
+              "id": "11",
               "ref": "robotics/joints-dof-count"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "robotics/configuration-space"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "robotics/workspace-redundancy"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "robotics/rigid-body-pose"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "robotics/frame-chain"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "robotics/angular-velocity"
             },
             {
-              "id": "16",
+              "id": "17",
               "ref": "robotics/rotation-representations"
             }
           ]
@@ -9962,31 +9966,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "18",
               "ref": "robotics/forward-kinematics"
             },
             {
-              "id": "18",
+              "id": "19",
               "ref": "robotics/inverse-kinematics"
             },
             {
-              "id": "19",
+              "id": "20",
               "ref": "robotics/numerical-inverse-kinematics"
             },
             {
-              "id": "20",
+              "id": "21",
               "ref": "robotics/open-closed-chains"
             },
             {
-              "id": "21",
+              "id": "22",
               "ref": "robotics/jacobian"
             },
             {
-              "id": "22",
+              "id": "23",
               "ref": "robotics/singular-configurations"
             },
             {
-              "id": "23",
+              "id": "24",
               "ref": "robotics/statics"
             }
           ]
@@ -9999,31 +10003,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "robotics/mass-acceleration"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "robotics/moment-of-inertia"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "robotics/equations-of-motion"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "robotics/friction"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "robotics/path-time-scaling"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "robotics/trapezoidal-profile"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "robotics/via-points"
             }
           ]
@@ -10036,23 +10040,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "robotics/motion-planning-problem"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "robotics/visibility-voronoi"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "robotics/sampling-planners"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "robotics/potential-fields"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "robotics/trajectory-optimization"
             }
           ]
@@ -10065,23 +10069,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "robotics/feedback-control"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "robotics/pid-control"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "robotics/feedforward-computed-torque"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "robotics/force-impedance-control"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "robotics/control-period-latency"
             }
           ]
@@ -10094,51 +10098,51 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "robotics/dead-reckoning"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "robotics/robot-bayes-filter"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "robotics/extended-kalman-filter"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "robotics/sensor-fusion-timing"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "robotics/localization-problems"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "robotics/monte-carlo-localization"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "robotics/occupancy-grid-mapping"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "robotics/slam-loop-closure"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/pose-graph"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/plans-vs-policies"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "robotics/information-gathering"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "robotics/frontier-exploration"
             }
           ]
@@ -10151,39 +10155,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "robotics/robot-software-ros"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "robotics/sensor-dropout-safe-stop"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "robotics/behavior-trees-recovery"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "robotics/rl-on-real-robots"
             }
           ]
@@ -10196,19 +10200,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "62",
+              "id": "63",
               "ref": "robotics/collaborative-robots"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "robotics/predicting-people"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "robotics/learning-from-people"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "robotics/robot-ethics"
             }
           ]
@@ -10221,51 +10225,51 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "66",
+              "id": "67",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "robotics/reality-gap"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "robotics/domain-randomization"
             },
             {
-              "id": "70",
+              "id": "71",
               "ref": "robotics/hil-world-models"
             },
             {
-              "id": "71",
+              "id": "72",
               "ref": "robotics/multimodal-demonstrations"
             },
             {
-              "id": "72",
+              "id": "73",
               "ref": "robotics/diffusion-policy-chunks"
             },
             {
-              "id": "73",
+              "id": "74",
               "ref": "robotics/cross-embodiment-data"
             },
             {
-              "id": "74",
+              "id": "75",
               "ref": "robotics/vision-language-action"
             },
             {
-              "id": "75",
+              "id": "76",
               "ref": "robotics/open-vla-flow"
             },
             {
-              "id": "76",
+              "id": "77",
               "ref": "robotics/evaluating-robot-policies"
             },
             {
-              "id": "77",
+              "id": "78",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37836,6 +37840,25 @@ const courseCatalog = {
             "machine-learning/seeds-repeated-runs"
           ],
           "page": "robotics/evaluating-robot-policies.html"
+        },
+        {
+          "id": "capstone-review",
+          "title": "로봇 점검 과제",
+          "titleEn": "Robot review",
+          "question": "그 로봇의 첫 실물 시험 보고서(값이 끊길 때의 시험, 자리 오차 기록, 고리 닫기 기록, 시뮬레이션·실물 성공률, 사람 곁 감속 기록, 비상 정지 시험)를 보고, 점검표 여덟 줄을 모두 통과해 '사람이 일하는 창고에 들여도 된다'고 판정할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/capstone-design",
+            "robotics/sensor-dropout-safe-stop",
+            "robotics/slam-loop-closure",
+            "robotics/reality-gap",
+            "robotics/evaluating-robot-policies",
+            "robotics/collaborative-robots",
+            "math/confidence-intervals",
+            "reinforcement-learning/capstone-review",
+            "ai-intro/human-oversight"
+          ],
+          "page": "robotics/capstone-review.html"
         }
       ]
     },
@@ -41900,6 +41923,7 @@ const courseCatalog = {
     "robotics/range-sensors": "robotics",
     "robotics/motors-gears": "robotics",
     "robotics/body-sensors": "robotics",
+    "robotics/capstone-review": "robotics",
     "robotics/configuration-dof": "robotics",
     "robotics/joints-dof-count": "robotics",
     "robotics/configuration-space": "robotics",
