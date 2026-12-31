@@ -10198,6 +10198,10 @@ const courseCatalog = {
             {
               "id": "3",
               "ref": "llm-agents/workflow-vs-agent"
+            },
+            {
+              "id": "4",
+              "ref": "llm-agents/start-simple"
             }
           ]
         },
@@ -10209,27 +10213,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "4",
+              "id": "5",
               "ref": "llm-agents/system-user-prompts"
             },
             {
-              "id": "5",
+              "id": "6",
               "ref": "llm-agents/clear-instructions-examples"
             },
             {
-              "id": "6",
+              "id": "7",
               "ref": "llm-agents/prompt-template"
             },
             {
-              "id": "7",
+              "id": "8",
               "ref": "llm-agents/prompt-regression-tests"
             },
             {
-              "id": "8",
+              "id": "9",
               "ref": "llm-agents/context-window-budget"
             },
             {
-              "id": "9",
+              "id": "10",
               "ref": "llm-agents/context-compaction"
             }
           ]
@@ -10242,27 +10246,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "10",
+              "id": "11",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "11",
+              "id": "12",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "12",
+              "id": "13",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "13",
+              "id": "14",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "14",
+              "id": "15",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "15",
+              "id": "16",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -10275,7 +10279,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "16",
+              "id": "17",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37222,6 +37226,21 @@ const courseCatalog = {
           "page": "llm-agents/cross-encoder-reranking.html"
         },
         {
+          "id": "start-simple",
+          "title": "가장 단순한 앱에서 시작하기",
+          "titleEn": "Start with the simplest app",
+          "question": "쇼핑몰 문의에 답하는 프로그램을 만들 때, 모델을 한 번 부르는 방법, 정해진 세 단계 워크플로, 스스로 할 일을 고르는 LLM 에이전트 가운데 무엇부터 만들어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/workflow-vs-agent",
+            "llm-agents/what-llm-apps-do",
+            "software-engineering/quality-attributes",
+            "computer-architecture/latency-numbers",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/start-simple.html"
+        },
+        {
           "id": "prompt-template",
           "title": "프롬프트 템플릿",
           "titleEn": "Prompt template",
@@ -40164,6 +40183,7 @@ const courseCatalog = {
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
     "llm-agents/workflow-vs-agent": "llm-agents",
+    "llm-agents/start-simple": "llm-agents",
     "llm-agents/system-user-prompts": "llm-agents",
     "llm-agents/clear-instructions-examples": "llm-agents",
     "llm-agents/prompt-template": "llm-agents",
