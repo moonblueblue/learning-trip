@@ -8584,6 +8584,10 @@ const courseCatalog = {
             {
               "id": "45",
               "ref": "deep-learning/lstm-gru"
+            },
+            {
+              "id": "46",
+              "ref": "deep-learning/encoder-decoder"
             }
           ]
         },
@@ -8595,23 +8599,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "46",
+              "id": "47",
               "ref": "deep-learning/pretrained-vision-transfer"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "deep-learning/domain-adaptation"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "deep-learning/multitask-learning"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "deep-learning/contrastive-hard-negatives"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "deep-learning/foundation-models"
             }
           ]
@@ -31746,6 +31750,20 @@ const courseCatalog = {
             "programming/debugging"
           ],
           "page": "deep-learning/debugging-training.html"
+        },
+        {
+          "id": "encoder-decoder",
+          "title": "다섯 낱말을 일곱 낱말로",
+          "titleEn": "Five words into seven",
+          "question": "한국어 문장 5낱말을 영어 문장 7낱말로 옮기려면, 길이가 다른 입력과 출력을 순환 신경망 두 개로 어떻게 이어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/sequence-models",
+            "deep-learning/lstm-gru",
+            "deep-learning/rnn-hidden-state",
+            "ai-search-reasoning/weighted-beam"
+          ],
+          "page": "deep-learning/encoder-decoder.html"
         }
       ]
     },
@@ -36448,6 +36466,7 @@ const courseCatalog = {
     "deep-learning/rnn-hidden-state": "deep-learning",
     "deep-learning/bptt-long-term": "deep-learning",
     "deep-learning/lstm-gru": "deep-learning",
+    "deep-learning/encoder-decoder": "deep-learning",
     "deep-learning/pretrained-vision-transfer": "deep-learning",
     "deep-learning/domain-adaptation": "deep-learning",
     "deep-learning/multitask-learning": "deep-learning",
