@@ -8863,30 +8863,34 @@ const courseCatalog = {
             },
             {
               "id": "35",
-              "ref": "computer-vision/bounding-box"
+              "ref": "computer-vision/cnn-architectures"
             },
             {
               "id": "36",
-              "ref": "computer-vision/intersection-over-union"
+              "ref": "computer-vision/bounding-box"
             },
             {
               "id": "37",
-              "ref": "computer-vision/two-boxes"
+              "ref": "computer-vision/intersection-over-union"
             },
             {
               "id": "38",
-              "ref": "computer-vision/threshold-defect-misses"
+              "ref": "computer-vision/two-boxes"
             },
             {
               "id": "39",
-              "ref": "computer-vision/anchor-boxes"
+              "ref": "computer-vision/threshold-defect-misses"
             },
             {
               "id": "40",
-              "ref": "computer-vision/nonmaximum-suppression"
+              "ref": "computer-vision/anchor-boxes"
             },
             {
               "id": "41",
+              "ref": "computer-vision/nonmaximum-suppression"
+            },
+            {
+              "id": "42",
               "ref": "computer-vision/feature-pyramid"
             }
           ]
@@ -8899,23 +8903,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -8928,23 +8932,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "computer-vision/point-clouds-voxels"
             }
           ]
@@ -8957,19 +8961,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/demographic-error-rates"
             }
           ]
@@ -32764,6 +32768,21 @@ const courseCatalog = {
             "computer-vision/structure-from-motion"
           ],
           "page": "computer-vision/point-clouds-voxels.html"
+        },
+        {
+          "id": "cnn-architectures",
+          "title": "합성곱 신경망의 짜임",
+          "titleEn": "CNN architectures",
+          "question": "사진 120만 장·1,000갈래 대회에서 2012년 합성곱 신경망이 오류율을 크게 낮춘 뒤, 신경망의 짜임은 어떤 방향으로 바뀌어 왔을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/resnet",
+            "deep-learning/pooling-receptive-field",
+            "deep-learning/convolution",
+            "deep-learning/pretrained-vision-transfer",
+            "machine-learning/ensembles"
+          ],
+          "page": "computer-vision/cnn-architectures.html"
         }
       ]
     },
@@ -36855,6 +36874,7 @@ const courseCatalog = {
     "computer-vision/template-matching": "computer-vision",
     "computer-vision/hog-features": "computer-vision",
     "computer-vision/handcrafted-vs-learned": "computer-vision",
+    "computer-vision/cnn-architectures": "computer-vision",
     "computer-vision/bounding-box": "computer-vision",
     "computer-vision/intersection-over-union": "computer-vision",
     "computer-vision/two-boxes": "computer-vision",
