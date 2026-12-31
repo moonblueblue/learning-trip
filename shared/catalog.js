@@ -9296,6 +9296,23 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "06",
+          "title": "생성",
+          "titleEn": "Generation",
+          "color": "#4f8c41",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "38",
+              "ref": "nlp-language-models/autoregressive-decoding-eos"
+            },
+            {
+              "id": "39",
+              "ref": "nlp-language-models/temperature-distribution"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "사후 학습과 적응",
           "titleEn": "Post-training",
@@ -9303,27 +9320,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "40",
               "ref": "nlp-language-models/supervised-chat-target-mask"
             },
             {
-              "id": "39",
+              "id": "41",
               "ref": "nlp-language-models/preference-pair-disagreement"
             },
             {
-              "id": "40",
+              "id": "42",
               "ref": "nlp-language-models/reward-model-score-limits"
             },
             {
-              "id": "41",
+              "id": "43",
               "ref": "nlp-language-models/in-context-learning"
             },
             {
-              "id": "42",
+              "id": "44",
               "ref": "nlp-language-models/lora-low-rank-update"
             },
             {
-              "id": "43",
+              "id": "45",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9336,15 +9353,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "46",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "45",
+              "id": "47",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "46",
+              "id": "48",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9357,15 +9374,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "49",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "48",
+              "id": "50",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "49",
+              "id": "51",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9378,23 +9395,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "52",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "51",
+              "id": "53",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "52",
+              "id": "54",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "53",
+              "id": "55",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "54",
+              "id": "56",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -9662,6 +9679,10 @@ const courseCatalog = {
             {
               "id": "49",
               "ref": "reinforcement-learning/policy-gradient-actor-critic"
+            },
+            {
+              "id": "50",
+              "ref": "reinforcement-learning/algorithm-taxonomy"
             }
           ]
         },
@@ -9673,7 +9694,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9686,15 +9707,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -10166,6 +10187,10 @@ const courseCatalog = {
             {
               "id": "25",
               "ref": "ai-systems/ttft-tpot"
+            },
+            {
+              "id": "26",
+              "ref": "ai-systems/throughput-cost"
             }
           ]
         },
@@ -10177,11 +10202,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/weight-quantization"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10194,7 +10219,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10207,31 +10232,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10244,11 +10269,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -33970,6 +33995,21 @@ const courseCatalog = {
           "page": "nlp-language-models/corpus-provenance-deduplication.html"
         },
         {
+          "id": "autoregressive-decoding-eos",
+          "title": "탐욕 디코딩",
+          "titleEn": "Greedy decoding",
+          "question": "인과 언어 모델은 다음 조각의 확률표만 내놓는데, 그것으로 '김치찌개 끓이는 법은' 뒤에 문단 하나를 지어 끝맺게 하려면 무엇을 되풀이해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/causal-language-model",
+            "nlp-language-models/beam-length-normalization",
+            "deep-learning/sequence-models",
+            "algorithms/greedy",
+            "ai-search-reasoning/weighted-beam"
+          ],
+          "page": "nlp-language-models/autoregressive-decoding-eos.html"
+        },
+        {
           "id": "skip-gram",
           "title": "스킵그램",
           "titleEn": "Skip-gram",
@@ -34410,6 +34450,21 @@ const courseCatalog = {
             "math/bayes"
           ],
           "page": "nlp-language-models/speaker-sound-recognition.html"
+        },
+        {
+          "id": "temperature-distribution",
+          "title": "온도",
+          "titleEn": "Temperature",
+          "question": "같은 로짓 (2.0, 1.0, 0.1)에서 확률대로 조각을 뽑는데, 로짓을 0.5, 1, 2 로 나눈 뒤 소프트맥스 함수를 거치면 뽑히는 조각은 어떻게 달라질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "machine-learning/multiclass-softmax",
+            "deep-learning/output-layer",
+            "programming/random",
+            "machine-learning/seeds-repeated-runs",
+            "math/random-variables"
+          ],
+          "page": "nlp-language-models/temperature-distribution.html"
         }
       ]
     },
@@ -35250,6 +35305,24 @@ const courseCatalog = {
             "reinforcement-learning/state-value"
           ],
           "page": "reinforcement-learning/policy-gradient-actor-critic.html"
+        },
+        {
+          "id": "algorithm-taxonomy",
+          "title": "알고리즘 갈래",
+          "titleEn": "Kinds of algorithms",
+          "question": "DQN, PPO, SAC 처럼 이름이 다른 알고리즘이 많을 때, 무엇을 배우는지(정책, 행동 가치, 모델)와 어떤 경험으로 배우는지(지금 정책의 경험, 모아 둔 경험)로 한 장의 지도에 놓을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/model-based-model-free",
+            "reinforcement-learning/decision-time-planning",
+            "reinforcement-learning/mc-control-exploration",
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/dqn-pixels-to-actions",
+            "reinforcement-learning/overestimation-sample-efficiency",
+            "reinforcement-learning/reinforce",
+            "reinforcement-learning/policy-gradient-actor-critic"
+          ],
+          "page": "reinforcement-learning/algorithm-taxonomy.html"
         }
       ]
     },
@@ -36703,6 +36776,19 @@ const courseCatalog = {
             "machine-learning/squared-error"
           ],
           "page": "ai-systems/retrain-strategy.html"
+        },
+        {
+          "id": "throughput-cost",
+          "title": "처리량과 비용",
+          "titleEn": "Throughput and cost",
+          "question": "A100 한 장을 1시간에 2달러에 빌려 상담 도우미를 돌릴 때, 그 장치가 1초에 조각 30개를 내는 것과 2,400개를 내는 것은 100만 조각당 값이 얼마나 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/ttft-tpot",
+            "computer-architecture/pipelining",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "ai-systems/throughput-cost.html"
         }
       ]
     },
@@ -38473,6 +38559,8 @@ const courseCatalog = {
     "nlp-language-models/scaling-laws": "nlp-language-models",
     "nlp-language-models/training-token-compute-budget": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
+    "nlp-language-models/autoregressive-decoding-eos": "nlp-language-models",
+    "nlp-language-models/temperature-distribution": "nlp-language-models",
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
@@ -38539,6 +38627,7 @@ const courseCatalog = {
     "reinforcement-learning/reinforce": "reinforcement-learning",
     "reinforcement-learning/reward-to-go-advantage": "reinforcement-learning",
     "reinforcement-learning/policy-gradient-actor-critic": "reinforcement-learning",
+    "reinforcement-learning/algorithm-taxonomy": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
@@ -38626,6 +38715,7 @@ const courseCatalog = {
     "ai-systems/kv-cache": "ai-systems",
     "ai-systems/kv-cache-size": "ai-systems",
     "ai-systems/ttft-tpot": "ai-systems",
+    "ai-systems/throughput-cost": "ai-systems",
     "ai-systems/weight-quantization": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
