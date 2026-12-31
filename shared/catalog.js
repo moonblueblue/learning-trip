@@ -10347,10 +10347,14 @@ const courseCatalog = {
             },
             {
               "id": "45",
-              "ref": "ai-systems/sharded-training-state"
+              "ref": "ai-systems/pipeline-parallel"
             },
             {
               "id": "46",
+              "ref": "ai-systems/sharded-training-state"
+            },
+            {
+              "id": "47",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37091,6 +37095,21 @@ const courseCatalog = {
           "page": "ai-systems/request-batching.html"
         },
         {
+          "id": "pipeline-parallel",
+          "title": "기다리는 장치를 겹쳐 일하게 하기",
+          "titleEn": "Making waiting devices overlap",
+          "question": "층 32개를 장치 4장에 8층씩 나눠 담으면, 첫 장치가 셈하는 동안 나머지 세 장치는 무엇을 하고 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/data-parallel",
+            "ai-systems/tensor-parallel",
+            "computer-architecture/pipelining",
+            "computer-architecture/hazards",
+            "machine-learning/minibatch-epoch"
+          ],
+          "page": "ai-systems/pipeline-parallel.html"
+        },
+        {
           "id": "activation-quantization",
           "title": "활성값 양자화",
           "titleEn": "Activation quantization",
@@ -39104,6 +39123,7 @@ const courseCatalog = {
     "ai-systems/retrain-strategy": "ai-systems",
     "ai-systems/data-parallel": "ai-systems",
     "ai-systems/tensor-parallel": "ai-systems",
+    "ai-systems/pipeline-parallel": "ai-systems",
     "ai-systems/sharded-training-state": "ai-systems",
     "ai-systems/user-feedback": "ai-systems"
   }
