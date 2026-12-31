@@ -9337,14 +9337,18 @@ const courseCatalog = {
             },
             {
               "id": "44",
-              "ref": "nlp-language-models/in-context-learning"
+              "ref": "nlp-language-models/dpo-preference-log-ratio"
             },
             {
               "id": "45",
-              "ref": "nlp-language-models/lora-low-rank-update"
+              "ref": "nlp-language-models/in-context-learning"
             },
             {
               "id": "46",
+              "ref": "nlp-language-models/lora-low-rank-update"
+            },
+            {
+              "id": "47",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9357,15 +9361,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9378,15 +9382,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9399,23 +9403,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34481,6 +34485,22 @@ const courseCatalog = {
           "page": "nlp-language-models/speaker-sound-recognition.html"
         },
         {
+          "id": "dpo-preference-log-ratio",
+          "title": "선호 쌍으로 언어 모델 고치기",
+          "titleEn": "Fixing a language model with preference pairs",
+          "question": "보상 모델의 점수가 오르게 언어 모델을 강화 학습으로 고치는 방법과, 보상 모델 없이 선호 쌍에서 바로 고치는 방법은 각각 무엇을 바꿀까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/reward-model-score-limits",
+            "nlp-language-models/preference-pair-disagreement",
+            "nlp-language-models/supervised-chat-target-mask",
+            "ai-intro/learning-kinds",
+            "deep-learning/cross-entropy",
+            "machine-learning/logistic-regression"
+          ],
+          "page": "nlp-language-models/dpo-preference-log-ratio.html"
+        },
+        {
           "id": "temperature-distribution",
           "title": "온도",
           "titleEn": "Temperature",
@@ -38613,6 +38633,7 @@ const courseCatalog = {
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
+    "nlp-language-models/dpo-preference-log-ratio": "nlp-language-models",
     "nlp-language-models/in-context-learning": "nlp-language-models",
     "nlp-language-models/lora-low-rank-update": "nlp-language-models",
     "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
