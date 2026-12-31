@@ -10134,6 +10134,10 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "ai-systems/prefill-decode"
+            },
+            {
+              "id": "23",
+              "ref": "ai-systems/kv-cache"
             }
           ]
         },
@@ -10145,7 +10149,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10158,27 +10162,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10191,7 +10195,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36448,6 +36452,22 @@ const courseCatalog = {
             "math/matrices"
           ],
           "page": "ai-systems/prefill-decode.html"
+        },
+        {
+          "id": "kv-cache",
+          "title": "키·값 캐시",
+          "titleEn": "KV cache",
+          "question": "답의 100번째 조각을 만들 때, 질문과 앞서 만든 99조각의 어텐션 셈을 처음부터 다시 할까요, 어딘가에 남겨 둔 것을 쓸까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/prefill-decode",
+            "ai-systems/gpu-for-ai",
+            "deep-learning/query-key-value",
+            "deep-learning/self-attention",
+            "deep-learning/attention-mask",
+            "computer-architecture/cache"
+          ],
+          "page": "ai-systems/kv-cache.html"
         }
       ]
     },
@@ -38363,6 +38383,7 @@ const courseCatalog = {
     "ai-systems/finetune-memory": "ai-systems",
     "ai-systems/request-lifecycle": "ai-systems",
     "ai-systems/prefill-decode": "ai-systems",
+    "ai-systems/kv-cache": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
