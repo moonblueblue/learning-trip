@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="언어 모델의 층마다 나온 벡터만 보고 그 낱말이 명사인지 동사인지(품사)를 맞힐 수 있다면, 그 층이 품사를 '알고 있다'고 말해도 될까요?">
+<title>탐침 분류기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=cebde7f6ce4a5160"></script>
+<script defer blocking="render" src="./probing-interpretability.en.js?v=23dee3ce7d332de7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 언어 모델 재기</p>
+    <h1>탐침 분류기</h1>
+    <p>언어 모델의 층마다 나온 벡터만 보고 그 낱말이 명사인지 동사인지(품사)를 맞힐 수 있다면, 그 층이 품사를 '알고 있다'고 말해도 될까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">층의 벡터에 든 것</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">층의 벡터에 든 것</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/probing-interpretability.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 맞힌 비율과 확률은 지어낸 예다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-stack",
+ "question": "언어 모델의 층마다 나온 벡터만 보고 그 낱말이 명사인지 동사인지(품사)를 맞힐 수 있다면, 그 층이 품사를 '알고 있다'고 말해도 될까요?",
+ "terms": [
+  {
+   "term": "탐침 분류기",
+   "meaning": "언어 모델은 그대로 두고 어느 층의 벡터를 입력으로 받아 품사 같은 갈래를 맞히게 따로 학습한 작은 분류기",
+   "step": 2
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "벡터 꺼내기",
+   "role": "문제",
+   "title": "층의 벡터에 품사가 들어 있을까요?",
+   "body": "언어 모델은 층을 지날 때마다 낱말의 벡터를 새로 냅니다. 가운데 층에서 나온 달린다의 벡터만 꺼냈습니다. 이 수들만 보고 명사인지 동사인지 맞힐 수 있을까요? 맞힌다면 그 층이 품사를 안다고 말해도 될까요?",
+   "takeaway": "어느 층에서 벡터를 꺼냈는지 보세요.",
+   "chips": [
+    [
+     "층",
+     "가운데"
+    ],
+    [
+     "보는 것",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "at": "p",
+      "cells": [
+       "첫 층",
+       "가운데 층",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "모델의 층",
+      "nameSide": "below"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 250,
+      "h": 138,
+      "result": "명사? 동사?",
+      "name": "'달린다'의 품사"
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "달린다",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "벡터 0.2, −1.1, …"
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델의 층 셋 가운데 가운데 층에서 나온 달린다의 벡터가 화면으로 간다. 화면에는 명사인지 동사인지 묻는 물음표가 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "탐침 붙이기",
+   "role": "해 보기",
+   "title": "작은 분류기로 층을 읽습니다",
+   "body": "언어 모델은 그대로 두고 층의 벡터를 입력으로 받는 작은 분류기를 따로 학습합니다. 이것이 탐침 분류기입니다. 품사를 맞힌 비율은 첫 층 85%, 가운데 층 96%, 마지막 층 92%입니다. 가운데 층에서 가장 잘 맞힙니다.",
+   "takeaway": "어느 층의 막대가 가장 높은지 보세요.",
+   "chips": [
+    [
+     "층",
+     "세 층"
+    ],
+    [
+     "보는 것",
+     "품사"
+    ],
+    [
+     "결과",
+     "85·96·92%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "at": "p",
+      "cells": [
+       "첫 층",
+       "가운데 층",
+       "마지막 층"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "name": "모델의 층",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "search",
+      "name": "탐침 분류기",
+      "nameSide": "below",
+      "nameShift": 40
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 250,
+      "h": 138,
+      "plot": {
+       "title": "품사를 맞힌 비율(%)",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         1,
+         2
+        ],
+        "labels": {
+         "0": "첫 층",
+         "1": "가운데 층",
+         "2": "마지막 층"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 118,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           85
+          ],
+          [
+           1,
+           96
+          ],
+          [
+           2,
+           92
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "0.2, −1.1, …",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "벡터"
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "맞힌 비율",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "층 셋의 벡터가 탐침 분류기로 가고, 화면에 맞힌 비율 첫 층 85, 가운데 층 96, 마지막 층 92의 막대가 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가짜 갈래 시험",
+   "role": "해 보기",
+   "title": "아무 갈래도 70%나 맞힙니다",
+   "body": "이번에는 낱말마다 아무렇게나 붙인 갈래로 탐침을 다시 학습합니다. 뜻이 없는 갈래인데도 가운데 층에서 70%를 맞힙니다. 탐침이 스스로 외운 몫입니다. 이렇게 견주는 것을 대조 시험이라 부릅니다.",
+   "takeaway": "두 막대 가운데 뜻이 없는 쪽의 높이를 보세요.",
+   "chips": [
+    [
+     "층",
+     "가운데"
+    ],
+    [
+     "보는 것",
+     "품사와 가짜"
+    ],
+    [
+     "결과",
+     "96 · 70%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "at": "p",
+      "cells": [
+       "첫 층",
+       "가운데 층",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "모델의 층",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "search",
+      "name": "탐침 분류기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "아무 갈래로도 학습",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 250,
+      "h": 138,
+      "plot": {
+       "title": "대조 시험: 맞힌 비율(%)",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "품사",
+         "1": "아무 갈래"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 118,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           96
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           70
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "0.2, −1.1, …",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "벡터"
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "맞힌 비율",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 층의 벡터로 탐침 분류기를 두 번 학습했다. 품사는 96, 아무 갈래는 70을 맞혔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 말 가르기",
+   "role": "답",
+   "title": "들어 있다와 쓴다는 다른 말입니다",
+   "body": "아무 갈래보다 26%포인트 더 맞혔으니 품사의 정보가 벡터에 들어 있다고는 말할 수 있습니다. 하지만 다음 낱말을 내는 길은 탐침을 지나지 않습니다. 모델이 그 정보를 쓰는지는 이 시험으로 알 수 없으니, 안다고 하기에는 이릅니다.",
+   "takeaway": "두 화살표 가운데 탐침을 지나지 않는 쪽을 찾아보세요.",
+   "chips": [
+    [
+     "층",
+     "가운데"
+    ],
+    [
+     "보는 것",
+     "있다 · 쓴다"
+    ],
+    [
+     "결과",
+     "96 − 70 = 26"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "at": "p",
+      "cells": [
+       "첫 층",
+       "가운데 층",
+       "마지막 층"
+      ],
+      "marked": [
+       1
+      ],
+      "name": "모델의 층",
+      "nameSide": "below"
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "search",
+      "name": "탐침 분류기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "정보 있음 ✓",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 250,
+      "h": 138,
+      "plot": {
+       "title": "품사 정보: +26%포인트",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "품사",
+         "1": "아무 갈래"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "",
+        "min": 0,
+        "max": 118,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           96
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           70
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     },
+     "t": {
+      "type": "screen",
+      "at": "t",
+      "facing": "viewer",
+      "w": 146,
+      "h": 78,
+      "result": "쓰나 ?",
+      "name": "다음 낱말"
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "0.2, −1.1, …",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "벡터"
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "맞힌 비율",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pt": {
+      "from": "p",
+      "to": "t",
+      "carry": {
+       "value": "0.2, −1.1, …",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        15,
+        -16.4
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "가운데 층에서 길이 둘로 갈라진다. 한 길은 탐침 분류기를 지나 96과 70의 차이로 정보가 있음을 보이고, 다른 길은 바로 다음 낱말로 가는데 품사를 쓰는지는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "층의 답 읽기",
+   "role": "사례",
+   "title": "가운데 층이 내려던 답을 읽습니다",
+   "body": "모델 안을 보는 다른 길도 있습니다. 가운데 층의 벡터에 마지막에 쓰는 어휘 행렬을 곱하면 그 층이 어떤 조각을 내려던 참인지 읽힙니다. 이 방법을 logit lens라고 합니다. 가운데 층은 도시 쪽이었고 마지막 층에서 서울로 굳었습니다.",
+   "takeaway": "같은 조각의 두 색 막대가 어떻게 달라지는지 보세요.",
+   "chips": [
+    [
+     "층",
+     "두 층"
+    ],
+    [
+     "보는 것",
+     "다음 조각"
+    ],
+    [
+     "결과",
+     "서울 0.3→0.8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "at": "p",
+      "cells": [
+       "첫 층",
+       "가운데 층",
+       "마지막 층"
+      ],
+      "marked": [
+       1,
+       2
+      ],
+      "name": "모델의 층",
+      "nameSide": "below",
+      "sub": "탐침 분류기 없이 읽기"
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "grid-3x3",
+      "name": "어휘 행렬 곱하기",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "logit lens",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 250,
+      "h": 138,
+      "plot": {
+       "title": "",
+       "x": {
+        "name": "",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ],
+        "labels": {
+         "0": "도시",
+         "1": "서울"
+        },
+        "zero": false
+       },
+       "y": {
+        "name": "'한국의 수도는' 뒤",
+        "min": 0,
+        "max": 1.1,
+        "ticks": [
+         0,
+         0.5,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.5
+          ],
+          [
+           1,
+           0.3
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "name": "가운데 층 답"
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           0,
+           0.1
+          ],
+          [
+           1,
+           0.8
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "name": "마지막 층 답"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "0.2, −1.1, …",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "label": "벡터"
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "다음 조각",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "한국의 수도는 다음 조각을 두 층에서 읽었다. 가운데 층은 도시 0.5, 서울 0.3이고 마지막 층은 도시 0.1, 서울 0.8이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "짝 베끼기",
+   "role": "사례",
+   "title": "앞에서 본 짝을 베끼는 어텐션",
+   "body": "어텐션을 하나씩 들여다보다 찾은 것도 있습니다. 앞에서 빵 다음에 잼이 왔으면, 빵이 다시 나올 때 앞의 잼을 찾아 그대로 베낍니다. 이런 어텐션을 induction head라고 합니다.",
+   "takeaway": "초록 줄의 짝과 화면의 답을 이어 보세요.",
+   "chips": [
+    [
+     "층",
+     "어텐션"
+    ],
+    [
+     "보는 것",
+     "앞의 짝"
+    ],
+    [
+     "결과",
+     "잼"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "at": "p6",
+      "tab": "앞의 글",
+      "tabTone": "paper",
+      "w": 170,
+      "rows": [
+       "빵 → 잼",
+       "또 빵 → ?",
+       "탐침 분류기 없음"
+      ],
+      "rowTone": {
+       "0": "green"
+      }
+     },
+     "m": {
+      "type": "device",
+      "at": "m",
+      "size": "small",
+      "icon": "eye",
+      "name": "어텐션 하나",
+      "nameSide": "below",
+      "nameShift": 40,
+      "tag": "induction head",
+      "tagTone": "amber"
+     },
+     "s": {
+      "type": "screen",
+      "at": "s",
+      "facing": "viewer",
+      "w": 250,
+      "h": 138,
+      "result": "잼",
+      "name": "다음 조각"
+     }
+    },
+    "links": {
+     "pm": {
+      "from": "p",
+      "to": "m",
+      "carry": {
+       "value": "빵, 잼",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s",
+      "carry": {
+       "value": "잼",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "종이에 빵 다음에 잼이 온 줄이 초록이고, 다음 줄은 또 빵 다음이 물음표다. 어텐션을 지나 다음 조각으로 잼이 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "안을 보는 길",
+   "role": "정리",
+   "title": "안을 보는 연구, 해석 가능성",
+   "body": "처음 질문의 답은 이렇습니다. 정보가 들어 있다고는 말할 수 있지만 안다고 하려면 모델이 그 정보를 쓰는지 따로 확인해야 합니다. 머신러닝 주제에서는 소득을 뒤섞어 정확도가 떨어지는 만큼을 쓸모로 읽었습니다. 세 방법도 같은 해석 가능성을 언어 모델 안에서 찾는 일입니다.",
+   "takeaway": "두 길이 만나는 종이의 줄을 견줘 보세요.",
+   "chips": [
+    [
+     "층",
+     "모든 층"
+    ],
+    [
+     "보는 것",
+     "세 방법"
+    ],
+    [
+     "결과",
+     "쓰는지 확인"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "slots-stack",
+      "at": "p",
+      "cells": [
+       "첫 층",
+       "가운데 층",
+       "마지막 층"
+      ],
+      "marked": [
+       0,
+       1,
+       2
+      ],
+      "name": "모델의 층",
+      "nameSide": "below",
+      "sub": "쓰는지는 따로 확인"
+     },
+     "r": {
+      "type": "sheet",
+      "at": "r7",
+      "tab": "머신러닝: 대출 모델",
+      "tabTone": "paper",
+      "w": 170,
+      "rows": [
+       "섞은 뒤 정확도",
+       "소득 0.86 → 0.74",
+       "나이 0.86 → 0.85"
+      ]
+     },
+     "s": {
+      "type": "sheet",
+      "at": "s7",
+      "tab": "해석 가능성: 안을 읽기",
+      "tabTone": "paper",
+      "w": 174,
+      "rows": [
+       "대출 모델: 소득의 쓸모",
+       "탐침 분류기: 든 정보",
+       "어휘 행렬: 내려던 답",
+       "어텐션 보기: 베낀 짝"
+      ],
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "carry": {
+       "value": "층마다의 벡터",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        0,
+        8
+       ]
+      ]
+     },
+     "rs": {
+      "from": "r",
+      "to": "s",
+      "carry": {
+       "value": "소득의 쓸모",
+       "tone": "amber"
+      },
+      "phase": 0,
+      "via": [
+       [
+        19,
+        8
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델의 층 더미와 머신러닝의 대출 모델 표에서 나온 두 길이 해석 가능성 종이에서 만난다. 종이에는 대출 모델은 소득의 쓸모, 탐침 분류기는 든 정보, 어휘 행렬은 내려던 답, 어텐션 보기는 베낀 짝이라고 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "screen", "sheet", "slots-stack"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [0, -16.4], "m": [0, 0], "s": [0, 13], "t": [15, 3], "p6": [0, -15], "s7": [10, 8], "r7": [19, -5]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
