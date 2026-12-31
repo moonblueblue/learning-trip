@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'내일 부산 날씨 어때?'에 답하려는 모델에게 날씨 API 를 쓰게 하려면, 모델에게 무엇을 알려 주고 모델은 무엇을 돌려줘야 할까요?">
+<title>답 대신 불러 달라는 요청</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=c35fdd32f304fddd"></script>
+<script defer blocking="render" src="./tool-definition-call.en.js?v=d6042782e4de3d2a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 바깥과 일하기: 도구 사용</p>
+    <h1>답 대신 불러 달라는 요청</h1>
+    <p>'내일 부산 날씨 어때?'에 답하려는 모델에게 날씨 API 를 쓰게 하려면, 모델에게 무엇을 알려 주고 모델은 무엇을 돌려줘야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">정의와 호출</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">정의와 호출</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/tool-definition-call.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// get_weather, get_time, 날짜는 이야기 속 예다. 도구 정의의 세 부분과 strict는 Anthropic과 OpenAI의 도구 사용 문서를 따랐다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "'내일 부산 날씨 어때?'에 답하려는 모델에게 날씨 API 를 쓰게 하려면, 모델에게 무엇을 알려 주고 모델은 무엇을 돌려줘야 할까요?",
+ "terms": [
+  {
+   "term": "도구 정의",
+   "meaning": "도구의 이름, 언제 쓰는지 적은 설명, 인자의 꼴을 적어 모델에게 건네는 글",
+   "step": 2
+  },
+  {
+   "term": "도구 호출",
+   "meaning": "모델이 답 대신 내는, 이 도구를 이 인자로 불러 달라는 요청",
+   "step": 3
+  },
+  {
+   "term": "도구 사용",
+   "meaning": "모델에게 도구를 알려 주고, 모델이 낸 요청대로 응용이 불러서, 모델이 바깥 프로그램을 골라 쓰게 하는 방식 전체",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "날씨 물어보기",
+   "role": "문제",
+   "title": "모델은 내일 날씨를 모릅니다",
+   "body": "LLM 응용이 사용자의 질문을 언어 모델에 넣었습니다. 모델은 학습한 글로만 답해서 내일 부산 날씨를 모릅니다. 날씨를 알려 주는 API는 바로 옆에 있는데, 모델에게 무엇을 알려 주고 무엇을 돌려받아야 쓸 수 있을까요?",
+   "takeaway": "모델과 날씨 API는 이어져 있나요?",
+   "chips": [
+    [
+     "건넨 것",
+     "질문만"
+    ],
+    [
+     "모델이 낸 것",
+     "모른다는 답"
+    ],
+    [
+     "API",
+     "안 불림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3,
+      "tag": "내일 날씨를 모름",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "tag",
+       "harmed"
+      ]
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "carry": {
+       "value": "질문",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "LLM 응용이 내일 부산 날씨를 물었지만 언어 모델은 모른다. 날씨 API는 옆에 있는데 아직 아무도 부르지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도구 적어 주기",
+   "role": "해 보기",
+   "title": "이름과 설명과 인자 꼴을 적습니다",
+   "body": "함수를 정의할 때처럼 도구의 이름, 언제 쓰는지 적은 설명, 인자의 꼴을 적어 모델에게 건넵니다. 인자의 꼴은 구조화 출력에서 쓴 JSON Schema로 적습니다. 이 글이 도구 정의이고, 응용과 모델이 지킬 계약입니다.",
+   "takeaway": "종이에 적힌 것은 무엇무엇인가요?",
+   "chips": [
+    [
+     "건넨 것",
+     "질문과 정의"
+    ],
+    [
+     "모델이 낸 것",
+     "아직 없음"
+    ],
+    [
+     "API",
+     "안 불림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: JSON Schema",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ]
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "am": {
+      "from": "a",
+      "to": "m",
+      "reference": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "도구 정의 = 응용과 모델의 계약"
+   },
+   "description": "이름 get_weather, 날씨를 물을 때 쓴다는 설명, city와 date의 꼴이 적힌 도구 정의가 언어 모델로 들어간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요청 돌려받기",
+   "role": "해 보기",
+   "title": "답 대신 불러 달라고 합니다",
+   "body": "이번에는 모델이 답을 지어내지 않습니다. 대신 get_weather를 부산과 2026-12-03으로 불러 달라는 요청을 냅니다. 오늘이 12월 2일이라 내일이 그 날짜입니다. 이 요청이 도구 호출입니다.",
+   "takeaway": "모델이 낸 종이는 어디로 가나요?",
+   "chips": [
+    [
+     "건넨 것",
+     "질문과 정의"
+    ],
+    [
+     "모델이 낸 것",
+     "도구 호출"
+    ],
+    [
+     "API",
+     "안 불림"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: JSON Schema",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_weather",
+       "{\"city\": \"부산\",",
+       "\"date\": \"2026-12-03\"}"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델이 get_weather와 부산, 2026-12-03이 적힌 도구 호출을 내고, 그것이 LLM 응용으로 돌아온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "직접 불러 보기",
+   "role": "해 보기",
+   "title": "모델은 직접 부르지 못합니다",
+   "body": "모델이 하는 일은 글을 내는 것뿐이라, 날씨 API에 직접 닿는 길이 없습니다. 도구 호출은 부탁일 뿐이고 아직 아무것도 실행되지 않았습니다. 실제로 부르는 것은 부탁을 받은 LLM 응용입니다.",
+   "takeaway": "끊긴 길은 어디에서 어디로 가나요?",
+   "chips": [
+    [
+     "건넨 것",
+     "질문과 정의"
+    ],
+    [
+     "모델이 낸 것",
+     "도구 호출"
+    ],
+    [
+     "API",
+     "직접 못 부름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: JSON Schema",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_weather",
+       "{\"city\": \"부산\",",
+       "\"date\": \"2026-12-03\"}"
+      ]
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "reference": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "reference": true
+     },
+     "mt": {
+      "from": "m",
+      "to": "t",
+      "cut": true,
+      "via": [
+       [
+        -10.5,
+        12.6
+       ]
+      ]
+     }
+    },
+    "memo": "모델은 요청만, 부르는 것은 응용"
+   },
+   "description": "언어 모델에서 날씨 API로 바로 가는 길은 끊겨 있고, LLM 응용에서 날씨 API로 가는 길만 남아 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이어서 보기",
+   "role": "답",
+   "title": "정의를 주고 호출을 받습니다",
+   "body": "도구 정의를 건네면 모델이 도구 호출을 돌려주고, 응용은 그 이름과 인자로 도구를 부를 수 있습니다. 이렇게 모델이 바깥 프로그램을 골라 부르게 하는 방식 전체가 도구 사용입니다.",
+   "takeaway": "모델로 들어간 종이와 나온 종이는 각각 무엇인가요?",
+   "chips": [
+    [
+     "건넨 것",
+     "질문과 정의"
+    ],
+    [
+     "모델이 낸 것",
+     "도구 호출"
+    ],
+    [
+     "API",
+     "부를 준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: JSON Schema",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_weather",
+       "{\"city\": \"부산\",",
+       "\"date\": \"2026-12-03\"}"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "도구 사용",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "d",
+       "c"
+      ],
+      "cut": true,
+      "room": 10,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "도구 정의가 언어 모델로 들어가고, 언어 모델이 낸 도구 호출이 LLM 응용으로 돌아온다. 전체를 묶은 구역의 이름이 도구 사용이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "꼴이 어긋나면",
+   "role": "사례",
+   "title": "날짜 칸에 ‘내일’이 왔습니다",
+   "body": "꼴을 적어 주기만 하면 모델이 가끔 어깁니다. 날짜는 2026-12-03처럼 적기로 했는데 ‘내일’이라고 적어 보냈습니다. 이대로는 응용이 날씨 API를 부를 수 없습니다.",
+   "takeaway": "정의의 date 줄과 호출의 date 줄은 꼴이 같나요?",
+   "chips": [
+    [
+     "건넨 것",
+     "질문과 정의"
+    ],
+    [
+     "모델이 낸 것",
+     "어긋난 호출"
+    ],
+    [
+     "API",
+     "못 부름"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?",
+      "harmed": true,
+      "reveal": [
+       "harmed"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: JSON Schema",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_weather",
+       "{\"city\": \"부산\",",
+       "\"date\": \"내일\"}"
+      ],
+      "rowTone": {
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "도구 사용",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "d",
+       "c"
+      ],
+      "cut": true,
+      "room": 10,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "reference": true
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "도구 정의에는 날짜 꼴이 YYYY-MM-DD인데 도구 호출의 날짜는 내일이라고 적혀, LLM 응용이 도구를 부르지 못한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "strict 켜기",
+   "role": "사례",
+   "title": "strict를 켜면 꼴을 지킵니다",
+   "body": "도구 정의에 strict를 켜면 구조화 출력처럼 정한 꼴을 벗어난 글이 아예 나오지 않습니다. 날짜 칸에는 늘 연-월-일이 옵니다. 다만 그 날짜가 맞는 날짜인지는 따로 확인해야 합니다.",
+   "takeaway": "정의에서 어느 줄이 바뀌었나요?",
+   "chips": [
+    [
+     "건넨 것",
+     "정의와 strict"
+    ],
+    [
+     "모델이 낸 것",
+     "꼴 지킨 호출"
+    ],
+    [
+     "API",
+     "부를 준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?",
+      "done": true,
+      "reveal": [
+       "done"
+      ]
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: strict 켬",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ],
+      "rowTone": {
+       "2": "green"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_weather",
+       "{\"city\": \"부산\",",
+       "\"date\": \"2026-12-03\"}"
+      ],
+      "rowTone": {
+       "2": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "도구 사용",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "d",
+       "c"
+      ],
+      "cut": true,
+      "room": 10,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "도구 정의에 strict 줄이 켜지자 도구 호출의 날짜가 2026-12-03으로 꼴을 지켜 LLM 응용으로 돌아온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "도구가 둘이면",
+   "role": "사례",
+   "title": "무엇을 부를지도 모델이 고릅니다",
+   "body": "도구를 둘 적어 주고 지금 몇 시인지 물었습니다. 모델은 설명을 보고 get_time을 골랐습니다. 프로그램의 함수 호출은 사람이 코드에 미리 적어 두지만, 도구 호출은 질문을 본 모델이 그때그때 고릅니다.",
+   "takeaway": "두 도구 가운데 모델은 무엇을 골랐나요?",
+   "chips": [
+    [
+     "건넨 것",
+     "정의 둘"
+    ],
+    [
+     "모델이 낸 것",
+     "get_time 호출"
+    ],
+    [
+     "API",
+     "부를 준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "지금 부산 몇 시야?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "시각 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "get_weather",
+       "날씨를 물을 때",
+       "get_time",
+       "시각을 물을 때"
+      ],
+      "rowTone": {
+       "2": "green",
+       "3": "green"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_time",
+       "{\"city\": \"부산\"}"
+      ],
+      "rowTone": {
+       "0": "green"
+      },
+      "reveal": [
+       0,
+       1
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "도구 사용",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "d",
+       "c"
+      ],
+      "cut": true,
+      "room": 10,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "carry": {
+       "value": "도구 정의",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "carry": {
+       "value": "도구 호출",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": {
+     "title": "부를 것을 누가 고르나",
+     "lines": [
+      "함수 호출: 사람이 코드에",
+      "도구 호출: 모델이 그때그때"
+     ]
+    }
+   },
+   "description": "도구 정의 둘을 받은 언어 모델이 시각을 묻는 질문에 get_time을 골라 도구 호출로 낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "정의가 들어가고 호출이 나옵니다",
+   "body": "모델에게는 이름, 설명, 인자의 꼴을 적은 도구 정의를 주고, 모델에게서는 무엇을 어떤 인자로 부를지 적은 도구 호출을 받습니다. 모델은 고르고 부탁할 뿐이고 부르는 것은 응용입니다. 부른 결과를 모델에게 돌려주는 일은 다음 레슨에서 봅니다.",
+   "takeaway": "도구 정의의 줄과 도구 호출의 줄을 하나씩 짝지어 보세요.",
+   "chips": [
+    [
+     "건넨 것",
+     "질문과 정의"
+    ],
+    [
+     "모델이 낸 것",
+     "도구 호출"
+    ],
+    [
+     "API",
+     "부를 준비"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "below",
+      "sub": "내일 부산 날씨 어때?"
+     },
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below",
+      "nameDrop": 3
+     },
+     "t": {
+      "type": "device",
+      "size": "small",
+      "icon": "wrench",
+      "name": "날씨 API",
+      "nameSide": "below",
+      "nameShift": -14
+     },
+     "d": {
+      "type": "sheet",
+      "tab": "도구 정의",
+      "tabTone": "teal",
+      "w": 158,
+      "rows": [
+       "이름: get_weather",
+       "설명: 날씨를 물을 때",
+       "인자: JSON Schema",
+       "city: 문자열",
+       "date: YYYY-MM-DD"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "도구 호출",
+      "tabTone": "teal",
+      "w": 170,
+      "rows": [
+       "get_weather",
+       "{\"city\": \"부산\",",
+       "\"date\": \"2026-12-03\"}"
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "도구 사용",
+      "around": [
+       "a",
+       "m",
+       "t",
+       "d",
+       "c"
+      ],
+      "cut": true,
+      "room": 10,
+      "tone": "teal"
+     }
+    },
+    "links": {
+     "at": {
+      "from": "a",
+      "to": "t",
+      "waiting": true
+     },
+     "dm": {
+      "from": "d",
+      "to": "m",
+      "relation": true
+     },
+     "mc": {
+      "from": "m",
+      "to": "c",
+      "relation": true
+     },
+     "ca": {
+      "from": "c",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "정의를 주고, 호출을 받는다"
+   },
+   "description": "도구 정의가 언어 모델로 들어가고 도구 호출이 LLM 응용으로 돌아오며, 날씨 API로 가는 길은 LLM 응용에만 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -10], "m": [0, 12.6], "c": [0, 0], "d": [12.6, 12.6], "t": [-10.5, -10]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.7});
+</script>
+</body>
+</html>

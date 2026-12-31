@@ -10321,6 +10321,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "05",
+          "title": "도구와 워크플로",
+          "titleEn": "Tools & flows",
+          "color": "#7a6cbf",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "22",
+              "ref": "llm-agents/tool-definition-call"
+            }
+          ]
+        },
+        {
           "id": "07",
           "title": "기억",
           "titleEn": "Memory",
@@ -10328,7 +10341,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37532,6 +37545,23 @@ const courseCatalog = {
           "page": "llm-agents/long-document-map-reduce.html"
         },
         {
+          "id": "tool-definition-call",
+          "title": "답 대신 불러 달라는 요청",
+          "titleEn": "A request instead of an answer",
+          "question": "'내일 부산 날씨 어때?'에 답하려는 모델에게 날씨 API 를 쓰게 하려면, 모델에게 무엇을 알려 주고 모델은 무엇을 돌려줘야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "programming/functions",
+            "programming/parameters-return",
+            "programming/api",
+            "programming/values-types",
+            "llm-agents/structured-output",
+            "database/data-models",
+            "software-engineering/contracts"
+          ],
+          "page": "llm-agents/tool-definition-call.html"
+        },
+        {
           "id": "parse-and-chunk",
           "title": "청크 나누기",
           "titleEn": "Chunking",
@@ -40532,6 +40562,7 @@ const courseCatalog = {
     "llm-agents/hybrid-rrf": "llm-agents",
     "llm-agents/cross-encoder-reranking": "llm-agents",
     "llm-agents/parse-and-chunk": "llm-agents",
+    "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
