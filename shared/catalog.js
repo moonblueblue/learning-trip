@@ -10757,6 +10757,10 @@ const courseCatalog = {
             {
               "id": "64",
               "ref": "ai-systems/fit-model-to-memory"
+            },
+            {
+              "id": "65",
+              "ref": "ai-systems/local-model-server"
             }
           ]
         }
@@ -38900,6 +38904,27 @@ const courseCatalog = {
             "ai-systems/kv-cache"
           ],
           "page": "ai-systems/fit-model-to-memory.html"
+        },
+        {
+          "id": "local-model-server",
+          "title": "로컬 모델 서버",
+          "titleEn": "Local model server",
+          "question": "내려받은 모델 파일 하나를 노트북에서 돌려 에이전트 프로그램이 부를 수 있게 하려면, 파일 안과 그것을 돌리는 프로그램에 각각 무엇이 있어야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/fit-model-to-memory",
+            "ai-systems/request-lifecycle",
+            "os/cow",
+            "os/least-privilege",
+            "network/sockets",
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/context-window",
+            "llm-agents/tool-definition-call",
+            "ai-intro/agent-function",
+            "computing-basics/internet",
+            "deep-learning/layer-matrix"
+          ],
+          "page": "ai-systems/local-model-server.html"
         }
       ]
     },
@@ -40936,6 +40961,7 @@ const courseCatalog = {
     "ai-systems/semantic-cache": "ai-systems",
     "ai-systems/user-feedback": "ai-systems",
     "ai-systems/why-local": "ai-systems",
-    "ai-systems/fit-model-to-memory": "ai-systems"
+    "ai-systems/fit-model-to-memory": "ai-systems",
+    "ai-systems/local-model-server": "ai-systems"
   }
 };
