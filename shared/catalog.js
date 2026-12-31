@@ -9917,6 +9917,10 @@ const courseCatalog = {
             },
             {
               "id": "48",
+              "ref": "robotics/slam-loop-closure"
+            },
+            {
+              "id": "49",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9929,27 +9933,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -10102,6 +10106,10 @@ const courseCatalog = {
             {
               "id": "21",
               "ref": "ai-systems/request-lifecycle"
+            },
+            {
+              "id": "22",
+              "ref": "ai-systems/prefill-decode"
             }
           ]
         },
@@ -10113,7 +10121,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "22",
+              "id": "23",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10126,27 +10134,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "24",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10159,7 +10167,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -35790,6 +35798,19 @@ const courseCatalog = {
             "math/independence"
           ],
           "page": "robotics/occupancy-grid-mapping.html"
+        },
+        {
+          "id": "slam-loop-closure",
+          "title": "SLAM과 고리 닫기",
+          "titleEn": "SLAM and loop closure",
+          "question": "지도도 없고 자기 자리도 모르는 로봇이 처음 들어간 건물을 한 바퀴 돌고 나면, 지도와 자리를 함께 얻을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/localization-problems",
+            "robotics/occupancy-grid-mapping",
+            "robotics/dead-reckoning"
+          ],
+          "page": "robotics/slam-loop-closure.html"
         }
       ]
     },
@@ -36291,6 +36312,21 @@ const courseCatalog = {
             "ai-systems/gpu-for-ai"
           ],
           "page": "ai-systems/request-lifecycle.html"
+        },
+        {
+          "id": "prefill-decode",
+          "title": "입력 처리와 생성",
+          "titleEn": "Prefill and decode",
+          "question": "질문 2,000조각을 넣고 답 200조각을 받을 때 질문을 읽는 데는 약 2.2초, 답을 쓰는 데는 약 6.9초가 걸린다면, 왜 읽기는 조각당 약 1 ms 인데 쓰기는 조각당 약 34 ms 일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/request-lifecycle",
+            "ai-systems/memory-or-compute-bound",
+            "parallel-distributed/bottlenecks",
+            "deep-learning/sequence-models",
+            "math/matrices"
+          ],
+          "page": "ai-systems/prefill-decode.html"
         }
       ]
     },
@@ -38168,6 +38204,7 @@ const courseCatalog = {
     "robotics/localization-problems": "robotics",
     "robotics/monte-carlo-localization": "robotics",
     "robotics/occupancy-grid-mapping": "robotics",
+    "robotics/slam-loop-closure": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
@@ -38198,6 +38235,7 @@ const courseCatalog = {
     "ai-systems/activation-recompute": "ai-systems",
     "ai-systems/finetune-memory": "ai-systems",
     "ai-systems/request-lifecycle": "ai-systems",
+    "ai-systems/prefill-decode": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
