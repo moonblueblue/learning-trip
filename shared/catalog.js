@@ -10535,6 +10535,10 @@ const courseCatalog = {
             {
               "id": "46",
               "ref": "ai-systems/scale-out-serving"
+            },
+            {
+              "id": "47",
+              "ref": "ai-systems/gpu-sharing"
             }
           ]
         },
@@ -10546,31 +10550,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10583,27 +10587,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -38214,6 +38218,24 @@ const courseCatalog = {
           "page": "ai-systems/model-compilers.html"
         },
         {
+          "id": "gpu-sharing",
+          "title": "장치 나눠 쓰기",
+          "titleEn": "Sharing a GPU",
+          "question": "장치 메모리 80 GB 가운데 4 GB 만 쓰는 임베딩 모델에 A100 한 장을 통째로 줄까요, 다른 모델과 나눠 쓰게 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/scale-out-serving",
+            "ai-systems/request-lifecycle",
+            "ai-systems/gpu-for-ai",
+            "ai-systems/gpu-kernel-transfer",
+            "os/process",
+            "computer-architecture/gpu",
+            "deep-learning/embedding-layer",
+            "nlp-language-models/model-judges"
+          ],
+          "page": "ai-systems/gpu-sharing.html"
+        },
+        {
           "id": "prefix-caching",
           "title": "접두사 캐싱",
           "titleEn": "Prefix caching",
@@ -40243,6 +40265,7 @@ const courseCatalog = {
     "ai-systems/cloud-vs-device": "ai-systems",
     "ai-systems/model-compilers": "ai-systems",
     "ai-systems/scale-out-serving": "ai-systems",
+    "ai-systems/gpu-sharing": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
     "ai-systems/what-to-watch": "ai-systems",
