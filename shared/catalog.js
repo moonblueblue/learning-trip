@@ -10793,6 +10793,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "ai-systems/user-feedback"
+            },
+            {
+              "id": "63",
+              "ref": "ai-systems/model-cards"
             }
           ]
         },
@@ -10804,19 +10808,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "ai-systems/why-local"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "ai-systems/fit-model-to-memory"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-systems/local-model-server"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-systems/local-speed-context"
             }
           ]
@@ -39158,6 +39162,25 @@ const courseCatalog = {
           "page": "ai-systems/local-model-server.html"
         },
         {
+          "id": "model-cards",
+          "title": "모델에 붙여 건네는 카드",
+          "titleEn": "A card handed over with a model",
+          "question": "상담 에이전트를 다른 부서도 쓰게 넘길 때 '정확도 92%' 한 줄 말고 무엇을 적어 건네야 그 부서가 잘못 쓰지 않을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/silent-failures",
+            "ai-systems/user-feedback",
+            "security/risk",
+            "security/incident-response",
+            "ai-intro/human-oversight",
+            "machine-learning/sliced-evaluation",
+            "machine-learning/holdout-test",
+            "machine-learning/accuracy-precision-recall",
+            "ai-systems/batch-vs-online"
+          ],
+          "page": "ai-systems/model-cards.html"
+        },
+        {
           "id": "local-speed-context",
           "title": "빠르기와 문맥 창",
           "titleEn": "Speed and context",
@@ -41220,6 +41243,7 @@ const courseCatalog = {
     "ai-systems/failures-checkpoints": "ai-systems",
     "ai-systems/semantic-cache": "ai-systems",
     "ai-systems/user-feedback": "ai-systems",
+    "ai-systems/model-cards": "ai-systems",
     "ai-systems/why-local": "ai-systems",
     "ai-systems/fit-model-to-memory": "ai-systems",
     "ai-systems/local-model-server": "ai-systems",
