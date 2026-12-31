@@ -10395,6 +10395,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "llm-agents/agent-loop"
+            },
+            {
+              "id": "32",
+              "ref": "llm-agents/stopping-conditions"
             }
           ]
         },
@@ -10406,7 +10410,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37890,6 +37894,21 @@ const courseCatalog = {
             "computing-basics/internet"
           ],
           "page": "llm-agents/input-routing.html"
+        },
+        {
+          "id": "stopping-conditions",
+          "title": "언제 멈출지 정하기",
+          "titleEn": "Deciding when to stop",
+          "question": "재고 확인 도구가 계속 빈 결과를 돌려주자 에이전트가 같은 확인을 40번 되풀이했다면, 반복은 언제 어떻게 멈춰야 했을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/agent-loop",
+            "llm-agents/tool-results-loop",
+            "llm-agents/context-window-budget",
+            "programming/loop-termination",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/stopping-conditions.html"
         }
       ]
     },
@@ -40917,6 +40936,7 @@ const courseCatalog = {
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",
+    "llm-agents/stopping-conditions": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
