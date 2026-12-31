@@ -38335,6 +38335,7 @@ const courseCatalog = {
           "question": "경쟁사 다섯 곳을 조사하는 에이전트가 웹 문서 200개를 읽다가 문맥 창이 차서 앞에서 찾은 것을 잊는다면, 일을 어떻게 나눠야 할까요?",
           "format": "단계 그림",
           "requires": [
+            "llm-agents/orchestrator-workers",
             "llm-agents/context-window-budget",
             "llm-agents/context-compaction",
             "llm-agents/agent-loop",
@@ -39465,6 +39466,7 @@ const courseCatalog = {
             "security/risk",
             "security/incident-response",
             "ai-intro/human-oversight",
+            "llm-agents/misinformation-automation-bias",
             "machine-learning/sliced-evaluation",
             "machine-learning/holdout-test",
             "machine-learning/accuracy-precision-recall",

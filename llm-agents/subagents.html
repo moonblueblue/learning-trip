@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="경쟁사 다섯 곳을 조사하는 에이전트가 웹 문서 200개를 읽다가 문맥 창이 차서 앞에서 찾은 것을 잊는다면, 일을 어떻게 나눠야 할까요?">
+<title>일을 나눠 맡는 에이전트</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=13978344d114bd35"></script>
+<script defer blocking="render" src="./subagents.en.js?v=4e3799dcab7c8d35"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 큰 일을 나누어 맡기: 계획과 하위 에이전트</p>
+    <h1>일을 나눠 맡는 에이전트</h1>
+    <p>경쟁사 다섯 곳을 조사하는 에이전트가 웹 문서 200개를 읽다가 문맥 창이 차서 앞에서 찾은 것을 잊는다면, 일을 어떻게 나눠야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">나눠 읽고 요약만 모으기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">나눠 읽고 요약만 모으기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/subagents.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 문서 수와 조각 수는 이야기 속 값이다. 요약 1,000~2,000조각과 채팅의 약 15배는 Anthropic의 글을 따랐다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "경쟁사 다섯 곳을 조사하는 에이전트가 웹 문서 200개를 읽다가 문맥 창이 차서 앞에서 찾은 것을 잊는다면, 일을 어떻게 나눠야 할까요?",
+ "terms": [
+  {
+   "term": "하위 에이전트",
+   "meaning": "주 에이전트가 맡긴 일만 자기 문맥 창과 도구로 따로 하고 짧은 요약만 돌려주는 에이전트",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "혼자 다 읽기",
+   "role": "문제",
+   "title": "한 에이전트가 문서 200개를 읽습니다",
+   "body": "경쟁사 다섯 곳을 조사하는 에이전트가 웹 문서 200개를 혼자 읽고 있습니다. 읽을수록 문맥 창이 차고, 앞에서 찾은 것이 밀려납니다. 일을 어떻게 나눠야 할까요?",
+   "takeaway": "문서는 모두 어디로 들어가고 있나요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "?"
+    ],
+    [
+     "전체 조각",
+     "?"
+    ],
+    [
+     "누가 하나",
+     "혼자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 ?",
+      "tagTone": "gray"
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "m",
+      "carry": {
+       "value": "문서",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "웹 문서 200개가 주 에이전트 하나로 들어가고, 주 에이전트의 창에 얼마가 쌓일지는 물음표다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쌓인 양 세기",
+   "role": "해 보기",
+   "title": "60만 조각이 한곳에 쌓입니다",
+   "body": "문서 하나가 3,000조각이면 200개는 600,000조각입니다. 한 문맥 창에 담기에는 너무 많아서, 먼저 읽은 회사에서 찾은 것을 잊습니다.",
+   "takeaway": "주 에이전트 위의 수는 몇인가요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "600,000"
+    ],
+    [
+     "전체 조각",
+     "600,000"
+    ],
+    [
+     "누가 하나",
+     "혼자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 600,000",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "m",
+      "carry": {
+       "value": "문서",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": "200개 × 3,000 = 600,000조각"
+   },
+   "description": "주 에이전트의 문맥 창에 혼자 읽은 600,000조각이 쌓이고 앞의 것을 잊는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "회사마다 하나",
+   "role": "해 보기",
+   "title": "회사마다 에이전트를 하나씩 띄웁니다",
+   "body": "주 에이전트가 회사마다 에이전트를 하나씩 띄워 일을 맡깁니다. 각자 새 문맥 창과 도구를 가지고 맡은 문서 40개만 읽습니다. 이런 에이전트를 하위 에이전트라고 합니다. 지휘자-작업자를 에이전트로 넓힌 것이고, 응용 안에 다중 에이전트 환경을 만든 셈입니다.",
+   "takeaway": "구역 안의 에이전트는 모두 몇인가요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "600,000"
+    ],
+    [
+     "전체 조각",
+     "600,000"
+    ],
+    [
+     "누가 하나",
+     "다섯이 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 600,000",
+      "tagTone": "red",
+      "harmed": true,
+      "reveal": [
+       "harmed",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "s1",
+      "reference": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s3",
+      "carry": {
+       "value": "맡기는 글",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "지휘자-작업자 → 다중 에이전트 환경",
+     "lines": [
+      "하나마다 새 문맥 창",
+      "하나마다 자기 도구"
+     ]
+    }
+   },
+   "description": "주 에이전트가 맡기는 글을 보내고, 하위 에이전트 구역에 회사를 하나씩 맡은 에이전트 다섯이 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요약만 받기",
+   "role": "답",
+   "title": "요약만 받아 만 조각만 쌓입니다",
+   "body": "하위 에이전트는 찾은 것을 1,000~2,000조각으로 요약해 돌려줍니다. 문서 원문은 주 에이전트에게 오지 않습니다. 많아야 5 × 2,000, 곧 10,000조각이라 앞의 것을 잊지 않습니다.",
+   "takeaway": "주 에이전트 위의 수가 앞 단계와 어떻게 달라졌나요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "10,000"
+    ],
+    [
+     "전체 조각",
+     "?"
+    ],
+    [
+     "누가 하나",
+     "다섯이 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 10,000",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "s1",
+      "reference": true
+     },
+     "sm": {
+      "from": "s3",
+      "to": "m",
+      "carry": {
+       "value": "요약",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "요약 하나 1,000~2,000조각",
+     "lines": [
+      "많아야 5 × 2,000 = 10,000"
+     ]
+    }
+   },
+   "description": "하위 에이전트에서 요약이 돌아와 주 에이전트의 문맥 창에는 혼자일 때의 600,000 대신 10,000조각만 쌓인다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "모두 더하면",
+   "role": "사례",
+   "title": "쓰는 조각은 오히려 늡니다",
+   "body": "문서를 읽는 일은 사라지지 않고 하위 에이전트로 옮겨 갔습니다. 거기에 맡긴 글 5,000과 요약 10,000이 더해져 모두 615,000조각입니다. 주 에이전트의 창은 비지만 값은 더 듭니다. Anthropic은 여러 에이전트가 채팅보다 조각을 약 15배 쓴다고 밝혔습니다.",
+   "takeaway": "다섯 에이전트가 읽은 조각을 모두 더하면 몇인가요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "10,000"
+    ],
+    [
+     "전체 조각",
+     "615,000"
+    ],
+    [
+     "누가 하나",
+     "다섯이 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 10,000",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "s1",
+      "carry": {
+       "value": "문서 40개",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ms": {
+      "from": "m",
+      "to": "s3",
+      "reference": true
+     }
+    },
+    "memo": {
+     "title": "모두 더하기 (흔히 채팅의 약 15배)",
+     "lines": [
+      "읽기 600,000 + 맡긴 글 5 × 1,000",
+      "+ 요약 10,000 = 615,000"
+     ]
+    }
+   },
+   "description": "하위 에이전트 다섯이 문서를 120,000조각씩 읽고, 맡긴 글과 요약을 더하면 모두 615,000조각이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흐리게 맡기면",
+   "role": "사례",
+   "title": "흐리게 맡기면 겹치고 빠집니다",
+   "body": "'경쟁사 조사해 줘'라고만 맡겼습니다. 두 에이전트가 같은 A사 가격을 조사하고, B사 가격은 아무도 보지 않았습니다. E사 요약에서는 정작 가격이 빠졌습니다. 요약만 받는 주 에이전트는 무엇이 빠졌는지 알기 어렵습니다.",
+   "takeaway": "빨간 세 에이전트는 각각 무엇이 잘못됐나요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "10,000"
+    ],
+    [
+     "전체 조각",
+     "615,000"
+    ],
+    [
+     "누가 하나",
+     "다섯이 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 10,000",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "A사 가격",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "A사 가격",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "C사 가격",
+      "tagTone": "gray"
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "D사 가격",
+      "tagTone": "gray"
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "E사 ?",
+      "tagTone": "red",
+      "harmed": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "s1",
+      "reference": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s3",
+      "carry": {
+       "value": "맡기는 글",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "맡긴 글: 경쟁사 조사해 줘",
+     "lines": [
+      "A사 두 번, B사 빠짐",
+      "E사 요약에 가격이 없음"
+     ]
+    }
+   },
+   "description": "맡기는 글이 경쟁사 조사해 줘 한 줄뿐이라 하위 에이전트 둘이 A사 가격을 똑같이 조사하고, B사 가격과 E사 요약의 가격이 빠진다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분명히 맡기면",
+   "role": "사례",
+   "title": "목표, 꼴, 도구, 범위를 적습니다",
+   "body": "맡길 때마다 네 가지를 적습니다. 무엇을 찾을지, 어떤 꼴로 돌려줄지, 어떤 도구를 쓸지, 어디까지 할지입니다. 그러면 맡은 일이 겹치지 않고, 요약에 꼭 들어가야 할 것도 빠지지 않습니다.",
+   "takeaway": "다섯 에이전트가 맡은 일은 서로 다른가요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "10,000"
+    ],
+    [
+     "전체 조각",
+     "615,000"
+    ],
+    [
+     "누가 하나",
+     "다섯이 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 10,000",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "A사 가격",
+      "tagTone": "green",
+      "done": true
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "B사 가격",
+      "tagTone": "green",
+      "done": true
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "C사 가격",
+      "tagTone": "green",
+      "done": true
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "D사 가격",
+      "tagTone": "green",
+      "done": true
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "E사 가격",
+      "tagTone": "green",
+      "done": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "s1",
+      "reference": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s3",
+      "carry": {
+       "value": "맡기는 글",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": {
+     "title": "분명한 글",
+     "lines": [
+      "목표: 가격 · 꼴: 표",
+      "도구: 웹 검색 · 범위: 한 곳"
+     ]
+    }
+   },
+   "description": "맡기는 글에 목표, 꼴, 도구, 범위 적혀 있어 하위 에이전트 다섯이 저마다 자기 회사의 가격을 맡는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "서로 기다리면",
+   "role": "사례",
+   "title": "서로 기다리는 일은 나누지 않습니다",
+   "body": "비교 기준을 먼저 정해야 그 기준으로 점수를 매길 수 있습니다. 뒤의 일이 앞의 결과를 기다리면 나눠도 빨라지지 않고, 서로의 결과를 모르는 채 어긋나기 쉽습니다. 이런 일은 주 에이전트가 이어서 합니다.",
+   "takeaway": "주 에이전트가 이어서 하는 두 일은 무엇인가요?",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "?"
+    ],
+    [
+     "전체 조각",
+     "?"
+    ],
+    [
+     "누가 하나",
+     "혼자"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "기준 → 점수",
+      "tagTone": "amber"
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "run": "stopped"
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "run": "stopped"
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "run": "stopped"
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "run": "stopped"
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "run": "stopped"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "m",
+      "reference": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s3",
+      "waiting": true
+     }
+    },
+    "memo": "점수가 기준을 기다림 → 나누지 않음"
+   },
+   "description": "주 에이전트가 기준을 정하고 이어서 점수를 매긴다. 하위 에이전트 다섯은 회색으로 멈춰 있고 그리로 가는 길은 점선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "따로 읽고 요약만 모읍니다",
+   "body": "하위 에이전트는 자기 문맥 창에서 맡은 일만 하고 요약만 돌려줍니다. 주 에이전트의 창은 비지만 전체 조각은 늡니다. 그래서 서로 기다리지 않는 일을, 분명히 적어 맡길 때 씁니다.",
+   "takeaway": "문서와 요약이 각각 어디까지 가는지 보세요.",
+   "chips": [
+    [
+     "주 창에 쌓임",
+     "10,000"
+    ],
+    [
+     "전체 조각",
+     "615,000"
+    ],
+    [
+     "누가 하나",
+     "다섯이 나눔"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot",
+      "name": "주 에이전트",
+      "nameSide": "below",
+      "nameShift": 12,
+      "tag": "창 10,000",
+      "tagTone": "green",
+      "done": true,
+      "reveal": [
+       "done",
+       "tag"
+      ]
+     },
+     "t": {
+      "type": "node",
+      "icon": "files",
+      "name": "웹 문서 200개",
+      "nameSide": "below"
+     },
+     "s1": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s2": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s3": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s4": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "s5": {
+      "type": "device",
+      "size": "small",
+      "icon": "bot-message-square",
+      "tag": "120,000",
+      "tagTone": "amber"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s1",
+       "s2",
+       "s3",
+       "s4",
+       "s5"
+      ],
+      "name": "하위 에이전트",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "tm": {
+      "from": "t",
+      "to": "s1",
+      "reference": true
+     },
+     "ms": {
+      "from": "m",
+      "to": "s3",
+      "reference": true
+     }
+    },
+    "memo": "창에는 10,000, 전체는 615,000"
+   },
+   "description": "주 에이전트와 하위 에이전트 다섯이 이어지고, 주 에이전트의 창에는 10,000조각만 쌓이며, 읽는 일은 다섯이 120,000조각씩 나눠 한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, 0], "t": [0, -14.4], "s1": [-14, -14.4], "s2": [-14, -7.2], "s3": [-14, 0], "s4": [-14, 7.2], "s5": [-14, 14.4]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.7});
+</script>
+</body>
+</html>
