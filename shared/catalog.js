@@ -9334,6 +9334,10 @@ const courseCatalog = {
             {
               "id": "44",
               "ref": "nlp-language-models/benchmark-contamination"
+            },
+            {
+              "id": "45",
+              "ref": "nlp-language-models/model-judges"
             }
           ]
         },
@@ -9345,15 +9349,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9366,19 +9370,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34291,6 +34295,22 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "nlp-language-models/reward-model-score-limits.html"
+        },
+        {
+          "id": "model-judges",
+          "title": "채점을 대신하는 언어 모델",
+          "titleEn": "A language model that grades",
+          "question": "정답이 하나가 아닌 '이 상담 답변이 친절하고 정확한가'를 수천 개 채점해야 할 때, 사람 대신 다른 언어 모델에게 두 답 가운데 나은 쪽을 고르게 해도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/benchmark-contamination",
+            "nlp-language-models/preference-pair-disagreement",
+            "nlp-language-models/reward-model-score-limits",
+            "machine-learning/label-sources",
+            "ai-intro/evaluation-bias",
+            "ai-intro/human-oversight"
+          ],
+          "page": "nlp-language-models/model-judges.html"
         }
       ]
     },
@@ -38244,6 +38264,7 @@ const courseCatalog = {
     "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/benchmark-contamination": "nlp-language-models",
+    "nlp-language-models/model-judges": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/dependency-parsing": "nlp-language-models",
