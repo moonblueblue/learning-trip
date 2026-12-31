@@ -9277,6 +9277,10 @@ const courseCatalog = {
             {
               "id": "37",
               "ref": "nlp-language-models/supervised-chat-target-mask"
+            },
+            {
+              "id": "38",
+              "ref": "nlp-language-models/preference-pair-disagreement"
             }
           ]
         },
@@ -9288,7 +9292,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "nlp-language-models/bits-per-byte"
             }
           ]
@@ -9301,15 +9305,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "39",
+              "id": "40",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9322,19 +9326,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34053,6 +34057,22 @@ const courseCatalog = {
             "computing-basics/sound"
           ],
           "page": "nlp-language-models/text-to-speech.html"
+        },
+        {
+          "id": "preference-pair-disagreement",
+          "title": "두 답 가운데 나은 쪽 고르기",
+          "titleEn": "Picking the better of two answers",
+          "question": "같은 질문에 모델이 낸 답 두 개를 세 사람에게 보였더니 둘은 A, 하나는 B 가 낫다고 했다면, 학습 세트에는 무엇을 남겨야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/supervised-chat-target-mask",
+            "ai-search-reasoning/preferences-utility",
+            "machine-learning/label-sources",
+            "computing-basics/crowdsourcing",
+            "computing-basics/data-bias",
+            "machine-learning/holdout-test"
+          ],
+          "page": "nlp-language-models/preference-pair-disagreement.html"
         }
       ]
     },
@@ -37949,6 +37969,7 @@ const courseCatalog = {
     "nlp-language-models/training-token-compute-budget": "nlp-language-models",
     "nlp-language-models/corpus-provenance-deduplication": "nlp-language-models",
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
+    "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",

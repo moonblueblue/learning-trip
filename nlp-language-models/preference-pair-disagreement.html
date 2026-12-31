@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="같은 질문에 모델이 낸 답 두 개를 세 사람에게 보였더니 둘은 A, 하나는 B 가 낫다고 했다면, 학습 세트에는 무엇을 남겨야 할까요?">
+<title>두 답 가운데 나은 쪽 고르기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=7f7b15f40474cd1c"></script>
+<script defer blocking="render" src="./preference-pair-disagreement.en.js?v=126757e8f436b3df"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">11장 지시를 따르게 만들기</p>
+    <h1>두 답 가운데 나은 쪽 고르기</h1>
+    <p>같은 질문에 모델이 낸 답 두 개를 세 사람에게 보였더니 둘은 A, 하나는 B 가 낫다고 했다면, 학습 세트에는 무엇을 남겨야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 사람이 고른 답</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 사람이 고른 답</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/preference-pair-disagreement.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 2 : 1은 사양의 예이다. 답 쌍 다섯 가운데 둘이 엇갈린다는 수와 세 사람이 답 셋을 좋아하는 차례(ABC, CAB, BCA)는 지은 예이고, 두 답씩 견준 2 : 1 셋은 그 차례에서 셈했다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "card",
+ "question": "같은 질문에 모델이 낸 답 두 개를 세 사람에게 보였더니 둘은 A, 하나는 B 가 낫다고 했다면, 학습 세트에는 무엇을 남겨야 할까요?",
+ "terms": [
+  {
+   "term": "선호 쌍",
+   "meaning": "같은 질문에 대한 두 답 가운데 사람이 더 낫다고 고른 답과 버린 답을 한 묶음으로 적은 것",
+   "step": 3
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 고르기",
+   "role": "문제",
+   "title": "세 사람의 고름이 엇갈렸습니다",
+   "body": "언어 모델이 같은 질문에 답을 두 개 냈습니다. 세 사람에게 나은 쪽을 고르게 했더니 둘은 A를, 하나는 B를 골랐습니다. 이 결과로 모델을 더 학습시키려면 무엇을 남겨야 할까요?",
+   "takeaway": "세 사람의 이름표에서 누가 무엇을 골랐는지 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "?"
+    ],
+    [
+     "함께 남긴 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "carry": {
+       "value": "답 둘",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "김치찌개 요리법을 묻는 질문에 모델이 낸 답 A와 B가 세 사람에게 간다. 두 사람은 A를, 한 사람은 B를 골랐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쓰기와 견주기",
+   "role": "해 보기",
+   "title": "고르기는 쓰기보다 쉽습니다",
+   "body": "앞에서는 사람이 좋은 답을 직접 써서 모델을 가르쳤습니다. 직접 쓰려면 짧은 요리법도 22자를 지어야 하지만, 고를 때는 두 답을 읽고 한 글자만 말하면 됩니다. 고르는 쪽이 빠르고 쉬우니 같은 품으로 훨씬 많은 자료를 모을 수 있습니다.",
+   "takeaway": "초록 줄에서 쓰기와 고르기의 글자 수를 견주어 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "?"
+    ],
+    [
+     "함께 남긴 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "w": {
+      "type": "sheet",
+      "tab": "직접 쓴다면",
+      "tabTone": "paper",
+      "rows": [
+       "1. 김치를 볶습니다",
+       "2. 물을 붓고 끓입니다",
+       "3. 두부를 넣습니다",
+       "쓰기 22자, 고르기 1자"
+      ],
+      "w": 164,
+      "rowTone": {
+       "3": "green"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "relation": true
+     },
+     "pw": {
+      "from": "p3",
+      "to": "w",
+      "carry": {
+       "value": "직접 쓴 글",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세 사람 옆에 직접 쓴다면 적어야 할 요리법 세 줄과, 쓰기는 22자이고 고르기는 1자라는 초록 줄이 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "쌍으로 묶기",
+   "role": "해 보기",
+   "title": "고른 답과 버린 답을 한 쌍으로 묶습니다",
+   "body": "더 많은 사람이 고른 A를 고른 답(chosen), B를 버린 답(rejected)으로 적습니다. 같은 질문에 대한 이 두 답의 묶음이 선호 쌍입니다. 답 하나가 얼마나 좋은지는 적지 않고, 둘 가운데 어느 쪽이 나은지만 적습니다.",
+   "takeaway": "카드의 A와 B 사이에 있는 기호를 읽어 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "A > B"
+    ],
+    [
+     "함께 남긴 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "c": {
+      "type": "card",
+      "tab": "선호 쌍",
+      "icon": "columns",
+      "value": "A > B",
+      "caption": "고른 답 > 버린 답",
+      "w": 128,
+      "reveal": true
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "relation": true
+     },
+     "pc": {
+      "from": "p3",
+      "to": "c",
+      "carry": {
+       "value": "고른 결과",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세 사람이 고른 결과가 선호 쌍 카드로 가고, 카드에 A > B와 고른 답 > 버린 답이 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 쌍 보기",
+   "role": "해 보기",
+   "title": "엇갈림은 드물지 않습니다",
+   "body": "세 사람에게 다른 답 쌍 네 개도 고르게 했습니다. 모두 같은 답을 고른 쌍도 있지만, 넷째 쌍에서는 또 2 : 1로 엇갈렸습니다. 다섯 쌍 가운데 둘이 엇갈렸으니, A > B만 남기면 이런 차이가 지워집니다.",
+   "takeaway": "빨간 줄의 고른 수를 세 사람의 이름표와 견주어 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "A > B"
+    ],
+    [
+     "함께 남긴 것",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "c": {
+      "type": "card",
+      "tab": "선호 쌍",
+      "icon": "columns",
+      "value": "A > B",
+      "caption": "고른 답 > 버린 답",
+      "w": 128
+     },
+     "o": {
+      "type": "sheet",
+      "tab": "다른 답 쌍에서",
+      "tabTone": "paper",
+      "rows": [
+       "둘째 쌍 3 : 0",
+       "셋째 쌍 3 : 0",
+       "넷째 쌍 2 : 1",
+       "다섯째 쌍 3 : 0"
+      ],
+      "w": 140,
+      "rowTone": {
+       "2": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "relation": true
+     },
+     "pc": {
+      "from": "p3",
+      "to": "c",
+      "relation": true
+     },
+     "po": {
+      "from": "p3",
+      "to": "o",
+      "carry": {
+       "value": "고른 수",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "다른 답 쌍 네 개에서 고른 수가 종이에 적힌다. 셋은 3 : 0이고 넷째 쌍만 빨간 줄로 2 : 1이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 남기기",
+   "role": "답",
+   "title": "엇갈림과 기준과 사람도 남깁니다",
+   "body": "학습 세트에는 선호 쌍에 엇갈린 비율 2 : 1을 붙여 남깁니다. 도움이 되는가, 정직한가, 해롭지 않은가 가운데 무엇을 보고 골랐는지와 고른 사람이 누구인지도 적습니다. 고른 답은 정말 좋은 답을 대신하는 대리 정답이라, 누가 어떻게 골랐는지 알아야 믿을 만큼을 정할 수 있습니다.",
+   "takeaway": "선호 쌍 카드와 함께 남긴 세 줄을 읽어 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "A > B"
+    ],
+    [
+     "함께 남긴 것",
+     "비율·기준·사람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "c": {
+      "type": "card",
+      "tab": "선호 쌍",
+      "icon": "columns",
+      "value": "A > B",
+      "caption": "고른 답 > 버린 답",
+      "w": 128
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "함께 남긴 것",
+      "tabTone": "paper",
+      "rows": [
+       "엇갈림 2 : 1",
+       "기준: 도움·정직·해 없음",
+       "고른 사람: 대학생 셋"
+      ],
+      "w": 176,
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "relation": true
+     },
+     "pc": {
+      "from": "p3",
+      "to": "c",
+      "relation": true
+     },
+     "pn": {
+      "from": "p3",
+      "to": "n",
+      "carry": {
+       "value": "고른 까닭",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "선호 쌍 카드 A > B 옆에 엇갈림 2 : 1, 고른 기준, 고른 사람 세 줄이 적힌 종이가 함께 남는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "긴 답 고르기",
+   "role": "사례",
+   "title": "말투를 좋아하는 버릇도 들어갑니다",
+   "body": "이번에는 A가 길고 자신 있지만 틀린 답이고, B가 짧고 맞는 답입니다. 사람은 길고 자신 있는 말투를 더 좋아하는 버릇이 있어 이번에도 둘이 A를 골랐습니다. 이 버릇은 선호 쌍 A > B에 그대로 들어가고, 모델은 틀린 A를 좋은 답으로 배웁니다.",
+   "takeaway": "고른 답이 맞는 답인지 종이에서 찾아보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "A > B"
+    ],
+    [
+     "함께 남긴 것",
+     "비율·기준·사람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 길고 자신 있는 틀린 답",
+       "B 짧고 맞는 답"
+      ],
+      "w": 172,
+      "rowTone": {
+       "1": "red",
+       "2": "green"
+      }
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "c": {
+      "type": "card",
+      "tab": "선호 쌍",
+      "icon": "columns",
+      "value": "A > B",
+      "caption": "고른 답 > 버린 답",
+      "w": 128,
+      "reveal": true
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "함께 남긴 것",
+      "tabTone": "paper",
+      "rows": [
+       "엇갈림 2 : 1",
+       "기준: 도움·정직·해 없음",
+       "고른 사람: 대학생 셋"
+      ],
+      "w": 176
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "carry": {
+       "value": "답 둘",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pc": {
+      "from": "p3",
+      "to": "c",
+      "carry": {
+       "value": "고른 결과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pn": {
+      "from": "p3",
+      "to": "n",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "길고 자신 있는 틀린 답 A와 짧고 맞는 답 B를 받은 세 사람 가운데 둘이 A를 골라, 선호 쌍 카드에 A > B가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 셋 견주기",
+   "role": "사례",
+   "title": "고름이 돌면 점수로 못 줄입니다",
+   "body": "처음의 A와 B에 답 C를 더해 두 개씩 모두 견주게 했습니다. 세 사람의 고름을 모으면 A는 B를, B는 C를, C는 다시 A를 2 : 1로 이깁니다. 돌고 돌아 가장 나은 답이 없으니, 답마다 수 하나를 매겨서는 이 고름을 모두 나타낼 수 없습니다.",
+   "takeaway": "세 줄을 위에서 아래로 읽고 다시 처음으로 이어 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "모두 2 : 1"
+    ],
+    [
+     "남긴 쌍",
+     "돌고 도는 셋"
+    ],
+    [
+     "함께 남긴 것",
+     "비율·기준·사람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기",
+       "C 고기부터 볶기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "선호 쌍 셋",
+      "tabTone": "teal",
+      "icon": "columns",
+      "rows": [
+       "A > B   2 : 1",
+       "B > C   2 : 1",
+       "C > A   2 : 1",
+       "점수 하나로 못 적음"
+      ],
+      "w": 150,
+      "rowTone": {
+       "3": "red"
+      },
+      "reveal": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "함께 남긴 것",
+      "tabTone": "paper",
+      "rows": [
+       "엇갈림 2 : 1",
+       "기준: 도움·정직·해 없음",
+       "고른 사람: 대학생 셋"
+      ],
+      "w": 176
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "carry": {
+       "value": "답 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pc": {
+      "from": "p3",
+      "to": "c",
+      "carry": {
+       "value": "고른 결과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pn": {
+      "from": "p3",
+      "to": "n",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "답 A, B, C가 세 사람에게 가고, 두 답씩 견준 선호 쌍 셋이 나온다. A > B, B > C, C > A이고 모두 2 : 1이라 점수 하나로 적지 못한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번 돌아보기",
+   "role": "정리",
+   "title": "쌍과 함께 고른 사정을 남깁니다",
+   "body": "사람은 좋은 답을 쓰는 것보다 두 답 가운데 나은 쪽을 쉽게 고릅니다. 학습 세트에는 고른 답과 버린 답의 선호 쌍을 남기고, 엇갈린 비율과 고른 기준과 고른 사람을 함께 적습니다. 그래야 버릇이 섞이거나 고름이 도는 것도 나중에 알아볼 수 있습니다.",
+   "takeaway": "세 사람에게서 나온 두 가지 기록을 짚어 보세요.",
+   "chips": [
+    [
+     "고른 수",
+     "A 2 : B 1"
+    ],
+    [
+     "남긴 쌍",
+     "A > B"
+    ],
+    [
+     "함께 남긴 것",
+     "비율·기준·사람"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "모델이 낸 답",
+      "tabTone": "paper",
+      "rows": [
+       "질문: 김치찌개 요리법",
+       "A 김치부터 볶기",
+       "B 한꺼번에 끓이기"
+      ],
+      "w": 172
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "p1",
+       "p2",
+       "p3"
+      ],
+      "name": "고른 사람",
+      "clear": "all"
+     },
+     "p1": {
+      "type": "person",
+      "color": "indigo",
+      "label": "A 고름"
+     },
+     "p2": {
+      "type": "person",
+      "color": "apricot",
+      "label": "A 고름"
+     },
+     "p3": {
+      "type": "person",
+      "color": "sky",
+      "label": "B 고름"
+     },
+     "c": {
+      "type": "card",
+      "tab": "선호 쌍",
+      "icon": "columns",
+      "value": "A > B",
+      "caption": "고른 답 > 버린 답",
+      "w": 128
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "함께 남긴 것",
+      "tabTone": "paper",
+      "rows": [
+       "엇갈림 2 : 1",
+       "기준: 도움·정직·해 없음",
+       "고른 사람: 대학생 셋"
+      ],
+      "w": 176
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p3",
+      "relation": true
+     },
+     "pc": {
+      "from": "p3",
+      "to": "c",
+      "relation": true
+     },
+     "pn": {
+      "from": "p3",
+      "to": "n",
+      "relation": true
+     }
+    },
+    "memo": "학습 세트 = 선호 쌍 + 고른 사정"
+   },
+   "description": "모델이 낸 답 둘, 세 사람, 선호 쌍 카드 A > B가 이어지고, 세 사람 옆에 엇갈림과 기준과 고른 사람을 적은 종이가 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["card", "person", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -19], "p1": [-9.6, 0], "p2": [-4.8, 0], "p3": [0, 0], "z": [-4.8, 0], "c": [0, 18], "w": [18, 0], "o": [18, 0], "n": [18, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
