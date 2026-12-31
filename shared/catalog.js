@@ -10259,6 +10259,10 @@ const courseCatalog = {
             },
             {
               "id": "31",
+              "ref": "ai-systems/distillation"
+            },
+            {
+              "id": "32",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10271,15 +10275,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/request-batching"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/dynamic-batching"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/continuous-batching"
             }
           ]
@@ -10292,7 +10296,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10305,31 +10309,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10342,27 +10346,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37117,6 +37121,21 @@ const courseCatalog = {
           "page": "ai-systems/request-batching.html"
         },
         {
+          "id": "distillation",
+          "title": "지식 증류",
+          "titleEn": "Knowledge distillation",
+          "question": "정확하지만 느린 큰 상담 모델의 답을 작은 모델이 따라 배우게 하면, 정답만 보고 배울 때와 무엇이 다를까요?",
+          "format": "단계 그림",
+          "requires": [
+            "deep-learning/cross-entropy",
+            "nlp-language-models/temperature-distribution",
+            "machine-learning/ensembles",
+            "machine-learning/multiclass-softmax",
+            "math/random-variables"
+          ],
+          "page": "ai-systems/distillation.html"
+        },
+        {
           "id": "pipeline-parallel",
           "title": "기다리는 장치를 겹쳐 일하게 하기",
           "titleEn": "Making waiting devices overlap",
@@ -39148,6 +39167,7 @@ const courseCatalog = {
     "ai-systems/weight-quantization": "ai-systems",
     "ai-systems/int8-scale": "ai-systems",
     "ai-systems/activation-quantization": "ai-systems",
+    "ai-systems/distillation": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/request-batching": "ai-systems",
     "ai-systems/dynamic-batching": "ai-systems",
