@@ -10242,6 +10242,10 @@ const courseCatalog = {
             },
             {
               "id": "71",
+              "ref": "robotics/multimodal-demonstrations"
+            },
+            {
+              "id": "72",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37643,6 +37647,21 @@ const courseCatalog = {
             "ai-search-reasoning/hill-climbing"
           ],
           "page": "robotics/learning-from-people.html"
+        },
+        {
+          "id": "multimodal-demonstrations",
+          "title": "다봉 분포",
+          "titleEn": "Multimodal distribution",
+          "question": "장애물을 왼쪽으로 돌아간 시연 50번과 오른쪽으로 돌아간 시연 50번을 평균 제곱 오차로 따라 배우면, 정책은 장애물 앞에서 어디로 갈까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/learning-from-people",
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "reinforcement-learning/policy-trajectory",
+            "machine-learning/squared-error",
+            "math/random-variables"
+          ],
+          "page": "robotics/multimodal-demonstrations.html"
         }
       ]
     },
@@ -41533,6 +41552,7 @@ const courseCatalog = {
     "robotics/reality-gap": "robotics",
     "robotics/domain-randomization": "robotics",
     "robotics/hil-world-models": "robotics",
+    "robotics/multimodal-demonstrations": "robotics",
     "robotics/capstone-design": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
