@@ -35281,6 +35281,7 @@ const courseCatalog = {
           "requires": [
             "reinforcement-learning/what-rl-does",
             "reinforcement-learning/policy-value-model",
+            "nlp-language-models/dpo-preference-log-ratio",
             "programming/simulation",
             "ai-intro/learning-kinds",
             "ai-intro/method-fit",
