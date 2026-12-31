@@ -10373,10 +10373,14 @@ const courseCatalog = {
             },
             {
               "id": "28",
-              "ref": "llm-agents/augmented-llm-chaining"
+              "ref": "llm-agents/parallel-tool-calls"
             },
             {
               "id": "29",
+              "ref": "llm-agents/augmented-llm-chaining"
+            },
+            {
+              "id": "30",
               "ref": "llm-agents/input-routing"
             }
           ]
@@ -10389,7 +10393,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "llm-agents/agent-loop"
             }
           ]
@@ -10402,7 +10406,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37857,6 +37861,21 @@ const courseCatalog = {
           "page": "llm-agents/tables-images-retrieval.html"
         },
         {
+          "id": "parallel-tool-calls",
+          "title": "한 번에 여럿 부르기",
+          "titleEn": "Calling several at once",
+          "question": "'서울·부산·제주의 내일 날씨를 견줘 줘'에는 날씨 도구를 세 번 차례로 부를까요, 한 번에 셋을 부를까요? '부산 날씨를 보고 비가 오면 우산을 장바구니에 넣어 줘'는요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/tool-results-loop",
+            "llm-agents/tool-definition-call",
+            "parallel-distributed/dependencies",
+            "parallel-distributed/task-graph",
+            "computing-basics/parallel"
+          ],
+          "page": "llm-agents/parallel-tool-calls.html"
+        },
+        {
           "id": "input-routing",
           "title": "입력 라우팅",
           "titleEn": "Input routing",
@@ -40894,6 +40913,7 @@ const courseCatalog = {
     "llm-agents/tables-images-retrieval": "llm-agents",
     "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/tool-results-loop": "llm-agents",
+    "llm-agents/parallel-tool-calls": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
     "llm-agents/input-routing": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",

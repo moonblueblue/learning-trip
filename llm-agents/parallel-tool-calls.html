@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="'서울·부산·제주의 내일 날씨를 견줘 줘'에는 날씨 도구를 세 번 차례로 부를까요, 한 번에 셋을 부를까요? '부산 날씨를 보고 비가 오면 우산을 장바구니에 넣어 줘'는요?">
+<title>한 번에 여럿 부르기</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=1ac56f35539ddcad"></script>
+<script defer blocking="render" src="./parallel-tool-calls.en.js?v=10fd35e420abb29f"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 바깥과 일하기: 도구 사용</p>
+    <h1>한 번에 여럿 부르기</h1>
+    <p>'서울·부산·제주의 내일 날씨를 견줘 줘'에는 날씨 도구를 세 번 차례로 부를까요, 한 번에 셋을 부를까요? '부산 날씨를 보고 비가 오면 우산을 장바구니에 넣어 줘'는요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 도시의 날씨와 우산</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 도시의 날씨와 우산</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/llm-agents/parallel-tool-calls.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 한 번 오가는 1초와 부산의 비는 지어낸 것이고, 모델이 글을 짓는 시간은 세지 않았다. 차례로 부를 때 앞 결과는 실제로는 응용과 모델을 거쳐 다음 호출이 된다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "device",
+ "question": "'서울·부산·제주의 내일 날씨를 견줘 줘'에는 날씨 도구를 세 번 차례로 부를까요, 한 번에 셋을 부를까요? '부산 날씨를 보고 비가 오면 우산을 장바구니에 넣어 줘'는요?",
+ "terms": [
+  {
+   "term": "병렬 도구 호출",
+   "meaning": "서로 기다릴 필요가 없는 도구 호출 여럿을 모델이 한 응답에 함께 내고, 응용이 동시에 실행하는 방식",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "차례로 부르기",
+   "role": "문제",
+   "title": "하나씩 부르니 3초가 걸립니다",
+   "body": "서울, 부산, 제주의 내일 날씨를 견줘 달라고 했습니다. 모델이 도구 호출을 하나 내면 응용이 실행하고, 그 결과를 돌려받은 뒤에야 다음 호출을 냅니다. 한 번 오가는 데 1초씩, 모두 3초입니다.",
+   "takeaway": "세 도시가 끝나는 때가 어떻게 이어지는지 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "세 도시 날씨"
+    ],
+    [
+     "모델의 응답",
+     "3번"
+    ],
+    [
+     "걸린 시간",
+     "3초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "2초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "j": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "제주",
+      "sub": "3초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "marked",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b",
+       "j"
+      ],
+      "name": "날씨 도구 세 번",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "서울 날씨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "서울 결과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "bj": {
+      "from": "b",
+      "to": "j",
+      "carry": {
+       "value": "부산 결과",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "LLM 응용에서 서울로 간 뒤 서울의 결과가 부산으로, 부산의 결과가 제주로 이어진다. 서울 1초, 부산 2초, 제주 3초에 끝난다. 언어 모델의 응답은 3번이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기다림 보기",
+   "role": "해 보기",
+   "title": "부산은 서울의 결과가 필요 없습니다",
+   "body": "부산 날씨를 물을 때 서울 날씨를 알아야 할까요? 아닙니다. 세 호출은 서로의 결과를 쓰지 않으니, 작업 그래프로 그리면 셋을 잇는 화살표가 없습니다.",
+   "takeaway": "앞 그림에서 세 도시를 잇던 화살표가 남아 있는지 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "세 도시 날씨"
+    ],
+    [
+     "모델의 응답",
+     "?"
+    ],
+    [
+     "걸린 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "대기 없음",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "대기 없음",
+      "nameSide": "below",
+      "nameGap": 29
+     },
+     "j": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "제주",
+      "sub": "대기 없음",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b",
+       "j"
+      ],
+      "name": "날씨 도구 세 번",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "waiting": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "waiting": true
+     },
+     "pj": {
+      "from": "p",
+      "to": "j",
+      "via": [
+       [
+        11.5,
+        -16
+       ]
+      ],
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "세 도시를 잇던 화살표가 사라지고, LLM 응용에서 서울, 부산, 제주로 점선이 하나씩 간다. 세 도시 모두 대기 없음이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 번에 부르기",
+   "role": "해 보기",
+   "title": "한 응답에 셋을 담으니 1초입니다",
+   "body": "모델이 도구 호출 셋을 한 응답에 함께 냅니다. 응용은 셋을 동시에 실행합니다. 셋 다 1초에 끝나, 3초 걸리던 일이 1초로 줄었습니다.",
+   "takeaway": "세 도시가 끝나는 때를 첫 그림과 견줘 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "세 도시 날씨"
+    ],
+    [
+     "모델의 응답",
+     "1번"
+    ],
+    [
+     "걸린 시간",
+     "1초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "j": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "제주",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "marked",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b",
+       "j"
+      ],
+      "name": "날씨 도구 세 번",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "carry": {
+       "value": "호출 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "서울 날씨",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "부산 날씨",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pj": {
+      "from": "p",
+      "to": "j",
+      "via": [
+       [
+        11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "제주 날씨",
+       "tone": "amber"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델의 응답 하나에 담긴 호출 셋이 LLM 응용으로 가고, 응용에서 서울, 부산, 제주로 동시에 갈라진다. 셋 모두 1초에 끝난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "한 번에 여럿 부르는 방식입니다",
+   "body": "서로 기다릴 필요가 없는 도구 호출 여럿을 한 응답에 함께 내고 동시에 실행하는 방식을 병렬 도구 호출이라고 합니다. 나란한 만큼 오가는 횟수가 줄어듭니다. 일 하나가 빨라진 것은 아닙니다.",
+   "takeaway": "이름이 붙은 구역 안의 원판들이 서로 이어져 있는지 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "세 도시 날씨"
+    ],
+    [
+     "모델의 응답",
+     "1번"
+    ],
+    [
+     "걸린 시간",
+     "1초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked"
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked"
+     },
+     "j": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "제주",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "marked"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b",
+       "j"
+      ],
+      "name": "병렬 도구 호출",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "reference": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pj": {
+      "from": "p",
+      "to": "j",
+      "via": [
+       [
+        11.5,
+        -16
+       ]
+      ],
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "서울, 부산, 제주를 두른 구역의 이름이 병렬 도구 호출이 된다. 안의 셋은 서로 이어져 있지 않고 모두 1초에 끝났다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "우산도 함께",
+   "role": "사례",
+   "title": "비가 올지 모르면 우산을 정할 수 없습니다",
+   "body": "이번에는 서울과 부산 날씨를 견주고, 부산에 비가 오면 우산을 장바구니에 담아 달라고 했습니다. 우산까지 한 응답에 넣으면 날씨 둘은 나오지만, 우산을 담을지는 정할 수 없습니다. 부산 날씨를 아직 모르기 때문입니다.",
+   "takeaway": "셋 가운데 하나만 붉은 까닭을 이름표에서 찾아보세요.",
+   "chips": [
+    [
+     "부탁",
+     "비 오면 우산"
+    ],
+    [
+     "모델의 응답",
+     "1번"
+    ],
+    [
+     "걸린 시간",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "u": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "우산 담기",
+      "sub": "비 올까?",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "failed",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b",
+       "u"
+      ],
+      "name": "병렬 도구 호출",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "carry": {
+       "value": "호출 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "서울 날씨",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "부산 날씨",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "pu": {
+      "from": "p",
+      "to": "u",
+      "via": [
+       [
+        11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "우산?",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "LLM 응용에서 서울, 부산, 우산 담기로 동시에 갈라진다. 서울과 부산은 1초에 끝나지만 우산 담기는 비가 올지 몰라 붉다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "결과 기다리기",
+   "role": "사례",
+   "title": "우산은 부산의 결과 뒤에 부릅니다",
+   "body": "날씨 둘은 그대로 한 번에 부르고, 부산에 비가 온다는 결과를 받은 뒤에 우산 담기를 부릅니다. 앞의 결과가 있어야 다음을 정하니 데이터 의존성이 있고, 작업 그래프에서는 부산에서 우산으로 화살표가 갑니다. 그래서 2초가 걸립니다.",
+   "takeaway": "붉던 우산 원판이 구역을 나와 무엇을 받고 초록이 되는지 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "비 오면 우산"
+    ],
+    [
+     "모델의 응답",
+     "2번"
+    ],
+    [
+     "걸린 시간",
+     "2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "u": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "우산 담기",
+      "sub": "2초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "marked",
+      "reveal": true,
+      "at": "v"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b"
+      ],
+      "name": "병렬 도구 호출",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "서울 날씨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "부산 날씨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bu": {
+      "from": "b",
+      "to": "u",
+      "carry": {
+       "value": "비 옴",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "LLM 응용에서 서울과 부산으로 동시에 가고, 부산에서 비가 온다는 결과가 구역 밖의 우산 담기로 간다. 우산 담기는 초록이 되며 2초에 끝난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설정 끄기",
+   "role": "사례",
+   "title": "응용이 한 번에 하나로 막을 수도 있습니다",
+   "body": "다시 세 도시를 묻되, 이번에는 응용이 parallel_tool_calls를 껐습니다. 한 번에 여럿 부르기를 켜고 끄는 설정입니다. 모델은 한 응답에 호출을 하나까지만 낼 수 있어, 다시 차례로 3초가 걸립니다.",
+   "takeaway": "응용 위의 설정과 세 도시가 이어진 모양을 함께 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "세 도시 날씨"
+    ],
+    [
+     "모델의 응답",
+     "3번"
+    ],
+    [
+     "걸린 시간",
+     "3초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8,
+      "tag": "병렬 도구 호출 끔",
+      "tagTone": "gray"
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "2초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "j": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "제주",
+      "sub": "3초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "marked",
+      "reveal": true
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b",
+       "j"
+      ],
+      "name": "날씨 도구 세 번",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "서울 날씨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "sb": {
+      "from": "s",
+      "to": "b",
+      "carry": {
+       "value": "서울 결과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "bj": {
+      "from": "b",
+      "to": "j",
+      "carry": {
+       "value": "부산 결과",
+       "tone": "green"
+      },
+      "phase": 2
+     }
+    },
+    "memo": null
+   },
+   "description": "LLM 응용 위에 병렬 도구 호출 끔이 있다. 서울, 부산, 제주가 다시 한 줄로 이어져 1초, 2초, 3초에 끝난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무엇을 기다리나",
+   "role": "정리",
+   "title": "결과가 필요한 것만 기다립니다",
+   "body": "도구를 여러 번 불러야 하면 먼저 어느 호출이 앞의 결과를 쓰는지 봅니다. 쓰지 않는 것들은 한 응답에 함께 내고, 쓰는 것은 그 결과를 받은 뒤에 부릅니다. 여럿 부르기 자체를 켜고 끄는 것은 응용이 정합니다.",
+   "takeaway": "나란한 둘과 이어진 둘을 그림에서 가려 보세요.",
+   "chips": [
+    [
+     "부탁",
+     "비 오면 우산"
+    ],
+    [
+     "모델의 응답",
+     "2번"
+    ],
+    [
+     "걸린 시간",
+     "2초"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "m": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "below"
+     },
+     "p": {
+      "type": "device",
+      "size": "small",
+      "icon": "app-window",
+      "name": "LLM 응용",
+      "nameSide": "left",
+      "nameDrop": 8,
+      "tag": "병렬 도구 호출 켬",
+      "tagTone": "green"
+     },
+     "s": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "서울",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "b": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "부산",
+      "sub": "1초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "state": "marked",
+      "reveal": true
+     },
+     "u": {
+      "type": "node",
+      "icon": "wrench",
+      "name": "우산 담기",
+      "sub": "2초에 끝",
+      "nameSide": "below",
+      "nameGap": 29,
+      "nameShift": 7,
+      "state": "marked",
+      "reveal": true,
+      "at": "v"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "s",
+       "b"
+      ],
+      "name": "병렬 도구 호출",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "mp": {
+      "from": "m",
+      "to": "p",
+      "reference": true
+     },
+     "ps": {
+      "from": "p",
+      "to": "s",
+      "via": [
+       [
+        -11.5,
+        -16
+       ]
+      ],
+      "carry": {
+       "value": "서울 날씨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "부산 날씨",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bu": {
+      "from": "b",
+      "to": "u",
+      "carry": {
+       "value": "비 옴",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "설정을 켠 LLM 응용에서 서울과 부산으로 동시에 가고, 부산에서 구역 밖의 우산 담기로 비가 온다는 결과가 간다. 서울과 부산은 1초, 우산 담기는 2초에 끝난다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, -30], "p": [0, -16], "s": [-11.5, 0], "b": [0, 0], "j": [11.5, 0], "u": [11.5, 0], "v": [0, 12]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
