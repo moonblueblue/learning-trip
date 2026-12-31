@@ -10441,6 +10441,10 @@ const courseCatalog = {
             {
               "id": "43",
               "ref": "ai-systems/model-compilers"
+            },
+            {
+              "id": "44",
+              "ref": "ai-systems/scale-out-serving"
             }
           ]
         },
@@ -10452,31 +10456,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10489,27 +10493,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37801,6 +37805,24 @@ const courseCatalog = {
           "page": "ai-systems/speculative-decoding.html"
         },
         {
+          "id": "scale-out-serving",
+          "title": "모델 서버 수평 확장",
+          "titleEn": "Scaling out model servers",
+          "question": "상담 도우미의 요청이 점심시간에 평소의 4배로 늘면, 모델 서버를 몇 대로 늘리고 새로 띄운 서버는 언제부터 요청을 받을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/request-lifecycle",
+            "ai-systems/gpu-kernel-transfer",
+            "ai-systems/kv-cache",
+            "ai-systems/benchmark-workload",
+            "ai-systems/overload-cancel",
+            "parallel-distributed/scaling-out",
+            "parallel-distributed/loadbalancing",
+            "ai-systems/gpu-for-ai"
+          ],
+          "page": "ai-systems/scale-out-serving.html"
+        },
+        {
           "id": "cloud-vs-device",
           "title": "단말형 인공지능",
           "titleEn": "On-device AI",
@@ -39807,6 +39829,7 @@ const courseCatalog = {
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/cloud-vs-device": "ai-systems",
     "ai-systems/model-compilers": "ai-systems",
+    "ai-systems/scale-out-serving": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
     "ai-systems/what-to-watch": "ai-systems",
