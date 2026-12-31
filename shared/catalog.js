@@ -10546,6 +10546,10 @@ const courseCatalog = {
             {
               "id": "51",
               "ref": "llm-agents/gold-context-diagnosis"
+            },
+            {
+              "id": "52",
+              "ref": "llm-agents/model-selection"
             }
           ]
         },
@@ -10557,39 +10561,39 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "llm-agents/excessive-agency"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "llm-agents/sensitive-info-leak"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "llm-agents/poisoning-supply-chain"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "llm-agents/unbounded-consumption"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "llm-agents/genai-risk-checklist"
             }
           ]
@@ -10602,7 +10606,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "61",
+              "id": "62",
               "ref": "llm-agents/prompt-rag-finetune"
             }
           ]
@@ -38747,6 +38751,22 @@ const courseCatalog = {
           "page": "llm-agents/sensitive-info-leak.html"
         },
         {
+          "id": "model-selection",
+          "title": "1위 대신 고른 네 배 싼 모델",
+          "titleEn": "A model four times cheaper than the top one",
+          "question": "공개 순위표 1위 모델 A 와 3위 모델 B 를 우리 규정 상담 시험 문항 300개로 재었더니 맞는 답이 95% 와 94%, 질문 하나 값이 40원과 10원이었다면, 어느 모델을 써야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/criteria-and-test-cases",
+            "computer-architecture/benchmarks",
+            "nlp-language-models/benchmark-contamination",
+            "math/variance",
+            "math/confidence-intervals",
+            "software-engineering/testing"
+          ],
+          "page": "llm-agents/model-selection.html"
+        },
+        {
           "id": "prompt-rag-finetune",
           "title": "넣는 글·RAG·미세 조정",
           "titleEn": "Prompt, RAG, fine-tune",
@@ -41953,6 +41973,7 @@ const courseCatalog = {
     "llm-agents/criteria-and-test-cases": "llm-agents",
     "llm-agents/grading-methods": "llm-agents",
     "llm-agents/gold-context-diagnosis": "llm-agents",
+    "llm-agents/model-selection": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/excessive-agency": "llm-agents",
