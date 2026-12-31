@@ -9850,6 +9850,10 @@ const courseCatalog = {
             {
               "id": "67",
               "ref": "reinforcement-learning/rlhf-as-rl"
+            },
+            {
+              "id": "68",
+              "ref": "reinforcement-learning/capstone-design"
             }
           ]
         }
@@ -36231,6 +36235,33 @@ const courseCatalog = {
           "page": "reinforcement-learning/rlhf-as-rl.html"
         },
         {
+          "id": "capstone-design",
+          "title": "길 찾기 정책 설계 과제",
+          "titleEn": "Design a navigation policy",
+          "question": "창고 로봇의 길 찾기 정책을 격자 시뮬레이션에서 강화 학습으로 만들겠다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/mdp-dynamics",
+            "reinforcement-learning/episodes-returns",
+            "reinforcement-learning/reward-discount-return",
+            "reinforcement-learning/termination-time-limit",
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/choose-algorithm",
+            "reinforcement-learning/safe-exploration",
+            "reinforcement-learning/policy-success-collision-seeds",
+            "reinforcement-learning/paired-navigation-policy-tests",
+            "machine-learning/holdout-test",
+            "machine-learning/seeds-repeated-runs",
+            "math/confidence-intervals",
+            "machine-learning/regression-metrics",
+            "ai-search-reasoning/think-before-moving",
+            "programming/simulation",
+            "ai-intro/human-oversight"
+          ],
+          "page": "reinforcement-learning/capstone-design.html"
+        },
+        {
           "id": "offline-rl",
           "title": "오프라인 강화 학습",
           "titleEn": "Offline RL",
@@ -40328,6 +40359,7 @@ const courseCatalog = {
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
     "reinforcement-learning/rlhf-as-rl": "reinforcement-learning",
+    "reinforcement-learning/capstone-design": "reinforcement-learning",
     "robotics/what-robots-do": "robotics",
     "robotics/why-robots-struggle": "robotics",
     "robotics/sense-plan-act": "robotics",

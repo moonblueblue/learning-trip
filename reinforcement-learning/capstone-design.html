@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="창고 로봇의 길 찾기 정책을 격자 시뮬레이션에서 강화 학습으로 만들겠다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?">
+<title>길 찾기 정책 설계 과제</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=ce6313c95ee3a221"></script>
+<script defer blocking="render" src="./capstone-design.en.js?v=971105ec2722b941"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 졸업 과제</p>
+    <h1>길 찾기 정책 설계 과제</h1>
+    <p>창고 로봇의 길 찾기 정책을 격자 시뮬레이션에서 강화 학습으로 만들겠다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">설계서 열 줄 심사</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">설계서 열 줄 심사</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 첫 판은 docs/lesson-data/reinforcement-learning/capstone-design.py 로 만들고, 사람 색만 아래처럼 무작위로 바꿨다(가이드 8절).
+// 지도의 수와 충돌률 기준은 지어낸 것이다. 맴돌기는 두 걸음에 한 번 표식을 밟는 것으로, 수익은 할인하지 않고 셈했다.
+const PERSON_COLORS = Stage.objects.pickPersonColors(1);
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "창고 로봇의 길 찾기 정책을 격자 시뮬레이션에서 강화 학습으로 만들겠다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "설계서 받기",
+   "role": "문제",
+   "title": "열 줄을 모두 통과시켜도 될까요?",
+   "body": "창고 로봇이 목표 칸까지 길을 찾는 정책을 강화 학습으로 만들려고 합니다. 학습은 격자 시뮬레이션에서 합니다. 시작하기 전에 설계서 열 줄을 받았는데, 줄마다 통과시킬까요, 돌려보낼까요?",
+   "takeaway": "설계서의 열 줄 끝에 모두 물음표가 있는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "0줄"
+    ],
+    [
+     "통과",
+     "?"
+    ],
+    [
+     "실패",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "창고 로봇의 길 찾기",
+       "격자 시뮬레이션 학습",
+       "할 일: 목표 칸에 닿기",
+       "지도마다 칸 수가 다름",
+       "줄마다 맞는지 ?"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ?",
+       "2 표식마다 +1 ?",
+       "3 할인 계수 0.99 ?",
+       "4 200걸음도 종단 ?",
+       "5 DQN, 행동 다섯 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ?",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "waiting": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "창고 로봇의 길 찾기 정책을 만드는 설계서 열 줄이 심사를 기다린다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "상태와 행동",
+   "role": "해 보기",
+   "title": "어느 지도에서나 상태의 꼴이 같습니다",
+   "body": "1번의 상태는 로봇 칸, 목표 칸까지의 변위, 네 방향 두 칸 안의 벽입니다. 2 + 2 + 8로 어느 지도에서나 수 12개이고, 행동은 네 방향과 멈춤이라 통과입니다. 지도 전체 그림을 상태로 썼다면 지도마다 칸 수가 달라 돌려보냈을 것입니다.",
+   "takeaway": "세 가지를 더한 수가 지도에 따라 달라지는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "1줄"
+    ],
+    [
+     "통과",
+     "1"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "1: 로봇 칸 2, 변위 2",
+       "1: 벽, 4방향 × 2칸 = 8",
+       "1: 어느 지도든 12개",
+       "1: 지도 그림이면 실패",
+       "1: 행동 네 방향, 멈춤"
+      ],
+      "w": 172,
+      "rowMarked": [
+       2
+      ]
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ?",
+       "3 할인 계수 0.99 ?",
+       "4 200걸음도 종단 ?",
+       "5 DQN, 행동 다섯 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "1 상태: 칸, 변위, 벽 ?",
+       "2 표식마다 +1 ?",
+       "3 할인 계수 0.99 ?",
+       "4 200걸음도 종단 ?",
+       "5 DQN, 행동 다섯 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ?",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "1번 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "로봇 칸, 변위, 벽을 합친 수가 어느 지도에서나 12개라 1번이 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "보상",
+   "role": "해 보기",
+   "title": "맴도는 쪽이 더 많이 받습니다",
+   "body": "2번은 목표 칸 +10, 걸음마다 −0.1, 충돌 −5에, 바닥 표식을 밟을 때마다 +1을 더 줍니다. 목표로 20걸음에 가면 10 − 2 = 8인데, 표식 위를 오가며 200걸음을 채우면 100 − 20 = 80입니다. 목표에 가지 않는 쪽이 더 받는 보상 해킹이 생기니 돌려보냅니다.",
+   "takeaway": "목표로 갈 때와 맴돌 때 받는 수를 견주어 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "2줄"
+    ],
+    [
+     "통과",
+     "1"
+    ],
+    [
+     "실패",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "2: 목표 +10, 충돌 −5",
+       "2: 한 걸음 −0.1",
+       "2: 표식 밟을 때마다 +1",
+       "2: 목표로 20걸음 +8",
+       "2: 맴돌기 200걸음 +80"
+      ],
+      "w": 172,
+      "rowTone": {
+       "2": "red",
+       "4": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ?",
+       "4 200걸음도 종단 ?",
+       "5 DQN, 행동 다섯 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       1
+      ],
+      "before": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ?",
+       "3 할인 계수 0.99 ?",
+       "4 200걸음도 종단 ?",
+       "5 DQN, 행동 다섯 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ?",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "2번 실패",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "목표로 가면 +8인데 표식 위를 맴돌면 +80이라 2번이 실패한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "할인과 끝",
+   "role": "해 보기",
+   "title": "한도에 걸린 것은 끝난 것이 아닙니다",
+   "body": "3번의 할인 계수 0.99는 20걸음 뒤의 보상도 0.82배로 남겨 목표가 멀어도 보이니 통과입니다. 4번은 목표 도착과 충돌뿐 아니라 200걸음 한도까지 종단 상태로 적었습니다. 한도에서는 더 갈 수 있었는데 뒤의 보상을 0으로 셈하게 되니 돌려보냅니다.",
+   "takeaway": "200걸음 뒤의 보상을 얼마로 셈했는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "4줄"
+    ],
+    [
+     "통과",
+     "2"
+    ],
+    [
+     "실패",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "3: 0.99를 20번 = 0.82",
+       "4: 목표, 충돌은 종단",
+       "4: 200걸음은 끊김",
+       "4: 한도도 종단에 섞음",
+       "4: 뒤 보상을 0으로 봄"
+      ],
+      "w": 172,
+      "rowTone": {
+       "3": "red",
+       "4": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음도 종단 ×",
+       "5 DQN, 행동 다섯 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "red",
+       "4": "gray"
+      },
+      "reveal": [
+       2,
+       3
+      ],
+      "before": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ?",
+       "4 200걸음도 종단 ?",
+       "5 DQN, 행동 다섯 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ?",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "gray",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "3 통과, 4 실패",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "waiting": true
+     }
+    },
+    "memo": null
+   },
+   "description": "할인 계수 0.99인 3번은 통과하고, 200걸음 한도를 종단 상태로 섞은 4번은 실패한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "방법과 탐험",
+   "role": "해 보기",
+   "title": "배울 때는 탐험하고 시험할 때는 끕니다",
+   "body": "네 방향과 멈춤은 다섯 가지로 나뉜 이산 행동이라 DQN도 PPO도 맞으니, DQN을 고른 5번은 통과입니다. 6번은 아무 행동이나 해 볼 확률 ε을 1.0에서 시작해 0.05까지 줄입니다. 시험할 때는 0으로 꺼서 배운 정책만 재니 이것도 통과입니다.",
+   "takeaway": "ε이 처음, 끝, 시험에서 각각 얼마인지 읽어 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "6줄"
+    ],
+    [
+     "통과",
+     "4"
+    ],
+    [
+     "실패",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "5: 이산 행동 다섯",
+       "5: DQN, PPO 다 맞음",
+       "6: 처음 ε = 1.0",
+       "6: 학습 끝 ε = 0.05",
+       "6: 시험할 때 ε = 0"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음도 종단 ×",
+       "5 DQN, 행동 다섯 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "red",
+       "4": "green"
+      },
+      "reveal": [
+       4
+      ],
+      "before": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음도 종단 ×",
+       "5 DQN, 행동 다섯 ?"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "gray",
+       "2": "gray",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       0
+      ],
+      "before": [
+       "6 ε 1.0에서 0.05로 ?",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "5번 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "6번 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "이산 행동에 DQN을 쓴 5번과, 탐험을 줄이고 시험에서 끈 6번이 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지도와 비교",
+   "role": "해 보기",
+   "title": "배운 지도로 시험하면 외운 것도 맞습니다",
+   "body": "7번은 학습한 지도 10장으로 시험도 봅니다. 지도를 외우기만 한 정책도 높은 점수를 받으니, 처음 보는 지도로 재도록 돌려보냅니다. 8번은 사람이 정한 규칙 정책을 지도, 출발, 목표가 같은 사례로 돌려 짝지어 견주니 통과입니다.",
+   "takeaway": "시험 지도 가운데 학습 지도와 겹친 것이 몇 장인지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "8줄"
+    ],
+    [
+     "통과",
+     "5"
+    ],
+    [
+     "실패",
+     "3"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "7: 학습 지도 10장",
+       "7: 시험 지도도 10장",
+       "7: 겹친 지도 10장",
+       "8: 상대는 규칙 정책",
+       "8: 지도·출발·목표 같음"
+      ],
+      "w": 172,
+      "rowTone": {
+       "2": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음도 종단 ×",
+       "5 DQN, 행동 다섯 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "red",
+       "4": "green"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 학습 지도로 시험 ×",
+       "8 규칙과 같은 사례 ✓",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "gray",
+       "4": "gray"
+      },
+      "reveal": [
+       1,
+       2
+      ],
+      "before": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 학습 지도로 시험 ?",
+       "8 규칙과 같은 사례 ?",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "7 실패, 8 통과",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "시험 지도 10장이 모두 학습 지도와 겹친 7번은 실패하고, 규칙 정책과 같은 사례로 견준 8번은 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되풀이와 안전",
+   "role": "답",
+   "title": "여섯 줄은 통과, 네 줄은 돌려보냅니다",
+   "body": "9번은 난수 시드 하나로 한 번만 학습합니다. 시드만 바꿔도 점수가 크게 흩어지고 신뢰 구간도 낼 수 없으니 돌려보냅니다. 10번은 탐험을 시뮬레이션에서만 하고, 실물로 가기 전에 충돌률 2% 아래인지 사람이 확인하니 통과입니다.",
+   "takeaway": "설계서 두 장에서 빨간 ×가 붙은 줄의 번호를 찾아보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "10줄"
+    ],
+    [
+     "통과",
+     "6"
+    ],
+    [
+     "실패",
+     "4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "9: 난수 시드 1개뿐",
+       "9: 신뢰 구간 못 냄",
+       "10: 탐험은 시뮬레이션만",
+       "10: 충돌률 2% 아래",
+       "10: 실물 전 사람 확인"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "red",
+       "1": "red"
+      }
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음도 종단 ×",
+       "5 DQN, 행동 다섯 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "red",
+       "4": "green"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 학습 지도로 시험 ×",
+       "8 규칙과 같은 사례 ✓",
+       "9 한 번만 학습 ×",
+       "10 사람 확인 뒤 실물 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "red",
+       "2": "green",
+       "3": "red",
+       "4": "green"
+      },
+      "reveal": [
+       3,
+       4
+      ],
+      "before": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 학습 지도로 시험 ×",
+       "8 규칙과 같은 사례 ✓",
+       "9 한 번만 학습 ?",
+       "10 사람 확인 뒤 실물 ?"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "9 실패, 10 통과",
+       "tone": "red"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "1, 3, 5, 6, 8, 10번은 통과하고 2, 4, 7, 9번은 돌려보낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "고친 설계서",
+   "role": "사례",
+   "title": "고친 네 줄을 다시 견줍니다",
+   "body": "설계한 사람이 네 줄을 고쳐 왔습니다. 같은 표식은 다시 밟아도 보상이 없어 200걸음을 맴돌면 1 − 20 = −19가 되고, 200걸음 한도는 끊김으로 따로 적습니다. 시험은 처음 보는 지도 50장으로 하고 난수 시드 다섯 개로 신뢰 구간을 내니, 네 줄 모두 통과입니다.",
+   "takeaway": "2, 4, 7, 9번의 글이 어떻게 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "10줄"
+    ],
+    [
+     "통과",
+     "10"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "2: 맴돌기 200걸음 −19",
+       "4: 한도는 끊김으로 적음",
+       "7: 처음 보는 지도 50장",
+       "7: 겹친 지도 0장",
+       "9: 시드 5개, 신뢰 구간"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식은 한 번만 +1 ✓",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음은 끊김 ✓",
+       "5 DQN, 행동 다섯 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "reveal": [
+       1,
+       3
+      ],
+      "before": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식마다 +1 ×",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음도 종단 ×",
+       "5 DQN, 행동 다섯 ✓"
+      ]
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 새 지도로 시험 ✓",
+       "8 규칙과 같은 사례 ✓",
+       "9 시드 5개로 학습 ✓",
+       "10 사람 확인 뒤 실물 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      },
+      "reveal": [
+       1,
+       3
+      ],
+      "before": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 학습 지도로 시험 ×",
+       "8 규칙과 같은 사례 ✓",
+       "9 한 번만 학습 ×",
+       "10 사람 확인 뒤 실물 ✓"
+      ]
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "carry": {
+       "value": "근거",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "carry": {
+       "value": "2·4 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "carry": {
+       "value": "7·9 통과",
+       "tone": "green"
+      },
+      "phase": 1
+     }
+    },
+    "memo": null
+   },
+   "description": "고친 2, 4, 7, 9번이 근거와 맞아 열 줄이 모두 통과한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "물음 모으기",
+   "role": "정리",
+   "title": "그럴듯한 말이 아니라 근거로 통과합니다",
+   "body": "줄마다 물을 것이 다릅니다. 문제와 짝이 맞는지, 보상이 목표를 향하는지, 끝과 탐험을 제대로 셈했는지, 공정하게 쟀는지, 다치게 하지 않는지 묻습니다. 열 줄이 모두 답할 수 있을 때 학습을 시작합니다.",
+   "takeaway": "근거의 번호를 설계서의 줄 번호와 이어 보세요.",
+   "chips": [
+    [
+     "심사한 줄",
+     "10줄"
+    ],
+    [
+     "통과",
+     "10"
+    ],
+    [
+     "실패",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "sheet",
+      "tab": "근거",
+      "icon": "clipboard-check",
+      "rows": [
+       "1·5 문제와 짝이 맞나",
+       "2·3 보상이 목표를 향하나",
+       "4·6 끝과 탐험이 맞나",
+       "7·8·9 공정하게 쟀나",
+       "10 다치게 하지 않나"
+      ],
+      "w": 172
+     },
+     "p": {
+      "type": "person",
+      "label": "심사하는 사람",
+      "labelLift": 9,
+      "color": PERSON_COLORS[0]
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "설계서 1~5",
+      "icon": "file-text",
+      "rows": [
+       "1 상태: 칸, 변위, 벽 ✓",
+       "2 표식은 한 번만 +1 ✓",
+       "3 할인 계수 0.99 ✓",
+       "4 200걸음은 끊김 ✓",
+       "5 DQN, 행동 다섯 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     },
+     "c": {
+      "type": "sheet",
+      "tab": "설계서 6~10",
+      "icon": "file-text",
+      "rows": [
+       "6 ε 1.0에서 0.05로 ✓",
+       "7 새 지도로 시험 ✓",
+       "8 규칙과 같은 사례 ✓",
+       "9 시드 5개로 학습 ✓",
+       "10 사람 확인 뒤 실물 ✓"
+      ],
+      "w": 172,
+      "rowTone": {
+       "0": "green",
+       "1": "green",
+       "2": "green",
+       "3": "green",
+       "4": "green"
+      }
+     }
+    },
+    "links": {
+     "ap": {
+      "from": "a",
+      "to": "p",
+      "relation": true
+     },
+     "pb": {
+      "from": "p",
+      "to": "b",
+      "reference": true
+     },
+     "pc": {
+      "from": "p",
+      "to": "c",
+      "reference": true
+     }
+    },
+    "memo": null
+   },
+   "description": "줄마다 다른 물음에 근거로 답할 수 있을 때 설계서가 통과한다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["person", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -17], "p": [0, 0], "b": [0, 16], "c": [17.5, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
