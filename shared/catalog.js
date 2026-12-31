@@ -10234,7 +10234,15 @@ const courseCatalog = {
             },
             {
               "id": "10",
+              "ref": "llm-agents/position-in-long-context"
+            },
+            {
+              "id": "11",
               "ref": "llm-agents/context-compaction"
+            },
+            {
+              "id": "12",
+              "ref": "llm-agents/long-document-map-reduce"
             }
           ]
         },
@@ -10246,27 +10254,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "11",
+              "id": "13",
               "ref": "llm-agents/inverted-index"
             },
             {
-              "id": "12",
+              "id": "14",
               "ref": "llm-agents/bm25"
             },
             {
-              "id": "13",
+              "id": "15",
               "ref": "llm-agents/dense-retrieval"
             },
             {
-              "id": "14",
+              "id": "16",
               "ref": "llm-agents/exact-approx-neighbors"
             },
             {
-              "id": "15",
+              "id": "17",
               "ref": "llm-agents/hybrid-rrf"
             },
             {
-              "id": "16",
+              "id": "18",
               "ref": "llm-agents/cross-encoder-reranking"
             }
           ]
@@ -10279,7 +10287,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "17",
+              "id": "19",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37305,6 +37313,34 @@ const courseCatalog = {
             "nlp-language-models/temperature-distribution"
           ],
           "page": "llm-agents/prompt-regression-tests.html"
+        },
+        {
+          "id": "position-in-long-context",
+          "title": "긴 글 속 위치",
+          "titleEn": "Position in long text",
+          "question": "문서 20개를 넣고 질문했더니 답이 든 문서가 맨 앞이나 맨 뒤에 있을 때보다 한가운데(10번째)에 있을 때 더 자주 틀린다면, 문서와 질문을 어떻게 놓아야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/context-window-budget",
+            "llm-agents/prompt-template",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/position-in-long-context.html"
+        },
+        {
+          "id": "long-document-map-reduce",
+          "title": "긴 문서 나눠 요약하기",
+          "titleEn": "Summing up a long document in parts",
+          "question": "300쪽짜리 사업 보고서(약 45만 조각)를 문맥 창이 20만 조각인 모델로 요약하려면 어떻게 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/context-window-budget",
+            "llm-agents/context-compaction",
+            "parallel-distributed/mapreduce",
+            "parallel-distributed/reduction",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/long-document-map-reduce.html"
         }
       ]
     },
@@ -40211,7 +40247,9 @@ const courseCatalog = {
     "llm-agents/prompt-template": "llm-agents",
     "llm-agents/prompt-regression-tests": "llm-agents",
     "llm-agents/context-window-budget": "llm-agents",
+    "llm-agents/position-in-long-context": "llm-agents",
     "llm-agents/context-compaction": "llm-agents",
+    "llm-agents/long-document-map-reduce": "llm-agents",
     "llm-agents/inverted-index": "llm-agents",
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
