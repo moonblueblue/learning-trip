@@ -1,0 +1,2732 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="막대 세우기에서 왼쪽·오른쪽을 고를 확률을 신경망이 바로 내놓게 하면, 행동 가치를 거치지 않고도 행동을 고를 수 있을까요?">
+<title>확률로 고르는 정책</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=671483656e1ba7cb"></script>
+<script defer blocking="render" src="./stochastic-policy-needed.en.js?v=ebdcd41779c3f56a"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">12장 정책 경사</p>
+    <h1>확률로 고르는 정책</h1>
+    <p>막대 세우기에서 왼쪽·오른쪽을 고를 확률을 신경망이 바로 내놓게 하면, 행동 가치를 거치지 않고도 행동을 고를 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가치를 거치지 않는 길</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가치를 거치지 않는 길</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/reinforcement-learning/stochastic-policy-needed.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 행동 가치와 선호는 이야기 속 값이고, 확률과 복도의 가치는 데이터 파일에서 셈해 맞췄다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "cart-pole",
+ "question": "막대 세우기에서 왼쪽·오른쪽을 고를 확률을 신경망이 바로 내놓게 하면, 행동 가치를 거치지 않고도 행동을 고를 수 있을까요?",
+ "terms": [
+  {
+   "term": "정책 근사",
+   "meaning": "가치에서 정책을 뽑는 대신, 정책 자체를 가중치 θ로 정한 함수로 적어 그 가중치를 배우는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가치로 고르기",
+   "role": "문제",
+   "title": "가치가 큰 쪽만 고르면 확률은 1입니다",
+   "body": "막대 세우기에서 오른쪽의 행동 가치가 더 크다고 추정했습니다. 큰 쪽만 고르니 오른쪽을 고를 확률은 1입니다. 신경망이 이 확률을 바로 내놓게 할 수도 있을까요?",
+   "takeaway": "화면의 두 막대가 어느 길로 왔는지 따라가 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "막대 세우기"
+    ],
+    [
+     "오른쪽 확률",
+     "1"
+    ],
+    [
+     "정한 것",
+     "행동 가치"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "cart-pole",
+      "name": "막대 세우기 게임",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "오른쪽이 더 큼",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "?",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "바로 내기",
+      "tone": "paper",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "왼쪽",
+         "2": "오른쪽"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "고를 확률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "가치로 고름",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "상태",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "0 · 1",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "waiting": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "waiting": true
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "waiting": true,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "막대 세우기 게임에서 나간 상태가 행동 가치를 거쳐 화면에 오른쪽을 고를 확률 1로 찍힌다. 신경망을 지나는 다른 길은 아직 점선이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "선호 내기",
+   "role": "해 보기",
+   "title": "신경망이 행동마다 선호를 냅니다",
+   "body": "신경망도 같은 상태를 받습니다. 다만 행동 가치가 아니라 어느 쪽을 더 고르고 싶은지, 곧 선호를 냅니다. 왼쪽 0과 오른쪽 0.36은 딥러닝에서 본 로짓이어서 아직 확률이 아닙니다.",
+   "takeaway": "신경망 옆에 새로 적힌 두 수를 찾아보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "막대 세우기"
+    ],
+    [
+     "오른쪽 확률",
+     "?"
+    ],
+    [
+     "정한 것",
+     "신경망"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "cart-pole",
+      "name": "막대 세우기 게임",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "오른쪽이 더 큼",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "바로 내기",
+      "tone": "paper",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "왼쪽",
+         "2": "오른쪽"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "고를 확률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "가치로 고름",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "carry": {
+       "value": "상태",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "waiting": true
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "waiting": true,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 상태가 신경망으로 가고, 신경망이 선호 0과 0.36을 낸다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률로 바꾸기",
+   "role": "해 보기",
+   "title": "소프트맥스 함수가 선호를 확률로 바꿉니다",
+   "body": "선호를 소프트맥스 함수에 넣으면 왼쪽 0.41, 오른쪽 0.59가 됩니다. 합이 1이니 이 확률대로 행동을 뽑으면 됩니다. 왼쪽도 열 번에 네 번쯤 고릅니다.",
+   "takeaway": "초록 막대 둘과 살구색 막대 둘을 견주세요.",
+   "chips": [
+    [
+     "하는 일",
+     "막대 세우기"
+    ],
+    [
+     "오른쪽 확률",
+     "0.59"
+    ],
+    [
+     "정한 것",
+     "신경망"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "cart-pole",
+      "name": "막대 세우기 게임",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "오른쪽이 더 큼",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "바로 내기",
+      "tone": "paper",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "왼쪽",
+         "2": "오른쪽"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "고를 확률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "가치로 고름",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "name": "바로 냄",
+         "points": [
+          [
+           1,
+           0.41
+          ],
+          [
+           2,
+           0.59
+          ]
+         ],
+         "tone": "green",
+         "label": true,
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "carry": {
+       "value": "0 · 0.36",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "carry": {
+       "value": "0.41 · 0.59",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "오른쪽을 고를 확률",
+     "lines": [
+      "e의 0제곱 = 1, 0.36제곱 = 1.43",
+      "1.43 ÷ (1 + 1.43) = 0.59"
+     ]
+    }
+   },
+   "description": "선호 0과 0.36이 소프트맥스 함수를 지나 화면에 초록 막대 0.41과 0.59로 찍힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "이름 붙이기",
+   "role": "답",
+   "title": "가치 없이 정책을 바로 적었습니다",
+   "body": "가치에서 정책을 뽑는 대신 정책 자체를 신경망의 가중치로 적는 이 방법이 정책 근사입니다. 가중치를 θ로 쓰면, 상태 s에서 행동 a를 고를 확률은 π(a∣s, θ)입니다. 행동 가치는 쓰지 않았습니다.",
+   "takeaway": "행동 가치를 지나지 않고 초록 막대까지 가 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "막대 세우기"
+    ],
+    [
+     "오른쪽 확률",
+     "0.59"
+    ],
+    [
+     "정한 것",
+     "신경망"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "cart-pole",
+      "name": "막대 세우기 게임",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "오른쪽이 더 큼",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "정책 근사 · π(a∣s, θ)",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "왼쪽",
+         "2": "오른쪽"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "고를 확률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "가치로 고름",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "name": "바로 냄",
+         "points": [
+          [
+           1,
+           0.41
+          ],
+          [
+           2,
+           0.59
+          ]
+         ],
+         "tone": "green",
+         "label": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "relation": true
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": "θ = 신경망의 가중치"
+   },
+   "description": "신경망과 소프트맥스 함수를 묶은 구역이 정책 근사다. 행동 가치를 지나지 않고 이 구역만 지나도 두 확률이 나온다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "힘 고르기",
+   "role": "사례",
+   "title": "이어진 힘이면 정규 분포를 냅니다",
+   "body": "미는 힘이 이어진 값이면 힘마다 가치를 하나씩 견줄 수 없습니다. 이때 신경망은 정규 분포의 평균 2와 표준편차 1을 냅니다. 그 분포에서 하나를 뽑아 2.6뉴턴으로 밉니다.",
+   "takeaway": "화면의 봉우리가 신경망이 낸 평균과 같은지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "미는 힘"
+    ],
+    [
+     "오른쪽 확률",
+     "이어진 값"
+    ],
+    [
+     "정한 것",
+     "신경망"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "cart-pole",
+      "name": "막대 세우기 게임",
+      "nameSide": "below"
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "오른쪽이 더 큼",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "평균 2 · 표준편차 1",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "정규 분포",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "정책 근사 · π(a∣s, θ)",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "x": {
+        "name": "미는 힘 (N)",
+        "min": -2,
+        "max": 6,
+        "ticks": [
+         0,
+         2,
+         4
+        ]
+       },
+       "y": {
+        "name": "확률 밀도",
+        "min": 0,
+        "max": 0.5,
+        "ticks": [
+         0,
+         0.2,
+         0.4
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           -2.0,
+           0.0001
+          ],
+          [
+           -1.9,
+           0.0002
+          ],
+          [
+           -1.8,
+           0.0003
+          ],
+          [
+           -1.7,
+           0.0004
+          ],
+          [
+           -1.6,
+           0.0006
+          ],
+          [
+           -1.5,
+           0.0009
+          ],
+          [
+           -1.4,
+           0.0012
+          ],
+          [
+           -1.3,
+           0.0017
+          ],
+          [
+           -1.2,
+           0.0024
+          ],
+          [
+           -1.1,
+           0.0033
+          ],
+          [
+           -1.0,
+           0.0044
+          ],
+          [
+           -0.9,
+           0.006
+          ],
+          [
+           -0.8,
+           0.0079
+          ],
+          [
+           -0.7,
+           0.0104
+          ],
+          [
+           -0.6,
+           0.0136
+          ],
+          [
+           -0.5,
+           0.0175
+          ],
+          [
+           -0.4,
+           0.0224
+          ],
+          [
+           -0.3,
+           0.0283
+          ],
+          [
+           -0.2,
+           0.0355
+          ],
+          [
+           -0.1,
+           0.044
+          ],
+          [
+           0.0,
+           0.054
+          ],
+          [
+           0.1,
+           0.0656
+          ],
+          [
+           0.2,
+           0.079
+          ],
+          [
+           0.3,
+           0.094
+          ],
+          [
+           0.4,
+           0.1109
+          ],
+          [
+           0.5,
+           0.1295
+          ],
+          [
+           0.6,
+           0.1497
+          ],
+          [
+           0.7,
+           0.1714
+          ],
+          [
+           0.8,
+           0.1942
+          ],
+          [
+           0.9,
+           0.2179
+          ],
+          [
+           1.0,
+           0.242
+          ],
+          [
+           1.1,
+           0.2661
+          ],
+          [
+           1.2,
+           0.2897
+          ],
+          [
+           1.3,
+           0.3123
+          ],
+          [
+           1.4,
+           0.3332
+          ],
+          [
+           1.5,
+           0.3521
+          ],
+          [
+           1.6,
+           0.3683
+          ],
+          [
+           1.7,
+           0.3814
+          ],
+          [
+           1.8,
+           0.391
+          ],
+          [
+           1.9,
+           0.397
+          ],
+          [
+           2.0,
+           0.3989
+          ],
+          [
+           2.1,
+           0.397
+          ],
+          [
+           2.2,
+           0.391
+          ],
+          [
+           2.3,
+           0.3814
+          ],
+          [
+           2.4,
+           0.3683
+          ],
+          [
+           2.5,
+           0.3521
+          ],
+          [
+           2.6,
+           0.3332
+          ],
+          [
+           2.7,
+           0.3123
+          ],
+          [
+           2.8,
+           0.2897
+          ],
+          [
+           2.9,
+           0.2661
+          ],
+          [
+           3.0,
+           0.242
+          ],
+          [
+           3.1,
+           0.2179
+          ],
+          [
+           3.2,
+           0.1942
+          ],
+          [
+           3.3,
+           0.1714
+          ],
+          [
+           3.4,
+           0.1497
+          ],
+          [
+           3.5,
+           0.1295
+          ],
+          [
+           3.6,
+           0.1109
+          ],
+          [
+           3.7,
+           0.094
+          ],
+          [
+           3.8,
+           0.079
+          ],
+          [
+           3.9,
+           0.0656
+          ],
+          [
+           4.0,
+           0.054
+          ],
+          [
+           4.1,
+           0.044
+          ],
+          [
+           4.2,
+           0.0355
+          ],
+          [
+           4.3,
+           0.0283
+          ],
+          [
+           4.4,
+           0.0224
+          ],
+          [
+           4.5,
+           0.0175
+          ],
+          [
+           4.6,
+           0.0136
+          ],
+          [
+           4.7,
+           0.0104
+          ],
+          [
+           4.8,
+           0.0079
+          ],
+          [
+           4.9,
+           0.006
+          ],
+          [
+           5.0,
+           0.0044
+          ],
+          [
+           5.1,
+           0.0033
+          ],
+          [
+           5.2,
+           0.0024
+          ],
+          [
+           5.3,
+           0.0017
+          ],
+          [
+           5.4,
+           0.0012
+          ],
+          [
+           5.5,
+           0.0009
+          ],
+          [
+           5.6,
+           0.0006
+          ],
+          [
+           5.7,
+           0.0004
+          ],
+          [
+           5.8,
+           0.0003
+          ],
+          [
+           5.9,
+           0.0002
+          ],
+          [
+           6.0,
+           0.0001
+          ]
+         ],
+         "tone": "green",
+         "reveal": true
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           2.6,
+           0.3332
+          ]
+         ],
+         "tone": "green",
+         "mark": "square",
+         "tag": "2.6 N",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "carry": {
+       "value": "2 · 1",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "carry": {
+       "value": "2.6 N",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": null
+   },
+   "description": "신경망이 낸 평균 2와 표준편차 1로 화면에 종 모양 곡선이 서고, 거기서 뽑은 2.6이 점으로 찍힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "똑같은 세 칸",
+   "role": "사례",
+   "title": "어느 칸에 있는지 알 수 없는 복도입니다",
+   "body": "로봇이 1번 칸에서 끝까지 가며 걸음마다 −1을 받습니다. 세 칸은 모두 벽만 보여 구별되지 않고, 2번 칸에서는 오른쪽을 골라도 왼쪽으로 갑니다. 늘 오른쪽만 고르면 1번과 2번을 오가며 끝나지 않습니다.",
+   "takeaway": "칸 앞의 1→2는 오른쪽을 고르면 1번에서 2번으로 간다는 뜻입니다. 되돌아가는 칸을 찾아보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "복도"
+    ],
+    [
+     "오른쪽 확률",
+     "1 · 0.59"
+    ],
+    [
+     "정한 것",
+     "두 길"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "벽만 보이는 복도",
+      "sub": "1→2: 오른쪽이면 2로",
+      "nameSide": "below",
+      "cells": [
+       "벽",
+       "벽",
+       "벽",
+       "끝"
+      ],
+      "labels": [
+       "1→2",
+       "2→1",
+       "3→끝",
+       ""
+      ],
+      "upright": true,
+      "cellSize": 18,
+      "cellW": 3.55
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "오른쪽이 더 큼",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "정책 근사 · π(a∣s, θ)",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "legend": "near",
+       "x": {
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "왼쪽",
+         "2": "오른쪽"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "고를 확률",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0,
+         1
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "name": "가치로 고름",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "name": "바로 냄",
+         "points": [
+          [
+           1,
+           0.41
+          ],
+          [
+           2,
+           0.59
+          ]
+         ],
+         "tone": "green",
+         "label": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "relation": true
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": "세 칸에서 벽만 보임 = 부분 관측 · 걸음마다 −1"
+   },
+   "description": "복도의 세 칸에 똑같이 벽이 적혀 있고, 오른쪽을 고르면 1번은 2번, 3번은 끝으로 가지만 2번은 1번으로 되돌아간다. 두 길의 확률은 앞과 같다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 확률뿐",
+   "role": "사례",
+   "title": "ε-탐욕 선택은 두 확률만 낼 수 있습니다",
+   "body": "ε = 0.1이면 가치가 큰 쪽을 0.95, 다른 쪽을 0.05로 고릅니다. 그래서 오른쪽을 고를 확률 p는 0.95나 0.05뿐입니다. 벨만 기대 방정식 셋을 풀면 출발 칸의 가치는 2(p − 2) ÷ (p(1 − p))이고, 각각 −44.21과 −82.11입니다.",
+   "takeaway": "화면의 두 점이 0에서 얼마나 아래인지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "복도"
+    ],
+    [
+     "오른쪽 확률",
+     "0.95 · 0.05"
+    ],
+    [
+     "정한 것",
+     "ε-탐욕 선택"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "벽만 보이는 복도",
+      "sub": "1→2: 오른쪽이면 2로",
+      "nameSide": "below",
+      "cells": [
+       "벽",
+       "벽",
+       "벽",
+       "끝"
+      ],
+      "labels": [
+       "1→2",
+       "2→1",
+       "3→끝",
+       ""
+      ],
+      "upright": true,
+      "cellSize": 18,
+      "cellW": 3.55
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "ε-탐욕 선택 · 0.1",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "정책 근사 · π(a∣s, θ)",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "x": {
+        "name": "오른쪽 확률 p",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0.05,
+         0.95
+        ]
+       },
+       "y": {
+        "name": "출발 1번 칸의 가치",
+        "min": -100,
+        "max": 0,
+        "ticks": [
+         -82.11,
+         -44.21,
+         0
+        ]
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.05,
+           -82.11
+          ],
+          [
+           0.95,
+           -44.21
+          ]
+         ],
+         "tone": "amber",
+         "mark": "circle",
+         "drop": "y",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "carry": {
+       "value": "벽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "carry": {
+       "value": "0.95 · 0.05",
+       "tone": "green"
+      },
+      "phase": 1,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "relation": true
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "벨만 기대 방정식 셋: 3번 = −1 + (1 − p) × 2번",
+     "lines": [
+      "2번 = −1 + p × 1번 + (1 − p) × 3번",
+      "1번 = −1 + p × 2번 + (1 − p) × 1번"
+     ]
+    }
+   },
+   "description": "벽만 보고 고른 두 확률 0.95와 0.05가 화면에 −44.21과 −82.11의 두 점으로 찍힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0.59로 고르기",
+   "role": "사례",
+   "title": "정책 근사는 0.59도 낼 수 있습니다",
+   "body": "세 칸이 똑같아 보이면 어디서나 같은 확률로 골라야 합니다. 정책 근사는 앞의 선호 0과 0.36으로 p를 0.59로 낼 수 있습니다. 출발 칸의 가치는 −11.66으로, −44.21보다 훨씬 높습니다.",
+   "takeaway": "새 점과 앞의 두 점의 높이를 견주세요.",
+   "chips": [
+    [
+     "하는 일",
+     "복도"
+    ],
+    [
+     "오른쪽 확률",
+     "0.59"
+    ],
+    [
+     "정한 것",
+     "신경망"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "벽만 보이는 복도",
+      "sub": "1→2: 오른쪽이면 2로",
+      "nameSide": "below",
+      "cells": [
+       "벽",
+       "벽",
+       "벽",
+       "끝"
+      ],
+      "labels": [
+       "1→2",
+       "2→1",
+       "3→끝",
+       ""
+      ],
+      "upright": true,
+      "cellSize": 18,
+      "cellW": 3.55
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "ε-탐욕 선택 · 0.1",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "정책 근사 · π(a∣s, θ)",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "x": {
+        "name": "오른쪽 확률 p",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0.05,
+         0.59,
+         0.95
+        ]
+       },
+       "y": {
+        "name": "출발 1번 칸의 가치",
+        "min": -100,
+        "max": 0,
+        "ticks": [
+         -82.11,
+         -44.21,
+         -11.66
+        ]
+       },
+       "series": [
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.05,
+           -82.11
+          ],
+          [
+           0.95,
+           -44.21
+          ]
+         ],
+         "tone": "amber",
+         "mark": "circle",
+         "drop": "y"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.59,
+           -11.66
+          ]
+         ],
+         "tone": "green",
+         "mark": "square",
+         "drop": "y",
+         "reveal": true
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "carry": {
+       "value": "벽",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "carry": {
+       "value": "0 · 0.36",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "carry": {
+       "value": "0.59",
+       "tone": "green"
+      },
+      "phase": 2,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": {
+     "title": "세 식을 풀면 1번 = 2(p − 2) ÷ (p(1 − p))",
+     "lines": [
+      "p = 0.95 → −2.1 ÷ 0.0475 = −44.21",
+      "p = 2 − √2 ≈ 0.59 → −11.66"
+     ]
+    }
+   },
+   "description": "같은 벽이 정책 근사 구역을 지나 0.59가 되고, 화면에 두 점보다 훨씬 높은 −11.66이 찍힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 길 견주기",
+   "role": "정리",
+   "title": "곡선 위 어디든 고를 수 있습니다",
+   "body": "신경망이 확률을 바로 내면 행동 가치를 거치지 않고도 행동을 고릅니다. ε-탐욕 선택은 두 점뿐이지만 정책 근사는 곡선 위의 어느 p든 적습니다. 상태가 같아 보이는 부분 관측에서는 이렇게 확률로 고르는 정책이 가장 좋을 수 있습니다.",
+   "takeaway": "곡선의 가장 높은 곳에 어느 점이 있는지 보세요.",
+   "chips": [
+    [
+     "하는 일",
+     "복도"
+    ],
+    [
+     "오른쪽 확률",
+     "0과 1 사이"
+    ],
+    [
+     "정한 것",
+     "신경망"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "c": {
+      "type": "slots-row",
+      "name": "벽만 보이는 복도",
+      "sub": "1→2: 오른쪽이면 2로",
+      "nameSide": "below",
+      "cells": [
+       "벽",
+       "벽",
+       "벽",
+       "끝"
+      ],
+      "labels": [
+       "1→2",
+       "2→1",
+       "3→끝",
+       ""
+      ],
+      "upright": true,
+      "cellSize": 18,
+      "cellW": 3.55
+     },
+     "v": {
+      "type": "node",
+      "name": "행동 가치",
+      "sub": "ε-탐욕 선택 · 0.1",
+      "icon": "table",
+      "nameSide": "below",
+      "nameGap": -62,
+      "nameShift": -72
+     },
+     "h": {
+      "type": "node",
+      "name": "신경망",
+      "sub": "선호 0 · 0.36",
+      "icon": "network",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "f": {
+      "type": "node",
+      "name": "소프트맥스 함수",
+      "sub": null,
+      "icon": "calculator",
+      "nameSide": "below",
+      "nameShift": 58,
+      "nameGap": 25
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "h",
+       "f"
+      ],
+      "name": "정책 근사 · π(a∣s, θ)",
+      "tone": "teal",
+      "clear": "all",
+      "cut": true
+     },
+     "s": {
+      "type": "screen",
+      "w": 262,
+      "h": 134,
+      "facing": "viewer",
+      "name": "화면",
+      "nameSide": "right",
+      "plot": {
+       "x": {
+        "name": "오른쪽 확률 p",
+        "min": 0,
+        "max": 1,
+        "ticks": [
+         0.05,
+         0.59,
+         0.95
+        ]
+       },
+       "y": {
+        "name": "출발 1번 칸의 가치",
+        "min": -100,
+        "max": 0,
+        "ticks": [
+         -82.11,
+         -44.21,
+         -11.66
+        ]
+       },
+       "series": [
+        {
+         "kind": "line",
+         "points": [
+          [
+           0.042,
+           -97.33
+          ],
+          [
+           0.048,
+           -85.43
+          ],
+          [
+           0.054,
+           -76.19
+          ],
+          [
+           0.06,
+           -68.79
+          ],
+          [
+           0.066,
+           -62.75
+          ],
+          [
+           0.072,
+           -57.71
+          ],
+          [
+           0.078,
+           -53.45
+          ],
+          [
+           0.084,
+           -49.8
+          ],
+          [
+           0.09,
+           -46.64
+          ],
+          [
+           0.096,
+           -43.88
+          ],
+          [
+           0.102,
+           -41.44
+          ],
+          [
+           0.108,
+           -39.28
+          ],
+          [
+           0.114,
+           -37.35
+          ],
+          [
+           0.12,
+           -35.61
+          ],
+          [
+           0.126,
+           -34.03
+          ],
+          [
+           0.132,
+           -32.61
+          ],
+          [
+           0.138,
+           -31.31
+          ],
+          [
+           0.144,
+           -30.11
+          ],
+          [
+           0.15,
+           -29.02
+          ],
+          [
+           0.156,
+           -28.01
+          ],
+          [
+           0.162,
+           -27.08
+          ],
+          [
+           0.168,
+           -26.21
+          ],
+          [
+           0.174,
+           -25.41
+          ],
+          [
+           0.18,
+           -24.66
+          ],
+          [
+           0.186,
+           -23.96
+          ],
+          [
+           0.192,
+           -23.31
+          ],
+          [
+           0.198,
+           -22.7
+          ],
+          [
+           0.204,
+           -22.12
+          ],
+          [
+           0.21,
+           -21.58
+          ],
+          [
+           0.216,
+           -21.07
+          ],
+          [
+           0.222,
+           -20.59
+          ],
+          [
+           0.228,
+           -20.13
+          ],
+          [
+           0.234,
+           -19.7
+          ],
+          [
+           0.24,
+           -19.3
+          ],
+          [
+           0.246,
+           -18.91
+          ],
+          [
+           0.252,
+           -18.55
+          ],
+          [
+           0.258,
+           -18.2
+          ],
+          [
+           0.264,
+           -17.87
+          ],
+          [
+           0.27,
+           -17.55
+          ],
+          [
+           0.276,
+           -17.26
+          ],
+          [
+           0.282,
+           -16.97
+          ],
+          [
+           0.288,
+           -16.7
+          ],
+          [
+           0.294,
+           -16.44
+          ],
+          [
+           0.3,
+           -16.19
+          ],
+          [
+           0.306,
+           -15.95
+          ],
+          [
+           0.312,
+           -15.73
+          ],
+          [
+           0.318,
+           -15.51
+          ],
+          [
+           0.324,
+           -15.3
+          ],
+          [
+           0.33,
+           -15.11
+          ],
+          [
+           0.336,
+           -14.92
+          ],
+          [
+           0.342,
+           -14.74
+          ],
+          [
+           0.348,
+           -14.56
+          ],
+          [
+           0.354,
+           -14.4
+          ],
+          [
+           0.36,
+           -14.24
+          ],
+          [
+           0.366,
+           -14.08
+          ],
+          [
+           0.372,
+           -13.94
+          ],
+          [
+           0.378,
+           -13.8
+          ],
+          [
+           0.384,
+           -13.66
+          ],
+          [
+           0.39,
+           -13.54
+          ],
+          [
+           0.396,
+           -13.41
+          ],
+          [
+           0.402,
+           -13.29
+          ],
+          [
+           0.408,
+           -13.18
+          ],
+          [
+           0.414,
+           -13.07
+          ],
+          [
+           0.42,
+           -12.97
+          ],
+          [
+           0.426,
+           -12.87
+          ],
+          [
+           0.432,
+           -12.78
+          ],
+          [
+           0.438,
+           -12.69
+          ],
+          [
+           0.444,
+           -12.61
+          ],
+          [
+           0.45,
+           -12.53
+          ],
+          [
+           0.456,
+           -12.45
+          ],
+          [
+           0.462,
+           -12.38
+          ],
+          [
+           0.468,
+           -12.31
+          ],
+          [
+           0.474,
+           -12.24
+          ],
+          [
+           0.48,
+           -12.18
+          ],
+          [
+           0.486,
+           -12.12
+          ],
+          [
+           0.492,
+           -12.07
+          ],
+          [
+           0.498,
+           -12.02
+          ],
+          [
+           0.504,
+           -11.97
+          ],
+          [
+           0.51,
+           -11.92
+          ],
+          [
+           0.516,
+           -11.88
+          ],
+          [
+           0.522,
+           -11.85
+          ],
+          [
+           0.528,
+           -11.81
+          ],
+          [
+           0.534,
+           -11.78
+          ],
+          [
+           0.54,
+           -11.76
+          ],
+          [
+           0.546,
+           -11.73
+          ],
+          [
+           0.552,
+           -11.71
+          ],
+          [
+           0.558,
+           -11.69
+          ],
+          [
+           0.564,
+           -11.68
+          ],
+          [
+           0.57,
+           -11.67
+          ],
+          [
+           0.576,
+           -11.66
+          ],
+          [
+           0.582,
+           -11.66
+          ],
+          [
+           0.588,
+           -11.66
+          ],
+          [
+           0.594,
+           -11.66
+          ],
+          [
+           0.6,
+           -11.67
+          ],
+          [
+           0.606,
+           -11.68
+          ],
+          [
+           0.612,
+           -11.69
+          ],
+          [
+           0.618,
+           -11.71
+          ],
+          [
+           0.624,
+           -11.73
+          ],
+          [
+           0.63,
+           -11.75
+          ],
+          [
+           0.636,
+           -11.78
+          ],
+          [
+           0.642,
+           -11.82
+          ],
+          [
+           0.648,
+           -11.85
+          ],
+          [
+           0.654,
+           -11.9
+          ],
+          [
+           0.66,
+           -11.94
+          ],
+          [
+           0.666,
+           -11.99
+          ],
+          [
+           0.672,
+           -12.05
+          ],
+          [
+           0.678,
+           -12.11
+          ],
+          [
+           0.684,
+           -12.18
+          ],
+          [
+           0.69,
+           -12.25
+          ],
+          [
+           0.696,
+           -12.33
+          ],
+          [
+           0.702,
+           -12.41
+          ],
+          [
+           0.708,
+           -12.5
+          ],
+          [
+           0.714,
+           -12.6
+          ],
+          [
+           0.72,
+           -12.7
+          ],
+          [
+           0.726,
+           -12.81
+          ],
+          [
+           0.732,
+           -12.93
+          ],
+          [
+           0.738,
+           -13.05
+          ],
+          [
+           0.744,
+           -13.19
+          ],
+          [
+           0.75,
+           -13.33
+          ],
+          [
+           0.756,
+           -13.49
+          ],
+          [
+           0.762,
+           -13.65
+          ],
+          [
+           0.768,
+           -13.83
+          ],
+          [
+           0.774,
+           -14.02
+          ],
+          [
+           0.78,
+           -14.22
+          ],
+          [
+           0.786,
+           -14.43
+          ],
+          [
+           0.792,
+           -14.67
+          ],
+          [
+           0.798,
+           -14.91
+          ],
+          [
+           0.804,
+           -15.18
+          ],
+          [
+           0.81,
+           -15.46
+          ],
+          [
+           0.816,
+           -15.77
+          ],
+          [
+           0.822,
+           -16.1
+          ],
+          [
+           0.828,
+           -16.46
+          ],
+          [
+           0.834,
+           -16.84
+          ],
+          [
+           0.84,
+           -17.26
+          ],
+          [
+           0.846,
+           -17.72
+          ],
+          [
+           0.852,
+           -18.21
+          ],
+          [
+           0.858,
+           -18.75
+          ],
+          [
+           0.864,
+           -19.34
+          ],
+          [
+           0.87,
+           -19.98
+          ],
+          [
+           0.876,
+           -20.7
+          ],
+          [
+           0.882,
+           -21.48
+          ],
+          [
+           0.888,
+           -22.36
+          ],
+          [
+           0.894,
+           -23.34
+          ],
+          [
+           0.9,
+           -24.44
+          ],
+          [
+           0.906,
+           -25.69
+          ],
+          [
+           0.912,
+           -27.11
+          ],
+          [
+           0.918,
+           -28.75
+          ],
+          [
+           0.924,
+           -30.64
+          ],
+          [
+           0.93,
+           -32.87
+          ],
+          [
+           0.936,
+           -35.52
+          ],
+          [
+           0.942,
+           -38.73
+          ],
+          [
+           0.948,
+           -42.68
+          ],
+          [
+           0.954,
+           -47.67
+          ],
+          [
+           0.96,
+           -54.17
+          ],
+          [
+           0.966,
+           -62.96
+          ],
+          [
+           0.972,
+           -75.54
+          ],
+          [
+           0.978,
+           -95.0
+          ]
+         ],
+         "tone": "green",
+         "dash": ""
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.05,
+           -82.11
+          ],
+          [
+           0.95,
+           -44.21
+          ]
+         ],
+         "tone": "amber",
+         "mark": "circle"
+        },
+        {
+         "kind": "dots",
+         "points": [
+          [
+           0.59,
+           -11.66
+          ]
+         ],
+         "tone": "green",
+         "mark": "square"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "cv": {
+      "from": "c",
+      "to": "v",
+      "relation": true
+     },
+     "vs": {
+      "from": "v",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        5.2,
+        8.4
+       ]
+      ]
+     },
+     "ch": {
+      "from": "c",
+      "to": "h",
+      "relation": true
+     },
+     "hf": {
+      "from": "h",
+      "to": "f",
+      "relation": true
+     },
+     "fs": {
+      "from": "f",
+      "to": "s",
+      "relation": true,
+      "via": [
+       [
+        9.95,
+        15
+       ]
+      ]
+     }
+    },
+    "memo": "가장 높은 곳: p = 2 − √2 ≈ 0.59"
+   },
+   "description": "곡선의 꼭대기에는 정책 근사의 0.59가 있고, ε-탐욕 선택의 두 점은 양 끝 아래에 있다. 확률을 바로 내면 행동 가치 없이도 고를 수 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["cart-pole", "node", "screen", "slots-row", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"c": [0, -4.6], "v": [0, 8.4], "h": [9.95, -4.6], "f": [9.95, 4.8], "s": [5.2, 15]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

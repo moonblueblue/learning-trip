@@ -9722,22 +9722,26 @@ const courseCatalog = {
           "lessons": [
             {
               "id": "47",
-              "ref": "reinforcement-learning/reinforce"
+              "ref": "reinforcement-learning/stochastic-policy-needed"
             },
             {
               "id": "48",
-              "ref": "reinforcement-learning/reward-to-go-advantage"
+              "ref": "reinforcement-learning/reinforce"
             },
             {
               "id": "49",
-              "ref": "reinforcement-learning/policy-gradient-actor-critic"
+              "ref": "reinforcement-learning/reward-to-go-advantage"
             },
             {
               "id": "50",
-              "ref": "reinforcement-learning/algorithm-taxonomy"
+              "ref": "reinforcement-learning/policy-gradient-actor-critic"
             },
             {
               "id": "51",
+              "ref": "reinforcement-learning/algorithm-taxonomy"
+            },
+            {
+              "id": "52",
               "ref": "reinforcement-learning/ppo-clip"
             }
           ]
@@ -9750,23 +9754,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "reinforcement-learning/high-reward-failed-trajectory"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "reinforcement-learning/sparse-reward-shaping"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "reinforcement-learning/intrinsic-curiosity"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "reinforcement-learning/safe-exploration"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "reinforcement-learning/hierarchical-rl"
             }
           ]
@@ -9779,15 +9783,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -35729,6 +35733,28 @@ const courseCatalog = {
           "page": "reinforcement-learning/ppo-clip.html"
         },
         {
+          "id": "stochastic-policy-needed",
+          "title": "확률로 고르는 정책",
+          "titleEn": "A policy that picks by chance",
+          "question": "막대 세우기에서 왼쪽·오른쪽을 고를 확률을 신경망이 바로 내놓게 하면, 행동 가치를 거치지 않고도 행동을 고를 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/policy-trajectory",
+            "reinforcement-learning/bellman-expectation",
+            "reinforcement-learning/pomdp-belief",
+            "reinforcement-learning/termination-time-limit",
+            "reinforcement-learning/epsilon-greedy-exploration",
+            "reinforcement-learning/why-function-approximation",
+            "machine-learning/multiclass-softmax",
+            "deep-learning/output-layer",
+            "deep-learning/layer-matrix",
+            "ai-search-reasoning/preferences-utility",
+            "math/continuous-normal",
+            "math/variance"
+          ],
+          "page": "reinforcement-learning/stochastic-policy-needed.html"
+        },
+        {
           "id": "intrinsic-curiosity",
           "title": "내재적 보상",
           "titleEn": "Intrinsic reward",
@@ -39310,6 +39336,7 @@ const courseCatalog = {
     "reinforcement-learning/dqn-pixels-to-actions": "reinforcement-learning",
     "reinforcement-learning/experience-replay-target-network": "reinforcement-learning",
     "reinforcement-learning/overestimation-sample-efficiency": "reinforcement-learning",
+    "reinforcement-learning/stochastic-policy-needed": "reinforcement-learning",
     "reinforcement-learning/reinforce": "reinforcement-learning",
     "reinforcement-learning/reward-to-go-advantage": "reinforcement-learning",
     "reinforcement-learning/policy-gradient-actor-critic": "reinforcement-learning",
