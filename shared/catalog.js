@@ -10426,6 +10426,19 @@ const courseCatalog = {
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
+        },
+        {
+          "id": "09",
+          "title": "공격과 방어",
+          "titleEn": "Security",
+          "color": "#c26a1b",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "37",
+              "ref": "llm-agents/misinformation-automation-bias"
+            }
+          ]
         }
       ]
     },
@@ -37938,6 +37951,21 @@ const courseCatalog = {
           "page": "llm-agents/input-routing.html"
         },
         {
+          "id": "misinformation-automation-bias",
+          "title": "자동화 편향",
+          "titleEn": "Automation bias",
+          "question": "법률 상담 챗봇이 그럴듯한 판례 번호를 지어 답했고 바쁜 직원이 확인 없이 고객에게 그대로 보냈다면, 잘못은 어디서 생겼고 무엇을 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/citation-source-ids",
+            "llm-agents/conflicting-documents-abstention",
+            "nlp-language-models/hallucination",
+            "programming/code-reuse-ethics",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/misinformation-automation-bias.html"
+        },
+        {
           "id": "stopping-conditions",
           "title": "언제 멈출지 정하기",
           "titleEn": "Deciding when to stop",
@@ -40999,6 +41027,7 @@ const courseCatalog = {
     "llm-agents/stopping-conditions": "llm-agents",
     "llm-agents/compounding-errors": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
+    "llm-agents/misinformation-automation-bias": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
