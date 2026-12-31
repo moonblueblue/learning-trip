@@ -10246,6 +10246,10 @@ const courseCatalog = {
             },
             {
               "id": "72",
+              "ref": "robotics/cross-embodiment-data"
+            },
+            {
+              "id": "73",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37674,6 +37678,22 @@ const courseCatalog = {
           "page": "robotics/learning-from-people.html"
         },
         {
+          "id": "cross-embodiment-data",
+          "title": "다른 로봇의 경험으로 나아지는 로봇",
+          "titleEn": "A robot that gains from other robots",
+          "question": "팔 모양이 다른 22종의 로봇이 모은 시연을 한 모델에 함께 학습시키면, 각 로봇은 자기 데이터만 배울 때보다 나아질까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/learning-from-people",
+            "robotics/frame-chain",
+            "robotics/control-period-latency",
+            "math/rotation-translation",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/foundation-models"
+          ],
+          "page": "robotics/cross-embodiment-data.html"
+        },
+        {
           "id": "multimodal-demonstrations",
           "title": "다봉 분포",
           "titleEn": "Multimodal distribution",
@@ -41647,6 +41667,7 @@ const courseCatalog = {
     "robotics/domain-randomization": "robotics",
     "robotics/hil-world-models": "robotics",
     "robotics/multimodal-demonstrations": "robotics",
+    "robotics/cross-embodiment-data": "robotics",
     "robotics/capstone-design": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",

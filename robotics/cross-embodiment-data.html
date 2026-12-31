@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="팔 모양이 다른 22종의 로봇이 모은 시연을 한 모델에 함께 학습시키면, 각 로봇은 자기 데이터만 배울 때보다 나아질까요?">
+<title>다른 로봇의 경험으로 나아지는 로봇</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=a71d45e4f34a98e1"></script>
+<script defer blocking="render" src="./cross-embodiment-data.en.js?v=2d17eb90422dc7ec"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">17장 물리 인공지능과 졸업 과제</p>
+    <h1>다른 로봇의 경험으로 나아지는 로봇</h1>
+    <p>팔 모양이 다른 22종의 로봇이 모은 시연을 한 모델에 함께 학습시키면, 각 로봇은 자기 데이터만 배울 때보다 나아질까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">세 로봇의 시연 모으기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">세 로봇의 시연 모으기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/robotics/cross-embodiment-data.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 종이에 적힌 기록(빠르기, 기준, 주기)은 이해를 돕는 예시다. 성공률은 Open X-Embodiment 논문의 값이고, 팔 셋은 여러 로봇을 대신한다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "robot-arm",
+ "question": "팔 모양이 다른 22종의 로봇이 모은 시연을 한 모델에 함께 학습시키면, 각 로봇은 자기 데이터만 배울 때보다 나아질까요?",
+ "terms": [
+  {
+   "term": "긍정 전이",
+   "meaning": "다른 로봇이나 다른 일에서 모은 경험을 함께 학습한 덕분에 이 로봇의 실력이 오르는 일. 새 기술 시험에서 27.3%가 75.8%로 오른 것이 그 예다.",
+   "step": 5
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "시연 모으기",
+   "role": "문제",
+   "title": "다른 로봇의 시연도 도움이 될까요",
+   "body": "로봇 팔은 모양이 저마다 다릅니다. 21개 기관이 로봇 22종으로 모은 시연을 한데 묶은 데이터가 Open X-Embodiment입니다. 이것을 모델 하나에 함께 학습시키면, 우리 로봇은 제 시연만 배울 때보다 나아질까요?",
+   "takeaway": "모양이 다른 팔 셋에서 나온 시연이 어디로 모이는지 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "로봇 22종"
+    ],
+    [
+     "기록 형식",
+     "?"
+    ],
+    [
+     "성공률",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "folder",
+      "w": 88,
+      "h": 62,
+      "tab": "Open X-Embodiment"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "들어 있는 것",
+      "icon": "table",
+      "w": 178,
+      "rows": [
+       "기관 21개, 로봇 22종",
+       "기술 527가지",
+       "과제 160,266개"
+      ],
+      "rowGap": 6,
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "모두",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "모양이 다른 로봇 팔 셋의 시연이 폴더 하나, Open X-Embodiment 에 모인다. 옆 종이에는 21개 기관, 로봇 22종, 기술 527가지, 과제 160,266개가 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "기록 견주기",
+   "role": "해 보기",
+   "title": "같은 움직임도 로봇마다 다르게 적혀 있습니다",
+   "body": "로봇 A와 B는 같은 빠르기를 0.1 m/s와 10 cm/s로 적었습니다. C는 옆을 보는 카메라의 좌표계로 적어, C의 앞은 다른 로봇의 옆입니다. 제어 주기도 저마다 다릅니다.",
+   "takeaway": "종이의 세 줄에서 무엇이 서로 다른지 찾아보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "로봇 3대"
+    ],
+    [
+     "기록 형식",
+     "제각각"
+    ],
+    [
+     "성공률",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "folder",
+      "w": 88,
+      "h": 62,
+      "tab": "Open X-Embodiment"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "모은 그대로",
+      "icon": "table",
+      "w": 178,
+      "rows": [
+       "단위: 0.1 m/s, 10 cm/s",
+       "기준: 몸, 카메라",
+       "주기: 10, 5, 20 Hz"
+      ],
+      "rowGap": 6,
+      "reveal": [
+       0,
+       1,
+       2,
+       "harmed"
+      ],
+      "harmed": true,
+      "rowTone": {
+       "0": "red",
+       "1": "red",
+       "2": "red"
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "기록 셋",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세 로봇의 기록이 폴더에 모이고 종이에 다른 점 셋이 적히며 빨갛게 된다. 단위는 0.1 m/s 와 10 cm/s, 기준은 몸과 카메라, 주기는 10, 5, 20 Hz 다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "형식 맞추기",
+   "role": "해 보기",
+   "title": "먼저 단위와 기준과 주기를 맞춥니다",
+   "body": "그대로 섞으면 모델은 10을 100배 빠른 움직임으로 배웁니다. 그래서 단위는 m/s, 기준은 로봇 몸, 주기는 5 Hz로 맞춥니다. 어디까지 맞출지는 묶음마다 다르지만, 같은 형식으로 맞추는 일이 학습보다 먼저입니다.",
+   "takeaway": "빨갛던 세 줄이 무엇으로 바뀌었는지 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "로봇 3대"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "folder",
+      "w": 88,
+      "h": 62,
+      "tab": "Open X-Embodiment"
+     },
+     "g": {
+      "type": "sheet",
+      "tab": "같은 형식",
+      "icon": "table",
+      "w": 178,
+      "rows": [
+       "단위: 모두 m/s",
+       "기준: 모두 로봇 몸",
+       "주기: 모두 5 Hz"
+      ],
+      "rowGap": 6,
+      "rowMarked": [
+       0,
+       1,
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ],
+      "before": [
+       "단위: 0.1 m/s, 10 cm/s",
+       "기준: 몸, 카메라",
+       "주기: 10, 5, 20 Hz"
+      ]
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "맞춘 기록",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "종이의 세 줄이 초록으로 바뀐다. 단위는 모두 m/s, 기준은 모두 로봇 몸, 주기는 모두 5 Hz 다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "우리 것만 배우기",
+   "role": "해 보기",
+   "title": "우리 시연만 배우면 새 기술은 27.3% 성공합니다",
+   "body": "먼저 우리 로봇 A의 시연만 모델에 학습시킵니다. 그리고 우리 시연에는 없고 로봇 B의 시연에만 있는 기술을 우리 로봇에게 시킵니다. 논문에서 잰 성공률은 27.3%입니다.",
+   "takeaway": "모델로 들어가는 실선이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "A만"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "27.3%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below"
+     },
+     "g": {
+      "type": "screen",
+      "w": 320,
+      "h": 154,
+      "facing": "viewer",
+      "name": "우리 로봇 시험",
+      "nameSide": "left",
+      "plot": {
+       "title": "새 기술 성공률 (%)",
+       "x": {
+        "min": 1,
+        "max": 6,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "labels": {
+         "1": "A만"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           27.3
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "waiting": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "waiting": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "27.3%",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "우리 로봇 A의 시연만 모델로 들어가고 B와 C의 길은 점선이다. 화면의 막대는 27.3% 다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "함께 배우기",
+   "role": "답",
+   "title": "함께 배우면 75.8%로 오릅니다",
+   "body": "이번에는 여러 로봇의 시연을 함께 학습시킨 모델 RT-X입니다. 같은 시험에서 성공률이 75.8%로 약 2.8배가 됩니다. 이렇게 다른 로봇의 경험을 함께 학습한 덕분에 이 로봇의 실력이 오르는 일을 긍정 전이라고 합니다.",
+   "takeaway": "두 막대의 높이 차이에 붙은 이름을 찾아보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "함께"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "75.8%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "sub": "RT-X"
+     },
+     "g": {
+      "type": "screen",
+      "w": 320,
+      "h": 154,
+      "facing": "viewer",
+      "name": "우리 로봇 시험",
+      "nameSide": "left",
+      "plot": {
+       "title": "새 기술 성공률 (%)",
+       "x": {
+        "min": 1,
+        "max": 6,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "labels": {
+         "1": "A만",
+         "2": "함께"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           27.3
+          ],
+          [
+           2,
+           75.8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 27.3,
+         "to": 75.8,
+         "at": 2.55,
+         "text": "긍정 전이",
+         "tone": "teal"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "75.8%",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "세 로봇의 시연이 모두 모델 RT-X로 들어가고, 우리 로봇의 성공률 막대가 27.3% 옆에 75.8% 로 선다. 두 높이 사이에 긍정 전이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "여러 로봇으로",
+   "role": "사례",
+   "title": "시연이 적은 다른 로봇들도 나아집니다",
+   "body": "우리 로봇만의 일일까요? 시연이 적은 여러 로봇에서, 각 연구실이 제 로봇에 쓰던 원래 방법과 견줬습니다. 그 성공률을 100으로 두면 함께 배운 모델은 평균 150, 곧 50% 높습니다.",
+   "takeaway": "원래 방법의 100과 함께 배운 150의 차이를 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "함께"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "50% 높음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "sub": "RT-X"
+     },
+     "g": {
+      "type": "screen",
+      "w": 320,
+      "h": 154,
+      "facing": "viewer",
+      "name": "여러 로봇 시험",
+      "nameSide": "left",
+      "plot": {
+       "title": "시연 적은 로봇 성공률 (원래=100)",
+       "x": {
+        "min": 1,
+        "max": 6,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "labels": {
+         "1": "원래",
+         "2": "함께"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 200,
+        "ticks": [
+         0,
+         100,
+         200
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           100
+          ],
+          [
+           2,
+           150
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 100,
+         "to": 150,
+         "at": 2.55,
+         "text": "긍정 전이",
+         "tone": "teal"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "평균",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "시연이 적은 여러 로봇의 평균을 원래 방법 100으로 두고 견준다. 함께 배운 모델의 막대는 150이고 두 높이 사이에 긍정 전이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 시험",
+   "role": "사례",
+   "title": "오르지 않는 시험도 있습니다",
+   "body": "다시 우리 로봇을, 이번에는 새 기술 대신 처음 보는 물체로 시험합니다. A의 시연만 배운 모델은 62%, 함께 배운 모델은 61%로 비슷합니다. 긍정 전이가 있는지는 시험마다 재 봐야 압니다.",
+   "takeaway": "이번에는 두 막대의 높이가 어떤지 견줘 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "함께"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "61%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "sub": "RT-X"
+     },
+     "g": {
+      "type": "screen",
+      "w": 320,
+      "h": 154,
+      "facing": "viewer",
+      "name": "우리 로봇 시험",
+      "nameSide": "left",
+      "plot": {
+       "title": "처음 보는 물체 성공률 (%)",
+       "x": {
+        "min": 1,
+        "max": 6,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "labels": {
+         "1": "A만",
+         "2": "함께"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           62
+          ],
+          [
+           2,
+           61
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 61,
+         "to": 62,
+         "at": 2.55,
+         "text": "긍정 전이 없음",
+         "tone": "teal"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "reference": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "reference": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "reference": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "61%",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "처음 보는 물체 시험에서 두 막대는 62%와 61%로 거의 같고, 두 높이 사이에 긍정 전이 없음이라고 적힌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "B 빼 보기",
+   "role": "사례",
+   "title": "로봇 B의 시연을 빼면 42.8%로 떨어집니다",
+   "body": "그러면 새 기술에서는 왜 올랐을까요? 다시 새 기술 시험으로 돌아가, 그 기술이 담긴 로봇 B의 시연만 빼고 다시 학습시킵니다. 성공률은 75.8%가 아니라 42.8%에 그칩니다.",
+   "takeaway": "점선이 된 길과 가운데 막대를 함께 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "B 빼고"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "42.8%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "sub": "RT-X"
+     },
+     "g": {
+      "type": "screen",
+      "w": 320,
+      "h": 154,
+      "facing": "viewer",
+      "name": "우리 로봇 시험",
+      "nameSide": "left",
+      "plot": {
+       "title": "새 기술 성공률 (%)",
+       "x": {
+        "min": 1,
+        "max": 6,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "labels": {
+         "1": "A만",
+         "2": "B 빼고",
+         "3": "함께"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           27.3
+          ],
+          [
+           2,
+           42.8
+          ],
+          [
+           3,
+           75.8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 27.3,
+         "to": 75.8,
+         "at": 3.55,
+         "text": "긍정 전이",
+         "tone": "teal"
+        }
+       ],
+       "reveal": true
+      }
+     }
+    },
+    "links": {
+     "ad": {
+      "from": "a",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "waiting": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "carry": {
+       "value": "42.8%",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "로봇 B에서 모델로 가는 길이 점선이 된다. 화면에는 A만 27.3%, B 빼고 42.8%, 함께 75.8% 가 나란히 선다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한눈에 보기",
+   "role": "정리",
+   "title": "다른 데서 배운 것을 가져다 쓰는 생각입니다",
+   "body": "전이 학습은 한 일에서 배운 모델을 다른 일의 시작점으로 씁니다. 기반 모델은 여러 갈래의 데이터로 크게 배워 여러 일에 쓰입니다. RT-X도 같은 생각으로, 여러 로봇에게 배운 것을 우리 로봇이 가져다 씁니다.",
+   "takeaway": "B와 C에서 나온 것이 모델을 지나 어디로 가는지 따라가 보세요.",
+   "chips": [
+    [
+     "배운 시연",
+     "함께"
+    ],
+    [
+     "기록 형식",
+     "같음"
+    ],
+    [
+     "성공률",
+     "75.8%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "robot-arm",
+      "angles": [
+       66,
+       -40,
+       -62
+      ],
+      "links": [
+       1.1,
+       1,
+       0.9
+      ],
+      "name": ""
+     },
+     "b": {
+      "type": "robot-arm",
+      "angles": [
+       175,
+       72
+      ],
+      "links": [
+       1.25,
+       1
+      ],
+      "name": ""
+     },
+     "c": {
+      "type": "robot-arm",
+      "joints": [
+       "revolute",
+       "prismatic"
+      ],
+      "name": ""
+     },
+     "an": {
+      "type": "label",
+      "at": "a",
+      "dx": -6.6,
+      "dy": 4.8,
+      "align": "right",
+      "text": "우리 로봇 A",
+      "tone": "paper",
+      "sub": "전이 학습"
+     },
+     "bn": {
+      "type": "label",
+      "at": "b",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 B",
+      "tone": "paper"
+     },
+     "cn": {
+      "type": "label",
+      "at": "c",
+      "dx": 1.5,
+      "dy": 4.2,
+      "align": "left",
+      "text": "로봇 C",
+      "tone": "paper"
+     },
+     "d": {
+      "type": "device",
+      "size": "small",
+      "icon": "brain",
+      "name": "모델",
+      "nameSide": "below",
+      "sub": "RT-X",
+      "tag": "기반 모델",
+      "tagTone": "paper"
+     },
+     "g": {
+      "type": "screen",
+      "w": 320,
+      "h": 154,
+      "facing": "viewer",
+      "name": "우리 로봇 시험",
+      "nameSide": "left",
+      "plot": {
+       "title": "새 기술 성공률 (%)",
+       "x": {
+        "min": 1,
+        "max": 6,
+        "ticks": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "labels": {
+         "1": "A만",
+         "2": "B 빼고",
+         "3": "함께"
+        },
+        "slots": true
+       },
+       "y": {
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         50,
+         100
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           27.3
+          ],
+          [
+           2,
+           42.8
+          ],
+          [
+           3,
+           75.8
+          ]
+         ],
+         "tone": "sky",
+         "label": true
+        }
+       ],
+       "gaps": [
+        {
+         "axis": "y",
+         "from": 27.3,
+         "to": 75.8,
+         "at": 3.55,
+         "text": "긍정 전이",
+         "tone": "teal"
+        }
+       ]
+      }
+     }
+    },
+    "links": {
+     "bd": {
+      "from": "b",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "cd": {
+      "from": "c",
+      "to": "d",
+      "relation": true,
+      "foot": "from"
+     },
+     "ad": {
+      "from": "d",
+      "to": "a",
+      "carry": {
+       "value": "배운 것",
+       "tone": "green"
+      },
+      "phase": 1,
+      "foot": "to"
+     },
+     "dg": {
+      "from": "d",
+      "to": "g",
+      "reference": true
+     }
+    },
+    "memo": "형식 맞추기 → 함께 학습 → 긍정 전이"
+   },
+   "description": "로봇 B와 C의 시연이 기반 모델이라고 적힌 RT-X로 들어가고, 배운 것이 전이 학습이라고 적힌 우리 로봇 A에게 간다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "folder", "label", "robot-arm", "screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, -16.6], "b": [0, 16.6], "c": [16.6, 0], "d": [0, 0], "g": [-14.6, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
