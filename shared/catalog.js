@@ -9784,6 +9784,19 @@ const courseCatalog = {
           ]
         },
         {
+          "id": "09",
+          "title": "시연과 기록으로 배우기",
+          "titleEn": "Demos & logs",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "58",
+              "ref": "reinforcement-learning/behavior-cloning-demonstrations"
+            }
+          ]
+        },
+        {
           "id": "10",
           "title": "결과 재기와 졸업 과제",
           "titleEn": "Results & capstone",
@@ -9791,15 +9804,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "58",
+              "id": "59",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "reinforcement-learning/off-policy-evaluation"
             }
           ]
@@ -35836,6 +35849,22 @@ const courseCatalog = {
           "page": "reinforcement-learning/intrinsic-curiosity.html"
         },
         {
+          "id": "behavior-cloning-demonstrations",
+          "title": "행동 복제",
+          "titleEn": "Behavior cloning",
+          "question": "사람이 운전한 기록 1만 장면(카메라 화면과 핸들 각도)을 정답으로 삼아 지도 학습만 하면, 보상 없이도 운전 정책을 얻을 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/policy-value-model",
+            "reinforcement-learning/where-rl-fits",
+            "reinforcement-learning/high-reward-failed-trajectory",
+            "machine-learning/regression-classification",
+            "machine-learning/examples-features-labels",
+            "ai-intro/learning-kinds"
+          ],
+          "page": "reinforcement-learning/behavior-cloning-demonstrations.html"
+        },
+        {
           "id": "safe-exploration",
           "title": "안전한 탐험",
           "titleEn": "Safe exploration",
@@ -39479,6 +39508,7 @@ const courseCatalog = {
     "reinforcement-learning/intrinsic-curiosity": "reinforcement-learning",
     "reinforcement-learning/safe-exploration": "reinforcement-learning",
     "reinforcement-learning/hierarchical-rl": "reinforcement-learning",
+    "reinforcement-learning/behavior-cloning-demonstrations": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
