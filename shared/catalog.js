@@ -8980,10 +8980,14 @@ const courseCatalog = {
             },
             {
               "id": "50",
-              "ref": "computer-vision/image-text-shared-space"
+              "ref": "computer-vision/masked-image-modeling"
             },
             {
               "id": "51",
+              "ref": "computer-vision/image-text-shared-space"
+            },
+            {
+              "id": "52",
               "ref": "computer-vision/image-captioning"
             }
           ]
@@ -8996,23 +9000,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "computer-vision/optical-flow"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "computer-vision/camera-motion-optical-flow"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "computer-vision/video-compression"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "computer-vision/occlusion-object-tracks"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "computer-vision/action-recognition"
             }
           ]
@@ -9025,31 +9029,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "57",
+              "id": "58",
               "ref": "computer-vision/stereo-depth-cues"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "computer-vision/epipolar-block-matching"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "computer-vision/structure-from-motion"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "computer-vision/monocular-depth"
             },
             {
-              "id": "61",
+              "id": "62",
               "ref": "computer-vision/point-clouds-voxels"
             },
             {
-              "id": "62",
+              "id": "63",
               "ref": "computer-vision/inpainting"
             },
             {
-              "id": "63",
+              "id": "64",
               "ref": "computer-vision/neural-style-transfer"
             }
           ]
@@ -9062,27 +9066,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "64",
+              "id": "65",
               "ref": "computer-vision/camera-time-split"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "computer-vision/lighting-pair-first-failure"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "computer-vision/shortcut-saliency"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "computer-vision/face-recognition-surveillance"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "computer-vision/demographic-error-rates"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "computer-vision/capstone-design"
             }
           ]
@@ -33436,6 +33440,22 @@ const courseCatalog = {
           "page": "computer-vision/transposed-convolution.html"
         },
         {
+          "id": "masked-image-modeling",
+          "title": "가림 오토인코더",
+          "titleEn": "Masked autoencoder",
+          "question": "정답 없는 부품 사진에서 조각 넷 가운데 셋을 가리고, 보이는 조각으로 가린 조각의 칸 값을 되살리게 학습하면, 비전 트랜스포머는 무엇을 배울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/visual-patch-tokens",
+            "deep-learning/autoencoder",
+            "deep-learning/encoder-decoder",
+            "deep-learning/contrastive-hard-negatives",
+            "deep-learning/pretrained-vision-transfer",
+            "machine-learning/squared-error"
+          ],
+          "page": "computer-vision/masked-image-modeling.html"
+        },
+        {
           "id": "inpainting",
           "title": "인페인팅",
           "titleEn": "Inpainting",
@@ -38139,6 +38159,7 @@ const courseCatalog = {
     "computer-vision/transposed-convolution": "computer-vision",
     "computer-vision/segmentation-boundary-errors": "computer-vision",
     "computer-vision/visual-patch-tokens": "computer-vision",
+    "computer-vision/masked-image-modeling": "computer-vision",
     "computer-vision/image-text-shared-space": "computer-vision",
     "computer-vision/image-captioning": "computer-vision",
     "computer-vision/optical-flow": "computer-vision",
