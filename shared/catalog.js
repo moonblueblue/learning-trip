@@ -8978,10 +8978,14 @@ const courseCatalog = {
             },
             {
               "id": "55",
-              "ref": "computer-vision/face-recognition-surveillance"
+              "ref": "computer-vision/shortcut-saliency"
             },
             {
               "id": "56",
+              "ref": "computer-vision/face-recognition-surveillance"
+            },
+            {
+              "id": "57",
               "ref": "computer-vision/demographic-error-rates"
             }
           ]
@@ -32834,6 +32838,23 @@ const courseCatalog = {
             "machine-learning/ensembles"
           ],
           "page": "computer-vision/cnn-architectures.html"
+        },
+        {
+          "id": "shortcut-saliency",
+          "title": "지름길 학습",
+          "titleEn": "Shortcut learning",
+          "question": "썰매 끄는 개와 늑대를 99% 가르는 분류기가 실제로는 사진의 어디를 보고 '늑대'라고 하는지, 어떻게 확인할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "computer-vision/cnn-architectures",
+            "computer-vision/action-recognition",
+            "deep-learning/learned-filters",
+            "deep-learning/convolution",
+            "machine-learning/explain-decision",
+            "ai-intro/explainability",
+            "computing-basics/data-bias"
+          ],
+          "page": "computer-vision/shortcut-saliency.html"
         }
       ]
     },
@@ -36996,6 +37017,7 @@ const courseCatalog = {
     "computer-vision/point-clouds-voxels": "computer-vision",
     "computer-vision/camera-time-split": "computer-vision",
     "computer-vision/lighting-pair-first-failure": "computer-vision",
+    "computer-vision/shortcut-saliency": "computer-vision",
     "computer-vision/face-recognition-surveillance": "computer-vision",
     "computer-vision/demographic-error-rates": "computer-vision",
     "nlp-language-models/what-nlp-does": "nlp-language-models",
