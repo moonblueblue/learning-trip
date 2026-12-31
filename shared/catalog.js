@@ -10939,10 +10939,14 @@ const courseCatalog = {
             },
             {
               "id": "63",
-              "ref": "ai-systems/user-feedback"
+              "ref": "ai-systems/production-quality"
             },
             {
               "id": "64",
+              "ref": "ai-systems/user-feedback"
+            },
+            {
+              "id": "65",
               "ref": "ai-systems/model-cards"
             }
           ]
@@ -10955,23 +10959,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "65",
+              "id": "66",
               "ref": "ai-systems/why-local"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "ai-systems/fit-model-to-memory"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "ai-systems/local-model-server"
             },
             {
-              "id": "68",
+              "id": "69",
               "ref": "ai-systems/local-speed-context"
             },
             {
-              "id": "69",
+              "id": "70",
               "ref": "ai-systems/model-file-integrity"
             }
           ]
@@ -39895,6 +39899,36 @@ const courseCatalog = {
             "llm-agents/workflow-vs-agent"
           ],
           "page": "ai-systems/app-layers.html"
+        },
+        {
+          "id": "production-quality",
+          "title": "운영 중 품질 재기",
+          "titleEn": "Measuring quality in production",
+          "question": "하루 2만 건의 상담 답 가운데 근거 없는 답이 몇 % 인지, 정답 표시 없이 어떻게 날마다 알 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/semantic-cache",
+            "ai-systems/natural-labels",
+            "ai-systems/silent-failures",
+            "ai-systems/what-to-watch",
+            "ai-systems/kv-cache",
+            "ai-systems/ttft-tpot",
+            "ai-systems/prefix-caching",
+            "llm-agents/grading-methods",
+            "nlp-language-models/model-judges",
+            "llm-agents/citation-source-ids",
+            "llm-agents/gold-context-diagnosis",
+            "llm-agents/parse-and-chunk",
+            "llm-agents/system-user-prompts",
+            "llm-agents/tool-definition-call",
+            "math/sampling-bias",
+            "math/confidence-intervals",
+            "network/ack-retransmit",
+            "llm-agents/run-records",
+            "software-engineering/debugging",
+            "software-engineering/testing"
+          ],
+          "page": "ai-systems/production-quality.html"
         }
       ]
     },
@@ -41970,6 +42004,7 @@ const courseCatalog = {
     "ai-systems/failures-checkpoints": "ai-systems",
     "ai-systems/app-layers": "ai-systems",
     "ai-systems/semantic-cache": "ai-systems",
+    "ai-systems/production-quality": "ai-systems",
     "ai-systems/user-feedback": "ai-systems",
     "ai-systems/model-cards": "ai-systems",
     "ai-systems/why-local": "ai-systems",
