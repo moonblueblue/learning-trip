@@ -10583,6 +10583,10 @@ const courseCatalog = {
             {
               "id": "59",
               "ref": "llm-agents/unbounded-consumption"
+            },
+            {
+              "id": "60",
+              "ref": "llm-agents/genai-risk-checklist"
             }
           ]
         },
@@ -10594,7 +10598,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "60",
+              "id": "61",
               "ref": "llm-agents/prompt-rag-finetune"
             }
           ]
@@ -38752,6 +38756,24 @@ const courseCatalog = {
             "machine-learning/accuracy-precision-recall"
           ],
           "page": "llm-agents/gold-context-diagnosis.html"
+        },
+        {
+          "id": "genai-risk-checklist",
+          "title": "위험 점검표",
+          "titleEn": "Risk checklist",
+          "question": "사내 상담 에이전트를 내보내기 전에, NIST 가 생성형 AI 의 위험으로 꼽은 열두 가지 가운데 우리 응용에 해당하는 것을 어떻게 골라 점검할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/poisoning-supply-chain",
+            "llm-agents/misinformation-automation-bias",
+            "llm-agents/sensitive-info-leak",
+            "llm-agents/citation-source-ids",
+            "security/risk",
+            "database/security-privacy",
+            "nlp-language-models/harms-bias-safety",
+            "computing-basics/intellectual-property"
+          ],
+          "page": "llm-agents/genai-risk-checklist.html"
         }
       ]
     },
@@ -41884,6 +41906,7 @@ const courseCatalog = {
     "llm-agents/poisoning-supply-chain": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
+    "llm-agents/genai-risk-checklist": "llm-agents",
     "llm-agents/prompt-rag-finetune": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
