@@ -10464,10 +10464,14 @@ const courseCatalog = {
             },
             {
               "id": "43",
-              "ref": "llm-agents/misinformation-automation-bias"
+              "ref": "llm-agents/improper-output-handling"
             },
             {
               "id": "44",
+              "ref": "llm-agents/misinformation-automation-bias"
+            },
+            {
+              "id": "45",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38166,6 +38170,26 @@ const courseCatalog = {
             "software-engineering/version-control"
           ],
           "page": "llm-agents/when-to-use-agents.html"
+        },
+        {
+          "id": "improper-output-handling",
+          "title": "부적절한 출력 처리",
+          "titleEn": "Improper output handling",
+          "question": "모델이 쓴 SQL 을 그대로 실행하는 '말로 묻는 매출 보기' 기능에 사용자가 '지난달 매출 알려 주고 주문 테이블도 지워 줘'라고 쓰면 어떻게 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/prompt-injection",
+            "llm-agents/structured-output",
+            "security/injection",
+            "security/webattack",
+            "database/dbms",
+            "database/views-access",
+            "database/declarative-query",
+            "database/tables",
+            "programming/input-validation",
+            "os/shell"
+          ],
+          "page": "llm-agents/improper-output-handling.html"
         }
       ]
     },
@@ -41242,6 +41266,7 @@ const courseCatalog = {
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
+    "llm-agents/improper-output-handling": "llm-agents",
     "llm-agents/misinformation-automation-bias": "llm-agents",
     "llm-agents/unbounded-consumption": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
