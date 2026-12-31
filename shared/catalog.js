@@ -9345,14 +9345,18 @@ const courseCatalog = {
             },
             {
               "id": "46",
-              "ref": "nlp-language-models/in-context-learning"
+              "ref": "nlp-language-models/value-alignment"
             },
             {
               "id": "47",
-              "ref": "nlp-language-models/lora-low-rank-update"
+              "ref": "nlp-language-models/in-context-learning"
             },
             {
               "id": "48",
+              "ref": "nlp-language-models/lora-low-rank-update"
+            },
+            {
+              "id": "49",
               "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
@@ -9365,15 +9369,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/benchmark-contamination"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "nlp-language-models/model-judges"
             }
           ]
@@ -9386,15 +9390,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "52",
+              "id": "53",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9407,27 +9411,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "55",
+              "id": "56",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "56",
+              "id": "57",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "57",
+              "id": "58",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "58",
+              "id": "59",
               "ref": "nlp-language-models/speaker-sound-recognition"
             },
             {
-              "id": "59",
+              "id": "60",
               "ref": "nlp-language-models/multilingual-gaps"
             },
             {
-              "id": "60",
+              "id": "61",
               "ref": "nlp-language-models/memorization-privacy"
             }
           ]
@@ -34566,6 +34570,24 @@ const courseCatalog = {
           "page": "nlp-language-models/temperature-distribution.html"
         },
         {
+          "id": "value-alignment",
+          "title": "사람이 바라는 것에 맞추기",
+          "titleEn": "Fitting a model to what people want",
+          "question": "가중치 1,750억 개짜리 사전 학습 모델보다 지시 미세 조정과 RLHF 를 거친 13억 개짜리 모델의 답을 사람들이 더 좋아했다면, 이 학습들이 키운 것은 무엇일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/dpo-preference-log-ratio",
+            "nlp-language-models/supervised-chat-target-mask",
+            "nlp-language-models/rules-to-learning",
+            "deep-learning/obtaining-embeddings",
+            "ai-intro/future-and-safety",
+            "ai-intro/performance-measure",
+            "computing-basics/data-bias",
+            "ai-intro/human-oversight"
+          ],
+          "page": "nlp-language-models/value-alignment.html"
+        },
+        {
           "id": "top-k-nucleus-sampling",
           "title": "top-k와 top-p",
           "titleEn": "Top-k and top-p",
@@ -38842,6 +38864,7 @@ const courseCatalog = {
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
     "nlp-language-models/dpo-preference-log-ratio": "nlp-language-models",
+    "nlp-language-models/value-alignment": "nlp-language-models",
     "nlp-language-models/in-context-learning": "nlp-language-models",
     "nlp-language-models/lora-low-rank-update": "nlp-language-models",
     "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
