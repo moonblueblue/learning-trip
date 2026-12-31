@@ -10624,7 +10624,24 @@ const courseCatalog = {
             },
             {
               "id": "61",
+              "ref": "ai-systems/semantic-cache"
+            },
+            {
+              "id": "62",
               "ref": "ai-systems/user-feedback"
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "title": "로컬 에이전트와 졸업 과제",
+          "titleEn": "Local agents",
+          "color": "#008ba8",
+          "tracks": [],
+          "lessons": [
+            {
+              "id": "63",
+              "ref": "ai-systems/why-local"
             }
           ]
         }
@@ -38350,6 +38367,36 @@ const courseCatalog = {
             "computer-architecture/benchmarks"
           ],
           "page": "ai-systems/one-change-at-a-time.html"
+        },
+        {
+          "id": "semantic-cache",
+          "title": "의미 캐시",
+          "titleEn": "Semantic cache",
+          "question": "하루 질문 2만 개 가운데 '연차 며칠 남았어요?'와 '남은 연차 일수 알려 주세요'처럼 뜻이 같은 질문이 30% 라면, 앞서 한 답을 다시 줘도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/prefix-caching",
+            "parallel-distributed/app-cache",
+            "parallel-distributed/cache-writes",
+            "llm-agents/dense-retrieval",
+            "machine-learning/curse-of-dimensionality",
+            "computer-architecture/cache"
+          ],
+          "page": "ai-systems/semantic-cache.html"
+        },
+        {
+          "id": "why-local",
+          "title": "로컬 에이전트",
+          "titleEn": "Local agent",
+          "question": "사내 규정 상담 에이전트를 바깥 API 대신 직원 노트북 안의 모델로만 돌리면, 무엇을 얻고 무엇을 내줄까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/workflow-vs-agent",
+            "ai-systems/cloud-vs-device",
+            "computing-basics/personal-data",
+            "database/security-privacy"
+          ],
+          "page": "ai-systems/why-local.html"
         }
       ]
     },
@@ -40362,6 +40409,8 @@ const courseCatalog = {
     "ai-systems/pipeline-parallel": "ai-systems",
     "ai-systems/sharded-training-state": "ai-systems",
     "ai-systems/failures-checkpoints": "ai-systems",
-    "ai-systems/user-feedback": "ai-systems"
+    "ai-systems/semantic-cache": "ai-systems",
+    "ai-systems/user-feedback": "ai-systems",
+    "ai-systems/why-local": "ai-systems"
   }
 };
