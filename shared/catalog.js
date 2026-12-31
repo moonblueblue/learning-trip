@@ -10162,6 +10162,10 @@ const courseCatalog = {
             {
               "id": "5",
               "ref": "llm-agents/exact-approx-neighbors"
+            },
+            {
+              "id": "6",
+              "ref": "llm-agents/hybrid-rrf"
             }
           ]
         }
@@ -36791,6 +36795,19 @@ const courseCatalog = {
             "software-engineering/quality-attributes"
           ],
           "page": "llm-agents/exact-approx-neighbors.html"
+        },
+        {
+          "id": "hybrid-rrf",
+          "title": "두 검색 결과를 순위로 합치기",
+          "titleEn": "Merging two searches by rank",
+          "question": "'AX-200 반품 기한'처럼 제품 코드와 보통 말이 섞인 검색어에서 BM25 는 코드가 든 문서를, 밀집 검색은 반품 규정을 1위로 올린다면, 두 목록을 어떻게 합칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/bm25",
+            "llm-agents/dense-retrieval",
+            "machine-learning/ensembles"
+          ],
+          "page": "llm-agents/hybrid-rrf.html"
         }
       ]
     },
@@ -39593,6 +39610,7 @@ const courseCatalog = {
     "llm-agents/bm25": "llm-agents",
     "llm-agents/dense-retrieval": "llm-agents",
     "llm-agents/exact-approx-neighbors": "llm-agents",
+    "llm-agents/hybrid-rrf": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
     "ai-systems/two-requests": "ai-systems",
     "ai-systems/first-and-last": "ai-systems",
