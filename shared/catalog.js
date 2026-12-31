@@ -9294,6 +9294,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "nlp-language-models/bits-per-byte"
+            },
+            {
+              "id": "40",
+              "ref": "nlp-language-models/benchmark-contamination"
             }
           ]
         },
@@ -9305,15 +9309,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9326,19 +9330,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34028,6 +34032,23 @@ const courseCatalog = {
           "page": "nlp-language-models/bits-per-byte.html"
         },
         {
+          "id": "benchmark-contamination",
+          "title": "시험 세트 오염",
+          "titleEn": "Test set contamination",
+          "question": "정해 둔 문제 1,000개 모음에서 모델 A 가 70%, 모델 B 가 72% 를 맞혔고 B 의 학습 글에 그 문제 일부가 섞여 있었다면, B 가 낫다고 말할 수 있을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/bits-per-byte",
+            "nlp-language-models/ngram-counting",
+            "nlp-language-models/pretraining-data-filtering",
+            "math/confidence-intervals",
+            "math/variance",
+            "machine-learning/holdout-test",
+            "machine-learning/future-leakage"
+          ],
+          "page": "nlp-language-models/benchmark-contamination.html"
+        },
+        {
           "id": "multilingual-gaps",
           "title": "저자원 언어",
           "titleEn": "Low-resource",
@@ -37971,6 +37992,7 @@ const courseCatalog = {
     "nlp-language-models/supervised-chat-target-mask": "nlp-language-models",
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
+    "nlp-language-models/benchmark-contamination": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/dependency-parsing": "nlp-language-models",

@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="정해 둔 문제 1,000개 모음에서 모델 A 가 70%, 모델 B 가 72% 를 맞혔고 B 의 학습 글에 그 문제 일부가 섞여 있었다면, B 가 낫다고 말할 수 있을까요?">
+<title>시험 세트 오염</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=37880efedb00434e"></script>
+<script defer blocking="render" src="./benchmark-contamination.en.js?v=a218ea7a47c3bd8c"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">13장 언어 모델 재기</p>
+    <h1>시험 세트 오염</h1>
+    <p>정해 둔 문제 1,000개 모음에서 모델 A 가 70%, 모델 B 가 72% 를 맞혔고 B 의 학습 글에 그 문제 일부가 섞여 있었다면, B 가 낫다고 말할 수 있을까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">B의 72%를 믿어도 될까</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">B의 72%를 믿어도 될까</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/benchmark-contamination.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 정답률과 섞인 문제 수는 이야기 속 값이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "sheet",
+ "question": "정해 둔 문제 1,000개 모음에서 모델 A 가 70%, 모델 B 가 72% 를 맞혔고 B 의 학습 글에 그 문제 일부가 섞여 있었다면, B 가 낫다고 말할 수 있을까요?",
+ "terms": [
+  {
+   "term": "시험 세트 오염",
+   "meaning": "시험 문제나 그 답이 학습 글에 들어가 모델의 점수가 부풀려지는 일",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "점수 견주기",
+   "role": "문제",
+   "title": "B가 2%p 더 맞혔습니다",
+   "body": "정해 둔 문제 1,000개를 두 언어 모델에게 풀게 했습니다. 모델 A는 70%, 모델 B는 72%를 맞혔습니다. %p는 퍼센트끼리의 차를 나타내는 단위이고, 두 점수는 2%p 차이가 납니다. B가 더 나은 모델이라고 말할 수 있을까요?",
+   "takeaway": "두 기록의 정답률을 견주세요.",
+   "chips": [
+    [
+     "견주는 것",
+     "정답률"
+    ],
+    [
+     "수",
+     "70%, 72%"
+    ],
+    [
+     "판단",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "문제 1,000개",
+       "두 모델이 다 풂",
+       "B가 더 나은가 ?"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "맞힌 문제 700개",
+       "정답률 70%"
+      ],
+      "w": 203
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "맞힌 문제 720개",
+       "정답률 72%"
+      ],
+      "w": 203
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 문제 1,000개에서 모델 A는 70%, 모델 B는 72%를 맞혔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "흔들림 재기",
+   "role": "해 보기",
+   "title": "2%p는 우연으로도 생길 수 있습니다",
+   "body": "다른 문제 1,000개를 뽑았다면 점수는 조금 달라졌을 것입니다. 정답률 70%의 표준편차는 1.45%p이고, 두 점수를 따로 잰 차의 표준편차는 둘을 제곱해 더한 뒤 제곱근을 구한 약 2.0%p입니다. 신뢰 구간은 그 두 배쯤인 위아래 4.0%p라 0을 포함합니다. 2%p만으로는 B가 낫다고 할 수 없습니다.",
+   "takeaway": "두 표준편차가 판정표에서 어떻게 합쳐지나요?",
+   "chips": [
+    [
+     "견주는 것",
+     "정답률의 차"
+    ],
+    [
+     "수",
+     "2%p와 4%p"
+    ],
+    [
+     "판단",
+     "우연일 수도"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "차의 표준편차",
+       "√(1.45^2+1.42^2) = 2.0",
+       "신뢰 구간 ±2 × 2.0 = ±4",
+       "차 2%p는 ±4%p 안"
+      ],
+      "w": 184,
+      "rowMarked": [
+       3
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "√(0.7 × 0.3 ÷ 1,000)",
+       "표준편차 1.45%p"
+      ],
+      "w": 203,
+      "reveal": [
+       1
+      ],
+      "rowMarked": [
+       1
+      ]
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "√(0.72 × 0.28 ÷ 1,000)",
+       "표준편차 1.42%p"
+      ],
+      "w": 203,
+      "reveal": [
+       1
+      ],
+      "rowMarked": [
+       1
+      ]
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "시험 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "시험 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "정답률의 표준편차는 1.45와 1.42%p, 차의 표준편차는 2.0%p라 2%p 차는 신뢰 구간 ±4.0%p 안에 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "문제마다 짝짓기",
+   "role": "해 보기",
+   "title": "같은 문제끼리 짝지어 견줍니다",
+   "body": "두 모델은 같은 문제를 풀었으니 문제마다 맞고 틀림을 짝지을 수 있습니다. 둘 다 맞히거나 둘 다 틀린 문제는 빼고, 한쪽만 맞힌 문제를 셉니다. A만 맞힌 것은 20개, B만 맞힌 것은 40개입니다. 이렇게 재면 차의 표준편차가 0.8%p로 줄어, 이번에는 2%p가 우연으로 보기 어렵습니다.",
+   "takeaway": "한쪽만 맞힌 문제를 두 기록에서 찾으세요.",
+   "chips": [
+    [
+     "견주는 것",
+     "한쪽만 맞힘"
+    ],
+    [
+     "수",
+     "20개, 40개"
+    ],
+    [
+     "판단",
+     "B가 나아 보임"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "같은 문제끼리 짝짓기",
+       "A만 20개, B만 40개",
+       "B가 20개 더"
+      ],
+      "w": 184,
+      "rowMarked": [
+       1
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "문제 1 ○",
+       "문제 2 ○",
+       "문제 3 ✕"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       1
+      ]
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "문제 1 ○",
+       "문제 2 ✕",
+       "문제 3 ○"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       2
+      ]
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "시험 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "시험 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "문제마다 짝지으면 A만 맞힌 문제 20개, B만 맞힌 문제 40개로 B가 20개 더 맞혔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "학습 글 보기",
+   "role": "해 보기",
+   "title": "B는 시험 문제를 미리 보았습니다",
+   "body": "그런데 B의 학습 글을 살펴보니 시험 문제와 답 40개가 섞여 있었습니다. 시험 문제나 답이 학습 글에 들어가 점수가 부풀려지는 일을 시험 세트 오염이라고 합니다. 머신러닝에서 배운 데이터 누수의 한 가지입니다.",
+   "takeaway": "문제 40개가 어느 모델로 새어 나갔나요?",
+   "chips": [
+    [
+     "견주는 것",
+     "섞인 문제"
+    ],
+    [
+     "수",
+     "0개, 40개"
+    ],
+    [
+     "판단",
+     "B는 오염됨"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "시험 문제와 답 40개",
+       "인터넷에 올라감",
+       "학습 글로 새어 나감"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "문제 1 ○",
+       "문제 2 ○",
+       "문제 3 ✕"
+      ],
+      "w": 203,
+      "rowMarked": [
+       1
+      ]
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "시험 세트 오염",
+       "✕ 학습 글에 40개 섞임",
+       "정답률이 부풀려짐"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2,
+       "harmed"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowTone": {
+       "0": "teal"
+      },
+      "harmed": true
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "relation": true
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "문제 40개",
+       "tone": "red"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "시험 문제와 답 40개가 모델 B의 학습 글로 새어 시험 세트 오염이 생겼고 B의 정답률이 부풀려졌다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "겹침 찾기",
+   "role": "해 보기",
+   "title": "13낱말씩 겹치는 글을 지웁니다",
+   "body": "GPT-3를 만들 때는 이어진 13낱말 묶음이 시험 문제와 똑같은 학습 글을 찾아 지웠습니다. n-그램을 13개씩 센 셈입니다. 이 방법으로 B에서 30개를 찾았습니다. 하지만 말을 바꿔 쓴 10개는 13낱말이 그대로 이어지지 않아 놓쳤습니다.",
+   "takeaway": "찾아 지운 것과 놓친 것이 몇 개인지 보세요.",
+   "chips": [
+    [
+     "견주는 것",
+     "겹친 문제"
+    ],
+    [
+     "수",
+     "30개, 10개"
+    ],
+    [
+     "판단",
+     "10개 놓침"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "문제에서 13낱말 묶음",
+       "학습 글과 맞춰 봄",
+       "겹치면 지움"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "겹친 글 0개",
+       "지울 것 없음",
+       "시험 세트 오염 없음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "✓ 겹친 30개는 지움",
+       "✕ 바꿔 쓴 10개 놓침",
+       "시험 세트 오염 남음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowTone": {
+       "2": "teal"
+      },
+      "harmed": true
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "13낱말",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "13낱말",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "13낱말 묶음으로 겹친 30개는 지웠지만 바꿔 쓴 10개는 놓쳤다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바꿔 다시 재기",
+   "role": "답",
+   "title": "문제를 바꾸면 B의 점수가 떨어집니다",
+   "body": "처음의 두 모델에게 숫자와 이름만 바꾼 문제를 다시 풀게 합니다. A는 70% 그대로이지만 B는 72%에서 68%로 떨어집니다. 외운 답 40개만큼 부풀려져 있었던 것입니다. 그러니 72%만 보고 B가 낫다고 말할 수 없습니다.",
+   "takeaway": "문제를 바꾸자 어느 모델의 정답률이 달라졌나요?",
+   "chips": [
+    [
+     "견주는 것",
+     "바꾼 문제"
+    ],
+    [
+     "수",
+     "70%, 68%"
+    ],
+    [
+     "판단",
+     "낫다고 못 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "숫자와 이름을 바꿈",
+       "사과 3개 → 배 5개",
+       "다시 풀게 함"
+      ],
+      "w": 184,
+      "rowMarked": [
+       1
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "원래 문제 70%",
+       "바꾼 문제 70%",
+       "시험 세트 오염 없음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "원래 문제 72%",
+       "바꾼 문제 68%",
+       "시험 세트 오염 있음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowTone": {
+       "2": "teal"
+      },
+      "harmed": true
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "바꾼 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "바꾼 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "숫자와 이름을 바꾼 문제에서 A는 70% 그대로이고 B는 72%에서 68%로 떨어져 시험 세트 오염이 드러난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "공개 문제 보기",
+   "role": "사례",
+   "title": "공개된 문제는 점점 섞입니다",
+   "body": "MMLU는 여러 분야의 객관식 문제 모음입니다. Chinchilla가 67.5%를 맞힌 시험이 이것입니다. 누구나 볼 수 있어 문제와 답이 인터넷 글에 자꾸 옮겨집니다. 공개된 뒤의 글로 학습한 모델은 이미 본 문제일 수 있습니다.",
+   "takeaway": "어느 모델이 문제를 미리 봤을 수 있나요?",
+   "chips": [
+    [
+     "견주는 것",
+     "미리 본 문제"
+    ],
+    [
+     "수",
+     "0개, ?개"
+    ],
+    [
+     "판단",
+     "B를 의심"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "MMLU: 공개된 문제",
+       "누구나 볼 수 있음",
+       "글에 섞여 퍼짐"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "공개 전 글로 학습",
+       "MMLU를 못 봄",
+       "시험 세트 오염 없음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "공개 뒤 글로 학습",
+       "MMLU를 봤을 수 있음",
+       "시험 세트 오염 의심"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       1
+      ],
+      "rowTone": {
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "공개 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "공개 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공개된 MMLU는 공개 전 글로 학습한 A는 못 봤지만 공개 뒤 글로 학습한 B는 봤을 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "새 문제 두기",
+   "role": "사례",
+   "title": "새 문제를 따로 둡니다",
+   "body": "그래서 새로 만든 문제를 공개하지 않고 따로 둡니다. 두 모델 모두 처음 보는 문제라 답을 외웠을 수 없습니다. 이 문제도 공개하면 곧 섞이므로 때때로 새로 만들어야 합니다.",
+   "takeaway": "두 기록의 줄이 서로 다른 곳이 있나요?",
+   "chips": [
+    [
+     "견주는 것",
+     "미리 본 문제"
+    ],
+    [
+     "수",
+     "0개, 0개"
+    ],
+    [
+     "판단",
+     "오염 없음"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "새로 만든 문제",
+       "공개하지 않음",
+       "학습 글에 없음"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "처음 보는 문제",
+       "외울 수 없음",
+       "시험 세트 오염 없음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "teal"
+      }
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "처음 보는 문제",
+       "외울 수 없음",
+       "시험 세트 오염 없음"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "2": "teal"
+      }
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "새 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "새 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "공개하지 않은 새 문제는 두 모델 모두 처음 보는 것이라 시험 세트 오염을 막는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "돌아보기",
+   "role": "정리",
+   "title": "점수를 믿기 전에 세 가지를 묻습니다",
+   "body": "차이가 흔들림보다 큰지, 같은 문제끼리 짝지어 견줬는지, 문제가 학습 글에 섞이지 않았는지를 묻습니다. B의 72%는 시험 세트 오염으로 부풀려진 값이었습니다. 바꾼 문제에서는 68%라 B가 낫다고 말할 수 없습니다.",
+   "takeaway": "세 물음 가운데 B가 걸린 것은 무엇인가요?",
+   "chips": [
+    [
+     "견주는 것",
+     "바꾼 문제"
+    ],
+    [
+     "수",
+     "70%, 68%"
+    ],
+    [
+     "판단",
+     "낫다고 못 함"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "p": {
+      "type": "sheet",
+      "tab": "시험 판정표",
+      "icon": "clipboard-list",
+      "rows": [
+       "흔들림보다 큰가 ?",
+       "문제마다 짝지었나 ?",
+       "학습 글에 없나 ?"
+      ],
+      "w": 184,
+      "rowMarked": [
+       2
+      ]
+     },
+     "A": {
+      "type": "sheet",
+      "tab": "모델 A의 기록",
+      "icon": "brain",
+      "rows": [
+       "원래 70%, 바꿔도 70%",
+       "시험 세트 오염 없음",
+       "그대로임"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowTone": {
+       "1": "teal"
+      }
+     },
+     "B": {
+      "type": "sheet",
+      "tab": "모델 B의 기록",
+      "icon": "brain",
+      "rows": [
+       "원래 72%, 바꾸면 68%",
+       "시험 세트 오염 있음",
+       "낫다고 못 함"
+      ],
+      "w": 203,
+      "reveal": [
+       1,
+       2
+      ],
+      "rowMarked": [
+       2
+      ],
+      "rowTone": {
+       "1": "teal"
+      },
+      "harmed": true
+     }
+    },
+    "links": {
+     "A": {
+      "from": "p",
+      "to": "A",
+      "carry": {
+       "value": "바꾼 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "B": {
+      "from": "p",
+      "to": "B",
+      "carry": {
+       "value": "바꾼 문제",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "바꾼 문제에서 A는 70%, B는 68%이고 B에는 시험 세트 오염이 있어 처음의 72%로 B가 낫다고 말할 수 없다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"p": [-10.2, -10.2], "A": [-10.2, 10.2], "B": [10.2, -10.2]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20, maxScale: 0.92});
+</script>
+</body>
+</html>
