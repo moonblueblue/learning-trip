@@ -10333,6 +10333,14 @@ const courseCatalog = {
             {
               "id": "22",
               "ref": "llm-agents/citation-source-ids"
+            },
+            {
+              "id": "23",
+              "ref": "llm-agents/conflicting-documents-abstention"
+            },
+            {
+              "id": "24",
+              "ref": "llm-agents/tables-images-retrieval"
             }
           ]
         },
@@ -10344,15 +10352,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "23",
+              "id": "25",
               "ref": "llm-agents/tool-definition-call"
             },
             {
-              "id": "24",
+              "id": "26",
               "ref": "llm-agents/tool-results-loop"
             },
             {
-              "id": "25",
+              "id": "27",
               "ref": "llm-agents/augmented-llm-chaining"
             }
           ]
@@ -10365,7 +10373,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "26",
+              "id": "28",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37704,6 +37712,21 @@ const courseCatalog = {
           "page": "llm-agents/citation-source-ids.html"
         },
         {
+          "id": "conflicting-documents-abstention",
+          "title": "답변 보류",
+          "titleEn": "Abstention",
+          "question": "연차 규정이 2024년 판(15일)과 2026년 판(16일) 두 개 함께 찾혔거나, 관련 문서가 하나도 찾히지 않았다면, 모델은 어떻게 답해야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/citation-source-ids",
+            "llm-agents/parse-and-chunk",
+            "computing-basics/metadata",
+            "machine-learning/threshold-precision-recall",
+            "software-engineering/quality-attributes"
+          ],
+          "page": "llm-agents/conflicting-documents-abstention.html"
+        },
+        {
           "id": "augmented-llm-chaining",
           "title": "프롬프트 잇기",
           "titleEn": "Prompt chaining",
@@ -37716,6 +37739,23 @@ const courseCatalog = {
             "software-engineering/architecture-styles"
           ],
           "page": "llm-agents/augmented-llm-chaining.html"
+        },
+        {
+          "id": "tables-images-retrieval",
+          "title": "표와 그림에서 찾아 답하기",
+          "titleEn": "Answering from tables and images",
+          "question": "영수증 사진 200장과 제품 설명서의 그림·표에서 '지난달 커피값 합계'나 '배터리 교체 그림'을 찾아 답하려면, 글만 다루던 RAG 의 어디를 바꿔야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/rag-basics",
+            "llm-agents/structured-output",
+            "llm-agents/dense-retrieval",
+            "computer-vision/image-text-shared-space",
+            "nlp-language-models/vision-language-models",
+            "deep-learning/embedding-space",
+            "ai-intro/human-oversight"
+          ],
+          "page": "llm-agents/tables-images-retrieval.html"
         }
       ]
     },
@@ -40711,6 +40751,8 @@ const courseCatalog = {
     "llm-agents/cross-encoder-reranking": "llm-agents",
     "llm-agents/parse-and-chunk": "llm-agents",
     "llm-agents/citation-source-ids": "llm-agents",
+    "llm-agents/conflicting-documents-abstention": "llm-agents",
+    "llm-agents/tables-images-retrieval": "llm-agents",
     "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/tool-results-loop": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
