@@ -9821,6 +9821,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "reinforcement-learning/inverse-rl"
+            },
+            {
+              "id": "63",
+              "ref": "reinforcement-learning/offline-rl"
             }
           ]
         },
@@ -9832,19 +9836,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "reinforcement-learning/policy-success-collision-seeds"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "reinforcement-learning/paired-navigation-policy-tests"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "reinforcement-learning/off-policy-evaluation"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "reinforcement-learning/rlhf-as-rl"
             }
           ]
@@ -36225,6 +36229,25 @@ const courseCatalog = {
             "reinforcement-learning/inverse-rl"
           ],
           "page": "reinforcement-learning/rlhf-as-rl.html"
+        },
+        {
+          "id": "offline-rl",
+          "title": "오프라인 강화 학습",
+          "titleEn": "Offline RL",
+          "question": "병원에 쌓인 치료 기록처럼 더 해 볼 수 없는 기록만 있을 때, 기록이 세 건뿐인 치료를 가장 큰 값을 고르는 시간차 방법이 '가장 좋다'고 고른다면 믿어도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "reinforcement-learning/off-policy-behavior-target",
+            "reinforcement-learning/maximization-bias-double",
+            "reinforcement-learning/sarsa-q-learning",
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "reinforcement-learning/choose-algorithm",
+            "reinforcement-learning/safe-exploration",
+            "machine-learning/demand-distribution-shift",
+            "math/confidence-intervals",
+            "math/variance"
+          ],
+          "page": "reinforcement-learning/offline-rl.html"
         }
       ]
     },
@@ -40300,6 +40323,7 @@ const courseCatalog = {
     "reinforcement-learning/behavior-cloning-demonstrations": "reinforcement-learning",
     "reinforcement-learning/compounding-errors-dagger": "reinforcement-learning",
     "reinforcement-learning/inverse-rl": "reinforcement-learning",
+    "reinforcement-learning/offline-rl": "reinforcement-learning",
     "reinforcement-learning/policy-success-collision-seeds": "reinforcement-learning",
     "reinforcement-learning/paired-navigation-policy-tests": "reinforcement-learning",
     "reinforcement-learning/off-policy-evaluation": "reinforcement-learning",
