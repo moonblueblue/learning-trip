@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="가중치 130억 개 모델을 A100 40 GB 에 올리면, 요청마다의 키·값 캐시가 남은 메모리를 얼마나 빨리 채울까요?">
+<title>캐시 크기 셈</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=9002e5fc3f284a5d"></script>
+<script defer blocking="render" src="./kv-cache-size.en.js?v=6472b4f1bace5fee"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">6장 언어 모델 서빙의 속</p>
+    <h1>캐시 크기 셈</h1>
+    <p>가중치 130억 개 모델을 A100 40 GB 에 올리면, 요청마다의 키·값 캐시가 남은 메모리를 얼마나 빨리 채울까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">요청이 채우는 12 GB</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">요청이 채우는 12 GB</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/kv-cache-size.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 크기는 2023년 PagedAttention 논문의 셈을 따랐다. 논문처럼 조각 하나를 약 800 KB로 어림해 1.6 GB라고 적었고, 어림하지 않으면 약 1.68 GB다. 어느 쪽이든 7개가 든다. 키와 값을 여러 헤드가 나눠 쓰는 모델은 캐시가 이보다 작다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "가중치 130억 개 모델을 A100 40 GB 에 올리면, 요청마다의 키·값 캐시가 남은 메모리를 얼마나 빨리 채울까요?",
+ "terms": [],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "남은 자리",
+   "role": "문제",
+   "title": "남은 자리는 얼마나 빨리 찰까요",
+   "body": "가중치 130억 개짜리 공개 모델 OPT-13B를 40 GB짜리 A100에 올립니다. 16비트로 적은 가중치가 26 GB, 곧 65%를 차지합니다. 키·값 캐시로 쓸 자리는 약 30%, 12 GB입니다. 요청 몇 개가 들어갈까요?",
+   "takeaway": "비어 있는 줄이 몇 칸인지 세어 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "가중치 130억 개"
+    ],
+    [
+     "셈하기",
+     "?"
+    ],
+    [
+     "결과",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "장치 메모리",
+      "sub": "40 GB · 한 칸 2 GB",
+      "nameSide": "below",
+      "hideEmpty": true,
+      "rowLabels": [
+       "가중치",
+       "가중치",
+       "캐시 자리",
+       "그 밖"
+      ],
+      "cells": [
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+       ],
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        ""
+       ],
+       [
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        "white",
+        ""
+       ],
+       [
+        "gray",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "40 GB 나누기",
+      "icon": "help-circle",
+      "w": 186,
+      "rows": [
+       "가중치: 26 GB (65%)",
+       "캐시: 12 GB (30%)",
+       "요청 몇 개?"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "12 GB",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "40 GB 가운데 가중치가 26 GB를 차지하고 키·값 캐시로 쓸 자리는 12 GB다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 층의 수",
+   "role": "해 보기",
+   "title": "조각 하나가 층마다 수 10,240개를 남깁니다",
+   "body": "조각 하나부터 셈합니다. 이 모델에서는 층 하나가 조각마다 키 벡터와 값 벡터를 하나씩 남깁니다. 벡터 하나에 든 수는 은닉 크기인 5,120개입니다. 그래서 층 하나에 수가 2 × 5,120 = 10,240개입니다.",
+   "takeaway": "두 칸에 적힌 수를 더해 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "조각 1개, 층 1개"
+    ],
+    [
+     "셈하기",
+     "2 × 5,120"
+    ],
+    [
+     "결과",
+     "10,240개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "조각 하나 · 층 하나",
+      "cells": [
+       "키 5,120",
+       "값 5,120"
+      ],
+      "nameSide": "below",
+      "cellW": 9.4,
+      "cellSize": 13.6
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "한 층에 남는 수",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "키와 값: 2",
+       "은닉 크기: 5,120",
+       "2 × 5,120 = 10,240"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "키와 값",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "조각 하나가 층 하나에 키 5,120개와 값 5,120개, 모두 10,240개의 수를 남긴다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "층 40개",
+   "role": "해 보기",
+   "title": "조각 하나가 약 800 KB를 차지합니다",
+   "body": "층은 40개이고 층마다 똑같이 남깁니다. 10,240 × 40 = 409,600개입니다. 수 하나를 16비트, 곧 2바이트로 적으니 819,200바이트입니다. 짧은 조각 하나가 약 800 KB를 차지하는 셈입니다.",
+   "takeaway": "층이 몇 개인지 보고 곱해 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "조각 1개, 층 40개"
+    ],
+    [
+     "셈하기",
+     "× 40 × 2"
+    ],
+    [
+     "결과",
+     "약 800 KB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "조각 하나 · 층 40개",
+      "cells": [
+       "층 1",
+       "층 2",
+       "…",
+       "층 40"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 13.6,
+      "sub": "층마다 10,240개"
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "조각 하나의 크기",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "10,240 × 40층",
+       "× 2바이트",
+       "= 819,200바이트"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "40층",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "층 40개에 2바이트씩 적으면 조각 하나의 키·값 캐시는 819,200바이트, 약 800 KB다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "요청 하나",
+   "role": "해 보기",
+   "title": "2,048조각이면 약 1.6 GB입니다",
+   "body": "키·값 캐시는 조각마다 한 칸씩 늘어납니다. OPT-13B의 문맥 창은 2,048조각입니다. 질문과 답이 그 끝까지 차면 800 KB × 2,048, 약 1.6 GB입니다. 요청 하나가 혼자 쓰는 크기입니다.",
+   "takeaway": "마지막 칸의 번호에 800 KB를 곱해 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "2,048개"
+    ],
+    [
+     "셈하기",
+     "800 KB × 2,048"
+    ],
+    [
+     "결과",
+     "약 1.6 GB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "키·값 캐시",
+      "cells": [
+       "1",
+       "2",
+       "…",
+       "2,048"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 13.6,
+      "sub": "한 칸 = 약 800 KB"
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "요청 하나의 크기",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "문맥 창: 2,048조각",
+       "800 KB × 2,048",
+       "= 약 1.6 GB"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "2,048조각",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "조각마다 800 KB씩 2,048조각이면 요청 하나의 키·값 캐시가 약 1.6 GB다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "몇 개나 드나",
+   "role": "답",
+   "title": "요청 7개면 자리가 찹니다",
+   "body": "남은 자리는 12 GB이고 요청 하나는 약 1.6 GB입니다. 7개면 11.2 GB라 들어가고, 8개면 12.8 GB라 넘칩니다. 긴 요청이 7개쯤만 와도 남은 메모리가 찹니다. 여덟째 요청은 자리가 날 때까지 기다립니다.",
+   "takeaway": "빨간 칸이 몇 번째 요청인지 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "2,048개씩"
+    ],
+    [
+     "셈하기",
+     "12 GB ÷ 1.6 GB"
+    ],
+    [
+     "결과",
+     "7개쯤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "장치 메모리",
+      "sub": "40 GB · 한 칸 2 GB",
+      "nameSide": "below",
+      "hideEmpty": true,
+      "rowLabels": [
+       "가중치",
+       "가중치",
+       "캐시 자리",
+       "그 밖"
+      ],
+      "cells": [
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+       ],
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        ""
+       ],
+       [
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        ""
+       ],
+       [
+        "gray",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ],
+      "reveal": [
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "12 GB에 넣기",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "7개: 11.2 GB ✓",
+       "8개: 12.8 GB ✕"
+      ],
+      "rowMarked": [
+       0
+      ],
+      "reveal": [
+       0,
+       1
+      ],
+      "at": "n5"
+     },
+     "q": {
+      "type": "slots-row",
+      "name": "요청마다의 캐시",
+      "cells": [
+       "요청 1",
+       "…",
+       "요청 7",
+       "요청 8"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 14,
+      "sub": "하나가 약 1.6 GB",
+      "harmed": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "캐시 자리",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "qw": {
+      "from": "q",
+      "to": "w",
+      "carry": {
+       "value": "7개",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "2,048조각짜리 요청 하나가 약 1.6 GB라, 12 GB 자리는 요청 7개쯤이면 찬다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "긴 문맥 창",
+   "role": "사례",
+   "title": "조각이 두 배면 요청은 3개로 줄어듭니다",
+   "body": "문맥 창이 두 배인 4,096조각이라면 요청 하나가 약 3.2 GB입니다. 같은 12 GB에 3개만 들어갑니다. 동시에 받을 수 있는 요청 수와 문맥 창 길이는 장치 메모리 하나를 나눠 쓰니, 한쪽을 늘리면 다른 쪽이 줄어듭니다.",
+   "takeaway": "두 줄의 칸 수를 견줘 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "2,048과 4,096"
+    ],
+    [
+     "셈하기",
+     "12 GB ÷ 크기"
+    ],
+    [
+     "결과",
+     "7개 · 3개"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "12 GB에 드는 요청",
+      "sub": "한 칸 = 요청 하나",
+      "nameSide": "below",
+      "hideEmpty": true,
+      "rowLabels": [
+       "2,048조각",
+       "4,096조각"
+      ],
+      "cells": [
+       [
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange"
+       ],
+       [
+        "purple",
+        "purple",
+        "purple",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "요청 하나의 크기",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "2,048조각: 1.6 GB",
+       "4,096조각: 3.2 GB"
+      ],
+      "rowMarked": [
+       1
+      ],
+      "reveal": [
+       0,
+       1
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "12 GB",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "같은 12 GB에 2,048조각이면 7개, 4,096조각이면 3개가 들어간다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "다른 모델",
+   "role": "사례",
+   "title": "80억 모델도 같은 식으로 셈합니다",
+   "body": "앞에서 가중치를 셈한 80억 모델에도 같은 식을 씁니다. 은닉 크기가 4,096이고 층이 32개라면 2 × 4,096 × 32 × 2 = 524,288바이트입니다. 조각마다 약 0.5 MB입니다. 바꿀 것은 은닉 크기와 층 수뿐입니다.",
+   "takeaway": "앞의 셈과 달라진 수 두 개를 찾아보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "가중치 80억 개"
+    ],
+    [
+     "셈하기",
+     "2 × 4,096 × 32 × 2"
+    ],
+    [
+     "결과",
+     "약 0.5 MB"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-row",
+      "name": "조각 하나 · 층 32개",
+      "cells": [
+       "층 1",
+       "층 2",
+       "…",
+       "층 32"
+      ],
+      "nameSide": "below",
+      "cellW": 6.2,
+      "cellSize": 13.6,
+      "sub": "은닉 크기 4,096"
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "조각 하나의 크기",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "2 × 4,096 × 32층",
+       "× 2바이트",
+       "= 524,288바이트"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "32층",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "은닉 크기 4,096, 층 32개인 80억 모델은 조각마다 524,288바이트, 약 0.5 MB다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정리",
+   "role": "정리",
+   "title": "메모리가 요청 수와 길이를 정합니다",
+   "body": "조각 하나의 키·값 캐시는 2 × 은닉 크기 × 층 수 × 바이트입니다. 여기에 조각 수를 곱하면 요청 하나의 크기입니다. 가중치를 올리고 남은 자리를 그 크기로 나누면 받을 수 있는 요청 수가 나옵니다. 다음에는 사용자가 느끼는 기다림을 잽니다.",
+   "takeaway": "종이의 셈을 위에서 아래로 따라가 보세요.",
+   "chips": [
+    [
+     "세는 것",
+     "가중치 130억 개"
+    ],
+    [
+     "셈하기",
+     "곱하고 나누기"
+    ],
+    [
+     "결과",
+     "7개쯤"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "장치 메모리",
+      "sub": "40 GB · 한 칸 2 GB",
+      "nameSide": "below",
+      "hideEmpty": true,
+      "rowLabels": [
+       "가중치",
+       "가중치",
+       "캐시 자리",
+       "그 밖"
+      ],
+      "cells": [
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+       ],
+       [
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        ""
+       ],
+       [
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        "orange",
+        ""
+       ],
+       [
+        "gray",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     },
+     "n": {
+      "type": "sheet",
+      "tab": "세 번의 셈",
+      "icon": "calculator",
+      "w": 186,
+      "rows": [
+       "조각: 약 800 KB",
+       "요청: 약 1.6 GB",
+       "12 GB에 7개"
+      ],
+      "rowMarked": [
+       2
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "wn": {
+      "from": "w",
+      "to": "n",
+      "carry": {
+       "value": "12 GB",
+       "tone": "amber"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "조각의 크기에 조각 수를 곱해 요청의 크기를 얻고, 남은 메모리를 그것으로 나누면 요청 수가 된다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["sheet", "slots-grid", "slots-row"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [0, 0], "n": [0, 20.8], "q": [0, 23], "n5": [26.6, 0]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

@@ -9949,6 +9949,10 @@ const courseCatalog = {
             },
             {
               "id": "49",
+              "ref": "robotics/pose-graph"
+            },
+            {
+              "id": "50",
               "ref": "robotics/plans-vs-policies"
             }
           ]
@@ -9961,27 +9965,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "50",
+              "id": "51",
               "ref": "robotics/differential-drive"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "robotics/omnidirectional-mobile-manipulation"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "robotics/friction-cone-grip"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "robotics/form-force-closure"
             },
             {
-              "id": "54",
+              "id": "55",
               "ref": "robotics/reactive-subsumption"
             },
             {
-              "id": "55",
+              "id": "56",
               "ref": "robotics/robot-software-ros"
             }
           ]
@@ -10142,6 +10146,10 @@ const courseCatalog = {
             {
               "id": "23",
               "ref": "ai-systems/kv-cache"
+            },
+            {
+              "id": "24",
+              "ref": "ai-systems/kv-cache-size"
             }
           ]
         },
@@ -10153,7 +10161,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "24",
+              "id": "25",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10166,27 +10174,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "25",
+              "id": "26",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "26",
+              "id": "27",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "27",
+              "id": "28",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "28",
+              "id": "29",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/canary-ab-bandit"
             }
           ]
@@ -10199,7 +10207,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -35955,6 +35963,23 @@ const courseCatalog = {
             "robotics/dead-reckoning"
           ],
           "page": "robotics/slam-loop-closure.html"
+        },
+        {
+          "id": "pose-graph",
+          "title": "자세 그래프",
+          "titleEn": "Pose graph",
+          "question": "한 바퀴 돌아온 로봇의 끝 자리가 출발점에서 1 m 어긋나 있다면, 그 1 m 를 지나온 자세 열 개에 어떻게 나눠 고칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/slam-loop-closure",
+            "robotics/rigid-body-pose",
+            "robotics/dead-reckoning",
+            "math/least-squares",
+            "math/graphs",
+            "computer-vision/structure-from-motion",
+            "computer-vision/point-clouds-voxels"
+          ],
+          "page": "robotics/pose-graph.html"
         }
       ]
     },
@@ -36488,6 +36513,21 @@ const courseCatalog = {
             "computer-architecture/cache"
           ],
           "page": "ai-systems/kv-cache.html"
+        },
+        {
+          "id": "kv-cache-size",
+          "title": "캐시 크기 셈",
+          "titleEn": "Working out cache size",
+          "question": "가중치 130억 개 모델을 A100 40 GB 에 올리면, 요청마다의 키·값 캐시가 남은 메모리를 얼마나 빨리 채울까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/kv-cache",
+            "nlp-language-models/context-window",
+            "ai-systems/gpu-for-ai",
+            "ai-systems/weight-memory",
+            "deep-learning/transformer-block"
+          ],
+          "page": "ai-systems/kv-cache-size.html"
         }
       ]
     },
@@ -38373,6 +38413,7 @@ const courseCatalog = {
     "robotics/monte-carlo-localization": "robotics",
     "robotics/occupancy-grid-mapping": "robotics",
     "robotics/slam-loop-closure": "robotics",
+    "robotics/pose-graph": "robotics",
     "robotics/plans-vs-policies": "robotics",
     "robotics/differential-drive": "robotics",
     "robotics/omnidirectional-mobile-manipulation": "robotics",
@@ -38405,6 +38446,7 @@ const courseCatalog = {
     "ai-systems/request-lifecycle": "ai-systems",
     "ai-systems/prefill-decode": "ai-systems",
     "ai-systems/kv-cache": "ai-systems",
+    "ai-systems/kv-cache-size": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",
     "ai-systems/silent-failures": "ai-systems",
     "ai-systems/detect-shift": "ai-systems",
