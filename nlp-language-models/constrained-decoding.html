@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="리뷰마다 언어 모델에게 {&quot;감성&quot;: &quot;긍정&quot;} 또는 {&quot;감성&quot;: &quot;부정&quot;} 꼴로만 답하라고 했는데 '좋음'이라고 쓰거나 괄호를 빼먹는다면, 조각을 고를 때 무엇을 막아야 할까요?">
+<title>제약 디코딩</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=2e808717c9f5f163"></script>
+<script defer blocking="render" src="./constrained-decoding.en.js?v=9efaa8aba5b0b0f9"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">10장 다음 조각 고르기</p>
+    <h1>제약 디코딩</h1>
+    <p>리뷰마다 언어 모델에게 {"감성": "긍정"} 또는 {"감성": "부정"} 꼴로만 답하라고 했는데 '좋음'이라고 쓰거나 괄호를 빼먹는다면, 조각을 고를 때 무엇을 막아야 할까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">길이 있는 조각만</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">길이 있는 조각만</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/nlp-language-models/constrained-decoding.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 리뷰와 확률은 지어낸 것이다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "node",
+ "question": "리뷰마다 언어 모델에게 {\"감성\": \"긍정\"} 또는 {\"감성\": \"부정\"} 꼴로만 답하라고 했는데 '좋음'이라고 쓰거나 괄호를 빼먹는다면, 조각을 고를 때 무엇을 막아야 할까요?",
+ "terms": [
+  {
+   "term": "제약 디코딩",
+   "meaning": "조각을 고를 때마다 정한 꼴이 허락하는 조각만 남기고 나머지의 확률을 0으로 지운 뒤 다시 나누어 늘 그 꼴을 지키게 하는 방법",
+   "step": 4
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "답 셋 보기",
+   "role": "문제",
+   "title": "정한 꼴을 자꾸 어깁니다",
+   "body": "리뷰마다 중괄호와 따옴표로 이름과 값을 적는 꼴로만 답하라고 했습니다. 이런 꼴을 JSON이라고 합니다. 둘째 답은 좋음이라 썼고 셋째 답은 괄호를 빼먹어, 프로그램이 읽지 못합니다. 조각을 고를 때 무엇을 막아야 할까요?",
+   "takeaway": "둘째 줄과 셋째 줄이 첫 줄과 어디가 다른지 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "없음"
+    ],
+    [
+     "허락",
+     "?"
+    ],
+    [
+     "확률",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "device",
+      "at": "m",
+      "icon": "brain",
+      "name": "언어 모델",
+      "nameSide": "left"
+     },
+     "e": {
+      "type": "sheet",
+      "at": "q",
+      "tab": "세 리뷰의 답",
+      "tabTone": "paper",
+      "w": 184,
+      "rows": [
+       "{\"감성\": \"긍정\"} ✓",
+       "{\"감성\": 좋음} ✕",
+       "\"감성\": \"부정\" ✕"
+      ],
+      "reveal": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "e",
+      "carry": {
+       "value": "세 답",
+       "tone": "green"
+      },
+      "phase": 0
+     }
+    },
+    "memo": null
+   },
+   "description": "언어 모델이 낸 세 답이 종이에 적힌다. 첫 줄은 꼴에 맞고, 둘째 줄은 좋음이라 쓰고, 셋째 줄은 괄호가 없다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "꼴을 길로 그리기",
+   "role": "해 보기",
+   "title": "허락한 꼴을 길로 그립니다",
+   "body": "유한 오토마타로 꼴을 그립니다. 여는 부분을 쓴 자리에서는 긍정과 부정으로만 길이 있고 좋음 같은 조각으로는 길이 없습니다. 두 길은 모두 닫는 부분에서 끝납니다. 괄호가 여러 겹이면 문맥 자유 문법으로 그립니다.",
+   "takeaway": "지금 자리에서 나가는 길이 몇 개인지 세어 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "여는 부분"
+    ],
+    [
+     "허락",
+     "긍정, 부정"
+    ],
+    [
+     "확률",
+     "?"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\": \"",
+      "nameSide": "left",
+      "sub": "지금 자리"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "긍정",
+      "nameSide": "left"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "부정",
+      "nameSide": "right"
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "끝 \"}",
+      "nameSide": "right"
+     },
+     "x": {
+      "type": "node",
+      "at": "x",
+      "name": "좋음 등",
+      "nameSide": "below",
+      "sub": "길 없음",
+      "state": "dropped",
+      "nameShift": 20,
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "꼴의 유한 오토마타",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "an": {
+      "from": "a",
+      "to": "n",
+      "relation": true,
+      "via": [
+       [
+        7.4,
+        0
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "relation": true,
+      "via": [
+       [
+        -7.4,
+        14.8
+       ]
+      ]
+     },
+     "ne": {
+      "from": "n",
+      "to": "e",
+      "relation": true
+     },
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "여는 부분을 쓴 지금 자리에서 긍정과 부정으로 길이 갈라지고 둘 다 끝에서 만난다. 좋음 등으로 가는 길은 끊겨 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "확률과 견주기",
+   "role": "해 보기",
+   "title": "가장 큰 좋음에는 길이 없습니다",
+   "body": "언어 모델이 낸 다음 조각의 확률입니다. 좋음이 0.4로 가장 크고 그 밖의 조각이 0.1입니다. 그런데 지금 자리에서 좋음으로 가는 길은 없습니다. 그대로 뽑으면 열 번에 다섯 번은 꼴을 벗어납니다.",
+   "takeaway": "숫자가 가장 큰 원판에 길이 있는지 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "여는 부분"
+    ],
+    [
+     "허락",
+     "긍정, 부정"
+    ],
+    [
+     "확률",
+     "좋음 0.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\": \"",
+      "nameSide": "left",
+      "sub": "지금 자리"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "긍정",
+      "nameSide": "left",
+      "sub": "0.3"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "부정",
+      "nameSide": "right",
+      "sub": "0.2"
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "끝 \"}",
+      "nameSide": "right"
+     },
+     "x": {
+      "type": "node",
+      "at": "x",
+      "name": "좋음 등",
+      "nameSide": "below",
+      "sub": "0.4, 0.1",
+      "state": "dropped",
+      "nameShift": 20,
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "길마다 적은 다음 확률",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "an": {
+      "from": "a",
+      "to": "n",
+      "relation": true,
+      "via": [
+       [
+        7.4,
+        0
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "relation": true,
+      "via": [
+       [
+        -7.4,
+        14.8
+       ]
+      ]
+     },
+     "ne": {
+      "from": "n",
+      "to": "e",
+      "relation": true
+     },
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "원판마다 다음 조각의 확률이 적힌다. 긍정 0.3, 부정 0.2이고, 좋음 등은 0.4와 0.1인데 길이 끊겨 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지우고 나누기",
+   "role": "답",
+   "title": "길 없는 조각은 0이 됩니다",
+   "body": "길이 없는 좋음과 기타의 확률을 0으로 지웁니다. 남은 0.3과 0.2를 합 0.5로 나누면 0.6과 0.4가 됩니다. 조각을 고를 때마다 이렇게 꼴이 허락한 조각만 남기는 방법이 제약 디코딩입니다.",
+   "takeaway": "0이 된 원판과 커진 원판을 견줘 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "여는 부분"
+    ],
+    [
+     "허락",
+     "긍정, 부정"
+    ],
+    [
+     "확률",
+     "0.6 · 0.4"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\": \"",
+      "nameSide": "left",
+      "sub": "지금 자리"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "긍정",
+      "nameSide": "left",
+      "sub": "0.3 → 0.6",
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "부정",
+      "nameSide": "right",
+      "sub": "0.2 → 0.4",
+      "state": "marked"
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "끝 \"}",
+      "nameSide": "right"
+     },
+     "x": {
+      "type": "node",
+      "at": "x",
+      "name": "좋음 등",
+      "nameSide": "below",
+      "sub": "둘 다 0",
+      "state": "dropped",
+      "nameShift": 20,
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "제약 디코딩",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "relation": true
+     },
+     "an": {
+      "from": "a",
+      "to": "n",
+      "relation": true,
+      "via": [
+       [
+        7.4,
+        0
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "relation": true,
+      "via": [
+       [
+        -7.4,
+        14.8
+       ]
+      ]
+     },
+     "ne": {
+      "from": "n",
+      "to": "e",
+      "relation": true
+     },
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "좋음 0.4와 기타 0.1은 0이 되고, 긍정은 0.3에서 0.6, 부정은 0.2에서 0.4가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "끝까지 가기",
+   "role": "답",
+   "title": "어느 길로 가도 꼴이 맞습니다",
+   "body": "긍정을 뽑든 부정을 뽑든 다음 자리에서 허락한 조각은 닫는 부분 하나뿐입니다. 자리마다 같은 일을 되풀이하므로 길을 벗어날 수 없습니다. 그래서 답은 언제나 정한 꼴을 지킵니다.",
+   "takeaway": "두 길이 모두 어디에서 끝나는지 따라가 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "닫는 부분"
+    ],
+    [
+     "허락",
+     "\"} 하나"
+    ],
+    [
+     "확률",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\": \"",
+      "nameSide": "left",
+      "sub": "여는 부분"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "긍정",
+      "nameSide": "left",
+      "sub": "0.6",
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "부정",
+      "nameSide": "right",
+      "sub": "0.4",
+      "state": "marked"
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "끝 \"}",
+      "nameSide": "right",
+      "sub": "꼴 ✓",
+      "state": "marked"
+     },
+     "x": {
+      "type": "node",
+      "at": "x",
+      "name": "좋음 등",
+      "nameSide": "below",
+      "sub": "0",
+      "state": "dropped",
+      "nameShift": 20,
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "제약 디코딩",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "긍정",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "an": {
+      "from": "a",
+      "to": "n",
+      "via": [
+       [
+        7.4,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "부정",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "via": [
+       [
+        -7.4,
+        14.8
+       ]
+      ],
+      "carry": {
+       "value": "\"}",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ne": {
+      "from": "n",
+      "to": "e",
+      "carry": {
+       "value": "\"}",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "지금 자리에서 긍정과 부정으로 갈라진 두 길이 모두 끝에 닿고 끝에는 꼴이 맞음 표시가 있다. 좋음 등으로 가는 길은 여전히 끊겨 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "틀린 내용",
+   "role": "사례",
+   "title": "꼴이 맞아도 틀릴 수 있습니다",
+   "body": "손님이 다시는 안 온다고 쓴 리뷰입니다. 긍정이 0.6이라 긍정이 뽑혔고, 답은 꼴에 꼭 맞습니다. 하지만 내용은 틀렸습니다. 제약 디코딩은 꼴만 지켜 주고 맞는 답인지는 보장하지 않습니다.",
+   "takeaway": "나쁜 리뷰와 뽑힌 조각을 견줘 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "닫는 부분"
+    ],
+    [
+     "허락",
+     "\"} 하나"
+    ],
+    [
+     "확률",
+     "긍정 0.6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\": \"",
+      "nameSide": "left",
+      "sub": "나쁜 리뷰"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "긍정",
+      "nameSide": "left",
+      "sub": "뽑힘 0.6",
+      "state": "failed"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "부정",
+      "nameSide": "right",
+      "sub": "0.4"
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "끝 \"}",
+      "nameSide": "right",
+      "sub": "꼴 ✓ 내용 ✕",
+      "state": "marked"
+     },
+     "x": {
+      "type": "node",
+      "at": "x",
+      "name": "좋음 등",
+      "nameSide": "below",
+      "sub": "0",
+      "state": "dropped",
+      "nameShift": 20,
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "제약 디코딩",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "긍정",
+       "tone": "red"
+      },
+      "phase": 0
+     },
+     "an": {
+      "from": "a",
+      "to": "n",
+      "relation": true,
+      "via": [
+       [
+        7.4,
+        0
+       ]
+      ]
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "via": [
+       [
+        -7.4,
+        14.8
+       ]
+      ],
+      "carry": {
+       "value": "\"}",
+       "tone": "red"
+      },
+      "phase": 1
+     },
+     "ne": {
+      "from": "n",
+      "to": "e",
+      "relation": true
+     },
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "나쁜 리뷰에 긍정이 뽑혀 끝까지 간다. 끝에는 꼴은 맞고 내용은 틀림이라고 적혀 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "어긋난 조각",
+   "role": "사례",
+   "title": "조각은 꼴의 경계를 넘나듭니다",
+   "body": "언어 모델의 조각은 하위 낱말이라 꼴이 나뉘는 자리와 어긋나기도 합니다. 따옴표와 긍이 한 조각이고 정과 따옴표가 한 조각입니다. 긍정이 통째로 오기만 기다리면 맞는 조각까지 막으니, 글자마다 길을 따져야 합니다.",
+   "takeaway": "조각 하나가 원판 몇 개를 지나는지 세어 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "이름까지"
+    ],
+    [
+     "허락",
+     "\"긍 · 정\""
+    ],
+    [
+     "확률",
+     "긍정 0.6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\":",
+      "nameSide": "left"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "\" · 조각 1",
+      "nameSide": "left",
+      "state": "marked"
+     },
+     "x": {
+      "type": "node",
+      "at": "t",
+      "name": "긍 · 조각 1",
+      "nameSide": "left",
+      "state": "marked",
+      "nameShift": -5
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "정 · 조각 2",
+      "nameSide": "right"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "\" · 조각 2",
+      "nameSide": "right"
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "제약 디코딩",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "\"긍",
+       "tone": "amber"
+      },
+      "phase": 0
+     },
+     "bt": {
+      "from": "b",
+      "to": "x",
+      "carry": {
+       "value": "\"긍",
+       "tone": "amber"
+      },
+      "phase": 1
+     },
+     "te": {
+      "from": "x",
+      "to": "e",
+      "relation": true
+     },
+     "en": {
+      "from": "e",
+      "to": "n",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "글자마다 원판을 둔 길이다. 따옴표와 긍을 담은 조각이 원판 둘을 지나고, 정과 따옴표를 담은 조각이 나머지 둘을 지난다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "지킨 것 가르기",
+   "role": "정리",
+   "title": "꼴은 막아서, 내용은 확인해서",
+   "body": "처음의 답 셋으로 돌아가면 이제 둘째와 셋째 같은 답은 나올 수 없습니다. 자리마다 길이 없는 조각을 0으로 지우기 때문입니다. 내용이 맞는지는 여전히 따로 확인합니다.",
+   "takeaway": "끝 원판에서 늘 맞는 것과 모르는 것을 가려 보세요.",
+   "chips": [
+    [
+     "쓴 데까지",
+     "닫는 부분"
+    ],
+    [
+     "허락",
+     "\"} 하나"
+    ],
+    [
+     "확률",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "node",
+      "at": "a",
+      "name": "{\"감성\": \"",
+      "nameSide": "left",
+      "sub": "여는 부분"
+     },
+     "b": {
+      "type": "node",
+      "at": "b",
+      "name": "긍정",
+      "nameSide": "left",
+      "sub": "0.6",
+      "state": "marked"
+     },
+     "n": {
+      "type": "node",
+      "at": "n",
+      "name": "부정",
+      "nameSide": "right",
+      "sub": "0.4",
+      "state": "marked"
+     },
+     "e": {
+      "type": "node",
+      "at": "e",
+      "name": "끝 \"}",
+      "nameSide": "right",
+      "sub": "꼴 ✓ 내용 ?",
+      "state": "marked"
+     },
+     "x": {
+      "type": "node",
+      "at": "x",
+      "name": "좋음 등",
+      "nameSide": "below",
+      "sub": "0",
+      "state": "dropped",
+      "nameShift": 20,
+      "nameGap": 22
+     },
+     "z": {
+      "type": "zone",
+      "around": [
+       "a",
+       "b",
+       "n",
+       "e",
+       "x"
+      ],
+      "name": "제약 디코딩",
+      "clear": "all"
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "a",
+      "to": "b",
+      "carry": {
+       "value": "긍정",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "an": {
+      "from": "a",
+      "to": "n",
+      "via": [
+       [
+        7.4,
+        0
+       ]
+      ],
+      "carry": {
+       "value": "부정",
+       "tone": "green"
+      },
+      "phase": 0
+     },
+     "be": {
+      "from": "b",
+      "to": "e",
+      "via": [
+       [
+        -7.4,
+        14.8
+       ]
+      ],
+      "carry": {
+       "value": "\"}",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ne": {
+      "from": "n",
+      "to": "e",
+      "carry": {
+       "value": "\"}",
+       "tone": "green"
+      },
+      "phase": 1
+     },
+     "ax": {
+      "from": "a",
+      "to": "x",
+      "cut": true
+     }
+    },
+    "memo": null
+   },
+   "description": "두 길이 모두 끝에 닿는다. 끝 원판에는 꼴은 맞음, 내용은 물음표라고 적혀 있다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["device", "node", "sheet", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"m": [0, -6], "q": [0, 8], "a": [0, 0], "b": [-7.4, 7.4], "n": [7.4, 7.4], "x": [0, 7.65], "e": [0, 14.8], "t": [-7.4, 14.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
