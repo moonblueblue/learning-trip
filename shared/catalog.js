@@ -10461,6 +10461,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "llm-agents/memory-kinds"
+            },
+            {
+              "id": "42",
+              "ref": "llm-agents/memory-retrieval-writing"
             }
           ]
         },
@@ -10472,23 +10476,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -38204,6 +38208,22 @@ const courseCatalog = {
           "page": "llm-agents/when-to-use-agents.html"
         },
         {
+          "id": "memory-retrieval-writing",
+          "title": "기억 쓰고 찾기",
+          "titleEn": "Writing and retrieving memories",
+          "question": "손님과 1년 동안 나눈 대화에서 남긴 기억 3,000개 가운데, 새 질문 '지난번에 추천해 준 와인 이름이 뭐였죠?'에 맞는 몇 개를 어떻게 골라 넣을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/stateless-long-term-memory",
+            "llm-agents/memory-kinds",
+            "llm-agents/dense-retrieval",
+            "machine-learning/curse-of-dimensionality",
+            "llm-agents/context-compaction",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/memory-retrieval-writing.html"
+        },
+        {
           "id": "indirect-prompt-injection",
           "title": "간접 프롬프트 주입",
           "titleEn": "Indirect prompt injection",
@@ -41317,6 +41337,7 @@ const courseCatalog = {
     "llm-agents/plan-then-act": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
+    "llm-agents/memory-retrieval-writing": "llm-agents",
     "llm-agents/prompt-injection": "llm-agents",
     "llm-agents/indirect-prompt-injection": "llm-agents",
     "llm-agents/improper-output-handling": "llm-agents",
