@@ -10219,6 +10219,10 @@ const courseCatalog = {
             },
             {
               "id": "28",
+              "ref": "ai-systems/int8-scale"
+            },
+            {
+              "id": "29",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10231,7 +10235,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "ai-systems/request-batching"
             }
           ]
@@ -10244,7 +10248,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "30",
+              "id": "31",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10257,31 +10261,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "31",
+              "id": "32",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "32",
+              "id": "33",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "33",
+              "id": "34",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10294,11 +10298,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -36859,6 +36863,20 @@ const courseCatalog = {
           "page": "ai-systems/retrain-strategy.html"
         },
         {
+          "id": "int8-scale",
+          "title": "양자화 배율",
+          "titleEn": "Quantization scale",
+          "question": "−0.62 부터 0.50 사이에 흩어진 가중치들을 −127~127 의 정수로 적으려면 무엇으로 나누고, 되살린 값은 얼마나 틀릴까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/weight-quantization",
+            "computing-basics/overflow",
+            "computer-architecture/twos-complement",
+            "machine-learning/linear-regression"
+          ],
+          "page": "ai-systems/int8-scale.html"
+        },
+        {
           "id": "throughput-cost",
           "title": "처리량과 비용",
           "titleEn": "Throughput and cost",
@@ -38819,6 +38837,7 @@ const courseCatalog = {
     "ai-systems/ttft-tpot": "ai-systems",
     "ai-systems/throughput-cost": "ai-systems",
     "ai-systems/weight-quantization": "ai-systems",
+    "ai-systems/int8-scale": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/request-batching": "ai-systems",
     "ai-systems/batch-vs-online": "ai-systems",

@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="−0.62 부터 0.50 사이에 흩어진 가중치들을 −127~127 의 정수로 적으려면 무엇으로 나누고, 되살린 값은 얼마나 틀릴까요?">
+<title>양자화 배율</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=4ab95b9472e2eaed"></script>
+<script defer blocking="render" src="./int8-scale.en.js?v=ef9f947c7a68b6b7"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">8장 적은 비트로 담기: 가중치 양자화</p>
+    <h1>양자화 배율</h1>
+    <p>−0.62 부터 0.50 사이에 흩어진 가중치들을 −127~127 의 정수로 적으려면 무엇으로 나누고, 되살린 값은 얼마나 틀릴까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">가중치 세 개를 정수로</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">가중치 세 개를 정수로</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/int8-scale.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 배율과 오차는 반올림해 표시합니다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "screen",
+ "question": "−0.62 부터 0.50 사이에 흩어진 가중치들을 −127~127 의 정수로 적으려면 무엇으로 나누고, 되살린 값은 얼마나 틀릴까요?",
+ "terms": [
+  {
+   "term": "양자화 배율",
+   "meaning": "가중치를 정수로 만들 때 나누고 되살릴 때 곱하는 한 칸의 크기",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가중치 세 개",
+   "role": "문제",
+   "title": "소수 세 개를 정수로 담을 수 있을까요?",
+   "body": "가중치 양자화로 세 수를 한 바이트씩에 담아 봅시다. 부호 있는 정수 int8은 −128부터 127까지 담습니다. 여기서는 양쪽 끝을 맞추려고 −128을 비워 둡니다. 세 수를 그대로 반올림하면 작은 값은 사라집니다.",
+   "takeaway": "표에서 쓸 정수 범위를 보고 화면에서 절댓값이 가장 큰 수를 찾으세요.",
+   "chips": [
+    [
+     "대상",
+     "가중치"
+    ],
+    [
+     "기준",
+     "−0.62"
+    ],
+    [
+     "확인",
+     "0.50"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "−128 제외 · −127 ~ 127",
+      "nameSide": "below",
+      "plot": {
+       "title": "나눌 수 ? · 복원 오차 ?",
+       "x": {
+        "name": "위치",
+        "min": 1,
+        "max": 3,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "A",
+         "2": "B",
+         "3": "C"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "가중치",
+        "min": -0.95,
+        "max": 0.85,
+        "ticks": [
+         -0.6,
+         0,
+         0.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           -0.62
+          ],
+          [
+           2,
+           0.031
+          ],
+          [
+           3,
+           0.5
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "int8 · −128 ~ 127"
+   },
+   "description": "−0.62에서 0.50까지의 가중치를 −127부터 127까지로 옮겨야 한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "한 칸의 크기",
+   "role": "해 보기",
+   "title": "가장 먼 끝을 127칸으로 나눕니다",
+   "body": "0에서 가장 먼 수는 −0.62입니다. 부호를 떼면 0.62입니다. 이 거리를 127칸으로 나누면 한 칸은 약 0.004882입니다. 0.50을 기준으로 삼으면 −0.62가 범위를 벗어납니다.",
+   "takeaway": "방향을 빼고 세 막대의 길이를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "절댓값"
+    ],
+    [
+     "기준",
+     "0.62"
+    ],
+    [
+     "확인",
+     "0.004882"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "한 칸 ≈ 0.004882",
+      "nameSide": "below",
+      "plot": {
+       "title": "절댓값 · 0.62 ÷ 127",
+       "x": {
+        "name": "위치",
+        "min": 1,
+        "max": 3,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "A",
+         "2": "B",
+         "3": "C"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "거리",
+        "min": 0,
+        "max": 0.95,
+        "ticks": [
+         0,
+         0.3,
+         0.6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.62
+          ],
+          [
+           2,
+           0.031
+          ],
+          [
+           3,
+           0.5
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "0.62 ÷ 127 ≈ 0.004882"
+   },
+   "description": "0.62가 0.031과 0.50보다 크다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "정수로 담기",
+   "role": "해 보기",
+   "title": "가중치를 한 칸의 크기로 나눕니다",
+   "body": "0.50을 0.004882로 나누면 약 102.4입니다. 가까운 정수 102를 적습니다. 0.031은 약 6.35라서 6을 적습니다. 가장 멀던 −0.62는 −127이 됩니다.",
+   "takeaway": "세 정수의 부호와 양쪽 끝을 확인하세요.",
+   "chips": [
+    [
+     "대상",
+     "정수"
+    ],
+    [
+     "기준",
+     "0.031"
+    ],
+    [
+     "확인",
+     "6"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "−0.62 → −127",
+      "nameSide": "below",
+      "plot": {
+       "title": "÷ 0.004882 · 반올림",
+       "x": {
+        "name": "원래 값",
+        "min": 1,
+        "max": 3,
+        "ticks": [
+         1,
+         2,
+         3
+        ],
+        "labels": {
+         "1": "−0.62",
+         "2": "0.031",
+         "3": "0.50"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정수",
+        "min": -195,
+        "max": 175,
+        "ticks": [
+         -127,
+         0,
+         127
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           -127
+          ],
+          [
+           2,
+           6
+          ],
+          [
+           3,
+           102
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "0.031 ÷ 0.004882 ≈ 6.35"
+   },
+   "description": "세 가중치는 −127, 6, 102가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "되살리기",
+   "role": "해 보기",
+   "title": "같은 수를 다시 곱합니다",
+   "body": "102에 0.004882를 곱하면 약 0.4980입니다. 6에 곱하면 약 0.0293입니다. 조금 전 반올림하면서 버린 소수 부분까지 되찾지는 못합니다.",
+   "takeaway": "정수 6과 102에서 되살린 두 값을 읽으세요.",
+   "chips": [
+    [
+     "대상",
+     "복원"
+    ],
+    [
+     "기준",
+     "6"
+    ],
+    [
+     "확인",
+     "0.0293"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "6 → 0.0293 · 102 → 0.4980",
+      "nameSide": "below",
+      "plot": {
+       "title": "× 0.004882",
+       "x": {
+        "name": "정수",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "6",
+         "2": "102"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "복원",
+        "min": 0,
+        "max": 0.8,
+        "ticks": [
+         0,
+         0.25,
+         0.5
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.0293
+          ],
+          [
+           2,
+           0.498
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "102 × 0.004882 ≈ 0.4980"
+   },
+   "description": "0.031과 0.50보다 조금 작은 값이 나왔다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "반올림 오차",
+   "role": "해 보기",
+   "title": "원래 값과 얼마나 다를까요?",
+   "body": "0.50에서 0.4980을 빼면 0.0020입니다. 0.031에서 0.0293을 빼면 0.0017입니다. 두 차이 모두 한 칸의 절반인 약 0.00244보다 작습니다.",
+   "takeaway": "오차에 1만을 곱해 그린 두 막대를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "오차"
+    ],
+    [
+     "기준",
+     "0.0017"
+    ],
+    [
+     "확인",
+     "0.0020"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "0.0017 · 0.0020",
+      "nameSide": "below",
+      "plot": {
+       "title": "오차 × 10000",
+       "x": {
+        "name": "원래 값",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "0.031",
+         "2": "0.50"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "차이",
+        "min": 0,
+        "max": 32,
+        "ticks": [
+         0,
+         10,
+         20
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           17
+          ],
+          [
+           2,
+           20
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "0.031 − 0.0293 = 0.0017"
+   },
+   "description": "오차를 1만 배 하면 17과 20이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "크기 비교",
+   "role": "답",
+   "title": "나눌 때와 곱할 때 같은 수를 씁니다",
+   "body": "소수와 정수를 잇는 한 칸의 크기를 양자화 배율이라고 합니다. 행렬 하나에 배율 하나를 따로 적고 가중치는 16비트 대신 8비트로 담습니다. 가중치가 많으면 배율의 몫이 작아져 전체 크기는 거의 절반입니다.",
+   "takeaway": "배율을 따로 두고 가중치 하나의 바이트 수를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "바이트"
+    ],
+    [
+     "기준",
+     "2"
+    ],
+    [
+     "확인",
+     "1"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "양자화 배율 0.004882",
+      "nameSide": "below",
+      "plot": {
+       "title": "행렬마다 하나 더",
+       "x": {
+        "name": "꼴",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "16비트",
+         "2": "int8"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "바이트",
+        "min": 0,
+        "max": 3.3,
+        "ticks": [
+         0,
+         1,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "행렬마다 배율 하나"
+   },
+   "description": "가중치 하나가 2바이트에서 1바이트로 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 값 하나",
+   "role": "사례",
+   "title": "3.1이 한 개 더 들어오면 어떻게 될까요?",
+   "body": "가장 큰 절댓값이 0.62에서 3.1로 다섯 배가 됩니다. 정수 끝은 그대로 127입니다. 이제 한 칸의 크기는 3.1을 127로 나눈 약 0.0244입니다.",
+   "takeaway": "같은 127칸으로 나눌 두 거리를 견주어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "최댓값"
+    ],
+    [
+     "기준",
+     "3.1"
+    ],
+    [
+     "확인",
+     "0.0244"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "양자화 배율 0.004882 → 0.0244",
+      "nameSide": "below",
+      "plot": {
+       "title": "가장 큰 절댓값 ÷ 127",
+       "x": {
+        "name": "조건",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "원래",
+         "2": "추가"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "크기",
+        "min": 0,
+        "max": 5,
+        "ticks": [
+         0,
+         1,
+         3
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0.62
+          ],
+          [
+           2,
+           3.1
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "3.1 ÷ 127 ≈ 0.0244"
+   },
+   "description": "큰 값 하나 때문에 양자화 배율이 다섯 배가 된다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 값 손실",
+   "role": "사례",
+   "title": "작은 값 하나가 0이 됩니다",
+   "body": "0.031을 0.0244로 나누면 약 1.27이므로 1을 적습니다. 0.01은 약 0.41칸이라 0이 됩니다. 앞의 촘촘한 간격에서는 각각 6과 2로 남을 수 있었습니다.",
+   "takeaway": "같은 두 가중치에 두 배율을 적용한 막대를 짝지어 보세요.",
+   "chips": [
+    [
+     "대상",
+     "작은 값"
+    ],
+    [
+     "기준",
+     "0.01"
+    ],
+    [
+     "확인",
+     "0"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "양자화 배율 · 3.1 추가",
+      "nameSide": "below",
+      "plot": {
+       "title": "초록 0.004882 · 주황 0.0244",
+       "x": {
+        "name": "원래 값",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "0.031",
+         "2": "0.01"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정수",
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         3,
+         6
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           6
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        },
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "tone": "amber",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "0.01 ÷ 0.0244 ≈ 0.41"
+   },
+   "description": "0.031은 6에서 1로, 0.01은 2에서 0으로 바뀐다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "무리 나누기",
+   "role": "정리",
+   "title": "큰 값의 영향을 한 무리 안에 가둡니다",
+   "body": "3.1이 든 행과 가장 큰 절댓값이 0.62인 행에 배율을 따로 둡니다. 두 번째 행에서는 0.01도 정수 2로 남습니다. LLM.int8()은 벡터마다 배율을 두고, llama.cpp의 K 계열은 작은 무리로 나눕니다. 배율을 더 저장하는 대신 작은 값을 더 잘 구별합니다.",
+   "takeaway": "0.01을 한꺼번에 담을 때와 행을 나눌 때의 정수를 비교하세요.",
+   "chips": [
+    [
+     "대상",
+     "행별 0.004882"
+    ],
+    [
+     "기준",
+     "0.01"
+    ],
+    [
+     "확인",
+     "2"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "a": {
+      "type": "screen",
+      "w": 342,
+      "h": 215,
+      "facing": "viewer",
+      "name": "LLM.int8() 벡터별 · llama.cpp K 무리별",
+      "nameSide": "below",
+      "plot": {
+       "title": "양자화 배율 · 0.01",
+       "x": {
+        "name": "범위",
+        "min": 1,
+        "max": 2,
+        "ticks": [
+         1,
+         2
+        ],
+        "labels": {
+         "1": "전체 0.0244",
+         "2": "행별 0.004882"
+        },
+        "slots": true
+       },
+       "y": {
+        "name": "정수",
+        "min": 0,
+        "max": 3.3,
+        "ticks": [
+         0,
+         1,
+         2
+        ]
+       },
+       "series": [
+        {
+         "kind": "bar",
+         "points": [
+          [
+           1,
+           0
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "tone": "teal",
+         "label": true
+        }
+       ]
+      }
+     },
+     "b": {
+      "type": "sheet",
+      "tab": "가중치 표",
+      "icon": "table",
+      "rows": [
+       "A · −0.62",
+       "B · 0.031",
+       "C · 0.50",
+       "−127 ~ 127"
+      ],
+      "w": 165,
+      "rowGap": 3,
+      "rowMarked": [
+       3
+      ]
+     }
+    },
+    "links": {
+     "ab": {
+      "from": "b",
+      "to": "a",
+      "relation": true
+     }
+    },
+    "memo": "한 행의 큰 값은 그 행에만"
+   },
+   "description": "양자화 배율을 나누면 0.01이 0에서 2로 바뀐다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["screen", "sheet"].map(name => [name, Stage.objects[name]]));
+const CFG = {"a": [0, 0], "b": [0, 30]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>
