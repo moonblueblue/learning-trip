@@ -36237,6 +36237,7 @@ const courseCatalog = {
             "robotics/range-sensors",
             "ai-search-reasoning/state-estimation",
             "ai-search-reasoning/kalman-filter",
+            "reinforcement-learning/pomdp-belief",
             "math/continuous-normal",
             "math/variance",
             "math/bayes"
