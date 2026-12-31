@@ -10198,6 +10198,10 @@ const courseCatalog = {
             {
               "id": "62",
               "ref": "robotics/collaborative-robots"
+            },
+            {
+              "id": "63",
+              "ref": "robotics/learning-from-people"
             }
           ]
         },
@@ -10209,23 +10213,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "63",
+              "id": "64",
               "ref": "robotics/physical-ai"
             },
             {
-              "id": "64",
+              "id": "65",
               "ref": "robotics/physics-engine-timestep"
             },
             {
-              "id": "65",
+              "id": "66",
               "ref": "robotics/reality-gap"
             },
             {
-              "id": "66",
+              "id": "67",
               "ref": "robotics/domain-randomization"
             },
             {
-              "id": "67",
+              "id": "68",
               "ref": "robotics/hil-world-models"
             }
           ]
@@ -10444,6 +10448,10 @@ const courseCatalog = {
             {
               "id": "39",
               "ref": "llm-agents/plan-then-act"
+            },
+            {
+              "id": "40",
+              "ref": "llm-agents/subagents"
             }
           ]
         },
@@ -10455,15 +10463,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "llm-agents/stateless-long-term-memory"
             },
             {
-              "id": "41",
+              "id": "42",
               "ref": "llm-agents/memory-kinds"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "llm-agents/memory-retrieval-writing"
             }
           ]
@@ -10476,23 +10484,23 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "43",
+              "id": "44",
               "ref": "llm-agents/prompt-injection"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "llm-agents/indirect-prompt-injection"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "llm-agents/improper-output-handling"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "llm-agents/misinformation-automation-bias"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "llm-agents/unbounded-consumption"
             }
           ]
@@ -37524,6 +37532,22 @@ const courseCatalog = {
             "math/state-machines"
           ],
           "page": "robotics/behavior-trees-recovery.html"
+        },
+        {
+          "id": "learning-from-people",
+          "title": "사람에게서 배우기",
+          "titleEn": "Learning from people",
+          "question": "사람이 멀리서 조종해 보여 준 시연 50번, 로봇의 움직임을 사람이 손으로 밀어 고친 기록, 두 움직임 가운데 나은 쪽을 고른 답 100개는 각각 로봇에게 무엇을 가르칠까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/collaborative-robots",
+            "reinforcement-learning/behavior-cloning-demonstrations",
+            "reinforcement-learning/inverse-rl",
+            "nlp-language-models/preference-pair-disagreement",
+            "ai-search-reasoning/preferences-utility",
+            "ai-search-reasoning/hill-climbing"
+          ],
+          "page": "robotics/learning-from-people.html"
         }
       ]
     },
@@ -38206,6 +38230,22 @@ const courseCatalog = {
             "software-engineering/version-control"
           ],
           "page": "llm-agents/when-to-use-agents.html"
+        },
+        {
+          "id": "subagents",
+          "title": "일을 나눠 맡는 에이전트",
+          "titleEn": "Agents that share the work",
+          "question": "경쟁사 다섯 곳을 조사하는 에이전트가 웹 문서 200개를 읽다가 문맥 창이 차서 앞에서 찾은 것을 잊는다면, 일을 어떻게 나눠야 할까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/context-window-budget",
+            "llm-agents/context-compaction",
+            "llm-agents/agent-loop",
+            "ai-intro/multiagent",
+            "computing-basics/web-http",
+            "nlp-language-models/context-window"
+          ],
+          "page": "llm-agents/subagents.html"
         },
         {
           "id": "memory-retrieval-writing",
@@ -41291,6 +41331,7 @@ const courseCatalog = {
     "robotics/behavior-trees-recovery": "robotics",
     "robotics/rl-on-real-robots": "robotics",
     "robotics/collaborative-robots": "robotics",
+    "robotics/learning-from-people": "robotics",
     "robotics/physical-ai": "robotics",
     "robotics/physics-engine-timestep": "robotics",
     "robotics/reality-gap": "robotics",
@@ -41335,6 +41376,7 @@ const courseCatalog = {
     "llm-agents/compounding-errors": "llm-agents",
     "llm-agents/when-to-use-agents": "llm-agents",
     "llm-agents/plan-then-act": "llm-agents",
+    "llm-agents/subagents": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "llm-agents/memory-kinds": "llm-agents",
     "llm-agents/memory-retrieval-writing": "llm-agents",
