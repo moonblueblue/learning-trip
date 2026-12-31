@@ -10366,6 +10366,10 @@ const courseCatalog = {
             {
               "id": "27",
               "ref": "llm-agents/augmented-llm-chaining"
+            },
+            {
+              "id": "28",
+              "ref": "llm-agents/input-routing"
             }
           ]
         },
@@ -10377,7 +10381,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "28",
+              "id": "29",
               "ref": "llm-agents/agent-loop"
             }
           ]
@@ -10390,7 +10394,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "29",
+              "id": "30",
               "ref": "llm-agents/stateless-long-term-memory"
             }
           ]
@@ -37807,6 +37811,22 @@ const courseCatalog = {
             "ai-intro/human-oversight"
           ],
           "page": "llm-agents/tables-images-retrieval.html"
+        },
+        {
+          "id": "input-routing",
+          "title": "입력 라우팅",
+          "titleEn": "Input routing",
+          "question": "상담 문의가 '환불', '기술 문제', '그 밖의 질문'으로 섞여 들어올 때, 시스템 프롬프트 하나에 세 가지 요령을 다 넣을까요, 먼저 갈래를 나눈 뒤 갈래마다 다른 처리로 보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "llm-agents/augmented-llm-chaining",
+            "llm-agents/system-user-prompts",
+            "machine-learning/regression-classification",
+            "machine-learning/accuracy-precision-recall",
+            "software-engineering/modules",
+            "computing-basics/internet"
+          ],
+          "page": "llm-agents/input-routing.html"
         }
       ]
     },
@@ -40808,6 +40828,7 @@ const courseCatalog = {
     "llm-agents/tool-definition-call": "llm-agents",
     "llm-agents/tool-results-loop": "llm-agents",
     "llm-agents/augmented-llm-chaining": "llm-agents",
+    "llm-agents/input-routing": "llm-agents",
     "llm-agents/agent-loop": "llm-agents",
     "llm-agents/stateless-long-term-memory": "llm-agents",
     "ai-systems/model-to-service": "ai-systems",
