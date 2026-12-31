@@ -9309,6 +9309,10 @@ const courseCatalog = {
             {
               "id": "41",
               "ref": "nlp-language-models/lora-low-rank-update"
+            },
+            {
+              "id": "42",
+              "ref": "nlp-language-models/domain-adaptation-general-regression"
             }
           ]
         },
@@ -9320,11 +9324,11 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "42",
+              "id": "43",
               "ref": "nlp-language-models/bits-per-byte"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "nlp-language-models/benchmark-contamination"
             }
           ]
@@ -9337,15 +9341,15 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "44",
+              "id": "45",
               "ref": "nlp-language-models/pos-tagging"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "nlp-language-models/constituency-cky"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "nlp-language-models/dependency-parsing"
             }
           ]
@@ -9358,19 +9362,19 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "47",
+              "id": "48",
               "ref": "nlp-language-models/samples-to-spectrogram"
             },
             {
-              "id": "48",
+              "id": "49",
               "ref": "nlp-language-models/ctc-collapse-alignment"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "nlp-language-models/text-to-speech"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "nlp-language-models/multilingual-gaps"
             }
           ]
@@ -34231,6 +34235,24 @@ const courseCatalog = {
           "page": "nlp-language-models/preference-pair-disagreement.html"
         },
         {
+          "id": "domain-adaptation-general-regression",
+          "title": "파국적 망각",
+          "titleEn": "Catastrophic forgetting",
+          "question": "법률 상담 글로 미세 조정했더니 법률 문제 점수는 62 에서 78 로 올랐는데, 일반 질문 점수는 확인하지 않아도 될까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/lora-low-rank-update",
+            "nlp-language-models/supervised-chat-target-mask",
+            "deep-learning/pretrained-vision-transfer",
+            "deep-learning/domain-adaptation",
+            "machine-learning/regression-metrics",
+            "machine-learning/holdout-test",
+            "machine-learning/seeds-repeated-runs",
+            "machine-learning/learning-rate"
+          ],
+          "page": "nlp-language-models/domain-adaptation-general-regression.html"
+        },
+        {
           "id": "reward-model-score-limits",
           "title": "답에 점수를 매기는 모델",
           "titleEn": "A model that scores answers",
@@ -38178,6 +38200,7 @@ const courseCatalog = {
     "nlp-language-models/preference-pair-disagreement": "nlp-language-models",
     "nlp-language-models/reward-model-score-limits": "nlp-language-models",
     "nlp-language-models/lora-low-rank-update": "nlp-language-models",
+    "nlp-language-models/domain-adaptation-general-regression": "nlp-language-models",
     "nlp-language-models/bits-per-byte": "nlp-language-models",
     "nlp-language-models/benchmark-contamination": "nlp-language-models",
     "nlp-language-models/pos-tagging": "nlp-language-models",
