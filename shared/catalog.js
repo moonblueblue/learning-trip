@@ -11033,6 +11033,10 @@ const courseCatalog = {
             {
               "id": "73",
               "ref": "ai-systems/local-agent-compare"
+            },
+            {
+              "id": "74",
+              "ref": "ai-systems/capstone-design"
             }
           ]
         }
@@ -40216,6 +40220,45 @@ const courseCatalog = {
           "page": "ai-systems/production-quality.html"
         },
         {
+          "id": "capstone-design",
+          "title": "규정 상담 서비스 설계 과제",
+          "titleEn": "Design an assistant service",
+          "question": "사내 규정 상담 에이전트를 회사 그래픽 처리 장치 서버에서 전 직원에게 모델 서빙을 하고 현장 지점 몇 곳은 노트북 로컬 판으로 돌린다는 설계서 열 줄을 받았다면, 줄마다 통과시킬까요, 돌려보낼까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/weight-memory",
+            "ai-systems/kv-cache",
+            "ai-systems/continuous-batching",
+            "ai-systems/paged-kv-cache",
+            "ai-systems/prefix-caching",
+            "ai-systems/ttft-tpot",
+            "ai-systems/benchmark-workload",
+            "ai-systems/overload-cancel",
+            "ai-systems/weight-quantization",
+            "ai-systems/experiment-tracking",
+            "ai-systems/model-registry",
+            "ai-systems/shadow-deployment",
+            "ai-systems/what-to-watch",
+            "ai-systems/production-quality",
+            "ai-systems/user-feedback",
+            "ai-systems/router-gateway",
+            "ai-systems/gpu-sharing",
+            "ai-systems/model-file-integrity",
+            "ai-systems/local-agent-compare",
+            "ai-systems/model-to-service",
+            "ai-systems/request-lifecycle",
+            "llm-agents/capstone-design",
+            "llm-agents/system-user-prompts",
+            "security/auth",
+            "security/crypto-hash",
+            "computer-architecture/benchmarks",
+            "computer-architecture/gpu",
+            "software-engineering/testing",
+            "parallel-distributed/retry-backoff"
+          ],
+          "page": "ai-systems/capstone-design.html"
+        },
+        {
           "id": "local-agent-compare",
           "title": "원격 판과 로컬 판 견주기",
           "titleEn": "Comparing remote and local agents",
@@ -42379,6 +42422,7 @@ const courseCatalog = {
     "ai-systems/local-model-server": "ai-systems",
     "ai-systems/local-speed-context": "ai-systems",
     "ai-systems/model-file-integrity": "ai-systems",
-    "ai-systems/local-agent-compare": "ai-systems"
+    "ai-systems/local-agent-compare": "ai-systems",
+    "ai-systems/capstone-design": "ai-systems"
   }
 };
