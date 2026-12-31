@@ -10692,6 +10692,10 @@ const courseCatalog = {
             {
               "id": "63",
               "ref": "ai-systems/why-local"
+            },
+            {
+              "id": "64",
+              "ref": "ai-systems/fit-model-to-memory"
             }
           ]
         }
@@ -38604,6 +38608,24 @@ const courseCatalog = {
             "database/security-privacy"
           ],
           "page": "ai-systems/why-local.html"
+        },
+        {
+          "id": "fit-model-to-memory",
+          "title": "메모리에 맞추기",
+          "titleEn": "Fit memory",
+          "question": "메모리 16 GB 인 노트북에 80억 가중치 모델을 올리려면 16비트·8비트·4비트 가운데 무엇을 골라야 하고, 다른 프로그램에는 얼마가 남을까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/why-local",
+            "ai-systems/weight-quantization",
+            "ai-systems/weight-memory",
+            "ai-systems/gpu-for-ai",
+            "os/demand-paging",
+            "computer-architecture/gpu",
+            "deep-learning/embedding-layer",
+            "ai-systems/kv-cache"
+          ],
+          "page": "ai-systems/fit-model-to-memory.html"
         }
       ]
     },
@@ -40626,6 +40648,7 @@ const courseCatalog = {
     "ai-systems/failures-checkpoints": "ai-systems",
     "ai-systems/semantic-cache": "ai-systems",
     "ai-systems/user-feedback": "ai-systems",
-    "ai-systems/why-local": "ai-systems"
+    "ai-systems/why-local": "ai-systems",
+    "ai-systems/fit-model-to-memory": "ai-systems"
   }
 };
