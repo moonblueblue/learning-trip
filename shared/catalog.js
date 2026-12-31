@@ -9165,6 +9165,10 @@ const courseCatalog = {
             {
               "id": "31",
               "ref": "nlp-language-models/samples-to-spectrogram"
+            },
+            {
+              "id": "32",
+              "ref": "nlp-language-models/ctc-collapse-alignment"
             }
           ]
         }
@@ -33212,6 +33216,20 @@ const courseCatalog = {
           "page": "nlp-language-models/rules-to-learning.html"
         },
         {
+          "id": "ctc-collapse-alignment",
+          "title": "줄마다 글자, 합치면 낱말",
+          "titleEn": "A letter per column, merged into a word",
+          "question": "1초 소리가 세로줄 98개인데 받아 적을 글자는 'hello' 5개뿐이고 어느 줄이 어느 글자인지 적힌 정답이 없다면, 줄마다 글자를 내는 신경망을 어떻게 학습시킬까요?",
+          "format": "단계 그림",
+          "requires": [
+            "nlp-language-models/samples-to-spectrogram",
+            "algorithms/lcs",
+            "algorithms/dynamic",
+            "deep-learning/encoder-decoder"
+          ],
+          "page": "nlp-language-models/ctc-collapse-alignment.html"
+        },
+        {
           "id": "rnn-language-model",
           "title": "순환 신경망 언어 모델",
           "titleEn": "Recurrent language model",
@@ -36871,6 +36889,7 @@ const courseCatalog = {
     "nlp-language-models/pos-tagging": "nlp-language-models",
     "nlp-language-models/constituency-cky": "nlp-language-models",
     "nlp-language-models/samples-to-spectrogram": "nlp-language-models",
+    "nlp-language-models/ctc-collapse-alignment": "nlp-language-models",
     "reinforcement-learning/what-rl-does": "reinforcement-learning",
     "reinforcement-learning/delayed-reward": "reinforcement-learning",
     "reinforcement-learning/policy-value-model": "reinforcement-learning",
