@@ -10250,6 +10250,10 @@ const courseCatalog = {
             },
             {
               "id": "73",
+              "ref": "robotics/vision-language-action"
+            },
+            {
+              "id": "74",
               "ref": "robotics/capstone-design"
             }
           ]
@@ -37715,6 +37719,23 @@ const courseCatalog = {
             "math/random-variables"
           ],
           "page": "robotics/multimodal-demonstrations.html"
+        },
+        {
+          "id": "vision-language-action",
+          "title": "말을 듣고 팔을 움직이는 모델",
+          "titleEn": "A model that moves an arm on command",
+          "question": "'가장 작은 물건을 집어'라는 말과 카메라 영상을 받아 팔 움직임을 바로 내놓는 모델은, 사진과 글로 배운 언어 모델을 어떻게 고쳐 만들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "robotics/cross-embodiment-data",
+            "nlp-language-models/language-model",
+            "nlp-language-models/vision-language-models",
+            "nlp-language-models/corpus-vocabulary",
+            "nlp-language-models/chain-of-thought",
+            "reinforcement-learning/policy-trajectory",
+            "deep-learning/pretrained-vision-transfer"
+          ],
+          "page": "robotics/vision-language-action.html"
         }
       ]
     },
@@ -41710,6 +41731,7 @@ const courseCatalog = {
     "robotics/hil-world-models": "robotics",
     "robotics/multimodal-demonstrations": "robotics",
     "robotics/cross-embodiment-data": "robotics",
+    "robotics/vision-language-action": "robotics",
     "robotics/capstone-design": "robotics",
     "llm-agents/what-llm-apps-do": "llm-agents",
     "llm-agents/is-llm-the-right-tool": "llm-agents",
