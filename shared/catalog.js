@@ -10802,6 +10802,10 @@ const courseCatalog = {
             {
               "id": "65",
               "ref": "ai-systems/local-model-server"
+            },
+            {
+              "id": "66",
+              "ref": "ai-systems/local-speed-context"
             }
           ]
         }
@@ -39091,6 +39095,24 @@ const courseCatalog = {
             "deep-learning/layer-matrix"
           ],
           "page": "ai-systems/local-model-server.html"
+        },
+        {
+          "id": "local-speed-context",
+          "title": "빠르기와 문맥 창",
+          "titleEn": "Speed and context",
+          "question": "메모리 16 GB 노트북의 4비트 모델에 문서 8,000조각을 넣고 답 300조각을 받는데 문맥 길이를 기본값 4,096 그대로 두면 무슨 일이 생기고, 늘리면 메모리와 시간은 얼마나 들까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/fit-model-to-memory",
+            "ai-systems/local-model-server",
+            "ai-systems/prefill-decode",
+            "ai-systems/kv-cache",
+            "ai-systems/ttft-tpot",
+            "nlp-language-models/context-window",
+            "llm-agents/rag-basics",
+            "llm-agents/dense-retrieval"
+          ],
+          "page": "ai-systems/local-speed-context.html"
         }
       ]
     },
@@ -41136,6 +41158,7 @@ const courseCatalog = {
     "ai-systems/user-feedback": "ai-systems",
     "ai-systems/why-local": "ai-systems",
     "ai-systems/fit-model-to-memory": "ai-systems",
-    "ai-systems/local-model-server": "ai-systems"
+    "ai-systems/local-model-server": "ai-systems",
+    "ai-systems/local-speed-context": "ai-systems"
   }
 };
