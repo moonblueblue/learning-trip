@@ -1,0 +1,2301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../shared/device-access.js?v=466bdd8e68fbd553"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="9.1 의 작은 상담 모델에서 절댓값이 아주 작은 가중치 70% 를 0 으로 만들거나, 4,096 × 4,096 행렬을 두 작은 행렬을 곱한 것으로 바꾸면 무엇이 줄고 무엇이 그대로일까요?">
+<title>가지치기와 저랭크 분해</title>
+<meta name="lesson-frame" content="2">
+<link rel="stylesheet" href="../shared/stage/stage.css?v=6cf5d4ae913cd09b">
+<script src="../shared/stage/stage.js?v=5da3e600306f0932"></script>
+<script src="../shared/stage/stage-objects.js?v=7d2ce19866b9e447"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../shared/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../shared/course.css?v=06e3e8412732400e">
+<link rel="stylesheet" href="../shared/lesson-frame.css?v=41a853cad3ea45e5">
+<link rel="stylesheet" href="../shared/figures.css?v=6299a8916ab8e667">
+<script src="../shared/engine.js?v=4979a8e0f4988aed"></script>
+<script defer blocking="render" src="../shared/figures.js?v=9a32f313b4490f7f"></script>
+<script defer blocking="render" src="../shared/lesson-frame.js?v=86d432bee5c1eb27"></script>
+<script defer blocking="render" src="../shared/catalog.js?v=728f174126a90e95"></script>
+<script defer blocking="render" src="./pruning-low-rank.en.js?v=ec96f2a39c0e0635"></script>
+<script defer blocking="render" src="../shared/i18n.js?v=cd47b67e26744b75"></script>
+<script defer blocking="render" src="../shared/course.js?v=9d1627570e79cae9"></script>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <p class="eyebrow">9장 더 작고 빠르게: 지식 증류·가중치 가지치기·커널 융합</p>
+    <h1>가지치기와 저랭크 분해</h1>
+    <p>9.1 의 작은 상담 모델에서 절댓값이 아주 작은 가중치 70% 를 0 으로 만들거나, 4,096 × 4,096 행렬을 두 작은 행렬을 곱한 것으로 바꾸면 무엇이 줄고 무엇이 그대로일까요?</p>
+  </header>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="stage-heading">
+        <div class="stage-top"><h2 id="stage-heading">상담 모델 줄이기</h2></div>
+        <div class="stage">
+          <svg id="scene" viewBox="0 0 620 280" role="img" tabindex="0" aria-labelledby="scene-title scene-desc">
+            <title id="scene-title">상담 모델 줄이기</title>
+            <desc id="scene-desc"></desc>
+            <g id="figure" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="view-controls" role="group" aria-label="장면 보기">
+          <button class="action" id="zoom-out" type="button" aria-label="장면 축소">−</button>
+          <output id="view-scale" aria-label="현재 배율" aria-live="off">100%</output>
+          <button class="action" id="zoom-in" type="button" aria-label="장면 확대">+</button>
+        </div>
+        <div class="controls"></div>
+        <nav class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-top"><h2 id="timeline-heading">타임라인</h2><span id="count"></span></div>
+          <ol class="steps" id="steps"></ol>
+        </nav>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="step-title">
+      <h2 id="step-title"></h2>
+      <p id="body"></p>
+      <div class="takeaway"><strong>관찰 포인트</strong><p id="takeaway"></p></div>
+      <nav class="navigation" aria-label="이전 및 다음 단계">
+        <button class="action" id="prev" type="button">이전 단계</button>
+        <button class="action primary" id="next" type="button">다음 단계</button>
+      </nav>
+    </section>
+  </div>
+  <div id="announcement" class="sr-only" role="status"></div>
+</main>
+<script src="../shared/stage/stage-page.js?v=d38eca91d11fb925"></script>
+<script>
+// 만든 곳: docs/lesson-data/ai-systems/pruning-low-rank.py (scripts/lesson-build.py). 손으로 고치지 않는다.
+// 정답 수는 예시다. 큰 행렬 크기는 이름표로 보인다.
+const lesson = {
+ "motion": true,
+ "guide": true,
+ "replay": true,
+ "hero": "slots-grid",
+ "question": "9.1 의 작은 상담 모델에서 절댓값이 아주 작은 가중치 70% 를 0 으로 만들거나, 4,096 × 4,096 행렬을 두 작은 행렬을 곱한 것으로 바꾸면 무엇이 줄고 무엇이 그대로일까요?",
+ "terms": [
+  {
+   "term": "가중치 가지치기",
+   "meaning": "작은 가중치를 0으로 만드는 방법",
+   "step": 3
+  },
+  {
+   "term": "저랭크 분해",
+   "meaning": "행렬을 얇은 두 행렬의 곱으로 나타내는 방법",
+   "step": 6
+  }
+ ],
+ "steps": [
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "작은 값",
+   "role": "문제",
+   "title": "작은 학생 모델을 더 줄일 수 있을까요?",
+   "body": "상담 글을 분류하는 학생 모델에서 가중치 16개를 꺼냈습니다. 같은 행렬 두 장 가운데 한쪽에서 절댓값이 1인 칸에만 색을 칠했습니다. 이 값을 모두 0으로 바꾸면 칸도 사라질까요?",
+   "takeaway": "1과 −1을 함께 세세요.",
+   "chips": [
+    [
+     "입력",
+     "학생 모델"
+    ],
+    [
+     "비교",
+     "4 × 4"
+    ],
+    [
+     "결과",
+     "16칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "작은 값 찾기",
+      "sub": "절댓값 1",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        },
+        {
+         "value": "-1",
+         "colour": "yellow"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "yellow"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "-1",
+         "colour": "yellow"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "yellow"
+        },
+        {
+         "value": "1",
+         "colour": "yellow"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "처음 행렬",
+      "sub": "4 × 4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "부호가 달라도 0에서 같은 거리다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "0으로",
+   "role": "해 보기",
+   "title": "11칸을 지워도 네 줄입니다",
+   "body": "작은 값 11개를 0으로 바꾸면 11 ÷ 16 = 68.75%입니다. 약 70%를 지워도 네 줄에 네 칸씩 남습니다. 각 줄을 입력과 곱할 때 0인 자리도 읽는다면 몇 번 곱할까요?",
+   "takeaway": "회색 0과 남은 다섯 값을 세세요.",
+   "chips": [
+    [
+     "입력",
+     "11 ÷ 16"
+    ],
+    [
+     "비교",
+     "68.75%"
+    ],
+    [
+     "결과",
+     "약 70%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "지운 뒤",
+      "sub": "0이 11칸",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "처음 행렬",
+      "sub": "4 × 4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     }
+    },
+    "links": {
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "값이 사라진 자리도 한 칸이다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "가지치기",
+   "role": "답",
+   "title": "0을 건너뛸 수 있어야 셈이 줄어요",
+   "body": "알고리즘에서 가망 없는 가지를 쳐 내듯 작은 가중치를 0으로 만드는 방법이 가중치 가지치기입니다. 행렬 모양이 그대로라 보통은 16번 곱합니다. 남은 위치를 적는 형식과 이를 읽는 장치가 있어야 다섯 값만 곱할 수 있습니다.",
+   "takeaway": "0까지 곱할 때와 건너뛸 때를 비교하세요.",
+   "chips": [
+    [
+     "입력",
+     "0 포함 16번"
+    ],
+    [
+     "비교",
+     "0 생략 장치"
+    ],
+    [
+     "결과",
+     "5번만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "알고리즘 가지치기",
+      "sub": "0 포함 시 속도 그대로",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "처음 행렬",
+      "sub": "4 × 4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "0을 써 넣는 것만으로 빨라지지 않는다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "회복",
+   "role": "답",
+   "title": "지운 뒤 남은 다섯 값을 다시 배웁니다",
+   "body": "같은 상담 글 100건으로 재니 맞힌 수가 90건에서 84건으로 떨어졌습니다. 지운 자리를 0으로 고정하고 별도 학습 자료로 조금 더 배운 뒤 다시 재니 89건입니다. 처음만큼 돌아왔나요?",
+   "takeaway": "초록색 다섯 값과 처음과 마지막 정답 수를 보세요.",
+   "chips": [
+    [
+     "입력",
+     "처음 90"
+    ],
+    [
+     "비교",
+     "지운 뒤 84"
+    ],
+    [
+     "결과",
+     "재학습 89"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "다시 학습",
+      "sub": "90 → 84 → 89",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "처음 행렬",
+      "sub": "4 × 4",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "-5",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "-1",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "4",
+         "colour": "white"
+        }
+       ]
+      ]
+     },
+     "z": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     }
+    },
+    "links": {
+     "pw": {
+      "from": "p",
+      "to": "w",
+      "relation": true
+     }
+    },
+    "memo": null
+   },
+   "description": "다시 배워도 정확도가 덜 돌아올 수 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "두 판",
+   "role": "답",
+   "title": "이번에는 두 작은 판으로 16칸을 만들어요",
+   "body": "이번에는 다른 행렬을 봅니다. 세로 네 칸과 가로 네 칸에서 하나씩 골라 곱하면 큰 판의 한 칸이 됩니다. 둘째 줄 셋째 칸을 만들려면 어느 두 수를 고를까요?",
+   "takeaway": "열의 둘째 수와 행의 셋째 수를 찾으세요.",
+   "chips": [
+    [
+     "입력",
+     "열 4칸"
+    ],
+    [
+     "비교",
+     "행 4칸"
+    ],
+    [
+     "결과",
+     "합계 8칸"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "지운 뒤",
+      "sub": "16칸 유지",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "at": "k"
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "다른 행렬",
+      "sub": "16칸",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "at": "j"
+     },
+     "u": {
+      "type": "slots-grid",
+      "name": "열 u",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "v": {
+      "type": "slots-grid",
+      "name": "행 v",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z2": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     },
+     "q": {
+      "type": "zone",
+      "name": "두 판의 곱",
+      "around": [
+       "p",
+       "u",
+       "v"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "작은 두 판에 네 칸씩 있다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "분해",
+   "role": "답",
+   "title": "2와 3을 곱해 6을 얻어요",
+   "body": "행렬을 얇은 두 행렬의 곱으로 나타내는 방법이 저랭크 분해입니다. 이 예는 두 판의 8칸으로 16칸을 정확히 만듭니다. 보통은 가까운 값으로 대신하므로 답이 달라질 수 있습니다.",
+   "takeaway": "노란 두 수와 파란 곱을 대조하세요.",
+   "chips": [
+    [
+     "입력",
+     "2 × 3"
+    ],
+    [
+     "비교",
+     "6"
+    ],
+    [
+     "결과",
+     "16 → 8"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "지운 뒤",
+      "sub": "16칸 유지",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "at": "k"
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "곱한 행렬",
+      "sub": "2 × 3 = 6",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "at": "j"
+     },
+     "u": {
+      "type": "slots-grid",
+      "name": "열 u",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "yellow"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "v": {
+      "type": "slots-grid",
+      "name": "행 v",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "yellow"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z2": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     },
+     "q": {
+      "type": "zone",
+      "name": "저랭크 분해",
+      "around": [
+       "p",
+       "u",
+       "v"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "이 예는 16칸 대신 8칸을 저장한다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "큰 판",
+   "role": "사례",
+   "title": "중간 크기가 256이면 8분의 1입니다",
+   "body": "초록 판은 작은 예입니다. 파란 판과 위 두 칸에 적힌 큰 크기로 셉니다. 4,096의 제곱은 16,777,216칸입니다. 4,096 × 256과 256 × 4,096은 합쳐 2,097,152칸입니다. 입력에 두 행렬을 차례로 곱하면 큰 판을 만들지 않아 곱셈 수도 8분의 1입니다.",
+   "takeaway": "두 작은 행렬의 칸 수를 더하세요.",
+   "chips": [
+    [
+     "입력",
+     "4,096 × 256"
+    ],
+    [
+     "비교",
+     "256 × 4,096"
+    ],
+    [
+     "결과",
+     "칸·곱셈 ⅛"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "지운 뒤",
+      "sub": "16칸 유지",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "at": "k"
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "큰 판 4,096 × 4,096",
+      "sub": "1,678만 → 210만",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "…",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "sky"
+        },
+        {
+         "value": "…",
+         "colour": "sky"
+        },
+        {
+         "value": "2",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "…",
+         "colour": "sky"
+        },
+        {
+         "value": "…",
+         "colour": "sky"
+        },
+        {
+         "value": "…",
+         "colour": "sky"
+        },
+        {
+         "value": "…",
+         "colour": "sky"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        },
+        {
+         "value": "…",
+         "colour": "sky"
+        },
+        {
+         "value": "1",
+         "colour": "sky"
+        }
+       ]
+      ],
+      "at": "j"
+     },
+     "u": {
+      "type": "slots-grid",
+      "name": "열 u",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "v": {
+      "type": "slots-grid",
+      "name": "행 v",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z2": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     },
+     "q": {
+      "type": "zone",
+      "name": "저랭크 분해",
+      "around": [
+       "p",
+       "u",
+       "v"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "입력 하나에 곱하는 횟수도 칸 수와 함께 준다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "바꿀 몫",
+   "role": "사례",
+   "title": "저랭크 적응은 어디에 두 판을 쓸까요?",
+   "body": "앞에서는 가중치 행렬 전체를 두 판으로 대신했습니다. 자연어 처리에서 본 저랭크 적응은 원래 가중치를 그대로 두고 바꿀 몫에만 두 판을 씁니다. 따라서 원래 판의 저장 공간도 필요합니다.",
+   "takeaway": "원본 고정 표시와 바꿀 몫을 짚으세요.",
+   "chips": [
+    [
+     "입력",
+     "저랭크 적응"
+    ],
+    [
+     "비교",
+     "회색 원본"
+    ],
+    [
+     "결과",
+     "초록 곱만"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "지운 뒤",
+      "sub": "16칸 유지",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "at": "k"
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "원본 고정",
+      "sub": "그대로 더함",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "4",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        },
+        {
+         "value": "-1",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "gray"
+        },
+        {
+         "value": "-5",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "-1",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        },
+        {
+         "value": "3",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "6",
+         "colour": "gray"
+        },
+        {
+         "value": "-1",
+         "colour": "gray"
+        },
+        {
+         "value": "1",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "gray"
+        }
+       ]
+      ],
+      "at": "j"
+     },
+     "u": {
+      "type": "slots-grid",
+      "name": "열 u",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "v": {
+      "type": "slots-grid",
+      "name": "행 v",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z2": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     },
+     "q": {
+      "type": "zone",
+      "name": "저랭크 분해",
+      "around": [
+       "p",
+       "u",
+       "v"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "두 판으로 대신하는 대상이 다르다."
+  },
+  {
+   "figure": {
+    "custom": true
+   },
+   "label": "재기",
+   "role": "정리",
+   "title": "같은 상담 글로 두 방법을 판정해요",
+   "body": "가중치 가지치기는 모양을 유지하고 저랭크 분해는 저장할 칸과 곱셈을 줄입니다. 같은 100건에서 처음 90건, 가지치기 뒤 다시 배워 89건, 분해한 모델은 90건을 맞혔습니다. 두 방법 모두 정확도를 다시 재고 실제 장치에서 시간을 확인해야 합니다.",
+   "takeaway": "두 구역의 정답 수를 처음과 비교하세요.",
+   "chips": [
+    [
+     "입력",
+     "정답 90%"
+    ],
+    [
+     "비교",
+     "가지치기 89%"
+    ],
+    [
+     "결과",
+     "분해 90%"
+    ]
+   ],
+   "scene": {
+    "ents": {
+     "w": {
+      "type": "slots-grid",
+      "name": "지운 뒤",
+      "sub": "89/100",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "5",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "-4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "4",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        }
+       ],
+       [
+        {
+         "value": "7",
+         "colour": "green"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "0",
+         "colour": "gray"
+        },
+        {
+         "value": "5",
+         "colour": "green"
+        }
+       ]
+      ],
+      "at": "k"
+     },
+     "p": {
+      "type": "slots-grid",
+      "name": "분해한 예",
+      "sub": "90/100",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "4",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "6",
+         "colour": "white"
+        },
+        {
+         "value": "2",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        },
+        {
+         "value": "0",
+         "colour": "white"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        },
+        {
+         "value": "3",
+         "colour": "white"
+        },
+        {
+         "value": "1",
+         "colour": "white"
+        }
+       ]
+      ],
+      "at": "j"
+     },
+     "u": {
+      "type": "slots-grid",
+      "name": "열 u",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "0",
+         "colour": "green"
+        }
+       ],
+       [
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "v": {
+      "type": "slots-grid",
+      "name": "행 v",
+      "sub": "예시",
+      "nameSide": "below",
+      "cells": [
+       [
+        {
+         "value": "2",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        },
+        {
+         "value": "3",
+         "colour": "green"
+        },
+        {
+         "value": "1",
+         "colour": "green"
+        }
+       ]
+      ]
+     },
+     "z2": {
+      "type": "zone",
+      "name": "가중치 가지치기",
+      "around": [
+       "w"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "amber"
+     },
+     "q": {
+      "type": "zone",
+      "name": "저랭크 분해",
+      "around": [
+       "p",
+       "u",
+       "v"
+      ],
+      "room": 8,
+      "clear": "all",
+      "cut": true,
+      "tone": "teal"
+     }
+    },
+    "links": {},
+    "memo": null
+   },
+   "description": "줄인 칸 수만으로는 정확도나 시간을 알 수 없다."
+  }
+ ]
+};
+
+const types = Object.fromEntries(["slots-grid", "zone"].map(name => [name, Stage.objects[name]]));
+const CFG = {"w": [0, 0], "p": [27, 0], "u": [12, 18], "v": [28, 8], "j": [24, -3], "k": [-4.8, 4.8]};
+// 물체의 자리는 CFG 에만 있다. bend 가 있는 선은 두 물체의 자리에서 바닥 축을 따라 꺾는 점을 셈한다.
+function sceneOf(step) {
+  const s = step.scene, ents = {}, links = {};
+  // group: 자리를 재는 무리. level, column: 같은 줄(y), 같은 칸(x)에 세울 물체. at, dx, dy: 다른 자리에서 늘 같은 거리.
+  for (const [key, {level, column, at, group, dx = 0, dy = 0, ...e}] of Object.entries(s.ents)) {
+    const own = at ?? key, across = CFG[column ?? own], down = CFG[level ?? own], [gx, gy] = CFG[group] ?? [0, 0];
+    // 이름표(label)는 바닥 자리에 바로 선다(os/process-states: 고리 안의 이름).
+    ents[key] = e.type === 'zone' ? e : {...e, ...(e.type === 'label' ? {at: [0, 0]} : {}), x: gx + across[0] + dx, y: gy + (down[1] ?? down[0]) + dy};
+  }
+  const spot = (e, part) => { const p = part && types[e.type].parts?.(e)[part]; return p ? {x: p[0], y: p[1]} : e; };
+  for (const [key, {bend, ...l}] of Object.entries(s.links)) {
+    const a = spot(ents[l.from], l.fromPart), b = spot(ents[l.to], l.toPart), way = CFG[bend] ?? bend, straight = !way || Math.abs(a.x - b.x) < .05 || Math.abs(a.y - b.y) < .05;
+    links[key] = straight ? l : {...l, via: [way === 'x' ? [b.x, a.y] : [a.x, b.y]]};
+  }
+  return {ents, links, memo: s.memo ?? null};
+}
+
+Stage.create({bothLanguages: true, roomy: true, steps: lesson.steps, scene: sceneOf, types, numbers: true, cornerGap: 6, memoGap: 20});
+</script>
+</body>
+</html>

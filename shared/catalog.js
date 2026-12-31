@@ -10307,6 +10307,10 @@ const courseCatalog = {
             },
             {
               "id": "33",
+              "ref": "ai-systems/pruning-low-rank"
+            },
+            {
+              "id": "34",
               "ref": "ai-systems/kernel-fusion"
             }
           ]
@@ -10319,27 +10323,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "34",
+              "id": "35",
               "ref": "ai-systems/request-batching"
             },
             {
-              "id": "35",
+              "id": "36",
               "ref": "ai-systems/dynamic-batching"
             },
             {
-              "id": "36",
+              "id": "37",
               "ref": "ai-systems/continuous-batching"
             },
             {
-              "id": "37",
+              "id": "38",
               "ref": "ai-systems/paged-kv-cache"
             },
             {
-              "id": "38",
+              "id": "39",
               "ref": "ai-systems/speculative-decoding"
             },
             {
-              "id": "39",
+              "id": "40",
               "ref": "ai-systems/overload-cancel"
             }
           ]
@@ -10352,7 +10356,7 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "40",
+              "id": "41",
               "ref": "ai-systems/batch-vs-online"
             }
           ]
@@ -10365,31 +10369,31 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "41",
+              "id": "42",
               "ref": "ai-systems/silent-failures"
             },
             {
-              "id": "42",
+              "id": "43",
               "ref": "ai-systems/detect-shift"
             },
             {
-              "id": "43",
+              "id": "44",
               "ref": "ai-systems/what-to-watch"
             },
             {
-              "id": "44",
+              "id": "45",
               "ref": "ai-systems/feedback-loops"
             },
             {
-              "id": "45",
+              "id": "46",
               "ref": "ai-systems/shadow-deployment"
             },
             {
-              "id": "46",
+              "id": "47",
               "ref": "ai-systems/canary-ab-bandit"
             },
             {
-              "id": "47",
+              "id": "48",
               "ref": "ai-systems/retrain-strategy"
             }
           ]
@@ -10402,27 +10406,27 @@ const courseCatalog = {
           "tracks": [],
           "lessons": [
             {
-              "id": "48",
+              "id": "49",
               "ref": "ai-systems/data-parallel"
             },
             {
-              "id": "49",
+              "id": "50",
               "ref": "ai-systems/tensor-parallel"
             },
             {
-              "id": "50",
+              "id": "51",
               "ref": "ai-systems/pipeline-parallel"
             },
             {
-              "id": "51",
+              "id": "52",
               "ref": "ai-systems/sharded-training-state"
             },
             {
-              "id": "52",
+              "id": "53",
               "ref": "ai-systems/failures-checkpoints"
             },
             {
-              "id": "53",
+              "id": "54",
               "ref": "ai-systems/user-feedback"
             }
           ]
@@ -37480,6 +37484,21 @@ const courseCatalog = {
           "page": "ai-systems/failures-checkpoints.html"
         },
         {
+          "id": "pruning-low-rank",
+          "title": "가지치기와 저랭크 분해",
+          "titleEn": "Pruning and low-rank factorization",
+          "question": "9.1 의 작은 상담 모델에서 절댓값이 아주 작은 가중치 70% 를 0 으로 만들거나, 4,096 × 4,096 행렬을 두 작은 행렬을 곱한 것으로 바꾸면 무엇이 줄고 무엇이 그대로일까요?",
+          "format": "단계 그림",
+          "requires": [
+            "ai-systems/distillation",
+            "algorithms/backtracking",
+            "nlp-language-models/lora-low-rank-update",
+            "math/matrices",
+            "machine-learning/accuracy-precision-recall"
+          ],
+          "page": "ai-systems/pruning-low-rank.html"
+        },
+        {
           "id": "overload-cancel",
           "title": "부하 차단과 취소",
           "titleEn": "Load shedding and cancellation",
@@ -39465,6 +39484,7 @@ const courseCatalog = {
     "ai-systems/activation-quantization": "ai-systems",
     "ai-systems/quantization-calibration": "ai-systems",
     "ai-systems/distillation": "ai-systems",
+    "ai-systems/pruning-low-rank": "ai-systems",
     "ai-systems/kernel-fusion": "ai-systems",
     "ai-systems/request-batching": "ai-systems",
     "ai-systems/dynamic-batching": "ai-systems",
